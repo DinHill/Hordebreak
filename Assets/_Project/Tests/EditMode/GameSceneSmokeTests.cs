@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Hordebreak.Bootstrap;
 using Hordebreak.Core;
+using Hordebreak.Data;
 using Hordebreak.Gameplay;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -66,6 +67,54 @@ namespace Hordebreak.Tests
                 Assert.Greater(session.Elapsed, 10f, "The run clock should advance.");
                 Assert.Greater(maxEffects, 0, "Hits and kills should play effects.");
                 Assert.Greater(decor.PlacedCount, 0, "The map should lay out its decor.");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+                Time.timeScale = 1f;
+            }
+        }
+
+        [Test]
+        public void EveryWeapon_FiresForHalfAMinuteWithoutErrors()
+        {
+            Scene scene = EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Additive);
+            try
+            {
+                // Arrange: start the services, then equip every weapon the upgrade pool can grant.
+                List<IGameService> services = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                    .OfType<IGameService>()
+                    .ToList();
+                var runner = new ServiceRunner();
+                runner.Start(services);
+                var session = runner.Registry.Get<GameSession>();
+                var progression = runner.Registry.Get<ProgressionService>();
+                var weapons = runner.Registry.Get<WeaponService>();
+                var zones = runner.Registry.Get<ZoneService>();
+                var projectiles = runner.Registry.Get<ProjectileService>();
+                foreach (UpgradeDefinition upgrade in session.Config.Upgrades)
+                {
+                    if (upgrade != null && upgrade.Kind == UpgradeKind.NewWeapon) weapons.AddWeapon(upgrade.Weapon);
+                }
+                int maxZones = 0;
+                int maxProjectiles = 0;
+
+                // Act: tick half a minute (Logged errors and exceptions fail the test on their own.)
+                for (int frame = 0; frame < Frames / 2 && !RunPhaseRules.IsOver(session.Phase); frame++)
+                {
+                    if (session.Phase == RunPhase.LevelUp) progression.Choose(0);
+                    runner.Tick(FrameTime);
+                    runner.LateTick(FrameTime);
+                    maxZones = Mathf.Max(maxZones, zones.ActiveCount);
+                    maxProjectiles = Mathf.Max(maxProjectiles, projectiles.ActiveCount);
+                }
+
+                // Assert
+                Assert.GreaterOrEqual(weapons.Owned.Count, 10, "The starting weapon and every unlock should be equipped.");
+                Assert.GreaterOrEqual(maxZones, 2, "The holy aura and at least one poison cloud should be on the ground.");
+                Assert.Greater(maxProjectiles, 0, "Projectile weapons should fire.");
+                Assert.Greater(session.Kills, 0, "The arsenal should kill enemies.");
             }
             finally
             {

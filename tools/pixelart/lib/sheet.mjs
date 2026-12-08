@@ -6,6 +6,46 @@ import { dirname, join } from "node:path";
 import { Img } from "./img.mjs";
 
 /** Frames that share a size, trimmed to the pixels any of them use (alpha >= minAlpha). Pivot is in frame pixels, y down. */
+/**
+ * Keeps only the rect [x0, y0, x1, y1] of each frame (x1, y1 exclusive), fading alpha to 0 over `feather` px inside
+ * each edge that cuts into the canvas. Frames are changed in place and returned.
+ */
+export function clipFrames(frames, [x0, y0, x1, y1], feather = 10) {
+  for (const f of frames) {
+    for (let y = 0; y < f.h; y++) {
+      for (let x = 0; x < f.w; x++) {
+        const i = (y * f.w + x) * 4 + 3;
+        if (x < x0 || y < y0 || x >= x1 || y >= y1) { f.data[i] = 0; continue; }
+        let k = 1;
+        if (x0 > 0) k = Math.min(k, (x - x0 + 1) / feather);
+        if (y0 > 0) k = Math.min(k, (y - y0 + 1) / feather);
+        if (x1 < f.w) k = Math.min(k, (x1 - x) / feather);
+        if (y1 < f.h) k = Math.min(k, (y1 - y) / feather);
+        if (k < 1) f.data[i] = Math.round(f.data[i] * k);
+      }
+    }
+  }
+  return frames;
+}
+
+/**
+ * Turns every frame a quarter turn counter-clockwise (lossless), and the pivot with it: for art whose swing points
+ * down the canvas, so it points right like every other sheet the game turns to a direction. Returns { frames, pivot }.
+ */
+export function rotateFramesCCW(frames, [px, py]) {
+  const out = frames.map((f) => {
+    const img = new Img(f.h, f.w);
+    for (let y = 0; y < img.h; y++) {
+      for (let x = 0; x < img.w; x++) {
+        const s = (x * f.w + (f.w - 1 - y)) * 4, d = (y * img.w + x) * 4;
+        for (let c = 0; c < 4; c++) img.data[d + c] = f.data[s + c];
+      }
+    }
+    return img;
+  });
+  return { frames: out, pivot: [py, frames[0].w - 1 - px] };
+}
+
 export function cropFrames(frames, pivot, { minAlpha = 10, pad = 1 } = {}) {
   const { w, h } = frames[0];
   let x0 = w, y0 = h, x1 = -1, y1 = -1;

@@ -2,7 +2,7 @@
 // Builds Hordebreak's pixel art into Assets/_Project/Art/Pixel/: sprite sheets (PNG) and their frame data (.sheet.json).
 //
 //   node tools/pixelart/build.mjs            everything
-//   node tools/pixelart/build.mjs Vfx Map    only these groups (Actors, Hero, Weapons, Vfx, Pickups, Map)
+//   node tools/pixelart/build.mjs Vfx Map    only these groups (Actors, Hero, Weapons, Vfx, Zones, Pickups, Map)
 //
 // Effects, enemies and pickups come from pixelfx (https://github.com/patch-gg/pixelfx, MIT), pinned below and cloned
 // into tools/pixelart/.pixelfx on first run. The hero is pixelfx's rigged character, recolored. The graveyard (ground,
@@ -13,7 +13,7 @@ import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { cropFrames, fromPixelfx, writeSheet } from "./lib/sheet.mjs";
+import { clipFrames, cropFrames, fromPixelfx, rotateFramesCCW, writeSheet } from "./lib/sheet.mjs";
 import { renderHero } from "./lib/hero.mjs";
 import * as G from "./lib/graveyard.mjs";
 
@@ -43,7 +43,9 @@ const { PAL } = await import(pathToFileURL(join(PIXELFX, "src", "core", "color.j
 // ---- what to export from pixelfx
 // fps: playback rate (loops drop to 15 fps, like hand-drawn sprites). speed: plays the effect this many times faster (renders fewer frames at the same fps): one-shots in a horde game
 // must be quick. render: "cutout" (hard alpha, depth-sorted: bodies) or "blend" (soft alpha on top: glow and smoke).
-// pivot: overrides the effect's origin, in its canvas pixels (y down).
+// pivot: overrides the effect's origin, in its canvas pixels (y down). clip: [x0, y0, x1, y1] keeps only that part of the
+// canvas (y down), its edges faded over 10 px: drops a floor glow under a floating orb, or most of a long smoke trail.
+// turn: a quarter turn counter-clockwise, for art that swings down the canvas where the game expects it to point right.
 const GOLD = PAL.gold, ICE = PAL.ice, CYAN = PAL.cyber;
 const EFFECTS = [
   // Enemies: loops, at 15 fps like hand-drawn sprites.
@@ -56,6 +58,9 @@ const EFFECTS = [
   { group: "Weapons", name: "ArcBolt", id: "projectiles/plasma-shot", render: "blend", opts: { palette: PAL.electric, size: 4 } },
   { group: "Weapons", name: "NovaDisc", id: "projectiles/energy-disc", render: "blend", opts: { palette: GOLD.slice(0, 7), size: 6, teeth: 6 } },
   { group: "Weapons", name: "IceShard", id: "ice/ice-lance", render: "blend", opts: { length: 16 } },
+  { group: "Weapons", name: "Fireball", id: "fire/fireball", render: "blend", opts: { radius: 4 } },
+  { group: "Weapons", name: "SpiritOrb", id: "arcane/arcane-orb", render: "blend", opts: { palette: CYAN }, clip: [20, 16, 116, 86], pivot: [68, 51] },
+  { group: "Weapons", name: "Missile", id: "projectiles/rocket", render: "blend", opts: { speed: 60 }, clip: [170, 0, 288, 76], pivot: [252, 40] },
 
   // One-shot effects.
   { group: "Vfx", name: "ZapHit", id: "lightning/zap-hit", render: "blend", speed: 1.6 },
@@ -67,7 +72,16 @@ const EFFECTS = [
   { group: "Vfx", name: "BossPortal", id: "spawn/spawn-portal", render: "blend", speed: 1.2 },
   { group: "Vfx", name: "HurtFlash", id: "impacts/hit-flash", render: "blend" },
   { group: "Vfx", name: "LevelUp", id: "ui/level-up", render: "blend" },
+  { group: "Vfx", name: "FireBlast", id: "explosions/small-explosion", render: "blend", speed: 2.4, opts: { size: 0.8 } },
+  { group: "Vfx", name: "LightningStrike", id: "lightning/lightning-strike", render: "blend", speed: 1.6 },
+  { group: "Vfx", name: "ScytheReap", id: "melee/scythe-reap", render: "blend", speed: 1.5, turn: true, pivot: [91, 46] }, // pivot: inside the crescent, so the blade sweeps ahead
+  { group: "Vfx", name: "MissileHit", id: "impacts/hit-spark", render: "blend", opts: { palette: PAL.fire.slice(1, 8) } },
+  { group: "Vfx", name: "OrbHit", id: "impacts/hit-spark", render: "blend", opts: { palette: CYAN.slice(1, 8) } },
   { group: "Vfx", name: "CollectBurst", id: "pickups/collect-burst", render: "blend", speed: 1.6, opts: { palette: CYAN } },
+
+  // Zones: ground loops a weapon leaves (aura, clouds). The game sizes and times them.
+  { group: "Zones", name: "HolyAura", id: "arcane/rune-circle", render: "blend", opts: { palette: GOLD }, clip: [0, 58, 136, 100] },
+  { group: "Zones", name: "PoisonCloud", id: "nature/poison-cloud", render: "blend", opts: { spread: 0.5 } },
 
   // Pickups.
   { group: "Pickups", name: "XpGem", id: "pickups/gem-spin", fps: 15, opts: { palette: CYAN } },
@@ -94,9 +108,11 @@ for (const e of EFFECTS) {
   const fx = await fxlib.loadEffect(e.id, join(PIXELFX, "src", "fx"));
   const fps = e.fps ?? fx.meta.fps, speed = e.speed ?? 1;
   const r = fxlib.renderFrames(fx, { fps: fps / speed, options: e.opts, actor: false, bg: "none" });
-  const pivot = e.pivot ?? fx.meta.origin;
+  let pivot = e.pivot ?? fx.meta.origin;
   const render = e.render ?? "cutout";
-  const cropped = cropFrames(fromPixelfx(r), pivot, { minAlpha: render === "cutout" ? 90 : 10 });
+  let frames = e.clip ? clipFrames(fromPixelfx(r), e.clip) : fromPixelfx(r);
+  if (e.turn) ({ frames, pivot } = rotateFramesCCW(frames, pivot));
+  const cropped = cropFrames(frames, pivot, { minAlpha: render === "cutout" ? 90 : 10 });
   emit(e.group, e.name, cropped.frames, {
     fps, loop: !!fx.meta.loop, pivot: cropped.pivot, source: `pixelfx:${e.id}`, render, animate: !!e.animate,
   });

@@ -22,13 +22,18 @@ namespace Hordebreak.Gameplay
         /// <summary>Seconds in flight: drives the sprite's animation.</summary>
         public float Age;
         public int HitsLeft;
+        /// <summary>Orbit pattern: degrees round the player now.</summary>
+        public float OrbitAngle;
+        /// <summary>Seconds until enemies already hit can be hit again (weapons with a rehit interval).</summary>
+        public float RehitTimer;
         public readonly List<Enemy> AlreadyHit = new List<Enemy>(MaxTrackedHits);
     }
 
     /// <summary>
-    /// Every projectile in one loop: flies, hits enemies through the enemy grid (each enemy once),
-    /// passes through as many as its pierce allows, and expires. Pooled, and drawn as instanced pixel sprites turned
-    /// to their flight direction.
+    /// Every projectile in one loop: flies straight, homes on the nearest enemy, or circles the player (orbit); hits
+    /// enemies through the enemy grid (each enemy once, or again after the weapon's rehit interval), blasts an area when
+    /// the weapon has one, passes through as many as its pierce allows, and expires. Pooled, and drawn as instanced pixel
+    /// sprites turned to their flight direction. Design: design/game-brief.md, "Weapons".
     /// </summary>
     public sealed class ProjectileService : MonoBehaviour, IGameService, ITickService
     {
@@ -38,6 +43,7 @@ namespace Hordebreak.Gameplay
 
         private GameSession session;
         private EnemyService enemies;
+        private PlayerService player;
         private int capacity;
 
         private readonly List<Projectile> active = new List<Projectile>(512);
@@ -56,6 +62,7 @@ namespace Hordebreak.Gameplay
         {
             session = services.Get<GameSession>();
             enemies = services.Get<EnemyService>();
+            player = services.Get<PlayerService>();
             capacity = session.Config.MaxProjectiles;
             pool = new ObjectPool<Projectile>(() => new Projectile(), null, p => { p.Weapon = null; p.AlreadyHit.Clear(); },
                 null, false, capacity, capacity);
@@ -82,8 +89,22 @@ namespace Hordebreak.Gameplay
             p.LifeLeft = weapon.ProjectileLifetime;
             p.Age = 0f;
             p.HitsLeft = 1 + Mathf.Max(0, pierce);
+            p.OrbitAngle = 0f;
+            p.RehitTimer = weapon.RehitInterval;
             p.AlreadyHit.Clear();
             active.Add(p);
+            return true;
+        }
+
+        /// <summary>
+        /// Fires one projectile that circles the player, starting <paramref name="angle"/> degrees round, at the weapon's
+        /// orbit radius and <paramref name="speed"/> units per second. Returns false when the pool is empty.
+        /// </summary>
+        public bool LaunchOrbit(WeaponDefinition weapon, float angle, float speed, float damage, int pierce)
+        {
+            Vector2 at = WeaponMath.OrbitPoint(player.Position, weapon.OrbitRadius, angle);
+            if (!Launch(weapon, at, GroundPlane.Direction(angle + 90f) * speed, damage, pierce)) return false;
+            active[active.Count - 1].OrbitAngle = angle;
             return true;
         }
 
@@ -101,7 +122,17 @@ namespace Hordebreak.Gameplay
                 Projectile p = active[i];
                 p.LifeLeft -= deltaTime;
                 p.Age += deltaTime;
-                p.Position += p.Velocity * deltaTime;
+                Move(p, deltaTime);
+
+                if (p.Weapon.RehitInterval > 0f)
+                {
+                    p.RehitTimer -= deltaTime;
+                    if (p.RehitTimer <= 0f)
+                    {
+                        p.AlreadyHit.Clear();
+                        p.RehitTimer += p.Weapon.RehitInterval;
+                    }
+                }
 
                 enemies.QueryNear(p.Position, p.Radius + pad, hits);
                 for (int h = 0; h < hits.Count && p.HitsLeft > 0; h++)
@@ -110,15 +141,42 @@ namespace Hordebreak.Gameplay
                     if (!e.Alive || p.AlreadyHit.Contains(e)) continue;
                     float reach = p.Radius + e.Definition.Radius;
                     if ((e.Position - p.Position).sqrMagnitude > reach * reach) continue;
+                    // An enemy it cannot remember would be hit every frame: a full list waits for the rehit interval.
+                    if (p.AlreadyHit.Count >= Projectile.MaxTrackedHits) break;
 
-                    if (p.AlreadyHit.Count < Projectile.MaxTrackedHits) p.AlreadyHit.Add(e);
+                    p.AlreadyHit.Add(e);
                     OnHit?.Invoke(p, e);
+                    if (p.Weapon.AreaRadius > 0f)
+                    {
+                        enemies.DamageInRadius(p.Position, p.Weapon.AreaRadius, p.Damage);
+                        p.HitsLeft = 0;
+                        break;
+                    }
                     enemies.Damage(e, p.Damage);
                     p.HitsLeft--;
                 }
 
                 if (p.LifeLeft <= 0f || p.HitsLeft <= 0) Remove(i);
             }
+        }
+
+        private void Move(Projectile p, float deltaTime)
+        {
+            WeaponDefinition w = p.Weapon;
+            if (w.Pattern == WeaponPattern.Orbit)
+            {
+                float speed = p.Velocity.magnitude;
+                p.OrbitAngle += WeaponMath.OrbitDegreesPerSecond(speed, w.OrbitRadius) * deltaTime;
+                p.Position = WeaponMath.OrbitPoint(player.Position, w.OrbitRadius, p.OrbitAngle);
+                p.Velocity = GroundPlane.Direction(p.OrbitAngle + 90f) * speed;
+                return;
+            }
+            if (w.HomingTurnDegrees > 0f)
+            {
+                Enemy target = enemies.FindNearest(p.Position, w.TargetRange);
+                if (target != null) p.Velocity = WeaponMath.Steer(p.Velocity, target.Position - p.Position, w.HomingTurnDegrees * deltaTime);
+            }
+            p.Position += p.Velocity * deltaTime;
         }
 
         private void Remove(int index)

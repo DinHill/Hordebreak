@@ -107,12 +107,51 @@ namespace Hordebreak.EditorTools
                 ("pattern", WeaponPattern.Facing), ("damage", 6f), ("cooldown", 1.1f), ("projectiles", 5),
                 ("spreadDegrees", 50f), ("pierce", 1), ("targetRange", 0f), ("projectileSpeed", 16f),
                 ("projectileLifetime", 0.6f), ("projectileRadius", 0.25f)));
+            WeaponDefinition fireball = Asset<WeaponDefinition>("Weapons/Fireball", a => Set(a,
+                ("displayName", "Fireball"), ("description", "Hurls a fireball that bursts on the first enemy it hits."),
+                ("pattern", WeaponPattern.AimedAtNearest), ("damage", 14f), ("cooldown", 1.6f), ("projectiles", 1),
+                ("spreadDegrees", 20f), ("pierce", 0), ("targetRange", 12f), ("projectileSpeed", 11f),
+                ("projectileLifetime", 1.6f), ("projectileRadius", 0.35f), ("areaRadius", 1.6f)));
+            WeaponDefinition orbs = Asset<WeaponDefinition>("Weapons/SpiritOrbs", a => Set(a,
+                ("displayName", "Spirit Orbs"), ("description", "Orbs circle you and burn what they touch."),
+                ("pattern", WeaponPattern.Orbit), ("damage", 7f), ("cooldown", 4.5f), ("projectiles", 3),
+                ("pierce", 999), ("projectileSpeed", 8f), ("projectileLifetime", 3.5f), ("projectileRadius", 0.45f),
+                ("orbitRadius", 2.2f), ("rehitInterval", 0.5f)));
+            WeaponDefinition strike = Asset<WeaponDefinition>("Weapons/LightningStrike", a => Set(a,
+                ("displayName", "Lightning Strike"), ("description", "Calls bolts down on enemies near you."),
+                ("pattern", WeaponPattern.Strike), ("damage", 18f), ("cooldown", 2.2f), ("projectiles", 2),
+                ("targetRange", 11f), ("areaRadius", 1.2f)));
+            WeaponDefinition aura = Asset<WeaponDefinition>("Weapons/HolyAura", a => Set(a,
+                ("displayName", "Holy Aura"), ("description", "A ring of holy light that sears everything near you."),
+                ("pattern", WeaponPattern.Aura), ("damage", 4f), ("cooldown", 0.6f), ("projectiles", 1),
+                ("areaRadius", 2.4f)));
+            WeaponDefinition scythe = Asset<WeaponDefinition>("Weapons/ScytheReap", a => Set(a,
+                ("displayName", "Scythe Reap"), ("description", "Reaps a wide arc the way you are moving."),
+                ("pattern", WeaponPattern.Sweep), ("damage", 16f), ("cooldown", 1.4f), ("projectiles", 1),
+                ("spreadDegrees", 140f), ("targetRange", 2.6f)));
+            WeaponDefinition missiles = Asset<WeaponDefinition>("Weapons/HomingMissiles", a => Set(a,
+                ("displayName", "Homing Missiles"), ("description", "Missiles that hunt down the nearest enemy."),
+                ("pattern", WeaponPattern.AimedAtNearest), ("damage", 8f), ("cooldown", 1.3f), ("projectiles", 2),
+                ("spreadDegrees", 70f), ("pierce", 0), ("targetRange", 14f), ("projectileSpeed", 9f),
+                ("projectileLifetime", 2.5f), ("projectileRadius", 0.3f), ("homingTurnDegrees", 260f)));
+            WeaponDefinition cloud = Asset<WeaponDefinition>("Weapons/PoisonCloud", a => Set(a,
+                ("displayName", "Poison Cloud"), ("description", "Leaves a choking cloud on the horde."),
+                ("pattern", WeaponPattern.Cloud), ("damage", 3f), ("cooldown", 3f), ("projectiles", 1),
+                ("targetRange", 9f), ("areaRadius", 1.8f), ("zoneDuration", 4f), ("zoneTickInterval", 0.4f)));
 
             // Looks: an electric bolt that zaps, golden discs from a golden burst, ice lances that shatter into sparks.
             WeaponLook(bolt, "ArcBolt", null, new VfxCue(Sheet("ZapHit"), 1f, alignToDirection: true, minInterval: 0.03f));
             WeaponLook(nova, "NovaDisc", new VfxCue(Sheet("ManaBurst"), 1f, followPlayer: true),
                 new VfxCue(Sheet("SparkGold"), 1f, alignToDirection: true, minInterval: 0.03f));
             WeaponLook(fan, "IceShard", null, new VfxCue(Sheet("SparkIce"), 1f, alignToDirection: true, minInterval: 0.03f));
+            // 0.0.3: a fireball that bursts, spirit orbs, bolts from the sky, a holy ring, a scythe, missiles, poison.
+            WeaponLook(fireball, "Fireball", null, new VfxCue(Sheet("FireBlast"), 1f, minInterval: 0.05f));
+            WeaponLook(orbs, "SpiritOrb", null, new VfxCue(Sheet("OrbHit"), 1f, alignToDirection: true, minInterval: 0.05f));
+            WeaponLook(strike, null, null, new VfxCue(Sheet("LightningStrike"), 1f));
+            ZoneLook(aura, "HolyAura");
+            WeaponLook(scythe, null, new VfxCue(Sheet("ScytheReap"), 1f, followPlayer: true, alignToDirection: true), null);
+            WeaponLook(missiles, "Missile", null, new VfxCue(Sheet("MissileHit"), 1f, alignToDirection: true, minInterval: 0.03f));
+            ZoneLook(cloud, "PoisonCloud");
 
             // ---- Upgrades ----
             var upgrades = new List<Object>
@@ -131,6 +170,17 @@ namespace Hordebreak.EditorTools
                 Upgrade("Unlock_NovaRing", "Nova Ring", "New weapon: a burst of bolts all around you.", UpgradeKind.NewWeapon, 0f, 1, 1.5f, nova),
                 Upgrade("Unlock_ShardFan", "Shard Fan", "New weapon: shards fanned where you move.", UpgradeKind.NewWeapon, 0f, 1, 1.5f, fan),
             };
+            var newWeaponUnlocks = new List<Object>
+            {
+                Upgrade("Unlock_Fireball", "Fireball", "New weapon: fireballs that burst on impact.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, fireball),
+                Upgrade("Unlock_SpiritOrbs", "Spirit Orbs", "New weapon: orbs that circle you.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, orbs),
+                Upgrade("Unlock_LightningStrike", "Lightning Strike", "New weapon: bolts from the sky on nearby enemies.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, strike),
+                Upgrade("Unlock_HolyAura", "Holy Aura", "New weapon: a ring of light that sears what is near.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, aura),
+                Upgrade("Unlock_ScytheReap", "Scythe Reap", "New weapon: a wide reaping arc where you move.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, scythe),
+                Upgrade("Unlock_HomingMissiles", "Homing Missiles", "New weapon: missiles that hunt the nearest enemy.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, missiles),
+                Upgrade("Unlock_PoisonCloud", "Poison Cloud", "New weapon: choking clouds on the horde.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, cloud),
+            };
+            upgrades.AddRange(newWeaponUnlocks);
 
             // ---- Run tuning ----
             PlayerConfig player = Asset<PlayerConfig>("Run/PlayerConfig", a => Set(a,
@@ -177,6 +227,8 @@ namespace Hordebreak.EditorTools
                     ("startingWeapon", bolt));
                 SetObjectList(a, "upgrades", upgrades);
             });
+            // Unlocks added in 0.0.3 join an existing RunConfig's pool; the rest of the pool is left as tuned.
+            AddMissing(run, "upgrades", newWeaponUnlocks);
             // References added in 0.0.2: set on every build, so an existing RunConfig picks them up.
             Set(run, ("vfx", vfx), ("map", map), ("shadow", Sheet("Shadow")));
 
@@ -204,9 +256,16 @@ namespace Hordebreak.EditorTools
 
         private static void WeaponLook(WeaponDefinition weapon, string sprite, VfxCue cast, VfxCue impact)
         {
-            Set(weapon, ("projectileSprite", Sheet(sprite)), ("projectileScale", 1f));
+            Set(weapon, ("projectileSprite", sprite != null ? Sheet(sprite) : null), ("projectileScale", 1f));
             SetCue(weapon, "castVfx", cast);
             SetCue(weapon, "impactVfx", impact);
+        }
+
+        private static void ZoneLook(WeaponDefinition weapon, string zone)
+        {
+            Set(weapon, ("zoneSprite", Sheet(zone)), ("projectileSprite", null));
+            SetCue(weapon, "castVfx", null);
+            SetCue(weapon, "impactVfx", null);
         }
 
         /// <summary>The graveyard forest: plots of graves, groves, ruins, rocks and ground cover, a forest wall at the edge.
@@ -292,6 +351,7 @@ namespace Hordebreak.EditorTools
             GetOrAdd<EnemyService>(game);
             GetOrAdd<EnemySpawner>(game);
             GetOrAdd<ProjectileService>(game);
+            GetOrAdd<ZoneService>(game);
             GetOrAdd<WeaponService>(game);
             GetOrAdd<PickupService>(game);
             GetOrAdd<ProgressionService>(game);
@@ -490,6 +550,22 @@ namespace Hordebreak.EditorTools
                 r.FindPropertyRelative("Spacing").floatValue = rule.Spacing;
                 r.FindPropertyRelative("Clearance").floatValue = rule.Clearance;
                 r.FindPropertyRelative("RandomFlip").boolValue = rule.RandomFlip;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Appends each item the list does not hold yet; keeps everything already there, in order.</summary>
+        private static void AddMissing(Object target, string name, IList<Object> items)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty list = so.FindProperty(name);
+            var have = new HashSet<Object>();
+            for (int i = 0; i < list.arraySize; i++) have.Add(list.GetArrayElementAtIndex(i).objectReferenceValue);
+            foreach (Object item in items)
+            {
+                if (item == null || have.Contains(item)) continue;
+                list.arraySize++;
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = item;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }

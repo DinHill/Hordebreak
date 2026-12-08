@@ -90,7 +90,9 @@ namespace Hordebreak.Gameplay
             enemies.OnEnemyKilled += OnEnemyKilled;
             enemies.OnEnemySpawned += OnEnemySpawned;
             services.Get<ProjectileService>().OnHit += OnProjectileHit;
-            services.Get<WeaponService>().OnFired += OnWeaponFired;
+            var weapons = services.Get<WeaponService>();
+            weapons.OnFired += OnWeaponFired;
+            weapons.OnStrike += OnStrike;
             services.Get<PickupService>().OnCollected += OnGemCollected;
             services.Get<ProgressionService>().OnChoicesOffered += _ => Play(config.LevelUp, player.Position, 0f);
             player.OnDamaged += OnPlayerDamaged;
@@ -179,6 +181,8 @@ namespace Hordebreak.Gameplay
             Play(projectile.Weapon.ImpactVfx, enemy.Position, GroundPlane.Angle(projectile.Velocity));
 
         private void OnWeaponFired(WeaponDefinition weapon, Vector2 origin, float angle) => Play(weapon.CastVfx, origin, angle);
+
+        private void OnStrike(WeaponDefinition weapon, Vector2 at) => Play(weapon.ImpactVfx, at, 0f);
 
         private void OnGemCollected(Vector2 position, int value) => Play(config.GemCollected, player.Position, 0f);
 

@@ -46,6 +46,7 @@ namespace Hordebreak.Gameplay
 
         private readonly List<Enemy> active = new List<Enemy>(1024);
         private readonly List<Enemy> neighbours = new List<Enemy>(64);
+        private readonly List<Enemy> areaHits = new List<Enemy>(128);
         private readonly Dictionary<EnemyDefinition, SpriteBatch> batches = new Dictionary<EnemyDefinition, SpriteBatch>();
         private SpriteBatch shadows;
         private ObjectPool<Enemy> pool;
@@ -118,6 +119,28 @@ namespace Hordebreak.Gameplay
             enemy.Health -= amount;
             enemy.HitPulse = HitPulseSeconds;
             if (enemy.Health <= 0f) Kill(enemy);
+        }
+
+        /// <summary>
+        /// Damages every living enemy whose body overlaps the circle at <paramref name="center"/>: blasts, strikes, auras
+        /// and clouds. Returns how many were hit.
+        /// <code>enemies.DamageInRadius(blastPoint, weapon.AreaRadius, damage);</code>
+        /// </summary>
+        public int DamageInRadius(Vector2 center, float radius, float amount)
+        {
+            if (radius <= 0f || amount <= 0f) return 0;
+            grid.Query(center, radius + MaxRadius, areaHits);
+            int hit = 0;
+            for (int i = 0; i < areaHits.Count; i++)
+            {
+                Enemy e = areaHits[i];
+                if (!e.Alive) continue;
+                float reach = radius + e.Definition.Radius;
+                if ((e.Position - center).sqrMagnitude > reach * reach) continue;
+                Damage(e, amount);
+                hit++;
+            }
+            return hit;
         }
 
         /// <summary>Fills <paramref name="results"/> with enemies within <paramref name="radius"/> (as of this frame's grid). Check <see cref="Enemy.Alive"/>.</summary>

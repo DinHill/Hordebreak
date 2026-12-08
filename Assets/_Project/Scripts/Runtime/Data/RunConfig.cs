@@ -19,6 +19,8 @@ namespace Hordebreak.Data
         [SerializeField] private int randomSeed;
         [Tooltip("Projectiles alive at once; the pool is filled before play.")]
         [SerializeField, Min(1)] private int maxProjectiles = 500;
+        [Tooltip("Damaging areas (auras, clouds) alive at once; the pool is filled before play.")]
+        [SerializeField, Min(1)] private int maxZones = 64;
 
         [SerializeField] private PlayerConfig player;
         [SerializeField] private WaveConfig waves;
@@ -35,6 +37,7 @@ namespace Hordebreak.Data
         public float ArenaHalfSize => arenaHalfSize;
         public int RandomSeed => randomSeed;
         public int MaxProjectiles => maxProjectiles;
+        public int MaxZones => maxZones;
         public PlayerConfig Player => player;
         public WaveConfig Waves => waves;
         public ProgressionConfig Progression => progression;

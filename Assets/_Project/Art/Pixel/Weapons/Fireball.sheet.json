@@ -1,0 +1,15 @@
+{
+  "name": "Fireball",
+  "source": "pixelfx:fire/fireball",
+  "frameWidth": 116,
+  "frameHeight": 50,
+  "columns": 4,
+  "rows": 9,
+  "frameCount": 36,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 95,
+  "pivotY": 25,
+  "render": "blend",
+  "animate": false
+}

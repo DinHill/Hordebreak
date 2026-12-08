@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using Hordebreak.Bootstrap;
+using Hordebreak.Core;
+using Hordebreak.Data;
+using UnityEngine;
+using UnityEngine.Pool;
+
+namespace Hordebreak.Gameplay
+{
+    /// <summary>One damaging area on the ground: plain data run by <see cref="ZoneService"/>.</summary>
+    public sealed class Zone
+    {
+        public WeaponDefinition Weapon;
+        public Vector2 Position;
+        /// <summary>Moves with the player (an aura) instead of staying where it was left (a cloud).</summary>
+        public bool FollowPlayer;
+        public float Radius;
+        public float Damage;
+        public float TickInterval;
+        public float TickTimer;
+        public float LifeLeft;
+        /// <summary>Seconds alive: drives the sprite's animation.</summary>
+        public float Age;
+    }
+
+    /// <summary>
+    /// Every damaging area in one loop: auras that follow the player and clouds left on the ground. Each hurts every
+    /// enemy inside it on its tick interval until it expires (an aura lives until the run ends). Pooled, and drawn as
+    /// looping ground sprites sized to the area. Design: design/game-brief.md, "Weapons".
+    /// <code>
+    /// zones.Spawn(weapon, enemy.Position, false, damage, weapon.ZoneTickInterval, weapon.ZoneDuration);
+    /// if (!zones.Refresh(aura, damage, interval)) zones.Spawn(aura, player.Position, true, damage, interval, float.PositiveInfinity);
+    /// </code>
+    /// </summary>
+    public sealed class ZoneService : MonoBehaviour, IGameService, ITickService
+    {
+        [Header("Bootstrap")]
+        [SerializeField] private int startPriority = ServicePriorities.StartZones;
+        [SerializeField] private int tickPriority = ServicePriorities.TickZones;
+
+        private GameSession session;
+        private EnemyService enemies;
+        private PlayerService player;
+        private int capacity;
+
+        private readonly List<Zone> active = new List<Zone>(64);
+        private readonly Dictionary<WeaponDefinition, SpriteBatch> batches = new Dictionary<WeaponDefinition, SpriteBatch>();
+        private ObjectPool<Zone> pool;
+
+        public int StartPriority => startPriority;
+        public int TickPriority => tickPriority;
+
+        /// <summary>Zones alive now.</summary>
+        public int ActiveCount => active.Count;
+
+        public void Initialize(ServiceRegistry services)
+        {
+            session = services.Get<GameSession>();
+            enemies = services.Get<EnemyService>();
+            player = services.Get<PlayerService>();
+            capacity = session.Config.MaxZones;
+            active.Clear();
+            batches.Clear();
+            pool = new ObjectPool<Zone>(() => new Zone(), null, z => z.Weapon = null, null, false, capacity, capacity);
+            PoolPrewarm.Fill(pool, capacity);
+
+            // Every zone weapon the run can grant gets its batch now, so equipping one mid-run allocates nothing.
+            Register(session.Config.StartingWeapon);
+            foreach (UpgradeDefinition upgrade in session.Config.Upgrades)
+            {
+                if (upgrade != null) Register(upgrade.Weapon);
+            }
+        }
+
+        /// <summary>Leaves a zone. Returns false when every pooled zone is in use.</summary>
+        public bool Spawn(WeaponDefinition weapon, Vector2 position, bool followPlayer, float damage, float tickInterval, float duration)
+        {
+            if (weapon == null || active.Count >= capacity) return false;
+            Zone z = pool.Get();
+            z.Weapon = weapon;
+            z.Position = position;
+            z.FollowPlayer = followPlayer;
+            z.Radius = weapon.AreaRadius;
+            z.Damage = damage;
+            z.TickInterval = tickInterval;
+            z.TickTimer = 0f; // Hurts as soon as it lands.
+            z.LifeLeft = duration;
+            z.Age = 0f;
+            active.Add(z);
+            return true;
+        }
+
+        /// <summary>
+        /// Updates the damage and tick interval of the weapon's zone that follows the player (an aura), so upgrades
+        /// taken since apply. Returns false if it has none yet.
+        /// </summary>
+        public bool Refresh(WeaponDefinition weapon, float damage, float tickInterval)
+        {
+            for (int i = 0; i < active.Count; i++)
+            {
+                Zone z = active[i];
+                if (z.Weapon != weapon || !z.FollowPlayer) continue;
+                z.Damage = damage;
+                z.TickInterval = tickInterval;
+                z.Radius = weapon.AreaRadius;
+                return true;
+            }
+            return false;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (session.IsRunning) Simulate(deltaTime);
+            Render();
+        }
+
+        private void Register(WeaponDefinition weapon)
+        {
+            if (weapon == null || !weapon.UsesZones || batches.ContainsKey(weapon)) return;
+            batches.Add(weapon, new SpriteBatch(weapon.ZoneSprite, capacity));
+        }
+
+        private void Simulate(float deltaTime)
+        {
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                Zone z = active[i];
+                if (z.FollowPlayer) z.Position = player.Position;
+                z.Age += deltaTime;
+                z.LifeLeft -= deltaTime;
+
+                int ticks = WeaponMath.TicksDue(ref z.TickTimer, deltaTime, z.TickInterval);
+                for (int t = 0; t < ticks; t++) enemies.DamageInRadius(z.Position, z.Radius, z.Damage);
+
+                if (z.LifeLeft <= 0f) Remove(i);
+            }
+        }
+
+        private void Remove(int index)
+        {
+            Zone z = active[index];
+            int last = active.Count - 1;
+            active[index] = active[last];
+            active.RemoveAt(last);
+            pool.Release(z);
+        }
+
+        private void Render()
+        {
+            foreach (SpriteBatch batch in batches.Values) batch.Clear();
+            for (int i = 0; i < active.Count; i++)
+            {
+                Zone z = active[i];
+                if (!batches.TryGetValue(z.Weapon, out SpriteBatch batch) || batch.Sheet == null) continue;
+                float scale = WeaponMath.ScaleToRadius(z.Radius, batch.Sheet.WorldWidth);
+                // Ground light: under every body and shadow, over the decals.
+                batch.Add(z.Position, PixelGrid.LightLayer, batch.Sheet.FrameAt(z.Age), false, false, 0f, scale);
+            }
+            foreach (SpriteBatch batch in batches.Values) batch.Draw();
+        }
+    }
+}

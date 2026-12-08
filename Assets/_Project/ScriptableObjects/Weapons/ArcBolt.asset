@@ -24,8 +24,15 @@ MonoBehaviour:
   projectileSpeed: 18
   projectileLifetime: 1.2
   projectileRadius: 0.3
+  homingTurnDegrees: 0
+  orbitRadius: 2
+  rehitInterval: 0
+  areaRadius: 0
+  zoneDuration: 3
+  zoneTickInterval: 0.5
   projectileSprite: {fileID: 11400000, guid: 4bd09ee22c13d1e47bc00cc1f598711f, type: 2}
   projectileScale: 1
+  zoneSprite: {fileID: 0}
   castVfx:
     sheet: {fileID: 0}
     scale: 1

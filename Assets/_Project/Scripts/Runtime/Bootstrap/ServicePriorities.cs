@@ -27,6 +27,7 @@ namespace Hordebreak.Bootstrap
         public const int StartEnemies = 110;
         public const int StartSpawner = 120;
         public const int StartProjectiles = 130;
+        public const int StartZones = 135;
         /// <summary>After projectiles: the starting weapon is equipped here and needs the projectile pools.</summary>
         public const int StartWeapons = 140;
         public const int StartProgression = 150;
@@ -56,6 +57,7 @@ namespace Hordebreak.Bootstrap
         /// <summary>Weapons aim with the grid the enemies just rebuilt.</summary>
         public const int TickWeapons = 130;
         public const int TickProjectiles = 140;
+        public const int TickZones = 145;
         public const int TickPickups = 150;
         /// <summary>Level-ups open after this frame's XP is collected.</summary>
         public const int TickProgression = 160;
