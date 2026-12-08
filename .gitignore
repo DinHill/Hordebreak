@@ -1,0 +1,72 @@
+# Unity: generated folders (paths are from the project root)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Unity: generated project and solution files
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Unity: crash reports, build artifacts and editor caches
+sysinfo.txt
+crashlytics-buildid.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+/[Aa]ssets/[Ss]treamingAssets/aa/
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/[Aa]ssets/[Pp]lugins/Editor/JetBrains*
+/[Aa]ssets/SceneDependencyCache/
+/[Aa]ssets/[Bb]urst[Dd]ebug[Ii]nformation_[Dd]o[Nn]ot[Ss]hip/
+
+# Test results from batch-mode runs
+/test-results/
+TestResults*.xml
+
+# IDEs
+.vs/
+.idea/
+.vscode/settings.json
+*.swp
+*~
+
+# Claude Code Game Studios (local only)
+.claude/settings.local.json
+CLAUDE.local.md
+project.local.yaml
+.scratch/
+# Per-agent working memory and worktrees, written at runtime
+.claude/agent-memory/
+.claude/worktrees/
+# Session checkpoint and audit trail: never committed
+production/session-state/
+production/session-logs/
+# Created on first use by /consistency-check and /architecture-review
+docs/consistency-failures.md
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

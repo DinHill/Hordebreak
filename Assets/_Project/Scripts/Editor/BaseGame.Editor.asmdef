@@ -1,0 +1,18 @@
+{
+    "name": "BaseGame.Editor",
+    "rootNamespace": "BaseGame.EditorTools",
+    "references": [
+        "BaseGame.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

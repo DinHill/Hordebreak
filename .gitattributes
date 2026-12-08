@@ -1,0 +1,76 @@
+# Normalise line endings for text; Git decides what is text.
+* text=auto
+
+# Code and docs
+*.cs     text diff=csharp
+*.md     text
+*.json   text
+*.asmdef text
+*.uxml   text
+*.uss    text
+*.tss    text
+*.sh     text eol=lf
+
+# Unity YAML: keep LF and merge with UnityYAMLMerge (Smart Merge).
+# Each clone needs the merge driver once; see docs/unity-guide.md > Git setup.
+*.unity      text eol=lf merge=unityyamlmerge linguist-generated
+*.prefab     text eol=lf merge=unityyamlmerge linguist-generated
+*.asset      text eol=lf merge=unityyamlmerge linguist-generated
+*.mat        text eol=lf merge=unityyamlmerge linguist-generated
+*.anim       text eol=lf merge=unityyamlmerge linguist-generated
+*.controller text eol=lf merge=unityyamlmerge linguist-generated
+*.overrideController text eol=lf merge=unityyamlmerge linguist-generated
+*.physicMaterial     text eol=lf merge=unityyamlmerge linguist-generated
+*.physicsMaterial2D  text eol=lf merge=unityyamlmerge linguist-generated
+*.playable   text eol=lf merge=unityyamlmerge linguist-generated
+*.mask       text eol=lf merge=unityyamlmerge linguist-generated
+*.brush      text eol=lf merge=unityyamlmerge linguist-generated
+*.flare      text eol=lf merge=unityyamlmerge linguist-generated
+*.fontsettings text eol=lf merge=unityyamlmerge linguist-generated
+*.guiskin    text eol=lf merge=unityyamlmerge linguist-generated
+*.giparams   text eol=lf merge=unityyamlmerge linguist-generated
+*.renderTexture text eol=lf merge=unityyamlmerge linguist-generated
+*.spriteatlas   text eol=lf merge=unityyamlmerge linguist-generated
+*.terrainlayer  text eol=lf merge=unityyamlmerge linguist-generated
+*.lighting   text eol=lf merge=unityyamlmerge linguist-generated
+*.meta       text eol=lf merge=unityyamlmerge linguist-generated
+
+# Large binaries: Git LFS
+# Images
+*.png  filter=lfs diff=lfs merge=lfs -text
+*.jpg  filter=lfs diff=lfs merge=lfs -text
+*.jpeg filter=lfs diff=lfs merge=lfs -text
+*.psd  filter=lfs diff=lfs merge=lfs -text
+*.tga  filter=lfs diff=lfs merge=lfs -text
+*.tif  filter=lfs diff=lfs merge=lfs -text
+*.tiff filter=lfs diff=lfs merge=lfs -text
+*.exr  filter=lfs diff=lfs merge=lfs -text
+*.hdr  filter=lfs diff=lfs merge=lfs -text
+# Audio
+*.wav  filter=lfs diff=lfs merge=lfs -text
+*.mp3  filter=lfs diff=lfs merge=lfs -text
+*.ogg  filter=lfs diff=lfs merge=lfs -text
+*.aif  filter=lfs diff=lfs merge=lfs -text
+*.aiff filter=lfs diff=lfs merge=lfs -text
+# Models and animation
+*.fbx  filter=lfs diff=lfs merge=lfs -text
+*.obj  filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.glb  filter=lfs diff=lfs merge=lfs -text
+# Video and fonts
+*.mp4  filter=lfs diff=lfs merge=lfs -text
+*.mov  filter=lfs diff=lfs merge=lfs -text
+*.ttf  filter=lfs diff=lfs merge=lfs -text
+*.otf  filter=lfs diff=lfs merge=lfs -text
+# Native plugins
+*.dll  filter=lfs diff=lfs merge=lfs -text
+*.so   filter=lfs diff=lfs merge=lfs -text
+*.dylib filter=lfs diff=lfs merge=lfs -text
+*.bundle filter=lfs diff=lfs merge=lfs -text
+
+# Claude Code Game Studios (.claude/): hooks and helpers run in Git Bash, so a CRLF
+# checkout would break them (stray \r in commands and comparisons).
+*.awk              text eol=lf
+*.tsv              text eol=lf
+.worktreeinclude   text eol=lf
+.claude/**/*.md    text eol=lf
