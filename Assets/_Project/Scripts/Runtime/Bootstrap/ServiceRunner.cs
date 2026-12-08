@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace BaseGame.Bootstrap
+namespace Hordebreak.Bootstrap
 {
     /// <summary>
     /// The bootstrap logic without the MonoBehaviour, so it can be unit tested:

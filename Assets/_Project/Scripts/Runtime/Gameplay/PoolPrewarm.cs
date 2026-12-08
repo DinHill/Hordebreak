@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine.Pool;
 
-namespace BaseGame.Gameplay
+namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// Fills an <see cref="ObjectPool{T}"/> ahead of time. The pool's defaultCapacity only reserves

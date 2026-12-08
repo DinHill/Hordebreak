@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace BaseGame.Gameplay
+namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// A uniform grid on the ground plane for "what is near this point?" queries.

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using BaseGame.Bootstrap;
-using BaseGame.Core;
+using Hordebreak.Bootstrap;
+using Hordebreak.Core;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace BaseGame.Tests
+namespace Hordebreak.Tests
 {
     public class GameSessionTests
     {

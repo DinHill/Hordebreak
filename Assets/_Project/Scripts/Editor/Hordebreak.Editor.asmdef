@@ -1,8 +1,8 @@
 {
-    "name": "BaseGame.Editor",
-    "rootNamespace": "BaseGame.EditorTools",
+    "name": "Hordebreak.Editor",
+    "rootNamespace": "Hordebreak.EditorTools",
     "references": [
-        "BaseGame.Runtime"
+        "Hordebreak.Runtime"
     ],
     "includePlatforms": [
         "Editor"

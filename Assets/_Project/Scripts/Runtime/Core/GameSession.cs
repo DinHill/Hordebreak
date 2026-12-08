@@ -1,8 +1,8 @@
 using System;
-using BaseGame.Bootstrap;
+using Hordebreak.Bootstrap;
 using UnityEngine;
 
-namespace BaseGame.Core
+namespace Hordebreak.Core
 {
     /// <summary>
     /// The session: the first service to start and to update. It owns pausing (Esc or gamepad Start

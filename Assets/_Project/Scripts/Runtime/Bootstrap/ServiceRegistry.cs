@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace BaseGame.Bootstrap
+namespace Hordebreak.Bootstrap
 {
     /// <summary>
     /// Finds services by type. Filled by the bootstrapper before any service is initialised,

@@ -1,6 +1,6 @@
 {
-    "name": "BaseGame.Runtime",
-    "rootNamespace": "BaseGame",
+    "name": "Hordebreak.Runtime",
+    "rootNamespace": "Hordebreak",
     "references": [
         "Unity.InputSystem"
     ],

@@ -324,7 +324,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c482d079e9f3314892fbd51ff485b6d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BaseGame.Runtime::BaseGame.Core.GameSession
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Core.GameSession
   startPriority: 0
   tickPriority: 0
 --- !u!114 &279588477
@@ -338,7 +338,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0ef6f1b7c3124fcc88ef813393ddb0ba, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BaseGame.Runtime::BaseGame.Bootstrap.GameBootstrapper
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Bootstrap.GameBootstrapper
   services: []
   logStartupOrder: 1
 --- !u!1 &327869780

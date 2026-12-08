@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace BaseGame.Bootstrap
+namespace Hordebreak.Bootstrap
 {
     /// <summary>
     /// The scene's single entry point. On Awake it collects the services, starts them in

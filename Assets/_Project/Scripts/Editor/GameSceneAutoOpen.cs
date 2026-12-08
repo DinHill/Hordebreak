@@ -3,20 +3,20 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace BaseGame.EditorTools
+namespace Hordebreak.EditorTools
 {
     /// <summary>
     /// Makes the game easy to reach: Play always starts Game.unity (whatever scene is open), and
     /// the editor opens Game.unity when it starts on an empty, unsaved scene.
-    /// Turn it off with Tools > BaseGame > Always Play Game Scene.
+    /// Turn it off with Tools > Hordebreak > Always Play Game Scene.
     /// </summary>
     [InitializeOnLoad]
     internal static class GameSceneAutoOpen
     {
         private const string ScenePath = "Assets/_Project/Scenes/Game.unity";
-        private const string MenuPath = "Tools/BaseGame/Always Play Game Scene";
-        private const string PrefKey = "BaseGame.AlwaysPlayGameScene";
-        private const string OpenedKey = "BaseGame.GameSceneAutoOpened";
+        private const string MenuPath = "Tools/Hordebreak/Always Play Game Scene";
+        private const string PrefKey = "Hordebreak.AlwaysPlayGameScene";
+        private const string OpenedKey = "Hordebreak.GameSceneAutoOpened";
 
         static GameSceneAutoOpen()
         {

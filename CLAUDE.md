@@ -82,17 +82,17 @@ elsewhere in the repo, so they are restated here rather than lost:
   see. (Cited by `artifact-check.sh` and `adr-dep-graph.sh`.)
 
 
-## Project: BaseGame
+## Project: Hordebreak
 
 Owner: DinHill. Built from the BaseGameUnity template; every game made from it shares this layout, framework
 and workflow. See [README.md](README.md) and [docs/unity-guide.md](docs/unity-guide.md) (the unified workflow).
 
 ### Layout
 
-- Code root `Assets/` (engine default). Game code: `Assets/_Project/Scripts/Runtime/`, the `BaseGame.Runtime`
-  assembly, one folder and namespace per layer: `BaseGame.Bootstrap`, `.Core`, `.Data`, `.Gameplay`, `.UI`.
-  Editor tools: `BaseGame.Editor` (menu **Tools > BaseGame**).
-- Tests: `Assets/_Project/Tests/EditMode/`, the `BaseGame.Tests.EditMode` assembly (`engine.test_root` in
+- Code root `Assets/` (engine default). Game code: `Assets/_Project/Scripts/Runtime/`, the `Hordebreak.Runtime`
+  assembly, one folder and namespace per layer: `Hordebreak.Bootstrap`, `.Core`, `.Data`, `.Gameplay`, `.UI`.
+  Editor tools: `Hordebreak.Editor` (menu **Tools > Hordebreak**).
+- Tests: `Assets/_Project/Tests/EditMode/`, the `Hordebreak.Tests.EditMode` assembly (`engine.test_root` in
   `project.yaml`).
 - Assets: `Art/`, `Prefabs/`, `ScriptableObjects/`, `UI/` (UXML, USS, `PanelSettings`), `Scenes/Game.unity`.
 - Scene hierarchy: `Systems/Game` (`GameBootstrapper` + every service), `Environment/`, `UI/`, `Main Camera`.
@@ -108,7 +108,7 @@ and workflow. See [README.md](README.md) and [docs/unity-guide.md](docs/unity-gu
 - **Data in ScriptableObjects, rules in plain C#.** Rules with no scene dependencies stay pure so EditMode
   tests cover them.
 - Input: the Input System package only, through `GameInput`. UI: UI Toolkit with `UI/PanelSettings`.
-- Log with a `[BaseGame]` prefix. When renaming or moving a script or asset, move its `.meta` with it.
+- Log with a `[Hordebreak]` prefix. When renaming or moving a script or asset, move its `.meta` with it.
 
 ### Verifying changes
 

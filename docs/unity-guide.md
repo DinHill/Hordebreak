@@ -1,4 +1,4 @@
-# BaseGame: Unity guide
+# Hordebreak: Unity guide
 
 How every game made from the BaseGameUnity template is laid out, built and worked on. Keep this file current as
 the game grows: add each new service to the start and update order table.
@@ -22,7 +22,7 @@ the game grows: add each new service to the start and update order table.
 | `Assets/_Project/Scripts/Runtime/Data/` | ScriptableObject definitions (one class per data type) |
 | `Assets/_Project/Scripts/Runtime/Gameplay/` | Gameplay services and helpers (`PoolPrewarm`, `SpatialHashGrid`) |
 | `Assets/_Project/Scripts/Runtime/UI/` | UI services that fill in UI Toolkit documents |
-| `Assets/_Project/Scripts/Editor/` | Editor-only tools (`GameSceneAutoOpen`, debug menus under **Tools > BaseGame**) |
+| `Assets/_Project/Scripts/Editor/` | Editor-only tools (`GameSceneAutoOpen`, debug menus under **Tools > Hordebreak**) |
 | `Assets/_Project/Tests/EditMode/` | EditMode tests, one file per class or system |
 | `Assets/_Project/ScriptableObjects/` | The tuning assets made from the `Data/` classes, one subfolder per type |
 | `Assets/_Project/Prefabs/`, `Art/` | Prefabs, one subfolder per category; `Art/Materials`, `Art/Textures`, and so on |
@@ -33,8 +33,8 @@ the game grows: add each new service to the start and update order table.
 | `production/` | Sprints, milestones, releases; `session-state/` is local-only |
 | `.claude/` | Claude Code Game Studios: agents, skills, hooks, rules |
 
-Assemblies: `BaseGame.Runtime` (everything under `Scripts/Runtime`), `BaseGame.Editor` and
-`BaseGame.Tests.EditMode`. Namespaces follow the folders: `BaseGame.Core`, `BaseGame.Gameplay`, and so on.
+Assemblies: `Hordebreak.Runtime` (everything under `Scripts/Runtime`), `Hordebreak.Editor` and
+`Hordebreak.Tests.EditMode`. Namespaces follow the folders: `Hordebreak.Core`, `Hordebreak.Gameplay`, and so on.
 
 ## The scene
 

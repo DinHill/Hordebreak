@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using BaseGame.Gameplay;
+using Hordebreak.Gameplay;
 using UnityEngine;
 
-namespace BaseGame.Tests
+namespace Hordebreak.Tests
 {
     public sealed class SpatialHashGridTests
     {

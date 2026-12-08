@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace BaseGame.Core
+namespace Hordebreak.Core
 {
     /// <summary>
     /// Every key and button the game reads, in one place, so bindings change in one file.

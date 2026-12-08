@@ -1,8 +1,8 @@
 {
-    "name": "BaseGame.Tests.EditMode",
-    "rootNamespace": "BaseGame.Tests",
+    "name": "Hordebreak.Tests.EditMode",
+    "rootNamespace": "Hordebreak.Tests",
     "references": [
-        "BaseGame.Runtime",
+        "Hordebreak.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

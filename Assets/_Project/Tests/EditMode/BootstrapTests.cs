@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using BaseGame.Bootstrap;
+using Hordebreak.Bootstrap;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace BaseGame.Tests
+namespace Hordebreak.Tests
 {
     public class BootstrapTests
     {

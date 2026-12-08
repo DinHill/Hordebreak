@@ -53,7 +53,7 @@ naming:
 
 # Build target chosen at setup: Windows 64-bit (the machine this project was created on).
 commands:
-  build: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player Builds/Win64/BaseGame.exe'
+  build: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player Builds/Win64/Hordebreak.exe'
   test: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -runTests -projectPath . -testPlatform EditMode -testResults test-results/editmode.xml'
-  run: "Builds/Win64/BaseGame.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0"
+  run: "Builds/Win64/Hordebreak.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0"
   smoke: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -logFile -'

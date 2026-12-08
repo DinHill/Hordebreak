@@ -1,4 +1,4 @@
-namespace BaseGame.Bootstrap
+namespace Hordebreak.Bootstrap
 {
     /// <summary>
     /// The default start and update order of every service, in one place. Each service copies

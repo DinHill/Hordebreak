@@ -1,4 +1,4 @@
-namespace BaseGame.Bootstrap
+namespace Hordebreak.Bootstrap
 {
     /// <summary>
     /// A system started by the <see cref="GameBootstrapper"/>. Every service is registered
