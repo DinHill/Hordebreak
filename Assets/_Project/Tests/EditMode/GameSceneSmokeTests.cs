@@ -13,7 +13,8 @@ namespace Hordebreak.Tests
     /// <summary>
     /// Runs the real Game.unity services for a simulated minute without Play Mode, with no input
     /// (the player stands still and the auto-weapon does the work). Catches wiring and runtime errors
-    /// across the whole loop: spawning, shooting, kills, gems, XP and level-ups.
+    /// across the whole loop: spawning, shooting, kills, gems, XP and level-ups, plus the pixel art presentation
+    /// (effects playing on hits and kills, the map's decor laid out).
     /// </summary>
     public sealed class GameSceneSmokeTests
     {
@@ -37,7 +38,10 @@ namespace Hordebreak.Tests
                 var session = runner.Registry.Get<GameSession>();
                 var progression = runner.Registry.Get<ProgressionService>();
                 var enemies = runner.Registry.Get<EnemyService>();
+                var vfx = runner.Registry.Get<VfxService>();
+                var decor = runner.Registry.Get<MapDecorService>();
                 int maxAlive = 0;
+                int maxEffects = 0;
                 int levelUps = 0;
 
                 // Act: tick a minute of frames, taking the first offer at every level-up.
@@ -51,6 +55,7 @@ namespace Hordebreak.Tests
                     runner.Tick(FrameTime);
                     runner.LateTick(FrameTime);
                     maxAlive = Mathf.Max(maxAlive, enemies.AliveCount);
+                    maxEffects = Mathf.Max(maxEffects, vfx.ActiveCount);
                 }
 
                 // Assert
@@ -59,6 +64,8 @@ namespace Hordebreak.Tests
                 Assert.Greater(progression.Level, 1, "Collected XP should level the player up.");
                 Assert.AreEqual(progression.Level - 1, levelUps, "Every level gained should open one level-up.");
                 Assert.Greater(session.Elapsed, 10f, "The run clock should advance.");
+                Assert.Greater(maxEffects, 0, "Hits and kills should play effects.");
+                Assert.Greater(decor.PlacedCount, 0, "The map should lay out its decor.");
             }
             finally
             {

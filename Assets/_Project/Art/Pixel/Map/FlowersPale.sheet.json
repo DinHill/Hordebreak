@@ -1,0 +1,15 @@
+{
+  "name": "FlowersPale",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 12,
+  "frameHeight": 9,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 6,
+  "pivotY": 1,
+  "render": "cutout",
+  "animate": false
+}

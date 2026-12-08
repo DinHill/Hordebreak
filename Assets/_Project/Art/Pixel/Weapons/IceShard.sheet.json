@@ -1,0 +1,15 @@
+{
+  "name": "IceShard",
+  "source": "pixelfx:ice/ice-lance",
+  "frameWidth": 122,
+  "frameHeight": 34,
+  "columns": 3,
+  "rows": 8,
+  "frameCount": 24,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 109,
+  "pivotY": 19,
+  "render": "blend",
+  "animate": false
+}

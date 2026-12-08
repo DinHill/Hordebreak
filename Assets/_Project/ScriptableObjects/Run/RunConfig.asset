@@ -20,6 +20,9 @@ MonoBehaviour:
   waves: {fileID: 11400000, guid: c5745da78e211d64c871bfb6b0b746ca, type: 2}
   progression: {fileID: 11400000, guid: 7fb8910347fda6a48851e187558abdec, type: 2}
   pickups: {fileID: 11400000, guid: 92af24495d0c5cd409afc3aac3cb55ad, type: 2}
+  vfx: {fileID: 11400000, guid: 54a289439b5a39d468286315fd40da78, type: 2}
+  map: {fileID: 11400000, guid: 7abebe4cad9aa444cbce6c92e71dfade, type: 2}
+  shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
   startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
   upgrades:
   - {fileID: 11400000, guid: 845994c9dbc231044ab8b650efd4ef09, type: 2}

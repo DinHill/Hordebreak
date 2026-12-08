@@ -1,0 +1,15 @@
+{
+  "name": "Firefly",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 9,
+  "frameHeight": 9,
+  "columns": 4,
+  "rows": 4,
+  "frameCount": 16,
+  "fps": 8,
+  "loop": true,
+  "pivotX": 4,
+  "pivotY": 5,
+  "render": "blend",
+  "animate": true
+}

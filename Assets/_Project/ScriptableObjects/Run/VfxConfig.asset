@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20c0522bad4f36d40a537686c11f7c50, type: 3}
+  m_Name: VfxConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VfxConfig
+  maxEffects: 256
+  levelUp:
+    sheet: {fileID: 11400000, guid: 1f0f3fae34c567148bf158148c70752f, type: 2}
+    scale: 1
+    followPlayer: 1
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 1
+  playerHurt:
+    sheet: {fileID: 11400000, guid: c24bc2590e34d2d4da7d4a5d00149f0d, type: 2}
+    scale: 1
+    followPlayer: 1
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  gemCollected:
+    sheet: {fileID: 11400000, guid: d52ce3d6fca437d42b208517b41065dd, type: 2}
+    scale: 1
+    followPlayer: 1
+    alignToDirection: 0
+    minInterval: 0.12
+    unscaledTime: 0
+  hurtShake: 3
+  bossShake: 6

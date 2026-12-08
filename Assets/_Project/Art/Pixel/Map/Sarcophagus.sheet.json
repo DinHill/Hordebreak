@@ -1,0 +1,15 @@
+{
+  "name": "Sarcophagus",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 40,
+  "frameHeight": 30,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 20,
+  "pivotY": 4,
+  "render": "cutout",
+  "animate": false
+}

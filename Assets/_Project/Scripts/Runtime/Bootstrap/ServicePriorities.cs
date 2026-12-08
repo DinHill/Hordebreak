@@ -16,6 +16,9 @@ namespace Hordebreak.Bootstrap
         /// <summary>The world: level bounds, obstacles and anything else read from the scene.</summary>
         public const int StartWorld = 50;
 
+        /// <summary>The map's decor: laid out once from the run's MapConfig.</summary>
+        public const int StartMap = 50;
+
         /// <summary>Gameplay systems: player, enemies, spawners, projectiles, pickups.</summary>
         public const int StartGameplay = 100;
 
@@ -32,6 +35,8 @@ namespace Hordebreak.Bootstrap
         public const int StartPresentation = 200;
 
         public const int StartCamera = 200;
+        /// <summary>After the camera: effects hook its shake.</summary>
+        public const int StartVfx = 205;
         public const int StartHud = 210;
 
         // ---- Update order each frame (lower updates first) ----
@@ -58,6 +63,9 @@ namespace Hordebreak.Bootstrap
         /// <summary>UI last, so it shows this frame's numbers.</summary>
         public const int TickPresentation = 200;
 
+        /// <summary>Effects age and draw after this frame's hits, kills and pickups have raised their events.</summary>
+        public const int TickVfx = 190;
+        public const int TickMap = 195;
         public const int TickHud = 200;
 
         // ---- Late update order (after every Tick) ----

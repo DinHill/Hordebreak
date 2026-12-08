@@ -1,0 +1,15 @@
+{
+  "name": "LightPool",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 120,
+  "frameHeight": 72,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 60,
+  "pivotY": 36,
+  "render": "blend",
+  "animate": false
+}

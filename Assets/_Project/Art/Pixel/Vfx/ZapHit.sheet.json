@@ -1,0 +1,15 @@
+{
+  "name": "ZapHit",
+  "source": "pixelfx:lightning/zap-hit",
+  "frameWidth": 121,
+  "frameHeight": 92,
+  "columns": 4,
+  "rows": 5,
+  "frameCount": 18,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 75,
+  "pivotY": 46,
+  "render": "blend",
+  "animate": false
+}

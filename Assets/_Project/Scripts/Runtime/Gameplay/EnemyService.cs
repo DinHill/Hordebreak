@@ -15,20 +15,25 @@ namespace Hordebreak.Gameplay
         public Vector2 Position;
         public float Health;
         public float HitPulse;
+        /// <summary>Seconds added to the animation clock, so a crowd doesn't move in step.</summary>
+        public float AnimOffset;
         public bool Alive;
         internal int Index;
     }
 
     /// <summary>
     /// The horde: every enemy moved in one loop toward the player, pushed apart from its neighbours,
-    /// hurting the player on touch, and drawn with GPU instancing. Enemies come from a pool filled
+    /// hurting the player on touch, and drawn as instanced pixel sprites (mirrored to face the player, flashing white
+    /// when hit, a soft shadow underneath). Enemies come from a pool filled
     /// before play. Its spatial grid answers "which enemies are near here" for weapons and projectiles.
     /// Design: design/game-brief.md, "Enemies".
     /// </summary>
     public sealed class EnemyService : MonoBehaviour, IGameService, ITickService
     {
-        private const float HitPulseSeconds = 0.12f;
-        private const float HitPulseScale = 1.2f;
+        private const float HitPulseSeconds = 0.1f;
+        /// <summary>Golden-ratio steps spread each new enemy's animation offset evenly.</summary>
+        private const float OffsetStep = 0.618034f;
+        private const float OffsetSpanSeconds = 8f;
 
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartEnemies;
@@ -41,9 +46,12 @@ namespace Hordebreak.Gameplay
 
         private readonly List<Enemy> active = new List<Enemy>(1024);
         private readonly List<Enemy> neighbours = new List<Enemy>(64);
-        private readonly Dictionary<EnemyDefinition, InstancedBatch> batches = new Dictionary<EnemyDefinition, InstancedBatch>();
+        private readonly Dictionary<EnemyDefinition, SpriteBatch> batches = new Dictionary<EnemyDefinition, SpriteBatch>();
+        private SpriteBatch shadows;
         private ObjectPool<Enemy> pool;
         private SpatialHashGrid<Enemy> grid;
+        private float animClock;
+        private float nextOffset;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -56,6 +64,9 @@ namespace Hordebreak.Gameplay
 
         /// <summary>Raised when an enemy dies, before it returns to the pool.</summary>
         public event Action<Enemy> OnEnemyKilled;
+
+        /// <summary>Raised when an enemy joins the horde.</summary>
+        public event Action<Enemy> OnEnemySpawned;
 
         public void Initialize(ServiceRegistry services)
         {
@@ -70,6 +81,9 @@ namespace Hordebreak.Gameplay
                 null, false, capacity, capacity);
             PoolPrewarm.Fill(pool, capacity);
             grid = new SpatialHashGrid<Enemy>(waves.GridCellSize);
+            shadows = new SpriteBatch(session.Config.Shadow, capacity);
+            animClock = 0f;
+            nextOffset = 0f;
 
             foreach (SpawnWave wave in waves.Waves)
             {
@@ -87,10 +101,13 @@ namespace Hordebreak.Gameplay
             enemy.Position = position;
             enemy.Health = definition.MaxHealth;
             enemy.HitPulse = 0f;
+            nextOffset = (nextOffset + OffsetStep) % 1f;
+            enemy.AnimOffset = nextOffset * OffsetSpanSeconds;
             enemy.Alive = true;
             enemy.Index = active.Count;
             active.Add(enemy);
             EnsureBatch(definition);
+            OnEnemySpawned?.Invoke(enemy);
             return true;
         }
 
@@ -128,7 +145,11 @@ namespace Hordebreak.Gameplay
 
         public void Tick(float deltaTime)
         {
-            if (session.IsRunning) Simulate(deltaTime);
+            if (session.IsRunning)
+            {
+                Simulate(deltaTime);
+                animClock += deltaTime;
+            }
             Render();
         }
 
@@ -184,18 +205,24 @@ namespace Hordebreak.Gameplay
 
         private void Render()
         {
-            foreach (InstancedBatch batch in batches.Values) batch.Clear();
+            foreach (SpriteBatch batch in batches.Values) batch.Clear();
+            shadows.Clear();
 
-            Vector2 target = player.Position;
+            float playerX = player.Position.x;
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy e = active[i];
-                if (!batches.TryGetValue(e.Definition, out InstancedBatch batch)) continue;
-                Vector3 scale = e.Definition.Scale * (e.HitPulse > 0f ? HitPulseScale : 1f);
-                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(e.Position, scale.y * 0.5f), GroundPlane.Facing(target - e.Position), scale));
+                EnemyDefinition def = e.Definition;
+                if (!batches.TryGetValue(def, out SpriteBatch batch) || def.Sprite == null) continue;
+                int frame = def.Sprite.FrameAt(animClock + e.AnimOffset);
+                bool faceLeft = playerX < e.Position.x;
+                float height = PixelGrid.SortHeight(PixelGrid.ActorLayer, e.Position.y);
+                batch.Add(e.Position, height, frame, faceLeft, e.HitPulse > 0f, 0f, def.SpriteScale);
+                shadows.Add(e.Position, PixelGrid.ShadowLayer, 0, false, false, 0f, def.SpriteScale);
             }
 
-            foreach (InstancedBatch batch in batches.Values) batch.Draw();
+            shadows.Draw();
+            foreach (SpriteBatch batch in batches.Values) batch.Draw();
         }
 
         private void Kill(Enemy enemy)
@@ -219,7 +246,7 @@ namespace Hordebreak.Gameplay
         private void EnsureBatch(EnemyDefinition definition)
         {
             if (batches.ContainsKey(definition)) return;
-            batches.Add(definition, new InstancedBatch(definition.Mesh, definition.Material, waves.MaxAliveEnemies));
+            batches.Add(definition, new SpriteBatch(definition.Sprite, waves.MaxAliveEnemies));
             MaxRadius = Mathf.Max(MaxRadius, definition.Radius);
         }
     }

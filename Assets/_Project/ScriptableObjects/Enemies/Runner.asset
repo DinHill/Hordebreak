@@ -18,6 +18,20 @@ MonoBehaviour:
   contactDamage: 4
   radius: 0.35
   xpDrop: 1
-  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  material: {fileID: 2100000, guid: 9e7a407c77abba64ea04b858181602c8, type: 2}
-  scale: {x: 0.55, y: 0.7, z: 0.55}
+  sprite: {fileID: 11400000, guid: 648be14e001f71742ab64bcfc41b3739, type: 2}
+  spriteScale: 1
+  isBoss: 0
+  spawnVfx:
+    sheet: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  deathVfx:
+    sheet: {fileID: 11400000, guid: 10ff8ff5ac905274caf991ac46b7d51d, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0

@@ -1,0 +1,15 @@
+{
+  "name": "Shadow",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 26,
+  "frameHeight": 10,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 13,
+  "pivotY": 5,
+  "render": "blend",
+  "animate": false
+}

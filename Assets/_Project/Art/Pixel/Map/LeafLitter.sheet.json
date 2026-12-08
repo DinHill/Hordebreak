@@ -1,0 +1,15 @@
+{
+  "name": "LeafLitter",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 16,
+  "frameHeight": 10,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 8,
+  "pivotY": 2,
+  "render": "cutout",
+  "animate": false
+}

@@ -1,0 +1,15 @@
+{
+  "name": "CrossGrave2",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 16,
+  "frameHeight": 28,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 8,
+  "pivotY": 3,
+  "render": "cutout",
+  "animate": false
+}

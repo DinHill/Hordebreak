@@ -1,3 +1,4 @@
+using System;
 using Hordebreak.Bootstrap;
 using Hordebreak.Core;
 using Hordebreak.Data;
@@ -12,14 +13,16 @@ namespace Hordebreak.Gameplay
     /// </summary>
     public sealed class PickupService : MonoBehaviour, IGameService, ITickService
     {
-        private const float GemHeight = 0.4f;
-        private const float SpinDegreesPerSecond = 90f;
+        /// <summary>Golden-ratio steps spread each new gem's sparkle over the loop.</summary>
+        private const float PhaseStep = 0.618034f;
+        private const float BigGemScale = 2f;
 
         private struct Gem
         {
             public Vector2 Position;
             public int Value;
             public bool Magnetized;
+            public float Phase;
         }
 
         [Header("Bootstrap")]
@@ -33,11 +36,16 @@ namespace Hordebreak.Gameplay
         private Gem[] gems;
         private int count;
         private int mergeCursor;
-        private InstancedBatch batch;
+        private SpriteBatch batch;
+        private float animClock;
+        private float nextPhase;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
         public int GemCount => count;
+
+        /// <summary>Raised when the player collects a gem, with where it was and its XP.</summary>
+        public event Action<Vector2, int> OnCollected;
 
         public void Initialize(ServiceRegistry services)
         {
@@ -45,10 +53,11 @@ namespace Hordebreak.Gameplay
             player = services.Get<PlayerService>();
             progression = services.Get<ProgressionService>();
             config = session.Config.Pickups;
-            if (config == null) throw new System.InvalidOperationException("[Hordebreak] The RunConfig has no PickupConfig.");
+            if (config == null) throw new InvalidOperationException("[Hordebreak] The RunConfig has no PickupConfig.");
             gems = new Gem[config.MaxGems];
             count = 0;
-            batch = new InstancedBatch(config.Mesh, config.Material, config.MaxGems);
+            batch = new SpriteBatch(config.Sprite, config.MaxGems);
+            animClock = 0f;
         }
 
         /// <summary>Drops a gem worth <paramref name="value"/> XP. When full, adds the value to an existing gem.</summary>
@@ -57,7 +66,8 @@ namespace Hordebreak.Gameplay
             if (value <= 0) return;
             if (count < gems.Length)
             {
-                gems[count++] = new Gem { Position = position, Value = value };
+                nextPhase = (nextPhase + PhaseStep) % 1f;
+                gems[count++] = new Gem { Position = position, Value = value, Phase = nextPhase };
                 return;
             }
 
@@ -67,7 +77,11 @@ namespace Hordebreak.Gameplay
 
         public void Tick(float deltaTime)
         {
-            if (session.IsRunning) Simulate(deltaTime);
+            if (session.IsRunning)
+            {
+                Simulate(deltaTime);
+                animClock += deltaTime;
+            }
             Render();
         }
 
@@ -89,8 +103,10 @@ namespace Hordebreak.Gameplay
                 if (distSq <= collectSq)
                 {
                     int value = gem.Value;
+                    Vector2 at = gem.Position;
                     gems[i] = gems[--count];
                     progression.AddXp(value);
+                    OnCollected?.Invoke(at, value);
                     continue;
                 }
                 gem.Position += toPlayer.normalized * Mathf.Min(step, Mathf.Sqrt(distSq));
@@ -100,10 +116,15 @@ namespace Hordebreak.Gameplay
         private void Render()
         {
             batch.Clear();
-            Quaternion spin = Quaternion.Euler(45f, Time.unscaledTime * SpinDegreesPerSecond % 360f, 45f);
+            SpriteSheet sheet = batch.Sheet;
+            if (sheet == null) return;
+            float loop = Mathf.Max(0.01f, sheet.Duration);
             for (int i = 0; i < count; i++)
             {
-                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(gems[i].Position, GemHeight), spin, config.Scale));
+                ref Gem gem = ref gems[i];
+                int frame = sheet.FrameAt(animClock + gem.Phase * loop);
+                float scale = gem.Value >= config.BigGemValue ? BigGemScale : 1f;
+                batch.Add(gem.Position, PixelGrid.SortHeight(PixelGrid.ActorLayer, gem.Position.y), frame, false, false, 0f, scale);
             }
             batch.Draw();
         }

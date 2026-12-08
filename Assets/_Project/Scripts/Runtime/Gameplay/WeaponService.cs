@@ -42,6 +42,9 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised when a weapon is added.</summary>
         public event Action<WeaponDefinition> OnWeaponAdded;
 
+        /// <summary>Raised each time a weapon fires, with where from and the volley's centre angle (degrees).</summary>
+        public event Action<WeaponDefinition, Vector2, float> OnFired;
+
         public void Initialize(ServiceRegistry services)
         {
             session = services.Get<GameSession>();
@@ -121,6 +124,7 @@ namespace Hordebreak.Gameplay
                 Vector2 direction = GroundPlane.Direction(baseAngle + offset);
                 if (!projectiles.Launch(weapon, origin, direction * speed, damage, pierce)) break;
             }
+            OnFired?.Invoke(weapon, origin, baseAngle);
             return true;
         }
     }

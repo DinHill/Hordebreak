@@ -16,24 +16,28 @@ using Object = UnityEngine.Object;
 namespace Hordebreak.EditorTools
 {
     /// <summary>
-    /// Builds the survivor-like starter content and wires Game.unity: materials, the tuning assets
-    /// (player, enemies, weapons, upgrades, waves, XP curve, run), the player, the ground, the camera,
-    /// the HUD and every gameplay service. Safe to run again: it updates what exists and adds what is
-    /// missing. Tuning assets that already exist keep their values unless you pick "Reset Tuning".
+    /// Builds the survivor-like content and wires Game.unity: imports the pixel art sheets (see
+    /// <see cref="SpriteSheetLibrary"/>), makes the tuning assets (player, enemies, weapons, upgrades, waves, XP curve,
+    /// effects, map, run), and sets up the player, the ground, the camera, the HUD and every service. Safe to run
+    /// again: it updates what exists and adds what is missing. Tuning numbers that already exist keep their values
+    /// unless you pick "Reset Tuning"; looks (sprites, effects) are always refreshed. Hand-placed landmarks under
+    /// Environment/Landmarks are never touched.
     /// Menu: Tools > Hordebreak. Headless: <c>-executeMethod Hordebreak.EditorTools.SurvivorContentBuilder.BuildBatch</c>.
     /// </summary>
     public static class SurvivorContentBuilder
     {
         private const string Root = "Assets/_Project";
-        private const string MaterialsDir = Root + "/Art/Materials";
-        private const string TexturesDir = Root + "/Art/Textures";
         private const string DataDir = Root + "/ScriptableObjects";
         private const string ScenePath = Root + "/Scenes/Game.unity";
         private const string HudUxmlPath = Root + "/UI/Hud.uxml";
         private const string PanelSettingsPath = Root + "/UI/PanelSettings.asset";
-        private const string LitShader = "Universal Render Pipeline/Lit";
+        private const string GroundMeshPath = Root + "/Art/Pixel/Map/GroundMesh.asset";
+
+        /// <summary>The night sky behind the edge of the world.</summary>
+        private static readonly Color BackgroundColor = new Color(0.035f, 0.05f, 0.055f);
 
         private static bool overwriteTuning;
+        private static Dictionary<string, SpriteSheet> sheets;
 
         [MenuItem("Tools/Hordebreak/Build Survivor Content")]
         public static void Build() => BuildAll(false);
@@ -63,61 +67,52 @@ namespace Hordebreak.EditorTools
         private static void BuildAll(bool resetTuning)
         {
             overwriteTuning = resetTuning;
-            EnsureFolder(MaterialsDir);
-            EnsureFolder(TexturesDir);
             foreach (string sub in new[] { "Run", "Enemies", "Weapons", "Upgrades" }) EnsureFolder(DataDir + "/" + sub);
-
-            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            Mesh sphere = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-            Mesh capsule = Resources.GetBuiltinResource<Mesh>("Capsule.fbx");
-
-            // ---- Materials ----
-            Material playerMat = LitMaterial("Player", new Color(0.25f, 0.55f, 1f), Color.black);
-            Material shamblerMat = LitMaterial("Enemy_Shambler", new Color(0.75f, 0.2f, 0.2f), Color.black);
-            Material runnerMat = LitMaterial("Enemy_Runner", new Color(1f, 0.55f, 0.15f), Color.black);
-            Material bruteMat = LitMaterial("Enemy_Brute", new Color(0.45f, 0.2f, 0.6f), Color.black);
-            Material wardenMat = LitMaterial("Enemy_Warden", new Color(0.15f, 0.15f, 0.18f), new Color(1f, 0.1f, 0.1f) * 1.5f);
-            Material boltMat = LitMaterial("Projectile_Bolt", new Color(0.6f, 0.9f, 1f), new Color(0.4f, 0.8f, 1f) * 3f);
-            Material novaMat = LitMaterial("Projectile_Nova", new Color(1f, 0.85f, 0.4f), new Color(1f, 0.7f, 0.2f) * 3f);
-            Material gemMat = LitMaterial("Gem_Xp", new Color(0.3f, 1f, 0.5f), new Color(0.2f, 1f, 0.4f) * 2f);
-            Material groundMat = LitMaterial("Ground", Color.white, Color.black);
-            groundMat.SetTexture("_BaseMap", CheckerTexture());
-            groundMat.SetTextureScale("_BaseMap", new Vector2(20f, 20f));
-            EditorUtility.SetDirty(groundMat);
+            sheets = SpriteSheetLibrary.ImportAll();
 
             // ---- Enemies ----
             EnemyDefinition shambler = Asset<EnemyDefinition>("Enemies/Shambler", a => Set(a,
                 ("displayName", "Shambler"), ("maxHealth", 12f), ("moveSpeed", 2.2f), ("contactDamage", 6f),
-                ("radius", 0.45f), ("xpDrop", 1), ("mesh", cube), ("material", shamblerMat), ("scale", new Vector3(0.8f, 1f, 0.8f))));
+                ("radius", 0.45f), ("xpDrop", 1)));
             EnemyDefinition runner = Asset<EnemyDefinition>("Enemies/Runner", a => Set(a,
                 ("displayName", "Runner"), ("maxHealth", 7f), ("moveSpeed", 4.2f), ("contactDamage", 4f),
-                ("radius", 0.35f), ("xpDrop", 1), ("mesh", cube), ("material", runnerMat), ("scale", new Vector3(0.55f, 0.7f, 0.55f))));
+                ("radius", 0.35f), ("xpDrop", 1)));
             EnemyDefinition brute = Asset<EnemyDefinition>("Enemies/Brute", a => Set(a,
                 ("displayName", "Brute"), ("maxHealth", 80f), ("moveSpeed", 1.6f), ("contactDamage", 15f),
-                ("radius", 0.8f), ("xpDrop", 6), ("mesh", cube), ("material", bruteMat), ("scale", new Vector3(1.5f, 1.8f, 1.5f))));
+                ("radius", 0.8f), ("xpDrop", 6)));
             EnemyDefinition warden = Asset<EnemyDefinition>("Enemies/Warden", a => Set(a,
                 ("displayName", "Warden"), ("maxHealth", 1500f), ("moveSpeed", 1.9f), ("contactDamage", 30f),
-                ("radius", 1.4f), ("xpDrop", 60), ("mesh", cube), ("material", wardenMat), ("scale", new Vector3(2.6f, 3.2f, 2.6f))));
+                ("radius", 1.4f), ("xpDrop", 60)));
+
+            // Looks: a slime shambles, a bat runs, an eyeball brutes, a green-flame skull is the warden.
+            var poof = new VfxCue(Sheet("Poof"));
+            EnemyLook(shambler, "Slime", 1f, false, poof, null);
+            EnemyLook(runner, "Bat", 1f, false, poof, null);
+            EnemyLook(brute, "Eyeball", 2f, false, new VfxCue(Sheet("Poof"), 2f), null);
+            EnemyLook(warden, "FlameSkull", 3f, true, new VfxCue(Sheet("BossDeath"), 1f), new VfxCue(Sheet("BossPortal"), 1f));
 
             // ---- Weapons ----
             WeaponDefinition bolt = Asset<WeaponDefinition>("Weapons/ArcBolt", a => Set(a,
                 ("displayName", "Arc Bolt"), ("description", "Fires at the nearest enemy."),
                 ("pattern", WeaponPattern.AimedAtNearest), ("damage", 10f), ("cooldown", 0.8f), ("projectiles", 1),
                 ("spreadDegrees", 12f), ("pierce", 0), ("targetRange", 14f), ("projectileSpeed", 18f),
-                ("projectileLifetime", 1.2f), ("projectileRadius", 0.3f), ("mesh", sphere), ("material", boltMat),
-                ("scale", new Vector3(0.35f, 0.35f, 0.6f))));
+                ("projectileLifetime", 1.2f), ("projectileRadius", 0.3f)));
             WeaponDefinition nova = Asset<WeaponDefinition>("Weapons/NovaRing", a => Set(a,
                 ("displayName", "Nova Ring"), ("description", "Bursts in a ring around you."),
                 ("pattern", WeaponPattern.Radial), ("damage", 8f), ("cooldown", 2.4f), ("projectiles", 10),
                 ("spreadDegrees", 360f), ("pierce", 2), ("targetRange", 0f), ("projectileSpeed", 10f),
-                ("projectileLifetime", 0.8f), ("projectileRadius", 0.4f), ("mesh", sphere), ("material", novaMat),
-                ("scale", new Vector3(0.5f, 0.5f, 0.5f))));
+                ("projectileLifetime", 0.8f), ("projectileRadius", 0.4f)));
             WeaponDefinition fan = Asset<WeaponDefinition>("Weapons/ShardFan", a => Set(a,
                 ("displayName", "Shard Fan"), ("description", "Sprays shards the way you are moving."),
                 ("pattern", WeaponPattern.Facing), ("damage", 6f), ("cooldown", 1.1f), ("projectiles", 5),
                 ("spreadDegrees", 50f), ("pierce", 1), ("targetRange", 0f), ("projectileSpeed", 16f),
-                ("projectileLifetime", 0.6f), ("projectileRadius", 0.25f), ("mesh", cube), ("material", boltMat),
-                ("scale", new Vector3(0.2f, 0.2f, 0.5f))));
+                ("projectileLifetime", 0.6f), ("projectileRadius", 0.25f)));
+
+            // Looks: an electric bolt that zaps, golden discs from a golden burst, ice lances that shatter into sparks.
+            WeaponLook(bolt, "ArcBolt", null, new VfxCue(Sheet("ZapHit"), 1f, alignToDirection: true, minInterval: 0.03f));
+            WeaponLook(nova, "NovaDisc", new VfxCue(Sheet("ManaBurst"), 1f, followPlayer: true),
+                new VfxCue(Sheet("SparkGold"), 1f, alignToDirection: true, minInterval: 0.03f));
+            WeaponLook(fan, "IceShard", null, new VfxCue(Sheet("SparkIce"), 1f, alignToDirection: true, minInterval: 0.03f));
 
             // ---- Upgrades ----
             var upgrades = new List<Object>
@@ -141,11 +136,14 @@ namespace Hordebreak.EditorTools
             PlayerConfig player = Asset<PlayerConfig>("Run/PlayerConfig", a => Set(a,
                 ("maxHealth", 100f), ("moveSpeed", 5.5f), ("pickupRadius", 2.5f), ("regeneration", 0f),
                 ("invulnerabilitySeconds", 0.4f), ("radius", 0.5f)));
+            Set(player, ("idleSprite", Sheet("HeroIdle")), ("runSprite", Sheet("HeroRun")));
+
             ProgressionConfig progression = Asset<ProgressionConfig>("Run/ProgressionConfig", a => Set(a,
                 ("baseXp", 5), ("linearGrowth", 6), ("exponentialGrowth", 1.03f), ("choicesPerLevel", 3)));
             PickupConfig pickups = Asset<PickupConfig>("Run/PickupConfig", a => Set(a,
-                ("maxGems", 400), ("magnetSpeed", 14f), ("collectRadius", 0.6f), ("mesh", cube), ("material", gemMat),
-                ("scale", new Vector3(0.28f, 0.28f, 0.28f))));
+                ("maxGems", 400), ("magnetSpeed", 14f), ("collectRadius", 0.6f), ("bigGemValue", 5)));
+            Set(pickups, ("sprite", Sheet("XpGem")));
+
             WaveConfig waves = Asset<WaveConfig>("Run/WaveConfig", a =>
             {
                 Set(a, ("maxAliveEnemies", 600), ("spawnDistanceMin", 18f), ("spawnDistanceMax", 22f),
@@ -160,6 +158,18 @@ namespace Hordebreak.EditorTools
                     new SpawnWave(warden, 540f, 0f, 0f, 0f, 2),
                 });
             });
+
+            VfxConfig vfx = Asset<VfxConfig>("Run/VfxConfig", a => Set(a, ("maxEffects", 256), ("hurtShake", 3f), ("bossShake", 6f)));
+            SetCue(vfx, "levelUp", new VfxCue(Sheet("LevelUp"), 1f, followPlayer: true, unscaledTime: true));
+            SetCue(vfx, "playerHurt", new VfxCue(Sheet("HurtFlash"), 1f, followPlayer: true));
+            SetCue(vfx, "gemCollected", new VfxCue(Sheet("CollectBurst"), 1f, followPlayer: true, minInterval: 0.12f));
+
+            MapConfig map = Asset<MapConfig>("Run/MapConfig", a =>
+            {
+                Set(a, ("seed", 7), ("spawnClearing", 5f), ("landmarkClearance", 2.5f));
+                SetDecor(a, StarterDecor());
+            });
+
             RunConfig run = Asset<RunConfig>("Run/RunConfig", a =>
             {
                 Set(a, ("runDuration", 600f), ("arenaHalfSize", 150f), ("randomSeed", 0), ("maxProjectiles", 500),
@@ -167,29 +177,114 @@ namespace Hordebreak.EditorTools
                     ("startingWeapon", bolt));
                 SetObjectList(a, "upgrades", upgrades);
             });
+            // References added in 0.0.2: set on every build, so an existing RunConfig picks them up.
+            Set(run, ("vfx", vfx), ("map", map), ("shadow", Sheet("Shadow")));
 
             AssetDatabase.SaveAssets();
-            string runPath = AssetDatabase.GetAssetPath(run);
-            string playerMatPath = AssetDatabase.GetAssetPath(playerMat);
-            string groundMatPath = AssetDatabase.GetAssetPath(groundMat);
-            WireScene(runPath, playerMatPath, groundMatPath, capsule, cube);
+            Mesh groundMesh = GroundMesh(run.ArenaHalfSize);
+            WireScene(AssetDatabase.GetAssetPath(run), AssetDatabase.GetAssetPath(groundMesh));
             AssetDatabase.SaveAssets();
-            Debug.Log("[Hordebreak] Survivor content built and Game.unity wired. Press Play.");
+            Debug.Log("[Hordebreak] Pixel art content built and Game.unity wired. Press Play.");
+        }
+
+        // ---------------- Looks ----------------
+
+        private static SpriteSheet Sheet(string name)
+        {
+            if (sheets.TryGetValue(name, out SpriteSheet sheet)) return sheet;
+            throw new InvalidOperationException($"[Hordebreak] No sprite sheet '{name}'. Run: node tools/pixelart/build.mjs");
+        }
+
+        private static void EnemyLook(EnemyDefinition enemy, string sprite, float scale, bool boss, VfxCue death, VfxCue spawn)
+        {
+            Set(enemy, ("sprite", Sheet(sprite)), ("spriteScale", scale), ("isBoss", boss));
+            SetCue(enemy, "deathVfx", death);
+            SetCue(enemy, "spawnVfx", spawn);
+        }
+
+        private static void WeaponLook(WeaponDefinition weapon, string sprite, VfxCue cast, VfxCue impact)
+        {
+            Set(weapon, ("projectileSprite", Sheet(sprite)), ("projectileScale", 1f));
+            SetCue(weapon, "castVfx", cast);
+            SetCue(weapon, "impactVfx", impact);
+        }
+
+        /// <summary>The graveyard forest: plots of graves, groves, ruins, rocks and ground cover, a forest wall at the edge.
+        /// Counts are for the 300 x 300 arena: about 30 grass tufts, 6 rocks or bushes and 2 trees on a 26 x 15 screen.</summary>
+        private static List<DecorGroup> StarterDecor()
+        {
+            DecorGroup G(string name, bool flat, DecorRule rule, params string[] sprites)
+            {
+                var list = new List<SpriteSheet>();
+                foreach (string s in sprites) list.Add(Sheet(s));
+                return new DecorGroup(name, list, flat, rule);
+            }
+            DecorRule Scatter(int count, float clearance = 1f) =>
+                new DecorRule { Pattern = DecorPattern.Scatter, Count = count, Clearance = clearance, RandomFlip = true };
+            DecorRule Clusters(int count, float radius, int min, int max, float clearance = 1.5f) =>
+                new DecorRule { Pattern = DecorPattern.Clusters, Count = count, Radius = radius, MinPerGroup = min, MaxPerGroup = max, Clearance = clearance, RandomFlip = true };
+
+            return new List<DecorGroup>
+            {
+                G("Grass", true, Scatter(7000, 0f), "Tuft1", "Tuft2"),
+                G("Flowers", true, Clusters(500, 2.5f, 3, 7, 0f), "FlowersViolet", "FlowersPale"),
+                G("Ground litter", true, Scatter(2000, 0f), "LeafLitter", "Bones", "Puddle"),
+                G("Grave plots", false, new DecorRule { Pattern = DecorPattern.Plots, Count = 130, MinPerGroup = 3, MaxPerGroup = 7, Spacing = 1.6f, Clearance = 3f, RandomFlip = false },
+                    "Headstone1", "Headstone2", "Headstone3", "CrossGrave1", "CrossGrave2", "BrokenSlab"),
+                G("Groves", false, Clusters(170, 5f, 4, 10, 3f), "Pine1", "Pine2", "Pine1", "DeadTree1"),
+                G("Lone trees", false, Scatter(450, 3f), "DeadTree1", "DeadTree2", "Pine2"),
+                G("Ruins", false, Clusters(70, 3.5f, 2, 5, 4f), "Pillar", "PillarBroken", "WallRuin1", "WallRuin2", "Sarcophagus"),
+                G("Rocks and bushes", false, Scatter(1600, 1.5f), "Rock1", "Rock2", "Bush1", "Bush2"),
+                G("Mushrooms", false, Clusters(260, 1.5f, 2, 4, 1f), "Mushrooms"),
+                G("Fireflies", false, Clusters(180, 4f, 3, 6, 0f), "Firefly"),
+                G("Wisps", false, Scatter(60, 6f), "Wisp"),
+                G("Forest wall", false, new DecorRule { Pattern = DecorPattern.Border, Radius = 4f, MinPerGroup = 4, Spacing = 1.7f, RandomFlip = true },
+                    "Pine1", "Pine2", "Pine1", "DeadTree2"),
+            };
+        }
+
+        /// <summary>The ground: one quad the size of the arena plus a margin, its tile repeating at one art pixel per pixel.</summary>
+        private static Mesh GroundMesh(float arenaHalfSize)
+        {
+            SpriteSheet tile = Sheet("GroundTile");
+            float size = (arenaHalfSize + 30f) * 2f;
+            float pixels = size * PixelGrid.PixelsPerUnit;
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(GroundMeshPath);
+            if (mesh == null)
+            {
+                mesh = new Mesh { name = "GroundMesh" };
+                AssetDatabase.CreateAsset(mesh, GroundMeshPath);
+            }
+            float repeat = pixels / tile.FrameWidth;
+            SpriteSheetLibrary.FillQuad(mesh, pixels, pixels, new Vector2(pixels * 0.5f, pixels * 0.5f), new Vector2(repeat, repeat));
+            EditorUtility.SetDirty(mesh);
+            return mesh;
         }
 
         // ---------------- Scene ----------------
 
-        private static void WireScene(string runPath, string playerMatPath, string groundMatPath, Mesh capsule, Mesh cube)
+        private static void WireScene(string runPath, string groundMeshPath)
         {
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
             // Opening a scene in Single mode unloads unreferenced assets, so objects made earlier in
             // this call can be gone: load them again by path.
             var run = AssetDatabase.LoadAssetAtPath<RunConfig>(runPath);
-            var playerMat = AssetDatabase.LoadAssetAtPath<Material>(playerMatPath);
-            var groundMat = AssetDatabase.LoadAssetAtPath<Material>(groundMatPath);
-            if (run == null || playerMat == null || groundMat == null)
+            var groundMesh = AssetDatabase.LoadAssetAtPath<Mesh>(groundMeshPath);
+            sheets = SpriteSheetLibrary.ImportAll();
+            if (run == null || groundMesh == null)
                 throw new InvalidOperationException("[Hordebreak] Content assets did not reload after opening the scene.");
+
+            // Environment: the ground, the bare clearing at the spawn, and a home for hand-placed landmarks.
+            GameObject environment = FindOrCreateRoot(scene, "Environment");
+            GameObject ground = FindOrCreateChild(environment.transform, "Ground");
+            ground.transform.SetPositionAndRotation(new Vector3(0f, PixelGrid.GroundLayer, 0f), Quaternion.identity);
+            ground.transform.localScale = Vector3.one;
+            MeshVisual(ground, groundMesh, Sheet("GroundTile").Material);
+            GameObject clearing = FindOrCreateChild(environment.transform, "Clearing");
+            clearing.transform.SetPositionAndRotation(new Vector3(0f, PixelGrid.DecalLayer, 0f), Quaternion.identity);
+            MeshVisual(clearing, Sheet("Clearing").Mesh, Sheet("Clearing").Material);
+            GameObject landmarks = FindOrCreateChild(environment.transform, "Landmarks");
 
             GameObject systems = FindOrCreateRoot(scene, "Systems");
             GameObject game = FindOrCreateChild(systems.transform, "Game");
@@ -200,30 +295,20 @@ namespace Hordebreak.EditorTools
             GetOrAdd<WeaponService>(game);
             GetOrAdd<PickupService>(game);
             GetOrAdd<ProgressionService>(game);
+            GetOrAdd<VfxService>(game);
+            Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
 
-            // Player: the root moves; the model sits on the ground; a nose shows which way it faces.
+            // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.
             GameObject playerRoot = FindOrCreateRoot(scene, "Player");
             playerRoot.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             Set(GetOrAdd<PlayerService>(playerRoot), ("body", playerRoot.transform));
-            GameObject model = FindOrCreateChild(playerRoot.transform, "Model");
-            model.transform.SetLocalPositionAndRotation(new Vector3(0f, 1f, 0f), Quaternion.identity);
-            model.transform.localScale = new Vector3(0.9f, 1f, 0.9f);
-            MeshVisual(model, capsule, playerMat);
-            GameObject nose = FindOrCreateChild(playerRoot.transform, "Nose");
-            nose.transform.SetLocalPositionAndRotation(new Vector3(0f, 1.3f, 0.45f), Quaternion.identity);
-            nose.transform.localScale = new Vector3(0.3f, 0.2f, 0.4f);
-            MeshVisual(nose, cube, playerMat);
+            foreach (string old in new[] { "Model", "Nose" })
+            {
+                Transform child = playerRoot.transform.Find(old);
+                if (child != null) Object.DestroyImmediate(child.gameObject);
+            }
 
-            // Ground: a plane the size of the arena (the built-in plane is 10 x 10 units).
-            GameObject environment = FindOrCreateRoot(scene, "Environment");
-            GameObject ground = FindOrCreateChild(environment.transform, "Ground");
-            ground.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            float size = run.ArenaHalfSize * 2f / 10f;
-            ground.transform.localScale = new Vector3(size, 1f, size);
-            MeshVisual(ground, Resources.GetBuiltinResource<Mesh>("Plane.fbx"), groundMat);
-            groundMat.SetTextureScale("_BaseMap", new Vector2(run.ArenaHalfSize / 8f, run.ArenaHalfSize / 8f));
-
-            // Camera.
+            // Camera: orthographic, straight down; CameraFollow picks the pixel zoom at run time.
             Camera camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
             {
@@ -233,10 +318,13 @@ namespace Hordebreak.EditorTools
                 cameraObject.AddComponent<AudioListener>();
             }
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.05f, 0.06f, 0.1f);
-            camera.fieldOfView = 50f;
-            camera.farClipPlane = 300f;
-            camera.transform.SetPositionAndRotation(new Vector3(0f, 18f, -10f), Quaternion.LookRotation(new Vector3(0f, -18f, 10f)));
+            camera.backgroundColor = BackgroundColor;
+            camera.orthographic = true;
+            camera.orthographicSize = 7.5f;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 100f;
+            camera.allowMSAA = false;
+            camera.transform.SetPositionAndRotation(new Vector3(0f, 30f, 0f), Quaternion.Euler(90f, 0f, 0f));
             GetOrAdd<CameraFollow>(camera.gameObject);
 
             // HUD.
@@ -279,11 +367,16 @@ namespace Hordebreak.EditorTools
             return existing != null ? existing : host.AddComponent<T>();
         }
 
-        private static void MeshVisual(GameObject host, Mesh mesh, Material material)
+        /// <summary>A mesh and material on a GameObject, with no shadows (the sprites are unlit).</summary>
+        internal static void MeshVisual(GameObject host, Mesh mesh, Material material)
         {
             GetOrAdd<MeshFilter>(host).sharedMesh = mesh;
             MeshRenderer renderer = GetOrAdd<MeshRenderer>(host);
             renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
         }
 
         // ---------------- Assets ----------------
@@ -314,65 +407,6 @@ namespace Hordebreak.EditorTools
                 ("maxStacks", maxStacks), ("weight", weight), ("weapon", weapon)));
         }
 
-        private static Material LitMaterial(string name, Color color, Color emission)
-        {
-            string path = MaterialsDir + "/" + name + ".mat";
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                Shader shader = Shader.Find(LitShader);
-                if (shader == null) throw new InvalidOperationException("Shader not found: " + LitShader + ". Is URP set up?");
-                material = new Material(shader);
-                AssetDatabase.CreateAsset(material, path);
-            }
-
-            material.enableInstancing = true;
-            material.SetColor("_BaseColor", color);
-            material.SetFloat("_Smoothness", 0.25f);
-            if (emission.maxColorComponent > 0f)
-            {
-                material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", emission);
-                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-            }
-            else
-            {
-                material.DisableKeyword("_EMISSION");
-            }
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        private static Texture2D CheckerTexture()
-        {
-            string path = TexturesDir + "/GroundChecker.asset";
-            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (existing != null) return existing;
-
-            const int size = 64;
-            const int cell = 8;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
-            {
-                name = "GroundChecker",
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Repeat
-            };
-            var dark = new Color(0.11f, 0.13f, 0.12f);
-            var light = new Color(0.14f, 0.17f, 0.15f);
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    bool odd = ((x / cell) + (y / cell)) % 2 == 1;
-                    bool line = x % (cell * 4) == 0 || y % (cell * 4) == 0;
-                    texture.SetPixel(x, y, line ? new Color(0.2f, 0.24f, 0.22f) : odd ? light : dark);
-                }
-            }
-            texture.Apply(true);
-            AssetDatabase.CreateAsset(texture, path);
-            return texture;
-        }
-
         private static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
@@ -383,7 +417,8 @@ namespace Hordebreak.EditorTools
 
         // ---------------- Serialized fields (the data classes keep them private) ----------------
 
-        private static void Set(Object target, params (string name, object value)[] values)
+        /// <summary>Sets private serialized fields by name. Throws if one is missing, so a rename can't fail silently.</summary>
+        internal static void Set(Object target, params (string name, object value)[] values)
         {
             var so = new SerializedObject(target);
             foreach ((string name, object value) in values)
@@ -393,6 +428,7 @@ namespace Hordebreak.EditorTools
                 Assign(property, value);
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target);
         }
 
         private static void Assign(SerializedProperty property, object value)
@@ -404,11 +440,58 @@ namespace Hordebreak.EditorTools
                 case int i: property.intValue = i; break;
                 case bool b: property.boolValue = b; break;
                 case string s: property.stringValue = s; break;
+                case Vector2 v2: property.vector2Value = v2; break;
                 case Vector3 v: property.vector3Value = v; break;
                 case Enum e: property.intValue = Convert.ToInt32(e); break;
                 case Object o: property.objectReferenceValue = o; break;
                 default: throw new InvalidOperationException("Unsupported value type " + value.GetType().Name);
             }
+        }
+
+        /// <summary>Copies a cue into a VfxCue field (null clears it).</summary>
+        private static void SetCue(Object target, string field, VfxCue cue)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(field);
+            if (p == null) throw new InvalidOperationException($"{target.GetType().Name} has no serialized field '{field}'.");
+            cue ??= new VfxCue();
+            p.FindPropertyRelative("sheet").objectReferenceValue = cue.Sheet;
+            p.FindPropertyRelative("scale").floatValue = cue.Scale;
+            p.FindPropertyRelative("followPlayer").boolValue = cue.FollowPlayer;
+            p.FindPropertyRelative("alignToDirection").boolValue = cue.AlignToDirection;
+            p.FindPropertyRelative("minInterval").floatValue = cue.MinInterval;
+            p.FindPropertyRelative("unscaledTime").boolValue = cue.UnscaledTime;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target);
+        }
+
+        private static void SetDecor(MapConfig target, IList<DecorGroup> groups)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty list = so.FindProperty("groups");
+            list.arraySize = groups.Count;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                SerializedProperty element = list.GetArrayElementAtIndex(i);
+                DecorGroup group = groups[i];
+                element.FindPropertyRelative("name").stringValue = group.Name;
+                element.FindPropertyRelative("flat").boolValue = group.Flat;
+                SerializedProperty sprites = element.FindPropertyRelative("sprites");
+                sprites.arraySize = group.Sprites.Count;
+                for (int s = 0; s < group.Sprites.Count; s++) sprites.GetArrayElementAtIndex(s).objectReferenceValue = group.Sprites[s];
+                DecorRule rule = group.Rule;
+                SerializedProperty r = element.FindPropertyRelative("rule");
+                r.FindPropertyRelative("Pattern").intValue = (int)rule.Pattern;
+                r.FindPropertyRelative("Count").intValue = rule.Count;
+                r.FindPropertyRelative("Variants").intValue = rule.Variants;
+                r.FindPropertyRelative("Radius").floatValue = rule.Radius;
+                r.FindPropertyRelative("MinPerGroup").intValue = rule.MinPerGroup;
+                r.FindPropertyRelative("MaxPerGroup").intValue = rule.MaxPerGroup;
+                r.FindPropertyRelative("Spacing").floatValue = rule.Spacing;
+                r.FindPropertyRelative("Clearance").floatValue = rule.Clearance;
+                r.FindPropertyRelative("RandomFlip").boolValue = rule.RandomFlip;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void SetObjectList(Object target, string name, IList<Object> items)

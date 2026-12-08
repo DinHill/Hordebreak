@@ -24,6 +24,19 @@ MonoBehaviour:
   projectileSpeed: 10
   projectileLifetime: 0.8
   projectileRadius: 0.4
-  mesh: {fileID: 10200, guid: 0000000000000000e000000000000000, type: 0}
-  material: {fileID: 2100000, guid: 10d559f220a692140bb9ba3f03e71e5d, type: 2}
-  scale: {x: 0.5, y: 0.5, z: 0.5}
+  projectileSprite: {fileID: 11400000, guid: f9e6963e9020d634e96987302eaba43d, type: 2}
+  projectileScale: 1
+  castVfx:
+    sheet: {fileID: 11400000, guid: 94111d7f57b06d649adaed3d8d91189e, type: 2}
+    scale: 1
+    followPlayer: 1
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  impactVfx:
+    sheet: {fileID: 11400000, guid: db158f0dab12eb34799375c73b57c001, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 1
+    minInterval: 0.03
+    unscaledTime: 0

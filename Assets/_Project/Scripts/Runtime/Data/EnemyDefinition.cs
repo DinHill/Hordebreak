@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Hordebreak.Data
 {
-    /// <summary>One enemy type: its stats, its drop and how it is drawn (instanced, no GameObject).</summary>
+    /// <summary>One enemy type: its stats, its drop, its pixel art and its effects (drawn instanced, no GameObject).</summary>
     [CreateAssetMenu(menuName = "Hordebreak/Enemy", fileName = "Enemy")]
     public sealed class EnemyDefinition : ScriptableObject
     {
@@ -18,10 +18,14 @@ namespace Hordebreak.Data
         [SerializeField, Min(0)] private int xpDrop = 1;
 
         [Header("Look")]
-        [SerializeField] private Mesh mesh;
-        [Tooltip("Must have GPU instancing enabled.")]
-        [SerializeField] private Material material;
-        [SerializeField] private Vector3 scale = Vector3.one;
+        [Tooltip("A looping sheet. It is mirrored to face the player.")]
+        [SerializeField] private SpriteSheet sprite;
+        [Tooltip("Art pixel scale: whole numbers keep the pixels square (2 = a big brute).")]
+        [SerializeField, Min(1f)] private float spriteScale = 1f;
+        [Tooltip("Arrives with a boss entrance: its spawn effect and a camera shake.")]
+        [SerializeField] private bool isBoss;
+        [SerializeField] private VfxCue spawnVfx = new VfxCue();
+        [SerializeField] private VfxCue deathVfx = new VfxCue();
 
         public string DisplayName => displayName;
         public float MaxHealth => maxHealth;
@@ -29,8 +33,10 @@ namespace Hordebreak.Data
         public float ContactDamage => contactDamage;
         public float Radius => radius;
         public int XpDrop => xpDrop;
-        public Mesh Mesh => mesh;
-        public Material Material => material;
-        public Vector3 Scale => scale;
+        public SpriteSheet Sprite => sprite;
+        public float SpriteScale => spriteScale;
+        public bool IsBoss => isBoss;
+        public VfxCue SpawnVfx => spawnVfx;
+        public VfxCue DeathVfx => deathVfx;
     }
 }

@@ -1,0 +1,15 @@
+{
+  "name": "HeroRun",
+  "source": "pixelfx:rig (recolored)",
+  "frameWidth": 35,
+  "frameHeight": 41,
+  "columns": 3,
+  "rows": 2,
+  "frameCount": 4,
+  "fps": 10,
+  "loop": true,
+  "pivotX": 15,
+  "pivotY": 2,
+  "render": "cutout",
+  "animate": false
+}

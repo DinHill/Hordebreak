@@ -35,10 +35,16 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float projectileSpeed = 15f;
         [SerializeField, Min(0.05f)] private float projectileLifetime = 1.5f;
         [SerializeField, Min(0.05f)] private float projectileRadius = 0.3f;
-        [SerializeField] private Mesh mesh;
-        [Tooltip("Must have GPU instancing enabled.")]
-        [SerializeField] private Material material;
-        [SerializeField] private Vector3 scale = new Vector3(0.4f, 0.4f, 0.4f);
+
+        [Header("Look")]
+        [Tooltip("A looping sheet facing right; it turns to the flight direction.")]
+        [SerializeField] private SpriteSheet projectileSprite;
+        [Tooltip("Art pixel scale: whole numbers keep the pixels square.")]
+        [SerializeField, Min(1f)] private float projectileScale = 1f;
+        [Tooltip("Plays at the player each time the weapon fires.")]
+        [SerializeField] private VfxCue castVfx = new VfxCue();
+        [Tooltip("Plays where a projectile hits an enemy.")]
+        [SerializeField] private VfxCue impactVfx = new VfxCue();
 
         public string DisplayName => displayName;
         public string Description => description;
@@ -52,8 +58,9 @@ namespace Hordebreak.Data
         public float ProjectileSpeed => projectileSpeed;
         public float ProjectileLifetime => projectileLifetime;
         public float ProjectileRadius => projectileRadius;
-        public Mesh Mesh => mesh;
-        public Material Material => material;
-        public Vector3 Scale => scale;
+        public SpriteSheet ProjectileSprite => projectileSprite;
+        public float ProjectileScale => projectileScale;
+        public VfxCue CastVfx => castVfx;
+        public VfxCue ImpactVfx => impactVfx;
     }
 }

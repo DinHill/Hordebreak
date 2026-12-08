@@ -12,16 +12,15 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float magnetSpeed = 14f;
         [Tooltip("Distance at which a flying gem is collected.")]
         [SerializeField, Min(0.05f)] private float collectRadius = 0.6f;
-        [SerializeField] private Mesh mesh;
-        [Tooltip("Must have GPU instancing enabled.")]
-        [SerializeField] private Material material;
-        [SerializeField] private Vector3 scale = new Vector3(0.3f, 0.3f, 0.3f);
+        [Tooltip("A looping sheet for a gem on the ground.")]
+        [SerializeField] private SpriteSheet sprite;
+        [Tooltip("Gems worth at least this much XP are drawn at twice the size.")]
+        [SerializeField, Min(1)] private int bigGemValue = 5;
 
         public int MaxGems => maxGems;
         public float MagnetSpeed => magnetSpeed;
         public float CollectRadius => collectRadius;
-        public Mesh Mesh => mesh;
-        public Material Material => material;
-        public Vector3 Scale => scale;
+        public SpriteSheet Sprite => sprite;
+        public int BigGemValue => bigGemValue;
     }
 }

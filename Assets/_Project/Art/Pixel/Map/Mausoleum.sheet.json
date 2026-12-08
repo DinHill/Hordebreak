@@ -1,0 +1,15 @@
+{
+  "name": "Mausoleum",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 32,
+  "pivotY": 6,
+  "render": "cutout",
+  "animate": false
+}

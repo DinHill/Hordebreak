@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Hordebreak.Bootstrap;
 using Hordebreak.Core;
@@ -18,18 +19,19 @@ namespace Hordebreak.Gameplay
         public float Damage;
         public float Radius;
         public float LifeLeft;
+        /// <summary>Seconds in flight: drives the sprite's animation.</summary>
+        public float Age;
         public int HitsLeft;
         public readonly List<Enemy> AlreadyHit = new List<Enemy>(MaxTrackedHits);
     }
 
     /// <summary>
     /// Every projectile in one loop: flies, hits enemies through the enemy grid (each enemy once),
-    /// passes through as many as its pierce allows, and expires. Pooled and drawn with instancing.
+    /// passes through as many as its pierce allows, and expires. Pooled, and drawn as instanced pixel sprites turned
+    /// to their flight direction.
     /// </summary>
     public sealed class ProjectileService : MonoBehaviour, IGameService, ITickService
     {
-        private const float FlightHeight = 0.6f;
-
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartProjectiles;
         [SerializeField] private int tickPriority = ServicePriorities.TickProjectiles;
@@ -40,12 +42,15 @@ namespace Hordebreak.Gameplay
 
         private readonly List<Projectile> active = new List<Projectile>(512);
         private readonly List<Enemy> hits = new List<Enemy>(32);
-        private readonly Dictionary<WeaponDefinition, InstancedBatch> batches = new Dictionary<WeaponDefinition, InstancedBatch>();
+        private readonly Dictionary<WeaponDefinition, SpriteBatch> batches = new Dictionary<WeaponDefinition, SpriteBatch>();
         private ObjectPool<Projectile> pool;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
         public int ActiveCount => active.Count;
+
+        /// <summary>Raised for each enemy a projectile hits, before the damage is applied.</summary>
+        public event Action<Projectile, Enemy> OnHit;
 
         public void Initialize(ServiceRegistry services)
         {
@@ -61,7 +66,7 @@ namespace Hordebreak.Gameplay
         public void Register(WeaponDefinition weapon)
         {
             if (weapon != null && !batches.ContainsKey(weapon))
-                batches.Add(weapon, new InstancedBatch(weapon.Mesh, weapon.Material, capacity));
+                batches.Add(weapon, new SpriteBatch(weapon.ProjectileSprite, capacity));
         }
 
         /// <summary>Fires one projectile. Returns false when every pooled projectile is in flight.</summary>
@@ -75,6 +80,7 @@ namespace Hordebreak.Gameplay
             p.Damage = damage;
             p.Radius = weapon.ProjectileRadius;
             p.LifeLeft = weapon.ProjectileLifetime;
+            p.Age = 0f;
             p.HitsLeft = 1 + Mathf.Max(0, pierce);
             p.AlreadyHit.Clear();
             active.Add(p);
@@ -94,6 +100,7 @@ namespace Hordebreak.Gameplay
             {
                 Projectile p = active[i];
                 p.LifeLeft -= deltaTime;
+                p.Age += deltaTime;
                 p.Position += p.Velocity * deltaTime;
 
                 enemies.QueryNear(p.Position, p.Radius + pad, hits);
@@ -105,6 +112,7 @@ namespace Hordebreak.Gameplay
                     if ((e.Position - p.Position).sqrMagnitude > reach * reach) continue;
 
                     if (p.AlreadyHit.Count < Projectile.MaxTrackedHits) p.AlreadyHit.Add(e);
+                    OnHit?.Invoke(p, e);
                     enemies.Damage(e, p.Damage);
                     p.HitsLeft--;
                 }
@@ -124,14 +132,15 @@ namespace Hordebreak.Gameplay
 
         private void Render()
         {
-            foreach (InstancedBatch batch in batches.Values) batch.Clear();
+            foreach (SpriteBatch batch in batches.Values) batch.Clear();
             for (int i = 0; i < active.Count; i++)
             {
                 Projectile p = active[i];
-                if (!batches.TryGetValue(p.Weapon, out InstancedBatch batch)) continue;
-                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(p.Position, FlightHeight), GroundPlane.Facing(p.Velocity), p.Weapon.Scale));
+                if (!batches.TryGetValue(p.Weapon, out SpriteBatch batch) || batch.Sheet == null) continue;
+                batch.Add(p.Position, PixelGrid.ProjectileLayer, batch.Sheet.FrameAt(p.Age), false, false,
+                    GroundPlane.Angle(p.Velocity), p.Weapon.ProjectileScale);
             }
-            foreach (InstancedBatch batch in batches.Values) batch.Draw();
+            foreach (SpriteBatch batch in batches.Values) batch.Draw();
         }
     }
 }

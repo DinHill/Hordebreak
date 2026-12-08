@@ -1,6 +1,6 @@
 # Game Brief: Hordebreak
 
-> Status: v0.0.1 foundation. The numbers below are the starter tuning in `Assets/_Project/ScriptableObjects/`;
+> Status: v0.0.2 pixel art. The numbers below are the starter tuning in `Assets/_Project/ScriptableObjects/`;
 > change them there, not in code.
 
 ## In your words
@@ -11,8 +11,15 @@ few on offer, and survive until the clock runs out. Every run starts from zero.
 
 ## Look and references
 
-Top-down 3D at a fixed angle, readable silhouettes in flat colours on a dark checkered field. Glowing projectiles
-and gems so the important things pop. The look is a placeholder until the art bible.
+Top-down pixel art at 24 pixels per unit, scaled by whole numbers so every art pixel stays square. A graveyard
+forest at night: dark mossy ground, grave plots, groves, ruins and a forest wall at the edge, lit by torches,
+braziers and campfires. Monsters (slimes, bats, eyeballs, a green-flame skull boss) and every weapon and effect
+come from the pixelfx library (https://github.com/patch-gg/pixelfx), exported to sprite sheets by
+`tools/pixelart/build.mjs`. Glowing projectiles, gems and fires so the important things pop.
+
+How it is built: every sprite sheet is a `SpriteSheet` asset drawn instanced by `Hordebreak/PixelSprite`; the
+scattered decor is laid out from a seed (`MapConfig`, `DecorLayout`), and the hand-placed landmarks live in
+`Game.unity` under `Environment/Landmarks` (placed with `MapAuthoring`).
 
 ## First minute
 
@@ -82,7 +89,9 @@ Each is one service in `Assets/_Project/Scripts/Runtime/`, with its rules in pla
 | Weapons, projectiles | `WeaponService`, `ProjectileService` | |
 | XP gems | `PickupService` | |
 | Level-ups | `ProgressionService` | `XpProgression`, `WeightedPicker` |
-| Camera, HUD | `CameraFollow`, `HudView` | |
+| Camera, HUD | `CameraFollow`, `HudView` | `PixelGrid` |
+| Hit, death, level-up effects | `VfxService` | `SpriteFrames` |
+| Map decor | `MapDecorService` | `DecorLayout` |
 
 ## Keep
 
@@ -97,11 +106,12 @@ Each is one service in `Assets/_Project/Scripts/Runtime/`, with its rules in pla
 
 ## Out of scope (for now)
 
-Meta-progression between runs, characters, multiple stages, audio, VFX, save data, menus beyond the HUD.
+Meta-progression between runs, characters, multiple stages, audio, save data, menus beyond the HUD.
 
 ## Build order
 
 1. **v0.0.1 (done):** the full loop in one arena with placeholder art.
-2. Feel: hit feedback, damage numbers, death VFX, audio.
-3. Weapon levels and evolutions, more enemies and elites.
-4. A title screen, meta-progression and a second stage.
+2. **v0.0.2 (done):** pixel art for everything: hero, enemies, weapons, VFX, HUD, and the graveyard forest map.
+3. Feel: damage numbers, audio.
+4. Weapon levels and evolutions, more enemies and elites.
+5. A title screen, meta-progression and a second stage.

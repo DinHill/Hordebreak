@@ -24,6 +24,10 @@ namespace Hordebreak.Data
         [SerializeField] private WaveConfig waves;
         [SerializeField] private ProgressionConfig progression;
         [SerializeField] private PickupConfig pickups;
+        [SerializeField] private VfxConfig vfx;
+        [SerializeField] private MapConfig map;
+        [Tooltip("The soft shadow under the player and every enemy.")]
+        [SerializeField] private SpriteSheet shadow;
         [SerializeField] private WeaponDefinition startingWeapon;
         [SerializeField] private List<UpgradeDefinition> upgrades = new List<UpgradeDefinition>();
 
@@ -35,6 +39,9 @@ namespace Hordebreak.Data
         public WaveConfig Waves => waves;
         public ProgressionConfig Progression => progression;
         public PickupConfig Pickups => pickups;
+        public VfxConfig Vfx => vfx;
+        public MapConfig Map => map;
+        public SpriteSheet Shadow => shadow;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;
     }

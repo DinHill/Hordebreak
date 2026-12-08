@@ -15,6 +15,5 @@ MonoBehaviour:
   maxGems: 400
   magnetSpeed: 14
   collectRadius: 0.6
-  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  material: {fileID: 2100000, guid: cc39ac89b448be546a54f0fb9e1396a2, type: 2}
-  scale: {x: 0.28, y: 0.28, z: 0.28}
+  sprite: {fileID: 11400000, guid: e2a25087469828043862f36dc4a31407, type: 2}
+  bigGemValue: 5

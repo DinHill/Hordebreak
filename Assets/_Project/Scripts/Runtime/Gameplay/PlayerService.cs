@@ -8,23 +8,30 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// The player: moves with <see cref="GameInput.Move"/> on the ground plane, owns health and stats,
-    /// takes hits with a short invulnerability window, and ends the run on death.
+    /// takes hits with a short invulnerability window, and ends the run on death. Drawn as the pixel hero: idle or
+    /// running, mirrored to the way they last moved sideways, blinking white while invulnerable.
     /// Design: design/game-brief.md, "Player".
     /// </summary>
     public sealed class PlayerService : MonoBehaviour, IGameService, ITickService
     {
+        /// <summary>Seconds per on/off step of the invulnerability blink.</summary>
+        private const float BlinkSeconds = 0.06f;
+
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartPlayer;
         [SerializeField] private int tickPriority = ServicePriorities.TickPlayer;
 
         [Header("Scene")]
-        [Tooltip("The player's visible body, moved every frame. Defaults to this object's transform.")]
+        [Tooltip("The player's transform, moved every frame (the sprite is drawn at its position). Defaults to this object's.")]
         [SerializeField] private Transform body;
 
         private GameSession session;
         private PlayerConfig config;
         private float arenaHalfSize;
         private float invulnerableFor;
+        private SpriteBatch idleBatch, runBatch, shadowBatch;
+        private bool moving, faceLeft;
+        private float animClock;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -58,16 +65,31 @@ namespace Hordebreak.Gameplay
             Health = new Health(config.MaxHealth);
             Position = GroundPlane.FromWorld(body.position);
             invulnerableFor = 0f;
+            idleBatch = new SpriteBatch(config.IdleSprite, 1);
+            runBatch = new SpriteBatch(config.RunSprite, 1);
+            shadowBatch = new SpriteBatch(run.Shadow, 1);
+            animClock = 0f;
+            moving = false;
+            faceLeft = false;
         }
 
         public void Tick(float deltaTime)
         {
-            if (!session.IsRunning) return;
+            if (session.IsRunning) Simulate(deltaTime);
+            Render();
+        }
 
+        private void Simulate(float deltaTime)
+        {
             Vector2 move = GameInput.Move;
-            if (move.sqrMagnitude > 0.0001f)
+            bool wasMoving = moving;
+            moving = move.sqrMagnitude > 0.0001f;
+            if (moving != wasMoving) animClock = 0f;
+            animClock += deltaTime;
+            if (moving)
             {
                 Facing = move.normalized;
+                if (Mathf.Abs(move.x) > 0.01f) faceLeft = move.x < 0f;
                 Vector2 next = Position + move * (Stats.MoveSpeed * deltaTime);
                 next.x = Mathf.Clamp(next.x, -arenaHalfSize, arenaHalfSize);
                 next.y = Mathf.Clamp(next.y, -arenaHalfSize, arenaHalfSize);
@@ -77,7 +99,20 @@ namespace Hordebreak.Gameplay
             if (invulnerableFor > 0f) invulnerableFor -= deltaTime;
             if (Stats.Regeneration > 0f) Health.Heal(Stats.Regeneration * deltaTime);
 
-            body.SetPositionAndRotation(GroundPlane.ToWorld(Position, body.position.y), GroundPlane.Facing(Facing));
+            body.position = GroundPlane.ToWorld(Position, body.position.y);
+        }
+
+        private void Render()
+        {
+            SpriteBatch batch = moving ? runBatch : idleBatch;
+            batch.Clear();
+            shadowBatch.Clear();
+            if (batch.Sheet == null) return;
+            bool blink = invulnerableFor > 0f && Mathf.FloorToInt(invulnerableFor / BlinkSeconds) % 2 == 0;
+            batch.Add(Position, PixelGrid.SortHeight(PixelGrid.ActorLayer, Position.y), batch.Sheet.FrameAt(animClock), faceLeft, blink);
+            shadowBatch.Add(Position, PixelGrid.ShadowLayer, 0);
+            shadowBatch.Draw();
+            batch.Draw();
         }
 
         /// <summary>Applies a hit unless the player is invulnerable, dead or the run is not running.</summary>

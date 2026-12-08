@@ -18,11 +18,18 @@ namespace Hordebreak.Data
         [Tooltip("Collision radius on the ground plane.")]
         [SerializeField, Min(0.05f)] private float radius = 0.5f;
 
+        [Header("Look")]
+        [Tooltip("Looping sheets facing right; mirrored when the player moves left.")]
+        [SerializeField] private SpriteSheet idleSprite;
+        [SerializeField] private SpriteSheet runSprite;
+
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
         public float PickupRadius => pickupRadius;
         public float Regeneration => regeneration;
         public float InvulnerabilitySeconds => invulnerabilitySeconds;
         public float Radius => radius;
+        public SpriteSheet IdleSprite => idleSprite;
+        public SpriteSheet RunSprite => runSprite;
     }
 }

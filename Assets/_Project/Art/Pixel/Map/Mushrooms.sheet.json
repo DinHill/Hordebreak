@@ -1,0 +1,15 @@
+{
+  "name": "Mushrooms",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 14,
+  "frameHeight": 12,
+  "columns": 3,
+  "rows": 3,
+  "frameCount": 8,
+  "fps": 6,
+  "loop": true,
+  "pivotX": 7,
+  "pivotY": 2,
+  "render": "cutout",
+  "animate": true
+}

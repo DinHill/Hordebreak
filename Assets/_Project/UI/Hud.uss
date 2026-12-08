@@ -1,3 +1,7 @@
+/* Hordebreak HUD, pixel art style: square corners, hard 2-3 px borders lit on the top-left and shaded on the
+   bottom-right (a bevel), and the game's own palette: cyan XP like the gems, crimson health like the hero's cloak,
+   gold for what matters, cold night panels. No rounded corners, no soft gradients. */
+
 .hud-root {
     flex-grow: 1;
     padding: 12px 20px 20px 20px;
@@ -14,17 +18,22 @@
 /* ---- XP bar across the top ---- */
 .xp-bar {
     height: 14px;
-    background-color: rgba(10, 14, 30, 0.75);
-    border-width: 2px;
-    border-color: rgb(20, 24, 40);
-    border-radius: 4px;
+    background-color: rgb(8, 22, 26);
+    border-width: 3px;
+    border-top-color: rgb(58, 92, 98);
+    border-left-color: rgb(58, 92, 98);
+    border-right-color: rgb(4, 10, 12);
+    border-bottom-color: rgb(4, 10, 12);
+    border-radius: 0;
     overflow: hidden;
 }
 
 .xp-fill {
     height: 100%;
     width: 0%;
-    background-color: rgb(80, 210, 255);
+    background-color: rgb(76, 232, 216);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(16, 128, 136);
 }
 
 .top-row {
@@ -37,10 +46,10 @@
 .stat {
     width: 160px;
     font-size: 22px;
-    color: rgb(235, 240, 255);
+    color: rgb(236, 232, 212);
     -unity-font-style: bold;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: black;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(10, 10, 18);
 }
 
 .stat--right {
@@ -49,11 +58,11 @@
 
 .timer {
     font-size: 34px;
-    color: white;
+    color: rgb(255, 224, 102);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: black;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(30, 18, 6);
 }
 
 /* ---- Weapons and health along the bottom ---- */
@@ -63,20 +72,24 @@
 }
 
 .weapons {
-    font-size: 16px;
-    color: rgb(200, 210, 230);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: black;
+    font-size: 18px;
+    color: rgb(226, 244, 232);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(10, 10, 18);
 }
 
 .health-bar {
     align-self: center;
     width: 420px;
-    height: 22px;
-    background-color: rgba(30, 8, 8, 0.8);
-    border-width: 2px;
-    border-color: rgb(20, 10, 10);
-    border-radius: 5px;
+    height: 24px;
+    background-color: rgb(30, 8, 14);
+    border-width: 3px;
+    border-top-color: rgb(110, 56, 66);
+    border-left-color: rgb(110, 56, 66);
+    border-right-color: rgb(12, 4, 8);
+    border-bottom-color: rgb(12, 4, 8);
+    border-radius: 0;
     overflow: hidden;
     justify-content: center;
 }
@@ -87,14 +100,20 @@
     top: 0;
     bottom: 0;
     width: 100%;
-    background-color: rgb(220, 50, 60);
+    background-color: rgb(217, 69, 63);
+    border-top-width: 3px;
+    border-top-color: rgb(255, 122, 92);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(104, 25, 46);
 }
 
 .health-label {
     font-size: 14px;
-    color: white;
+    color: rgb(255, 244, 230);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(40, 6, 14);
 }
 
 /* ---- Full-screen overlays: level-up, pause, end of run ---- */
@@ -104,25 +123,27 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(5, 6, 15, 0.72);
+    background-color: rgba(4, 8, 10, 0.78);
     align-items: center;
     justify-content: center;
 }
 
 .overlay-title {
     font-size: 56px;
-    color: rgb(255, 215, 90);
+    color: rgb(255, 216, 74);
     -unity-font-style: bold;
-    -unity-text-outline-width: 2px;
-    -unity-text-outline-color: black;
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(42, 20, 5);
 }
 
 .overlay-hint {
     font-size: 20px;
-    color: rgb(220, 225, 240);
+    color: rgb(214, 220, 200);
     margin-bottom: 24px;
     -unity-text-align: middle-center;
     white-space: normal;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 10, 18);
 }
 
 .choices {
@@ -135,19 +156,35 @@
     min-height: 150px;
     margin: 0 10px;
     padding: 14px;
-    background-color: rgb(30, 36, 60);
+    background-color: rgb(20, 38, 36);
     border-width: 3px;
-    border-color: rgb(90, 110, 170);
-    border-radius: 8px;
-    color: white;
+    border-top-color: rgb(79, 132, 96);
+    border-left-color: rgb(79, 132, 96);
+    border-right-color: rgb(8, 16, 16);
+    border-bottom-color: rgb(8, 16, 16);
+    border-radius: 0;
+    color: rgb(236, 240, 220);
     font-size: 17px;
     white-space: normal;
     -unity-text-align: upper-left;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(6, 12, 12);
 }
 
 .choice:hover {
-    background-color: rgb(45, 55, 95);
-    border-color: rgb(255, 215, 90);
+    background-color: rgb(34, 58, 50);
+    border-top-color: rgb(255, 224, 102);
+    border-left-color: rgb(255, 224, 102);
+    border-right-color: rgb(134, 82, 12);
+    border-bottom-color: rgb(134, 82, 12);
+}
+
+.choice:active {
+    background-color: rgb(16, 28, 26);
+    border-top-color: rgb(8, 16, 16);
+    border-left-color: rgb(8, 16, 16);
+    border-right-color: rgb(79, 132, 96);
+    border-bottom-color: rgb(79, 132, 96);
 }
 
 .choice--restart {

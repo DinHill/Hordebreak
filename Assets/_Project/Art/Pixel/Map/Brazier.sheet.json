@@ -1,0 +1,15 @@
+{
+  "name": "Brazier",
+  "source": "pixelfx:fire/brazier",
+  "frameWidth": 104,
+  "frameHeight": 134,
+  "columns": 8,
+  "rows": 6,
+  "frameCount": 45,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 52,
+  "pivotY": 9,
+  "render": "blend",
+  "animate": true
+}
