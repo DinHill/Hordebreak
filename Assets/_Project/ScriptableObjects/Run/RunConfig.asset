@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2594d2b8bb6dfa248b003a8d7ec82563, type: 3}
+  m_Name: RunConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.RunConfig
+  runDuration: 600
+  arenaHalfSize: 150
+  randomSeed: 0
+  maxProjectiles: 500
+  player: {fileID: 11400000, guid: c0adfcd2777829746b77d517952534ff, type: 2}
+  waves: {fileID: 11400000, guid: c5745da78e211d64c871bfb6b0b746ca, type: 2}
+  progression: {fileID: 11400000, guid: 7fb8910347fda6a48851e187558abdec, type: 2}
+  pickups: {fileID: 11400000, guid: 92af24495d0c5cd409afc3aac3cb55ad, type: 2}
+  startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
+  upgrades:
+  - {fileID: 11400000, guid: 845994c9dbc231044ab8b650efd4ef09, type: 2}
+  - {fileID: 11400000, guid: da8a0ca81d6d8784698bc5d018d8ef30, type: 2}
+  - {fileID: 11400000, guid: ad028ce376254014483cbd55482ad415, type: 2}
+  - {fileID: 11400000, guid: 58a5d03deba93274cb751532f2a9d1c6, type: 2}
+  - {fileID: 11400000, guid: 4c5ee2c5c33e6184f8c3062b43dca34c, type: 2}
+  - {fileID: 11400000, guid: 6f054504d397abe4fb4818e90f3bc9d7, type: 2}
+  - {fileID: 11400000, guid: 8332d526e98b9de4eb34c8753532ae28, type: 2}
+  - {fileID: 11400000, guid: 298aebde5fbbd74408ac77c3595a15ed, type: 2}
+  - {fileID: 11400000, guid: a59b3e5ddcf7fa54db90586f2f9e33cc, type: 2}
+  - {fileID: 11400000, guid: eb41a8c2f108bb64080f0248226163ca, type: 2}
+  - {fileID: 11400000, guid: 4468b0bee8b93334394b4e74935bd658, type: 2}
+  - {fileID: 11400000, guid: e4c9597452576244d8d0b90fde548211, type: 2}
+  - {fileID: 11400000, guid: 9cab4f9685d32e6498ba4c446b1de2cb, type: 2}

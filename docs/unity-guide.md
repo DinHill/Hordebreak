@@ -72,7 +72,16 @@ scene), or change the default in `ServicePriorities.cs`. Right-click the GameBoo
 
 | Service | Start | Update |
 |---|---|---|
-| `GameSession` | 0 | 0 (input, pause) |
+| `GameSession` | 0 | 0 (input, pause, phases, run clock) |
+| `PlayerService` | 100 | 100 (move, regen) |
+| `PickupService` | 105 | 150 (gem magnet, collect) |
+| `EnemyService` | 110 | 120 (move, contact damage, grid) |
+| `EnemySpawner` | 120 | 110 (wave table) |
+| `ProjectileService` | 130 | 140 (fly, hit) |
+| `WeaponService` | 140 | 130 (cooldowns, fire) |
+| `ProgressionService` | 150 | 160 (level-ups) |
+| `CameraFollow` | 200 | late 0 (follow player) |
+| `HudView` | 210 | 200 (HUD, overlays) |
 
 ## Rules every game follows
 
@@ -111,7 +120,7 @@ git config user.email 151120892+DinHill@users.noreply.github.com
 ### Branches and versions
 
 - `main` is always a playable, tested build.
-- Each version is worked on in a branch named `version/X.Y.Z` (for example `version/0.0.2`), merged into `main`
+- Each version is worked on in a branch named `Version_X.Y.Z` (for example `Version_0.0.2`), merged into `main`
   when it is done and its tests pass, then tagged `vX.Y.Z`.
 - The version number lives in **Project Settings > Player > Version** and in `CHANGELOG.md`; keep them equal.
 

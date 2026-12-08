@@ -1,0 +1,70 @@
+using System.Collections.Generic;
+using System.Linq;
+using Hordebreak.Bootstrap;
+using Hordebreak.Core;
+using Hordebreak.Gameplay;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Hordebreak.Tests
+{
+    /// <summary>
+    /// Runs the real Game.unity services for a simulated minute without Play Mode, with no input
+    /// (the player stands still and the auto-weapon does the work). Catches wiring and runtime errors
+    /// across the whole loop: spawning, shooting, kills, gems, XP and level-ups.
+    /// </summary>
+    public sealed class GameSceneSmokeTests
+    {
+        private const string GameScenePath = "Assets/_Project/Scenes/Game.unity";
+        private const float FrameTime = 1f / 60f;
+        private const int Frames = 60 * 60;
+
+        [Test]
+        public void SimulatedMinute_SpawnsKillsAndLevelsUp()
+        {
+            Scene scene = EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Additive);
+            try
+            {
+                // Arrange: start the scene's services the way the bootstrapper does.
+                List<IGameService> services = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                    .OfType<IGameService>()
+                    .ToList();
+                var runner = new ServiceRunner();
+                runner.Start(services);
+                var session = runner.Registry.Get<GameSession>();
+                var progression = runner.Registry.Get<ProgressionService>();
+                var enemies = runner.Registry.Get<EnemyService>();
+                int maxAlive = 0;
+                int levelUps = 0;
+
+                // Act: tick a minute of frames, taking the first offer at every level-up.
+                for (int frame = 0; frame < Frames && !RunPhaseRules.IsOver(session.Phase); frame++)
+                {
+                    if (session.Phase == RunPhase.LevelUp)
+                    {
+                        progression.Choose(0);
+                        levelUps++;
+                    }
+                    runner.Tick(FrameTime);
+                    runner.LateTick(FrameTime);
+                    maxAlive = Mathf.Max(maxAlive, enemies.AliveCount);
+                }
+
+                // Assert
+                Assert.Greater(maxAlive, 0, "Enemies should spawn.");
+                Assert.Greater(session.Kills, 0, "The starting weapon should kill enemies.");
+                Assert.Greater(progression.Level, 1, "Collected XP should level the player up.");
+                Assert.AreEqual(progression.Level - 1, levelUps, "Every level gained should open one level-up.");
+                Assert.Greater(session.Elapsed, 10f, "The run clock should advance.");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+                Time.timeScale = 1f;
+            }
+        }
+    }
+}

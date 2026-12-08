@@ -1,0 +1,62 @@
+using Hordebreak.Core;
+using NUnit.Framework;
+
+namespace Hordebreak.Tests
+{
+    public sealed class HealthTests
+    {
+        private const float Max = 100f;
+
+        [Test]
+        public void TakeDamage_ReturnsTrueOnlyOnTheKillingHit()
+        {
+            var health = new Health(Max);
+
+            Assert.IsFalse(health.TakeDamage(60f));
+            Assert.IsTrue(health.TakeDamage(60f));
+            Assert.IsFalse(health.TakeDamage(10f), "Hits after death are ignored.");
+            Assert.AreEqual(0f, health.Current);
+            Assert.IsTrue(health.IsDead);
+        }
+
+        [Test]
+        public void Heal_StopsAtMax()
+        {
+            var health = new Health(Max);
+            health.TakeDamage(30f);
+
+            health.Heal(50f);
+
+            Assert.AreEqual(Max, health.Current);
+        }
+
+        [Test]
+        public void Heal_WhenDead_DoesNothing()
+        {
+            var health = new Health(Max);
+            health.TakeDamage(Max);
+
+            health.Heal(50f);
+
+            Assert.IsTrue(health.IsDead);
+        }
+
+        [Test]
+        public void IncreaseMax_RaisesMaxAndHealsTheSameAmount()
+        {
+            var health = new Health(Max);
+            health.TakeDamage(50f);
+
+            health.IncreaseMax(20f);
+
+            Assert.AreEqual(120f, health.Max);
+            Assert.AreEqual(70f, health.Current);
+        }
+
+        [Test]
+        public void Constructor_NonPositiveMax_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => new Health(0f));
+        }
+    }
+}

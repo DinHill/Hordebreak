@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de770e858d9c8594991cd8d8fa706813, type: 3}
+  m_Name: NovaRing
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WeaponDefinition
+  displayName: Nova Ring
+  description: Bursts in a ring around you.
+  pattern: 1
+  damage: 8
+  cooldown: 2.4
+  projectiles: 10
+  spreadDegrees: 360
+  pierce: 2
+  targetRange: 0
+  projectileSpeed: 10
+  projectileLifetime: 0.8
+  projectileRadius: 0.4
+  mesh: {fileID: 10200, guid: 0000000000000000e000000000000000, type: 0}
+  material: {fileID: 2100000, guid: 10d559f220a692140bb9ba3f03e71e5d, type: 2}
+  scale: {x: 0.5, y: 0.5, z: 0.5}

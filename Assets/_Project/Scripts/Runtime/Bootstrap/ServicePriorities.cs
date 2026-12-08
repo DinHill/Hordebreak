@@ -19,19 +19,46 @@ namespace Hordebreak.Bootstrap
         /// <summary>Gameplay systems: player, enemies, spawners, projectiles, pickups.</summary>
         public const int StartGameplay = 100;
 
+        public const int StartPlayer = 100;
+        public const int StartPickups = 105;
+        public const int StartEnemies = 110;
+        public const int StartSpawner = 120;
+        public const int StartProjectiles = 130;
+        /// <summary>After projectiles: the starting weapon is equipped here and needs the projectile pools.</summary>
+        public const int StartWeapons = 140;
+        public const int StartProgression = 150;
+
         /// <summary>Presentation last (camera, UI, audio): it only reads what the systems above set up.</summary>
         public const int StartPresentation = 200;
 
+        public const int StartCamera = 200;
+        public const int StartHud = 210;
+
         // ---- Update order each frame (lower updates first) ----
 
-        /// <summary>Input and session state (pause, phases) before anything moves.</summary>
+        /// <summary>Input and session state (pause, phases, run clock) before anything moves.</summary>
         public const int TickCore = 0;
 
         /// <summary>Gameplay systems. Order them so readers update after the systems they read.</summary>
         public const int TickGameplay = 100;
 
+        /// <summary>The player moves first, so everything this frame reads its new position.</summary>
+        public const int TickPlayer = 100;
+        /// <summary>Spawns before enemies move, so new enemies join this frame's grid.</summary>
+        public const int TickSpawner = 110;
+        /// <summary>Enemies move, hurt the player and rebuild their spatial grid.</summary>
+        public const int TickEnemies = 120;
+        /// <summary>Weapons aim with the grid the enemies just rebuilt.</summary>
+        public const int TickWeapons = 130;
+        public const int TickProjectiles = 140;
+        public const int TickPickups = 150;
+        /// <summary>Level-ups open after this frame's XP is collected.</summary>
+        public const int TickProgression = 160;
+
         /// <summary>UI last, so it shows this frame's numbers.</summary>
         public const int TickPresentation = 200;
+
+        public const int TickHud = 200;
 
         // ---- Late update order (after every Tick) ----
 

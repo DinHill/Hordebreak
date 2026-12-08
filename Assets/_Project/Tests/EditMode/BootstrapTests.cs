@@ -228,7 +228,11 @@ namespace Hordebreak.Tests
 
                 var names = bootstrappers[0].CollectServices().Select(s => s.GetType().Name).ToList();
                 // Add each new service here as the game grows, so a scene edit that loses one fails this test.
-                string[] expected = { "GameSession" };
+                string[] expected =
+                {
+                    "GameSession", "PlayerService", "EnemyService", "EnemySpawner", "ProjectileService", "WeaponService",
+                    "PickupService", "ProgressionService", "CameraFollow", "HudView"
+                };
                 CollectionAssert.IsSubsetOf(expected, names);
 
                 // The default priorities start the session first.

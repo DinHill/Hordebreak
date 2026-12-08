@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Hordebreak.Data
+{
+    /// <summary>
+    /// Everything one run is made of, in one asset: the player, the waves, the XP curve, the starting
+    /// weapon and the upgrade pool. The GameSession holds it and every service reads it from there.
+    /// A new stage or character is a new RunConfig.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Hordebreak/Run Config", fileName = "RunConfig")]
+    public sealed class RunConfig : ScriptableObject
+    {
+        [Tooltip("Seconds to survive to win. 0 = endless.")]
+        [SerializeField, Min(0f)] private float runDuration = 600f;
+        [Tooltip("Half the width of the square arena the player stays inside.")]
+        [SerializeField, Min(5f)] private float arenaHalfSize = 150f;
+        [Tooltip("Random seed. 0 = a new seed every run.")]
+        [SerializeField] private int randomSeed;
+        [Tooltip("Projectiles alive at once; the pool is filled before play.")]
+        [SerializeField, Min(1)] private int maxProjectiles = 500;
+
+        [SerializeField] private PlayerConfig player;
+        [SerializeField] private WaveConfig waves;
+        [SerializeField] private ProgressionConfig progression;
+        [SerializeField] private PickupConfig pickups;
+        [SerializeField] private WeaponDefinition startingWeapon;
+        [SerializeField] private List<UpgradeDefinition> upgrades = new List<UpgradeDefinition>();
+
+        public float RunDuration => runDuration;
+        public float ArenaHalfSize => arenaHalfSize;
+        public int RandomSeed => randomSeed;
+        public int MaxProjectiles => maxProjectiles;
+        public PlayerConfig Player => player;
+        public WaveConfig Waves => waves;
+        public ProgressionConfig Progression => progression;
+        public PickupConfig Pickups => pickups;
+        public WeaponDefinition StartingWeapon => startingWeapon;
+        public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;
+    }
+}

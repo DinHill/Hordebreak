@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using Hordebreak.Bootstrap;
+using Hordebreak.Core;
+using Hordebreak.Data;
+using UnityEngine;
+using UnityEngine.Pool;
+
+namespace Hordebreak.Gameplay
+{
+    /// <summary>One enemy in the horde: plain data moved by <see cref="EnemyService"/>, never a GameObject.</summary>
+    public sealed class Enemy
+    {
+        public EnemyDefinition Definition;
+        public Vector2 Position;
+        public float Health;
+        public float HitPulse;
+        public bool Alive;
+        internal int Index;
+    }
+
+    /// <summary>
+    /// The horde: every enemy moved in one loop toward the player, pushed apart from its neighbours,
+    /// hurting the player on touch, and drawn with GPU instancing. Enemies come from a pool filled
+    /// before play. Its spatial grid answers "which enemies are near here" for weapons and projectiles.
+    /// Design: design/game-brief.md, "Enemies".
+    /// </summary>
+    public sealed class EnemyService : MonoBehaviour, IGameService, ITickService
+    {
+        private const float HitPulseSeconds = 0.12f;
+        private const float HitPulseScale = 1.2f;
+
+        [Header("Bootstrap")]
+        [SerializeField] private int startPriority = ServicePriorities.StartEnemies;
+        [SerializeField] private int tickPriority = ServicePriorities.TickEnemies;
+
+        private GameSession session;
+        private PlayerService player;
+        private PickupService pickups;
+        private WaveConfig waves;
+
+        private readonly List<Enemy> active = new List<Enemy>(1024);
+        private readonly List<Enemy> neighbours = new List<Enemy>(64);
+        private readonly Dictionary<EnemyDefinition, InstancedBatch> batches = new Dictionary<EnemyDefinition, InstancedBatch>();
+        private ObjectPool<Enemy> pool;
+        private SpatialHashGrid<Enemy> grid;
+
+        public int StartPriority => startPriority;
+        public int TickPriority => tickPriority;
+
+        public int AliveCount => active.Count;
+        public IReadOnlyList<Enemy> Active => active;
+
+        /// <summary>The largest radius of any enemy type, for padding hit queries.</summary>
+        public float MaxRadius { get; private set; } = 0.5f;
+
+        /// <summary>Raised when an enemy dies, before it returns to the pool.</summary>
+        public event Action<Enemy> OnEnemyKilled;
+
+        public void Initialize(ServiceRegistry services)
+        {
+            session = services.Get<GameSession>();
+            player = services.Get<PlayerService>();
+            pickups = services.Get<PickupService>();
+            waves = session.Config.Waves;
+            if (waves == null) throw new InvalidOperationException("[Hordebreak] The RunConfig has no WaveConfig.");
+
+            int capacity = waves.MaxAliveEnemies;
+            pool = new ObjectPool<Enemy>(() => new Enemy(), null, e => { e.Alive = false; e.Definition = null; },
+                null, false, capacity, capacity);
+            PoolPrewarm.Fill(pool, capacity);
+            grid = new SpatialHashGrid<Enemy>(waves.GridCellSize);
+
+            foreach (SpawnWave wave in waves.Waves)
+            {
+                if (wave?.Enemy != null) EnsureBatch(wave.Enemy);
+            }
+        }
+
+        /// <summary>Spawns an enemy at <paramref name="position"/>. Returns false when the horde is at its cap.</summary>
+        public bool Spawn(EnemyDefinition definition, Vector2 position)
+        {
+            if (definition == null || active.Count >= waves.MaxAliveEnemies) return false;
+
+            Enemy enemy = pool.Get();
+            enemy.Definition = definition;
+            enemy.Position = position;
+            enemy.Health = definition.MaxHealth;
+            enemy.HitPulse = 0f;
+            enemy.Alive = true;
+            enemy.Index = active.Count;
+            active.Add(enemy);
+            EnsureBatch(definition);
+            return true;
+        }
+
+        /// <summary>Damages an enemy; at zero health it dies, drops its XP and counts as a kill.</summary>
+        public void Damage(Enemy enemy, float amount)
+        {
+            if (enemy == null || !enemy.Alive || amount <= 0f) return;
+            enemy.Health -= amount;
+            enemy.HitPulse = HitPulseSeconds;
+            if (enemy.Health <= 0f) Kill(enemy);
+        }
+
+        /// <summary>Fills <paramref name="results"/> with enemies within <paramref name="radius"/> (as of this frame's grid). Check <see cref="Enemy.Alive"/>.</summary>
+        public void QueryNear(Vector2 center, float radius, List<Enemy> results) => grid.Query(center, radius, results);
+
+        /// <summary>The nearest living enemy within <paramref name="range"/>, or null.</summary>
+        public Enemy FindNearest(Vector2 center, float range)
+        {
+            grid.Query(center, range, neighbours);
+            Enemy best = null;
+            float bestSq = float.MaxValue;
+            for (int i = 0; i < neighbours.Count; i++)
+            {
+                Enemy e = neighbours[i];
+                if (!e.Alive) continue;
+                float sq = (e.Position - center).sqrMagnitude;
+                if (sq < bestSq)
+                {
+                    bestSq = sq;
+                    best = e;
+                }
+            }
+            return best;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (session.IsRunning) Simulate(deltaTime);
+            Render();
+        }
+
+        private void Simulate(float deltaTime)
+        {
+            Vector2 target = player.Position;
+            float despawnSq = waves.DespawnDistance * waves.DespawnDistance;
+
+            for (int i = 0; i < active.Count; i++)
+            {
+                Enemy e = active[i];
+                EnemyDefinition def = e.Definition;
+                Vector2 toPlayer = target - e.Position;
+                float distSq = toPlayer.sqrMagnitude;
+
+                // Stragglers left far behind come back around the player instead of being lost.
+                if (distSq > despawnSq)
+                {
+                    e.Position = target - toPlayer.normalized * waves.SpawnDistanceMin;
+                    continue;
+                }
+
+                Vector2 step = distSq > 1e-6f ? toPlayer / Mathf.Sqrt(distSq) * def.MoveSpeed : Vector2.zero;
+
+                if (waves.Separation > 0f)
+                {
+                    grid.Query(e.Position, def.Radius + MaxRadius, neighbours);
+                    Vector2 push = Vector2.zero;
+                    for (int n = 0; n < neighbours.Count; n++)
+                    {
+                        Enemy other = neighbours[n];
+                        if (other == e || !other.Alive) continue;
+                        Vector2 away = e.Position - other.Position;
+                        float minDist = def.Radius + other.Definition.Radius;
+                        float sq = away.sqrMagnitude;
+                        if (sq >= minDist * minDist || sq < 1e-8f) continue;
+                        float dist = Mathf.Sqrt(sq);
+                        push += away / dist * (minDist - dist);
+                    }
+                    step += push * waves.Separation;
+                }
+
+                e.Position += step * deltaTime;
+                if (e.HitPulse > 0f) e.HitPulse -= deltaTime;
+
+                float touch = def.Radius + player.Radius;
+                if ((target - e.Position).sqrMagnitude <= touch * touch) player.TakeDamage(def.ContactDamage);
+            }
+
+            grid.Clear();
+            for (int i = 0; i < active.Count; i++) grid.Insert(active[i], active[i].Position);
+        }
+
+        private void Render()
+        {
+            foreach (InstancedBatch batch in batches.Values) batch.Clear();
+
+            Vector2 target = player.Position;
+            for (int i = 0; i < active.Count; i++)
+            {
+                Enemy e = active[i];
+                if (!batches.TryGetValue(e.Definition, out InstancedBatch batch)) continue;
+                Vector3 scale = e.Definition.Scale * (e.HitPulse > 0f ? HitPulseScale : 1f);
+                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(e.Position, scale.y * 0.5f), GroundPlane.Facing(target - e.Position), scale));
+            }
+
+            foreach (InstancedBatch batch in batches.Values) batch.Draw();
+        }
+
+        private void Kill(Enemy enemy)
+        {
+            pickups.DropXp(enemy.Position, enemy.Definition.XpDrop);
+            session.AddKill();
+            OnEnemyKilled?.Invoke(enemy);
+
+            // Swap-remove: O(1). Nothing iterates the active list while projectiles hit.
+            int index = enemy.Index;
+            int last = active.Count - 1;
+            if (index != last)
+            {
+                active[index] = active[last];
+                active[index].Index = index;
+            }
+            active.RemoveAt(last);
+            pool.Release(enemy);
+        }
+
+        private void EnsureBatch(EnemyDefinition definition)
+        {
+            if (batches.ContainsKey(definition)) return;
+            batches.Add(definition, new InstancedBatch(definition.Mesh, definition.Material, waves.MaxAliveEnemies));
+            MaxRadius = Mathf.Max(MaxRadius, definition.Radius);
+        }
+    }
+}

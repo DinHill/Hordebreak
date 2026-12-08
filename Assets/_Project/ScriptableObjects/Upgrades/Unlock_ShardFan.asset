@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7073e7e90aeb4bf48b39aa55ae9ba6f8, type: 3}
+  m_Name: Unlock_ShardFan
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.UpgradeDefinition
+  title: Shard Fan
+  description: 'New weapon: shards fanned where you move.'
+  kind: 11
+  amount: 0
+  maxStacks: 1
+  weight: 1.5
+  weapon: {fileID: 11400000, guid: fffde5c1b7adefa49a2ab4c23d040e45, type: 2}

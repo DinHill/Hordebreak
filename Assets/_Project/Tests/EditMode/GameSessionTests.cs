@@ -59,6 +59,42 @@ namespace Hordebreak.Tests
         }
 
         [Test]
+        public void SetPhase_LevelUp_FreezesTimeUntilPlayResumes()
+        {
+            Assert.IsTrue(session.SetPhase(RunPhase.LevelUp));
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsFalse(session.IsRunning);
+
+            Assert.IsTrue(session.SetPhase(RunPhase.Playing));
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsTrue(session.IsRunning);
+        }
+
+        [Test]
+        public void EndRun_IsFinal_AndRaisesThePhaseOnce()
+        {
+            var phases = new List<RunPhase>();
+            session.OnPhaseChanged += phases.Add;
+
+            session.EndRun(false);
+            session.EndRun(true);
+            session.SetPhase(RunPhase.Playing);
+
+            Assert.AreEqual(RunPhase.Lost, session.Phase);
+            CollectionAssert.AreEqual(new[] { RunPhase.Lost }, phases);
+            Assert.AreEqual(0f, Time.timeScale);
+        }
+
+        [Test]
+        public void AddKill_CountsKills()
+        {
+            session.AddKill();
+            session.AddKill();
+
+            Assert.AreEqual(2, session.Kills);
+        }
+
+        [Test]
         public void DefaultPriorities_StartAndTickFirst()
         {
             Assert.AreEqual(ServicePriorities.StartCore, session.StartPriority);

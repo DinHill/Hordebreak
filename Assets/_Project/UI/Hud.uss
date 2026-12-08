@@ -1,0 +1,158 @@
+.hud-root {
+    flex-grow: 1;
+    padding: 12px 20px 20px 20px;
+}
+
+.hidden {
+    display: none;
+}
+
+.spacer {
+    flex-grow: 1;
+}
+
+/* ---- XP bar across the top ---- */
+.xp-bar {
+    height: 14px;
+    background-color: rgba(10, 14, 30, 0.75);
+    border-width: 2px;
+    border-color: rgb(20, 24, 40);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.xp-fill {
+    height: 100%;
+    width: 0%;
+    background-color: rgb(80, 210, 255);
+}
+
+.top-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.stat {
+    width: 160px;
+    font-size: 22px;
+    color: rgb(235, 240, 255);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: black;
+}
+
+.stat--right {
+    -unity-text-align: middle-right;
+}
+
+.timer {
+    font-size: 34px;
+    color: white;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: black;
+}
+
+/* ---- Weapons and health along the bottom ---- */
+.weapons-row {
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.weapons {
+    font-size: 16px;
+    color: rgb(200, 210, 230);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: black;
+}
+
+.health-bar {
+    align-self: center;
+    width: 420px;
+    height: 22px;
+    background-color: rgba(30, 8, 8, 0.8);
+    border-width: 2px;
+    border-color: rgb(20, 10, 10);
+    border-radius: 5px;
+    overflow: hidden;
+    justify-content: center;
+}
+
+.health-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    background-color: rgb(220, 50, 60);
+}
+
+.health-label {
+    font-size: 14px;
+    color: white;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* ---- Full-screen overlays: level-up, pause, end of run ---- */
+.overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(5, 6, 15, 0.72);
+    align-items: center;
+    justify-content: center;
+}
+
+.overlay-title {
+    font-size: 56px;
+    color: rgb(255, 215, 90);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: black;
+}
+
+.overlay-hint {
+    font-size: 20px;
+    color: rgb(220, 225, 240);
+    margin-bottom: 24px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.choices {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.choice {
+    width: 260px;
+    min-height: 150px;
+    margin: 0 10px;
+    padding: 14px;
+    background-color: rgb(30, 36, 60);
+    border-width: 3px;
+    border-color: rgb(90, 110, 170);
+    border-radius: 8px;
+    color: white;
+    font-size: 17px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.choice:hover {
+    background-color: rgb(45, 55, 95);
+    border-color: rgb(255, 215, 90);
+}
+
+.choice--restart {
+    width: 300px;
+    min-height: 60px;
+    font-size: 22px;
+    -unity-text-align: middle-center;
+}

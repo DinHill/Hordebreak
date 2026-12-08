@@ -119,4 +119,4 @@ closed, the EditMode tests run headless (`commands.test` in `project.yaml`).
 
 - Commit as DinHill with the noreply email; never with a work identity.
 - Commit messages: one short, clean subject line. No AI attribution or Co-Authored-By trailers.
-- `main` is the stable base; new work goes on a version branch (`version/0.0.2`), merged back when done.
+- `main` is the stable base; new work goes on a version branch (`Version_0.0.2`), merged back when done.
