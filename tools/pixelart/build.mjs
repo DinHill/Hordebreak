@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { clipFrames, cropFrames, fromPixelfx, rotateFramesCCW, writeSheet } from "./lib/sheet.mjs";
 import { renderHero } from "./lib/hero.mjs";
 import * as G from "./lib/graveyard.mjs";
+import * as M from "./lib/palette.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECT = join(HERE, "..", "..");
@@ -45,14 +46,15 @@ const { PAL } = await import(pathToFileURL(join(PIXELFX, "src", "core", "color.j
 // must be quick. render: "cutout" (hard alpha, depth-sorted: bodies) or "blend" (soft alpha on top: glow and smoke).
 // pivot: overrides the effect's origin, in its canvas pixels (y down). clip: [x0, y0, x1, y1] keeps only that part of the
 // canvas (y down), its edges faded over 10 px: drops a floor glow under a floating orb, or most of a long smoke trail.
-// turn: a quarter turn counter-clockwise, for art that swings down the canvas where the game expects it to point right.
+// outline: a 1-pixel ink outline round the silhouette (bodies). turn: a quarter turn counter-clockwise, for art that swings down the canvas where the game expects it to point right.
 const GOLD = PAL.gold, ICE = PAL.ice, CYAN = PAL.cyber;
 const EFFECTS = [
   // Enemies: loops, at 15 fps like hand-drawn sprites.
-  { group: "Actors", name: "Slime", id: "critters/slime", fps: 15 },
-  { group: "Actors", name: "Bat", id: "critters/bat", fps: 15, pivot: [56, 58] },
-  { group: "Actors", name: "Eyeball", id: "critters/eyeball", fps: 15, pivot: [48, 88] },
-  { group: "Actors", name: "FlameSkull", id: "critters/flying-skull", fps: 15, pivot: [48, 104], opts: { palette: ["#06140e", "#0b2f1f", "#12593a", "#1f8f4f", "#47c752", "#a6f06a", "#f0ffd2"] } },
+  // Recoloured to the Moonlit palette (lib/palette.mjs) and outlined in ink, so they read on the dark ground.
+  { group: "Actors", name: "Slime", id: "critters/slime", fps: 15, outline: true, opts: { palette: M.SLIME } },
+  { group: "Actors", name: "Bat", id: "critters/bat", fps: 15, pivot: [56, 58], outline: true, opts: { palette: M.BAT } },
+  { group: "Actors", name: "Eyeball", id: "critters/eyeball", fps: 15, pivot: [48, 88], outline: true, opts: { iris: M.IRIS } },
+  { group: "Actors", name: "FlameSkull", id: "critters/flying-skull", fps: 15, pivot: [48, 104], outline: true, opts: { palette: M.SPIRIT_FLAME } },
 
   // Projectiles: loops that fly with the bullet. They face right; the game turns them.
   { group: "Weapons", name: "ArcBolt", id: "projectiles/plasma-shot", render: "blend", opts: { palette: PAL.electric, size: 4 } },
@@ -92,6 +94,9 @@ const EFFECTS = [
   { group: "Map", name: "Campfire", id: "fire/campfire", render: "blend", fps: 15, animate: true },
   { group: "Map", name: "Candle", id: "fire/candle", render: "blend", fps: 15, animate: true },
   { group: "Map", name: "Wisp", id: "critters/wisp", render: "blend", fps: 15, animate: true },
+  // Weather patches scattered over the map: drifting ground fog and falling leaves.
+  { group: "Map", name: "Fog", id: "weather/fog", render: "blend", fps: 15, animate: true, opts: { palette: M.FOG } },
+  { group: "Map", name: "Leaves", id: "weather/falling-leaves", render: "blend", fps: 15, animate: true, opts: { palette: M.LEAVES, reds: M.LEAVES_RED, golds: M.LEAVES_GOLD } },
 ];
 
 const only = new Set(process.argv.slice(2));
@@ -112,6 +117,7 @@ for (const e of EFFECTS) {
   const render = e.render ?? "cutout";
   let frames = e.clip ? clipFrames(fromPixelfx(r), e.clip) : fromPixelfx(r);
   if (e.turn) ({ frames, pivot } = rotateFramesCCW(frames, pivot));
+  if (e.outline) for (const f of frames) f.outline(M.INK);
   const cropped = cropFrames(frames, pivot, { minAlpha: render === "cutout" ? 90 : 10 });
   emit(e.group, e.name, cropped.frames, {
     fps, loop: !!fx.meta.loop, pivot: cropped.pivot, source: `pixelfx:${e.id}`, render, animate: !!e.animate,

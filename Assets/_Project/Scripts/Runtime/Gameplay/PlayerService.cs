@@ -48,6 +48,9 @@ namespace Hordebreak.Gameplay
         public float Radius => config.Radius;
         public bool IsInvulnerable => invulnerableFor > 0f;
 
+        /// <summary>Testing only (the cheat panel): ignores every hit.</summary>
+        public bool GodMode { get; set; }
+
         /// <summary>Raised with the damage taken, after it is applied.</summary>
         public event Action<float> OnDamaged;
 
@@ -118,7 +121,7 @@ namespace Hordebreak.Gameplay
         /// <summary>Applies a hit unless the player is invulnerable, dead or the run is not running.</summary>
         public void TakeDamage(float amount)
         {
-            if (amount <= 0f || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
+            if (amount <= 0f || GodMode || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
 
             bool died = Health.TakeDamage(amount);
             invulnerableFor = config.InvulnerabilitySeconds;

@@ -4,17 +4,10 @@
 // Each function returns { frames: [Img], pivot: [x, y] (feet, y down), fps?, loop? }.
 
 import { Img, rng, tileFbm, rampAt, bayer, col } from "./img.mjs";
+import { INK, GRASS, BLADE, DIRT, STONE, MOSS, BARK, PINE, LEAF, BONE } from "./palette.mjs";
 
-export const INK = "#0a0a12";
-const GRASS = ["#0c1517", "#101d1e", "#142624", "#19302b", "#203b32", "#2a4a3b"];
-const BLADE = ["#22402f", "#2b5040", "#38644c"];
-const DIRT = ["#151214", "#1d181b", "#262024", "#30292d", "#3b3237"];
-const STONE = ["#b4bac8", "#8a91a5", "#666d82", "#4a5064", "#33374a", "#20222e"];
-const MOSS = ["#7aa860", "#4f7f48", "#335a38"];
-const BARK = ["#6e5a58", "#4f3f40", "#382c2f", "#241c20"];
-const PINE = ["#3f7a62", "#2b5c4c", "#1d4339", "#132e28"];
-const LEAF = ["#4a7f4c", "#335f3c", "#22442e", "#152c20"];
-const BONE = ["#f2ead8", "#c9bfa6", "#958a74"];
+// Colours: the Moonlit palette (lib/palette.mjs), shared with the monsters, weather and HUD.
+export { INK };
 
 const one = (img, pivot) => ({ frames: [img], pivot });
 const lit = (ramp, dx, dy, x, y, bias = 0) => rampAt(ramp, (dx * 0.55 + dy * 0.45) * 0.5 + 0.5 + bias, x, y);

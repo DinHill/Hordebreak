@@ -3573,6 +3573,7 @@ GameObject:
   - component: {fileID: 1018076618}
   - component: {fileID: 1018076620}
   - component: {fileID: 1018076619}
+  - component: {fileID: 1018076621}
   m_Layer: 0
   m_Name: Hud
   m_TagString: Untagged
@@ -3633,6 +3634,21 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &1018076621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018076617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e008ce323547ea40896b5736eb6dd54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.UI.CheatPanel
+  startPriority: 211
+  tickPriority: 201
+  document: {fileID: 1018076620}
 --- !u!1 &1037556477
 GameObject:
   m_ObjectHideFlags: 0

@@ -396,6 +396,7 @@ namespace Hordebreak.EditorTools
             if (document.visualTreeAsset == null) Debug.LogError("[Hordebreak] " + HudUxmlPath + " did not import.");
             EditorUtility.SetDirty(document);
             Set(GetOrAdd<HudView>(hud), ("document", document));
+            Set(GetOrAdd<CheatPanel>(hud), ("document", document)); // F1, Editor and development builds only
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save " + ScenePath);
