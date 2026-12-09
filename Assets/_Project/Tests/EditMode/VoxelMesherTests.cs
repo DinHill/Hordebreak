@@ -84,5 +84,58 @@ namespace Hordebreak.Tests
             byte darkest = Enumerable.Range(0, data.Vertices.Count).Where(i => data.Normals[i] == Vector3.up).Min(i => data.Colors[i].a);
             Assert.Less(darkest, (byte)255);
         }
+
+        [Test]
+        public void GlowVoxel_FlagsItsFacesInUv_AndSkipsOcclusion()
+        {
+            var grid = new VoxelGrid(2, 1, 1);
+            grid.Set(0, 0, 0, Stone);
+            grid.Set(1, 0, 0, new Color32(Stone.r, Stone.g, Stone.b, VoxelGrid.GlowAlpha));
+
+            VoxelMeshData data = VoxelMesher.Build(grid, 1f);
+
+            Assert.AreEqual(data.Vertices.Count, data.Uvs.Count, "One UV per vertex.");
+            int glowing = 0;
+            for (int i = 0; i < data.Vertices.Count; i++)
+            {
+                bool onGlowVoxel = data.Vertices[i].x > 0.01f || (data.Vertices[i].x > -0.01f && data.Normals[i] == Vector3.right);
+                if (data.Uvs[i].x > 0.5f)
+                {
+                    glowing++;
+                    Assert.AreEqual(255, data.Colors[i].a, "A light shows no corner shading.");
+                }
+                else Assert.IsFalse(data.Vertices[i].x > 0.01f, "Only the glowing voxel's faces glow.");
+            }
+            Assert.AreEqual(5 * 4, glowing, "The glowing voxel shows five faces, four corners each.");
+        }
+
+        [Test]
+        public void GlowAndPlainVoxels_OfOneColour_DoNotMerge()
+        {
+            var grid = new VoxelGrid(2, 1, 1);
+            grid.Set(0, 0, 0, Stone);
+            grid.Set(1, 0, 0, new Color32(Stone.r, Stone.g, Stone.b, VoxelGrid.GlowAlpha));
+
+            VoxelMeshData data = VoxelMesher.Build(grid, 1f);
+
+            // Plain 2x1x1 bar: 6 quads. With one half glowing, the four long sides split in two: 10.
+            Assert.AreEqual(10, data.QuadCount);
+        }
+
+        [Test]
+        public void PlainVoxels_HaveNoGlow()
+        {
+            VoxelMeshData data = VoxelMesher.Build(Filled(2, 2, 2, Moss), 1f);
+            Assert.IsTrue(data.Uvs.All(uv => uv.x == 0f));
+        }
+
+        [Test]
+        public void IsGlow_IsTrueOnlyBetweenOneAnd254()
+        {
+            Assert.IsFalse(VoxelGrid.IsGlow(new Color32(1, 2, 3, 0)), "Empty");
+            Assert.IsTrue(VoxelGrid.IsGlow(new Color32(1, 2, 3, 1)));
+            Assert.IsTrue(VoxelGrid.IsGlow(new Color32(1, 2, 3, 254)));
+            Assert.IsFalse(VoxelGrid.IsGlow(new Color32(1, 2, 3, 255)), "Plain");
+        }
     }
 }

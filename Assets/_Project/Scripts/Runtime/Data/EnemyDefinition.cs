@@ -22,6 +22,8 @@ namespace Hordebreak.Data
         [SerializeField] private SpriteSheet sprite;
         [Tooltip("Art pixel scale: whole numbers keep the pixels square (2 = a big brute).")]
         [SerializeField, Min(1f)] private float spriteScale = 1f;
+        [Tooltip("The 3D voxel monster. When set it is drawn instead of the sprite, at the same scale, facing the player.")]
+        [SerializeField] private VoxelRig rig;
         [Tooltip("Arrives with a boss entrance: its spawn effect and a camera shake.")]
         [SerializeField] private bool isBoss;
         [SerializeField] private VfxCue spawnVfx = new VfxCue();
@@ -35,6 +37,7 @@ namespace Hordebreak.Data
         public int XpDrop => xpDrop;
         public SpriteSheet Sprite => sprite;
         public float SpriteScale => spriteScale;
+        public VoxelRig Rig => rig;
         public bool IsBoss => isBoss;
         public VfxCue SpawnVfx => spawnVfx;
         public VfxCue DeathVfx => deathVfx;

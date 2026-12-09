@@ -1,8 +1,11 @@
 // SH_Env_Voxel: Hordebreak's 3D prop shader. Author: Hordebreak team (DinHill), Version_0.0.3.
-// Purpose: lights the voxel props (trees, graves, ruins) made by tools/voxelart/build.py with the moon.
+// Purpose: lights the voxel props (trees, graves, ruins) and characters made by tools/voxelart/build.py with the moon.
 // Pipeline: URP 17 (Unity 6), Forward. Target: desktop. Budget: no texture samples; albedo and ambient occlusion come
 // from the vertex colour (rgb, a), so every prop shares one material and one SRP Batcher / instancing batch.
 // Lighting: wrapped Lambert from the main light with its realtime shadow, plus a flat ambient. Fog. Casts shadows.
+// Glow (Version_0.0.4): faces whose uv0.x is 1 (glowing voxels: lanterns, embers, flames, spells) skip the light and
+// shine at _GlowIntensity, above 1 so the camera's bloom picks them up. _Flash draws the whole model white: the hit
+// flash material (M_Voxel_Flash) is this shader with _Flash = 1.
 // See-through: a dithered hole is cut in anything standing between the camera and the player, so a tree in front never
 // hides the hero. CameraFollow sets _HordebreakFocus (xyz = point to keep visible, w = hole radius; 0 turns it off).
 // Keywords: URP's main-light shadow and fog variants, plus instancing.
@@ -17,6 +20,11 @@ Shader "Hordebreak/Voxel"
         [Header(Look)]
         _OcclusionStrength ("Corner occlusion", Range(0, 1)) = 1
         _SeeThrough ("See-through strength", Range(0, 1)) = 0.85
+        [Toggle] _SrgbColors ("Vertex colours are sRGB (the palette's hex)", Float) = 1
+        [Header(Glow and flash)]
+        _GlowIntensity ("Glow intensity (HDR)", Range(1, 8)) = 1.6
+        _Flash ("Hit flash", Range(0, 1)) = 0
+        _FlashColor ("Hit flash colour (HDR)", Color) = (1.4, 1.4, 1.4, 1)
     }
 
     SubShader
@@ -32,6 +40,10 @@ Shader "Hordebreak/Voxel"
             half4 _ShadowTint;
             half _OcclusionStrength;
             half _SeeThrough;
+            half _SrgbColors;
+            half _GlowIntensity;
+            half _Flash;
+            half4 _FlashColor;
         CBUFFER_END
 
         // The see-through hole: it starts this far (world units) in front of the focus, so the player's own ground stays
@@ -89,6 +101,7 @@ Shader "Hordebreak/Voxel"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float2 uv0 : TEXCOORD0; // x: 1 on glowing faces
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -99,6 +112,7 @@ Shader "Hordebreak/Voxel"
                 half3 normalWS : TEXCOORD1;
                 half4 color : TEXCOORD2;
                 half fog : TEXCOORD3;
+                half glow : TEXCOORD4;
             };
 
             Varyings Vert(Attributes input)
@@ -109,6 +123,12 @@ Shader "Hordebreak/Voxel"
                 output.normalWS = (half3)TransformObjectToWorldNormal(input.normalOS);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.color = input.color;
+                // The palette's colours are sRGB; in a Linear project they must be converted, or every voxel comes out
+                // lighter and greyer than its hex. Ambient occlusion (alpha) is already a linear factor.
+                #if !defined(UNITY_COLORSPACE_GAMMA)
+                if (_SrgbColors > 0.5h) output.color.rgb = SRGBToLinear(input.color.rgb);
+                #endif
+                output.glow = (half)input.uv0.x;
                 output.fog = (half)ComputeFogFactor(output.positionCS.z);
                 return output;
             }
@@ -124,6 +144,8 @@ Shader "Hordebreak/Voxel"
                 half3 ambient = _Ambient.rgb * lerp(_ShadowTint.rgb, half3(1, 1, 1), shadow);
                 half occlusion = lerp(1.0h, input.color.a, _OcclusionStrength);
                 half3 color = input.color.rgb * (ambient + direct) * occlusion;
+                color = lerp(color, input.color.rgb * _GlowIntensity, input.glow);
+                color = lerp(color, _FlashColor.rgb, _Flash);
                 color = MixFog(color, input.fog);
                 return half4(color, 1);
             }

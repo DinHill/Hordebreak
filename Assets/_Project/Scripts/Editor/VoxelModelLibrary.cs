@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Hordebreak.Core;
@@ -24,6 +24,11 @@ namespace Hordebreak.EditorTools
         public const string Folder = "Assets/_Project/Art/Voxel";
         public const string ShaderName = "Hordebreak/Voxel";
         private const string MaterialPath = Folder + "/M_Env_Voxel.mat";
+        private const string FlashMaterialPath = Folder + "/M_Voxel_Flash.mat";
+        private const string ActorMaterialPath = Folder + "/M_Actor_Voxel.mat";
+
+        /// <summary>How bright glowing voxels shine (the shader's _GlowIntensity): just past white, so they bloom but keep their colour.</summary>
+        private const float GlowIntensity = 1.6f;
         private const string MetaSuffix = ".voxel.json";
 
         [Serializable]
@@ -105,6 +110,7 @@ namespace Hordebreak.EditorTools
                 mesh.SetVertices(meshData.Vertices);
                 mesh.SetNormals(meshData.Normals);
                 mesh.SetColors(meshData.Colors);
+                mesh.SetUVs(0, meshData.Uvs); // x: glow
                 mesh.SetTriangles(meshData.Triangles, 0);
                 mesh.RecalculateBounds();
                 mesh.UploadMeshData(false);
@@ -125,6 +131,49 @@ namespace Hordebreak.EditorTools
             }
         }
 
+        /// <summary>
+        /// The characters' material (the hero, the monsters): the voxel shader with a warmer, brighter fill light, so
+        /// they read clearly against the moonlit props, and no see-through hole (that is for trees in front of the hero).
+        /// </summary>
+        public static Material ActorMaterial()
+        {
+            Material actor = Variant(ActorMaterialPath, "M_Actor_Voxel");
+            actor.SetColor("_Ambient", new Color(0.46f, 0.34f, 0.3f, 1f)); // warm: offsets the cold moon so reds stay red
+            actor.SetFloat("_Wrap", 0.4f);
+            actor.SetColor("_ShadowTint", new Color(0.7f, 0.72f, 0.9f, 1f));
+            actor.SetFloat("_SeeThrough", 0f);
+            EditorUtility.SetDirty(actor);
+            return actor;
+        }
+
+        /// <summary>The hit-flash material: the characters' material drawn white (_Flash = 1). A monster just hit draws with it.</summary>
+        public static Material FlashMaterial()
+        {
+            Material actor = ActorMaterial();
+            Material flash = Variant(FlashMaterialPath, "M_Voxel_Flash");
+            flash.CopyPropertiesFromMaterial(actor);
+            flash.SetFloat("_Flash", 1f);
+            EditorUtility.SetDirty(flash);
+            return flash;
+        }
+
+        /// <summary>A material on the voxel shader at <paramref name="path"/>, made from the shared one if missing.</summary>
+        private static Material Variant(string path, string name)
+        {
+            Material shared = SharedMaterial();
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shared) { name = name };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shared.shader;
+            material.SetFloat("_GlowIntensity", GlowIntensity);
+            material.SetFloat("_Flash", 0f);
+            material.enableInstancing = true;
+            return material;
+        }
+
         private static Material SharedMaterial()
         {
             Shader shader = Shader.Find(ShaderName);
@@ -136,6 +185,7 @@ namespace Hordebreak.EditorTools
                 AssetDatabase.CreateAsset(material, MaterialPath);
             }
             material.shader = shader;
+            material.SetFloat("_GlowIntensity", GlowIntensity);
             material.enableInstancing = true;
             EditorUtility.SetDirty(material);
             return material;

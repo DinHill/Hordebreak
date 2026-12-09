@@ -1,0 +1,263 @@
+{
+  "name": "Hero",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 40,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "Hero_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        13,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.0,
+          "frequency": 1.5,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -7,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2.0,
+          "frequency": 1.5,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.025,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "Hero_Leg",
+      "parent": 0,
+      "joint": [
+        -3,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        -13,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 34,
+          "frequency": 1.5,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "Hero_Leg",
+      "parent": 0,
+      "joint": [
+        3,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        -13,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 34,
+          "frequency": 1.5,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "Hero_Arm",
+      "parent": 0,
+      "joint": [
+        -8,
+        12,
+        0
+      ],
+      "offset": [
+        0,
+        -12,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 30,
+          "frequency": 1.5,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "Hero_Arm",
+      "parent": 0,
+      "joint": [
+        8,
+        12,
+        0
+      ],
+      "offset": [
+        0,
+        -12,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 20,
+          "frequency": 1.5,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.5,
+          "phase": 0.5,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "Hero_Head",
+      "parent": 0,
+      "joint": [
+        0,
+        13,
+        0.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 8,
+          "frequency": 0.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 3.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Cape",
+      "model": "Hero_Cape",
+      "parent": 0,
+      "joint": [
+        0,
+        13,
+        5
+      ],
+      "offset": [
+        0,
+        -16,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -22,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 6,
+          "frequency": 3.0,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 2,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Staff",
+      "model": "Hero_Staff",
+      "parent": 4,
+      "joint": [
+        0,
+        -10.5,
+        -2.5
+      ],
+      "offset": [
+        0,
+        -9,
+        0
+      ],
+      "motions": []
+    }
+  ]
+}

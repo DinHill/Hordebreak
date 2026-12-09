@@ -23,8 +23,9 @@ namespace Hordebreak.Gameplay
 
     /// <summary>
     /// The horde: every enemy moved in one loop toward the player, pushed apart from its neighbours,
-    /// hurting the player on touch, and drawn as instanced pixel sprites (mirrored to face the player, flashing white
-    /// when hit, a soft shadow underneath). Enemies come from a pool filled
+    /// hurting the player on touch, and drawn instanced: as 3D voxel rigs turned to face the player when the definition
+    /// has one, else as pixel sprites (mirrored to face the player, a soft shadow underneath); either flashes white when
+    /// hit. Enemies come from a pool filled
     /// before play. Its spatial grid answers "which enemies are near here" for weapons and projectiles.
     /// Design: design/game-brief.md, "Enemies".
     /// </summary>
@@ -48,6 +49,7 @@ namespace Hordebreak.Gameplay
         private readonly List<Enemy> neighbours = new List<Enemy>(64);
         private readonly List<Enemy> areaHits = new List<Enemy>(128);
         private readonly Dictionary<EnemyDefinition, SpriteBatch> batches = new Dictionary<EnemyDefinition, SpriteBatch>();
+        private readonly Dictionary<EnemyDefinition, RigBatch> rigs = new Dictionary<EnemyDefinition, RigBatch>();
         private SpriteBatch shadows;
         private ObjectPool<Enemy> pool;
         private SpatialHashGrid<Enemy> grid;
@@ -229,13 +231,20 @@ namespace Hordebreak.Gameplay
         private void Render()
         {
             foreach (SpriteBatch batch in batches.Values) batch.Clear();
+            foreach (RigBatch rig in rigs.Values) rig.Clear();
             shadows.Clear();
 
-            float playerX = player.Position.x;
+            Vector2 playerAt = player.Position;
+            float playerX = playerAt.x;
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy e = active[i];
                 EnemyDefinition def = e.Definition;
+                if (rigs.TryGetValue(def, out RigBatch rigBatch))
+                {
+                    rigBatch.Add(e.Position, RigPose.YawToward(playerAt - e.Position), animClock + e.AnimOffset, 1f, e.HitPulse > 0f, def.SpriteScale);
+                    continue;
+                }
                 if (!batches.TryGetValue(def, out SpriteBatch batch) || def.Sprite == null) continue;
                 int frame = def.Sprite.FrameAt(animClock + e.AnimOffset);
                 bool faceLeft = playerX < e.Position.x;
@@ -246,6 +255,7 @@ namespace Hordebreak.Gameplay
 
             shadows.Draw();
             foreach (SpriteBatch batch in batches.Values) batch.Draw();
+            foreach (RigBatch rig in rigs.Values) rig.Draw();
         }
 
         private void Kill(Enemy enemy)
@@ -268,8 +278,9 @@ namespace Hordebreak.Gameplay
 
         private void EnsureBatch(EnemyDefinition definition)
         {
-            if (batches.ContainsKey(definition)) return;
-            batches.Add(definition, new SpriteBatch(definition.Sprite, waves.MaxAliveEnemies));
+            if (batches.ContainsKey(definition) || rigs.ContainsKey(definition)) return;
+            if (definition.Rig != null) rigs.Add(definition, new RigBatch(definition.Rig, waves.MaxAliveEnemies));
+            else batches.Add(definition, new SpriteBatch(definition.Sprite, waves.MaxAliveEnemies));
             MaxRadius = Mathf.Max(MaxRadius, definition.Radius);
         }
     }

@@ -401,12 +401,17 @@ def from_rgba(vol: np.ndarray) -> VoxelVolume:
     return v
 
 
+# A glowing voxel's alpha in the strip (Unity: VoxelGrid.GlowAlpha). Any alpha from 1 to 254 glows; 255 is plain.
+GLOW_ALPHA = 128
+
+
 def trimmed(v: VoxelVolume) -> np.ndarray:
-    """RGBA [z, y, x] cropped to the occupied box, ground slice first."""
+    """RGBA [z, y, x] cropped to the occupied box, ground slice first. Emissive voxels get GLOW_ALPHA."""
     zs, ys, xs = np.nonzero(v.occ)
     vol = np.zeros((v.H, v.L, v.W, 4), np.uint8)
     vol[v.occ, :3] = v.rgb[v.occ]
     vol[v.occ, 3] = 255
+    vol[v.occ & v.emi, 3] = GLOW_ALPHA
     return vol[0:zs.max() + 1, ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
@@ -493,7 +498,7 @@ def lamp_post(seed: int) -> VoxelVolume:
     v.box(3, 8, 3, 8, 0, 2, IRON[2])
     v.box(5, 6, 5, 6, 3, 34, IRON[1])
     v.box(2, 9, 2, 9, 35, 36, IRON[2])
-    v.box(3, 8, 3, 8, 37, 42, FLAME)                              # the glass
+    v.box(3, 8, 3, 8, 37, 42, FLAME, emissive=True)               # the lit glass
     for x in (3, 8):
         for y in (3, 8):
             v.box(x, x, y, y, 37, 42, IRON[2])                    # frame
@@ -820,6 +825,166 @@ STAGE_MODELS = {
 MODELS.update(STAGE_MODELS)
 
 
+# ---------------------------------------------------------------- characters (1 art px per voxel), 0.0.4 full 3D
+#
+# A character is a rig: one voxel model per body part, plus a .rig.json that puts each part on a joint and moves it with
+# simple waves (Unity: VoxelRigLibrary, RigPose). Rig lengths are voxels in Unity's axes: x right, y up, z AWAY from
+# the camera, so a rig's front faces -z (a model's +y front in the canvas becomes -z in Unity).
+
+HOOD = ramp("#ff7a5c", "#d9453f", "#a02a3a", "#68192e")       # tools/pixelart/lib/hero.mjs
+SLEEVE = ramp("#e8584a", "#b8333a", "#842234", "#55152a")
+VEST = ramp("#f4cf8a", "#c99552", "#8f5f34", "#5a3a22")
+LEGS = ramp("#7f8bb0", "#56628a", "#3c4466", "#282d47")
+BOOTS = ramp("#9a6a44", "#6e4830", "#4a301f", "#2e1d13")
+SKIN = ramp("#ffd9b8", "#e8a884", "#b8765c", "#7a4a3c")
+CLOAK = ramp("#e0574a", "#a8303c", "#7a2034", "#541629")
+GOLD = hexc("#ffd84a")
+GLOW_GOLD = hexc("#e09a1c")                                    # glowing colours are deeper: the glow brightens them past white
+ARC = hexc("#2f9cf0")                                          # the arc bolt's blue, glowing
+INK = hexc("#120c16")
+
+
+def hero_leg(seed: int) -> VoxelVolume:
+    """A trouser leg and a boot whose toe points forward."""
+    v = VoxelVolume(5, 7, 13)
+    v.box(0, 4, 0, 6, 0, 1, BOOTS[1])                              # sole and toe
+    v.box(0, 4, 0, 4, 2, 4, BOOTS[1])                              # boot shaft
+    v.box(0, 4, 0, 4, 5, 12, LEGS[1])
+    paint(v, v.occ & (np.arange(13)[:, None, None] >= 5), LEGS, seed)
+    paint(v, v.occ & (np.arange(13)[:, None, None] < 5), BOOTS, seed + 1)
+    return v
+
+
+def hero_arm(seed: int) -> VoxelVolume:
+    """A red sleeve with a darker cuff, the bare hand below."""
+    v = VoxelVolume(4, 4, 12)
+    v.box(0, 3, 0, 3, 0, 2, SKIN[1])
+    v.box(0, 3, 0, 3, 3, 3, SLEEVE[2])
+    v.box(0, 3, 0, 3, 4, 11, SLEEVE[1])
+    paint(v, v.occ & (np.arange(12)[:, None, None] >= 4), SLEEVE[1:3], seed)
+    return v
+
+
+def hero_body(seed: int) -> VoxelVolume:
+    """Tunic, a tan vest down the front, a belt with a gold buckle, a hooded mantle on the shoulders, a glowing amulet."""
+    v = VoxelVolume(14, 9, 14)
+    v.box(1, 12, 0, 7, 0, 13, SLEEVE[1])
+    paint(v, v.occ.copy(), SLEEVE[1:], seed)
+    v.box(4, 9, 8, 8, 2, 11, VEST[1])                              # vest panel on the front
+    v.box(5, 8, 8, 8, 2, 11, VEST[0])
+    v.box(1, 12, 0, 8, 0, 1, BOOTS[2])                             # belt
+    v.box(6, 7, 8, 8, 0, 1, GOLD)                                  # buckle
+    v.box(0, 13, 1, 7, 11, 13, HOOD[2])                            # mantle
+    v.box(1, 12, 2, 8, 12, 13, HOOD[2])
+    for x in (0, 13):
+        for y in (1, 7):
+            v.clear(x, y, 13)
+    v.box(6, 7, 8, 8, 9, 10, GLOW_GOLD, emissive=True)             # the amulet
+    return v
+
+
+def hero_head(seed: int) -> VoxelVolume:
+    """A deep red hood with a pointed back, the face set inside it."""
+    v = VoxelVolume(14, 14, 13)
+    cx, cy, cz = 6.5, 6.0, 6.0
+    for z in range(13):
+        for y in range(14):
+            for x in range(14):
+                if ((x - cx) / 6.6) ** 2 + ((y - cy) / 6.4) ** 2 + ((z - cz) / 6.4) ** 2 <= 1.0:
+                    v.set(x, y, z, HOOD[1])
+    v.box(5, 8, 0, 1, 4, 9, HOOD[2])                               # the hood's point, down the back
+    paint(v, v.occ.copy(), HOOD[1:3], seed, bias=-0.2, cell=4)
+    v.box(3, 10, 10, 13, 1, 9, (0, 0, 0), fill=False)              # the opening
+    v.box(3, 10, 10, 10, 1, 9, HOOD[3])                            # shadow inside the rim
+    v.box(4, 9, 10, 10, 1, 7, SKIN[1])                             # the face, set back
+    v.box(4, 9, 10, 10, 1, 1, SKIN[2])                             # chin shade
+    v.set(5, 10, 5, INK)
+    v.set(8, 10, 5, INK)                                           # eyes
+    return v
+
+
+def hero_cape(seed: int) -> VoxelVolume:
+    """The cloak hanging down the back, ragged at the hem."""
+    v = VoxelVolume(14, 2, 17)
+    v.box(0, 13, 0, 1, 0, 16, CLOAK[1])
+    rng = np.random.default_rng(seed)
+    for x in range(14):
+        for z in range(int(rng.integers(0, 3))):
+            v.clear(x, 0, z)
+            v.clear(x, 1, z)
+    paint(v, v.occ.copy(), CLOAK[1:], seed, bias=0.1)
+    return v
+
+
+def hero_staff(seed: int) -> VoxelVolume:
+    """A wooden staff with a glowing blue crystal: the arc bolts come from it."""
+    v = VoxelVolume(5, 5, 30)
+    v.box(2, 2, 2, 2, 0, 23, BOOTS[1])
+    v.box(1, 3, 1, 3, 22, 23, BOOTS[2])                            # the crown's ring
+    v.box(1, 3, 1, 3, 24, 27, ARC, emissive=True)                  # the crystal
+    v.box(2, 2, 2, 2, 28, 29, ARC, emissive=True)
+    v.set(0, 2, 24, BOOTS[2]); v.set(4, 2, 24, BOOTS[2]); v.set(2, 0, 24, BOOTS[2]); v.set(2, 4, 24, BOOTS[2])
+    return v
+
+
+CHARACTER_MODELS = {
+    "Hero_Body": (lambda: hero_body(301), 1),
+    "Hero_Head": (lambda: hero_head(302), 1),
+    "Hero_Arm": (lambda: hero_arm(303), 1),
+    "Hero_Leg": (lambda: hero_leg(304), 1),
+    "Hero_Cape": (lambda: hero_cape(305), 1),
+    "Hero_Staff": (lambda: hero_staff(306), 1),
+}
+MODELS.update(CHARACTER_MODELS)
+
+
+def wave(channel: str, amplitude: float, frequency: float = 0.0, phase: float = 0.0, gate: str = "Always", rectify: bool = False) -> dict:
+    """One motion on a rig part (Unity: RigMotion). Frequency 0 with phase 0.25 holds the amplitude: a steady lean."""
+    return {"channel": channel, "amplitude": amplitude, "frequency": frequency, "phase": phase, "gate": gate, "rectify": rectify}
+
+
+def held(channel: str, amplitude: float, gate: str = "Always") -> dict:
+    return wave(channel, amplitude, 0.0, 0.25, gate)
+
+
+def part(name: str, model: str, parent: int, joint, offset=(0, 0, 0), motions=()) -> dict:
+    return {"name": name, "model": model, "parent": parent, "joint": list(joint), "offset": list(offset), "motions": list(motions)}
+
+
+STRIDE = 1.5  # the hero's strides per second at full run
+
+RIGS = {
+    # Feet at 0; hips 13 voxels up. Legs swing in opposite phase, arms against them; the body bobs twice a stride and
+    # leans into the run; the cape blows back and flutters; standing, the hero breathes and looks about.
+    "Hero": {"height": 40, "parts": [
+        part("Body", "Hero_Body", -1, (0, 13, 0), motions=[
+            wave("Lift", 1.0, STRIDE, 0.0, "Moving", rectify=True), held("Pitch", -7, "Moving"),
+            wave("Roll", 2.0, STRIDE, 0.0, "Moving"), wave("Squash", 0.025, 0.5, 0.0, "Idle")]),
+        part("LegL", "Hero_Leg", 0, (-3, 0, 0), (0, -13, 0), [wave("Pitch", 34, STRIDE, 0.0, "Moving")]),
+        part("LegR", "Hero_Leg", 0, (3, 0, 0), (0, -13, 0), [wave("Pitch", 34, STRIDE, 0.5, "Moving")]),
+        part("ArmL", "Hero_Arm", 0, (-8, 12, 0), (0, -12, 0), [
+            wave("Pitch", 30, STRIDE, 0.5, "Moving"), wave("Pitch", 3, 0.5, 0.0, "Idle")]),
+        part("ArmR", "Hero_Arm", 0, (8, 12, 0), (0, -12, 0), [
+            wave("Pitch", 20, STRIDE, 0.0, "Moving"), wave("Pitch", 3, 0.5, 0.5, "Idle")]),
+        part("Head", "Hero_Head", 0, (0, 13, 0.5), motions=[
+            wave("Yaw", 8, 0.2, 0.0, "Idle"), wave("Pitch", 3, STRIDE * 2, 0.25, "Moving")]),
+        part("Cape", "Hero_Cape", 0, (0, 13, 5), (0, -16, 0), [
+            held("Pitch", -22, "Moving"), wave("Pitch", 6, 3.0, 0.0, "Moving"), wave("Pitch", 2, 0.5, 0.0, "Idle")]),
+        part("Staff", "Hero_Staff", 4, (0, -10.5, -2.5), (0, -9, 0)),
+    ]},
+}
+
+
+def export_rig(name: str, rig: dict) -> None:
+    for i, p in enumerate(rig["parts"]):
+        if p["model"] not in MODELS:
+            sys.exit(f"Rig {name} part {p['name']}: unknown model {p['model']}")
+        if p["parent"] >= i:
+            sys.exit(f"Rig {name} part {p['name']}: its parent must come before it")
+    data = {"name": name, "source": "tools/voxelart/build.py (sprite-stacking skill)", "pixelsPerVoxel": 1, **rig}
+    (OUT / f"{name}.rig.json").write_text(json.dumps(data, indent=2) + "\n")
+
+
 def export(name: str, vol: np.ndarray, pixels_per_voxel: int) -> dict:
     h, l, w = vol.shape[:3]
     strip = np.concatenate(list(vol), axis=1)              # [l, w * h]: slice z at columns z*w .. z*w+w-1
@@ -874,8 +1039,10 @@ def main() -> None:
         warn = f"  thin parts in slices {thin} (may flicker)" if thin and ppv > 1 else ""
         print(f"{name:13s} {meta['width']:3d} x {meta['depth']:3d} x {meta['slices']:3d}  {meta['voxels']:6d} voxels{warn}")
         renders.append((name, [render_stack_image(vol, a, squash=0.6, spacing=1.0) for a in (0, 45, 90, 200)]))
+    for rig_name, rig in RIGS.items():
+        export_rig(rig_name, rig)
     contact_sheet(renders, PREVIEW / "check.png")
-    print(f"Wrote {len(names)} model(s) to {OUT.relative_to(ROOT)} and {(PREVIEW / 'check.png').relative_to(ROOT)}")
+    print(f"Wrote {len(names)} model(s) and {len(RIGS)} rig(s) to {OUT.relative_to(ROOT)} and {(PREVIEW / 'check.png').relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

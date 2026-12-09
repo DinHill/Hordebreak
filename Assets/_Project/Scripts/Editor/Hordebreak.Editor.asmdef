@@ -2,7 +2,9 @@
     "name": "Hordebreak.Editor",
     "rootNamespace": "Hordebreak.EditorTools",
     "references": [
-        "Hordebreak.Runtime"
+        "Hordebreak.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

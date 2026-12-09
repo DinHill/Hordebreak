@@ -6,7 +6,8 @@ namespace Hordebreak.Core
 {
     /// <summary>
     /// A box of coloured voxels in Unity's axes: x right, y up, z forward (away from the camera). A voxel is solid when its
-    /// colour's alpha is above zero. Made from a sprite-stacking slice strip by the editor importer; pure data.
+    /// colour's alpha is above zero, and glows (a lantern, an ember, a spell) when its alpha is below 255: see
+    /// <see cref="GlowAlpha"/>. Made from a sprite-stacking slice strip by the editor importer; pure data.
     /// <code>
     /// var grid = new VoxelGrid(2, 1, 1);
     /// grid.Set(0, 0, 0, new Color32(200, 200, 200, 255));
@@ -29,6 +30,12 @@ namespace Hordebreak.Core
             cells = new Color32[width * height * depth];
         }
 
+        /// <summary>The alpha tools/voxelart/build.py writes for a glowing voxel. Any alpha from 1 to 254 glows.</summary>
+        public const byte GlowAlpha = 128;
+
+        /// <summary>True for a solid voxel that glows: lit by itself, not the moon.</summary>
+        public static bool IsGlow(Color32 colour) => colour.a > 0 && colour.a < 255;
+
         public Color32 Get(int x, int y, int z) => cells[Index(x, y, z)];
 
         public void Set(int x, int y, int z, Color32 colour) => cells[Index(x, y, z)] = colour;
@@ -50,12 +57,16 @@ namespace Hordebreak.Core
         private int Index(int x, int y, int z) => (y * Depth + z) * Width + x;
     }
 
-    /// <summary>The geometry <see cref="VoxelMesher"/> builds: plain lists, ready for a Mesh. Colour alpha carries ambient occlusion.</summary>
+    /// <summary>
+    /// The geometry <see cref="VoxelMesher"/> builds: plain lists, ready for a Mesh. Colour alpha carries ambient occlusion;
+    /// the first UV's x is 1 on glowing faces and 0 elsewhere.
+    /// </summary>
     public sealed class VoxelMeshData
     {
         public readonly List<Vector3> Vertices = new List<Vector3>();
         public readonly List<Vector3> Normals = new List<Vector3>();
         public readonly List<Color32> Colors = new List<Color32>();
+        public readonly List<Vector2> Uvs = new List<Vector2>();
         public readonly List<int> Triangles = new List<int>();
 
         public int QuadCount => Vertices.Count / 4;
@@ -64,10 +75,11 @@ namespace Hordebreak.Core
     /// <summary>
     /// Turns a <see cref="VoxelGrid"/> into a small mesh: only faces between a solid voxel and air, merged into the largest
     /// rectangles that share a colour and corner shading (greedy meshing), with per-corner ambient occlusion in the
-    /// vertex colour's alpha. The model stands on y = 0, centred on x and z. Pure, so EditMode tests cover it.
+    /// vertex colour's alpha. Glowing voxels (<see cref="VoxelGrid.IsGlow"/>) get no occlusion and a glow flag in UV x,
+    /// and never merge with plain ones. The model stands on y = 0, centred on x and z. Pure, so EditMode tests cover it.
     /// <code>
     /// VoxelMeshData data = VoxelMesher.Build(grid, voxelSize: 1f / 12f);
-    /// mesh.SetVertices(data.Vertices); mesh.SetNormals(data.Normals); mesh.SetColors(data.Colors);
+    /// mesh.SetVertices(data.Vertices); mesh.SetNormals(data.Normals); mesh.SetColors(data.Colors); mesh.SetUVs(0, data.Uvs);
     /// mesh.SetTriangles(data.Triangles, 0);
     /// </code>
     /// </summary>
@@ -75,6 +87,9 @@ namespace Hordebreak.Core
     {
         /// <summary>Corner brightness by how many of its three neighbours are solid (index 3 = none, 0 = boxed in).</summary>
         private static readonly byte[] OcclusionLevels = { 140, 180, 220, 255 };
+
+        /// <summary>The face key's glow flag: a glowing face never merges with a plain one of the same colour.</summary>
+        private const long GlowBit = 1L << 41;
 
         public static VoxelMeshData Build(VoxelGrid grid, float voxelSize)
         {
@@ -118,10 +133,11 @@ namespace Hordebreak.Core
                     if (p[d] >= 0 && p[d] < dims[d] && grid.IsSolid(p[0], p[1], p[2]) && !SolidAt(grid, p, d, nd))
                     {
                         Color32 c = grid.Get(p[0], p[1], p[2]);
-                        int ao = 0;
-                        for (int corner = 0; corner < 4; corner++)
+                        bool glow = VoxelGrid.IsGlow(c);
+                        int ao = glow ? 0xFF : 0; // a light shows no corner shading
+                        for (int corner = 0; corner < 4 && !glow; corner++)
                             ao |= CornerOcclusion(grid, p, d, u, v, nd, corner) << (corner * 2);
-                        key = (1L << 40) | ((long)c.r << 24) | ((long)c.g << 16) | ((long)c.b << 8) | (long)ao;
+                        key = (1L << 40) | (glow ? GlowBit : 0L) | ((long)c.r << 24) | ((long)c.g << 16) | ((long)c.b << 8) | (long)ao;
                     }
                     mask[j * dims[u] + i] = key;
                 }
@@ -201,6 +217,7 @@ namespace Hordebreak.Core
             long key, Vector3 origin, float size)
         {
             var colour = new Color32((byte)(key >> 24), (byte)(key >> 16), (byte)(key >> 8), 255);
+            var glow = new Vector2((key & GlowBit) != 0 ? 1f : 0f, 0f);
             var normal = Vector3.zero;
             normal[d] = sign;
 
@@ -225,6 +242,7 @@ namespace Hordebreak.Core
                 int cv = corner == 2 || corner == 3 ? 1 : 0;
                 data.Vertices.Add(Corner(cu, cv));
                 data.Normals.Add(normal);
+                data.Uvs.Add(glow);
                 colour.a = OcclusionLevels[aos[corner]];
                 data.Colors.Add(colour);
             }

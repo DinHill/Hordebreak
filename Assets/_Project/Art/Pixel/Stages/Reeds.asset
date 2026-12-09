@@ -40,7 +40,8 @@ Material:
   m_ValidKeywords:
   - _ALPHATEST_ON
   - _RECEIVE_SHADOWS
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _BILLBOARD_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0

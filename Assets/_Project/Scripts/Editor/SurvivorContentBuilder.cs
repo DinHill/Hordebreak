@@ -49,6 +49,7 @@ namespace Hordebreak.EditorTools
         private static bool overwriteTuning;
         private static Dictionary<string, SpriteSheet> sheets;
         private static Dictionary<string, VoxelModel> models;
+        private static Dictionary<string, VoxelRig> rigs;
 
         [MenuItem("Tools/Hordebreak/Build Survivor Content")]
         public static void Build() => BuildAll(false);
@@ -81,6 +82,8 @@ namespace Hordebreak.EditorTools
             foreach (string sub in new[] { "Run", "Enemies", "Weapons", "Upgrades" }) EnsureFolder(DataDir + "/" + sub);
             sheets = SpriteSheetLibrary.ImportAll();
             models = VoxelModelLibrary.ImportAll();
+            rigs = VoxelRigLibrary.ImportAll(models);
+            BuildPostFx();
 
             // ---- Enemies ----
             EnemyDefinition shambler = Asset<EnemyDefinition>("Enemies/Shambler", a => Set(a,
@@ -198,7 +201,7 @@ namespace Hordebreak.EditorTools
             PlayerConfig player = Asset<PlayerConfig>("Run/PlayerConfig", a => Set(a,
                 ("maxHealth", 100f), ("moveSpeed", 5.5f), ("pickupRadius", 2.5f), ("regeneration", 0f),
                 ("invulnerabilitySeconds", 0.4f), ("radius", 0.5f)));
-            Set(player, ("idleSprite", Sheet("HeroIdle")), ("runSprite", Sheet("HeroRun")));
+            Set(player, ("idleSprite", Sheet("HeroIdle")), ("runSprite", Sheet("HeroRun")), ("rig", Rig("Hero")));
 
             ProgressionConfig progression = Asset<ProgressionConfig>("Run/ProgressionConfig", a => Set(a,
                 ("baseXp", 5), ("linearGrowth", 6), ("exponentialGrowth", 1.03f), ("choicesPerLevel", 3)));
@@ -262,6 +265,14 @@ namespace Hordebreak.EditorTools
         {
             if (sheets.TryGetValue(name, out SpriteSheet sheet)) return sheet;
             throw new InvalidOperationException($"[Hordebreak] No sprite sheet '{name}'. Run: node tools/pixelart/build.mjs");
+        }
+
+        /// <summary>A voxel rig by name, or null (with a warning) until tools/voxelart/build.py has made it: the sprite stands in.</summary>
+        private static VoxelRig Rig(string name)
+        {
+            if (rigs.TryGetValue(name, out VoxelRig rig)) return rig;
+            Debug.LogWarning($"[Hordebreak] No voxel rig '{name}' yet, so its sprite is drawn. Run: python tools/voxelart/build.py");
+            return null;
         }
 
         private static VoxelModel Model(string name)
@@ -403,10 +414,10 @@ namespace Hordebreak.EditorTools
             camera.nearClipPlane = 1f;
             camera.farClipPlane = distance + 45f;
             camera.allowMSAA = false;
-            camera.allowHDR = false;
             camera.transform.SetPositionAndRotation(start + CameraRig.Offset(CameraRig.DefaultPitch, distance),
                 Quaternion.Euler(CameraRig.DefaultPitch, 0f, 0f));
             GetOrAdd<CameraFollow>(camera.gameObject);
+            WirePostFx(scene, camera);
             Light moon = WireMoon(scene);
             StageService.ApplyMood(stage.Mood, moon, camera); // fog, sky and moon in the editor too; again at run time
             EditorUtility.SetDirty(camera);

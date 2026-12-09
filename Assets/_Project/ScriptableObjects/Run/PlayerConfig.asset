@@ -20,3 +20,6 @@ MonoBehaviour:
   radius: 0.5
   idleSprite: {fileID: 11400000, guid: a1f89642199a6e146beaf42671f4d3fc, type: 2}
   runSprite: {fileID: 11400000, guid: b3d595fefbe022c41bba2ad61e5c28f5, type: 2}
+  rig: {fileID: 11400000, guid: 99577f4e6c2ee574fb236746e656be38, type: 2}
+  turnSpeed: 900
+  gaitBlendSpeed: 8

@@ -1,0 +1,9 @@
+{
+  "name": "Hero_Arm",
+  "slices": 12,
+  "width": 4,
+  "depth": 4,
+  "pixelsPerVoxel": 1,
+  "voxels": 192,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

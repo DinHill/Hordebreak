@@ -8,8 +8,9 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// The player: moves with <see cref="GameInput.Move"/> on the ground plane, owns health and stats,
-    /// takes hits with a short invulnerability window, and ends the run on death. Drawn as the pixel hero: idle or
-    /// running, mirrored to the way they last moved sideways, blinking white while invulnerable.
+    /// takes hits with a short invulnerability window, and ends the run on death. Drawn as the 3D voxel hero when the
+    /// config has a rig (turning to face where it moves, blending from standing to running), else as the pixel hero
+    /// (idle or running, mirrored to the way they last moved sideways); either blinks white while invulnerable.
     /// Design: design/game-brief.md, "Player".
     /// </summary>
     public sealed class PlayerService : MonoBehaviour, IGameService, ITickService
@@ -32,6 +33,8 @@ namespace Hordebreak.Gameplay
         private SpriteBatch idleBatch, runBatch, shadowBatch;
         private bool moving, faceLeft;
         private float animClock;
+        private RigBatch rigBatch;
+        private float rigClock, gait, yaw;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -74,11 +77,16 @@ namespace Hordebreak.Gameplay
             animClock = 0f;
             moving = false;
             faceLeft = false;
+            rigBatch = config.Rig != null ? new RigBatch(config.Rig, 1) : null;
+            rigClock = 0f;
+            gait = 0f;
+            yaw = 0f; // facing the camera
         }
 
         public void Tick(float deltaTime)
         {
             if (session.IsRunning) Simulate(deltaTime);
+            if (rigBatch != null) AnimateRig(session.IsRunning ? deltaTime : 0f);
             Render();
         }
 
@@ -105,13 +113,29 @@ namespace Hordebreak.Gameplay
             body.position = GroundPlane.ToWorld(Position, body.position.y);
         }
 
+        /// <summary>The 3D hero turns toward where it moves and eases between standing and running.</summary>
+        private void AnimateRig(float deltaTime)
+        {
+            rigClock += deltaTime;
+            gait = Mathf.MoveTowards(gait, moving ? 1f : 0f, config.GaitBlendSpeed * deltaTime);
+            if (moving) yaw = Mathf.MoveTowardsAngle(yaw, RigPose.YawToward(Facing), config.TurnSpeed * deltaTime);
+        }
+
         private void Render()
         {
+            bool blink = invulnerableFor > 0f && Mathf.FloorToInt(invulnerableFor / BlinkSeconds) % 2 == 0;
+            if (rigBatch != null)
+            {
+                rigBatch.Clear();
+                rigBatch.Add(Position, yaw, rigClock, gait, blink);
+                rigBatch.Draw();
+                return;
+            }
+
             SpriteBatch batch = moving ? runBatch : idleBatch;
             batch.Clear();
             shadowBatch.Clear();
             if (batch.Sheet == null) return;
-            bool blink = invulnerableFor > 0f && Mathf.FloorToInt(invulnerableFor / BlinkSeconds) % 2 == 0;
             batch.Add(Position, PixelGrid.ActorLayer, batch.Sheet.FrameAt(animClock), faceLeft, blink);
             shadowBatch.Add(Position, PixelGrid.ShadowLayer, 0);
             shadowBatch.Draw();
