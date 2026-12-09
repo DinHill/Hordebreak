@@ -124,7 +124,7 @@ namespace Hordebreak.Gameplay
                 ref Gem gem = ref gems[i];
                 int frame = sheet.FrameAt(animClock + gem.Phase * loop);
                 float scale = gem.Value >= config.BigGemValue ? BigGemScale : 1f;
-                batch.Add(gem.Position, PixelGrid.SortHeight(PixelGrid.ActorLayer, gem.Position.y), frame, false, false, 0f, scale);
+                batch.Add(gem.Position, PixelGrid.ActorLayer, frame, false, false, 0f, scale);
             }
             batch.Draw();
         }

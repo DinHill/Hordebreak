@@ -20,7 +20,9 @@ MonoBehaviour:
     sprites:
     - {fileID: 11400000, guid: 969a4449b12441e45b3b68cbcccd7d3e, type: 2}
     - {fileID: 11400000, guid: 9256dd13feefb4146bbb570b2c8f59f0, type: 2}
-    flat: 1
+    models: []
+    flat: 0
+    yaw: 1
     rule:
       Pattern: 0
       Count: 7000
@@ -35,7 +37,9 @@ MonoBehaviour:
     sprites:
     - {fileID: 11400000, guid: cf63313b4264b454a9926894c7ce925f, type: 2}
     - {fileID: 11400000, guid: d48aec67163e092429b4c32c9af31db6, type: 2}
-    flat: 1
+    models: []
+    flat: 0
+    yaw: 1
     rule:
       Pattern: 1
       Count: 500
@@ -51,7 +55,9 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 60c0bd29c280d1a48a949a2a8f086e1f, type: 2}
     - {fileID: 11400000, guid: 4370151032efa1c44a8fa28321ffbb8f, type: 2}
     - {fileID: 11400000, guid: 59e528c99d1cdee42adcf38e1bf1db0f, type: 2}
+    models: []
     flat: 1
+    yaw: 1
     rule:
       Pattern: 0
       Count: 2000
@@ -63,14 +69,16 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Grave plots
-    sprites:
-    - {fileID: 11400000, guid: da8024084c1a49446ada41b0ef011525, type: 2}
-    - {fileID: 11400000, guid: e0cb396f245b4ad4983e961695c6ca9b, type: 2}
-    - {fileID: 11400000, guid: 34030fe0098cdf9489ca33d9c852d29c, type: 2}
-    - {fileID: 11400000, guid: c48c766daf3a2644a95c4e75f8082bcc, type: 2}
-    - {fileID: 11400000, guid: a83d1f506d415484aa7b77b0d2dd1ecd, type: 2}
-    - {fileID: 11400000, guid: 6f6af157bbee4bc4fae1a614ae5a9f87, type: 2}
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 75f199d526681a746883b9375286f5f0, type: 2}
+    - {fileID: 11400000, guid: 85daa0e560f8e4c4c8f73e385b78042b, type: 2}
+    - {fileID: 11400000, guid: 909d8a26d399cda49ba238ade6805500, type: 2}
+    - {fileID: 11400000, guid: fc860b7abe286cb41b7b66f0d45c56b8, type: 2}
+    - {fileID: 11400000, guid: e0a621b22ffa2f64fab4c6eadcf90229, type: 2}
+    - {fileID: 11400000, guid: 81baba6ef0e180547bc6eac9079ca2ef, type: 2}
     flat: 0
+    yaw: 0
     rule:
       Pattern: 2
       Count: 130
@@ -82,31 +90,35 @@ MonoBehaviour:
       Clearance: 3
       RandomFlip: 0
   - name: Groves
-    sprites:
-    - {fileID: 11400000, guid: 338543591b42197459d2d3d4b1933e84, type: 2}
-    - {fileID: 11400000, guid: 001130e0da622de4c9e0abbc8875d58f, type: 2}
-    - {fileID: 11400000, guid: 338543591b42197459d2d3d4b1933e84, type: 2}
-    - {fileID: 11400000, guid: b16f4032b584d42458b1a37fcc024b0d, type: 2}
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 7dede64d227d5e041ac57c4471c68401, type: 2}
+    - {fileID: 11400000, guid: ae163079efc87d44aac2ef4cfbb11ceb, type: 2}
+    - {fileID: 11400000, guid: 7dede64d227d5e041ac57c4471c68401, type: 2}
+    - {fileID: 11400000, guid: 9855d4eacadedc84bb7af0553166f3c8, type: 2}
     flat: 0
+    yaw: 1
     rule:
       Pattern: 1
-      Count: 170
+      Count: 150
       Variants: 4
       Radius: 5
       MinPerGroup: 4
-      MaxPerGroup: 10
+      MaxPerGroup: 9
       Spacing: 0
       Clearance: 3
       RandomFlip: 1
   - name: Lone trees
-    sprites:
-    - {fileID: 11400000, guid: b16f4032b584d42458b1a37fcc024b0d, type: 2}
-    - {fileID: 11400000, guid: c2d190e24ae04204496d41afcc246b60, type: 2}
-    - {fileID: 11400000, guid: 001130e0da622de4c9e0abbc8875d58f, type: 2}
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 9855d4eacadedc84bb7af0553166f3c8, type: 2}
+    - {fileID: 11400000, guid: cd5abb9d0bb0941409d8cd944978f462, type: 2}
+    - {fileID: 11400000, guid: ae163079efc87d44aac2ef4cfbb11ceb, type: 2}
     flat: 0
+    yaw: 1
     rule:
       Pattern: 0
-      Count: 450
+      Count: 380
       Variants: 3
       Radius: 0
       MinPerGroup: 0
@@ -115,13 +127,15 @@ MonoBehaviour:
       Clearance: 3
       RandomFlip: 1
   - name: Ruins
-    sprites:
-    - {fileID: 11400000, guid: 96d27b4b6eaac744e8415ebde4ecbf0b, type: 2}
-    - {fileID: 11400000, guid: f5d120301e1e9e14785cdb345d64fe61, type: 2}
-    - {fileID: 11400000, guid: e8e376a61d735dd4a99f646431f1afe0, type: 2}
-    - {fileID: 11400000, guid: a1f8468630243444fab285b081c8250e, type: 2}
-    - {fileID: 11400000, guid: fdde6def340d3cc49b7bc9591995b536, type: 2}
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: f2c8a9b6f59091845a7414a209ea6ac2, type: 2}
+    - {fileID: 11400000, guid: ad77ee0454e34ad4f935d3f8f6818d1b, type: 2}
+    - {fileID: 11400000, guid: 16b86187042f81d41bca11f73fb2fcfe, type: 2}
+    - {fileID: 11400000, guid: 01baff23b3845a3409149cdc8d0c0cb1, type: 2}
+    - {fileID: 11400000, guid: fd4d00b727e3b2445b875fef2fc04a68, type: 2}
     flat: 0
+    yaw: 1
     rule:
       Pattern: 1
       Count: 70
@@ -133,15 +147,17 @@ MonoBehaviour:
       Clearance: 4
       RandomFlip: 1
   - name: Rocks and bushes
-    sprites:
-    - {fileID: 11400000, guid: 76f79946aaeeb0846a418e0e03c2214f, type: 2}
-    - {fileID: 11400000, guid: c8df24aa38438e144bab195e0d333678, type: 2}
-    - {fileID: 11400000, guid: f483df67537e69f4fbe6a619ff2ee77a, type: 2}
-    - {fileID: 11400000, guid: 8ae2c498df8552a48b79eae30b08b2b7, type: 2}
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: a95e97dda80f7cc4084281ecbddcbb55, type: 2}
+    - {fileID: 11400000, guid: c741d3342417a5f4983a7e30e0f31aeb, type: 2}
+    - {fileID: 11400000, guid: 4f4f2b4517eac454f8e71a90a7a5cbca, type: 2}
+    - {fileID: 11400000, guid: 302f8a2ffdeca9946965afcd1709c3fc, type: 2}
     flat: 0
+    yaw: 1
     rule:
       Pattern: 0
-      Count: 1600
+      Count: 1400
       Variants: 4
       Radius: 0
       MinPerGroup: 0
@@ -152,7 +168,9 @@ MonoBehaviour:
   - name: Mushrooms
     sprites:
     - {fileID: 11400000, guid: 513689dd15e7b1a459b94bf928100ab0, type: 2}
+    models: []
     flat: 0
+    yaw: 1
     rule:
       Pattern: 1
       Count: 260
@@ -166,7 +184,9 @@ MonoBehaviour:
   - name: Fireflies
     sprites:
     - {fileID: 11400000, guid: e95fcda8f0a9aac468868115b9d8e01a, type: 2}
+    models: []
     flat: 0
+    yaw: 1
     rule:
       Pattern: 1
       Count: 180
@@ -180,7 +200,9 @@ MonoBehaviour:
   - name: Wisps
     sprites:
     - {fileID: 11400000, guid: ee2749efb5ac1654cac90b4d185f2ab0, type: 2}
+    models: []
     flat: 0
+    yaw: 1
     rule:
       Pattern: 0
       Count: 60
@@ -192,12 +214,14 @@ MonoBehaviour:
       Clearance: 6
       RandomFlip: 1
   - name: Forest wall
-    sprites:
-    - {fileID: 11400000, guid: 338543591b42197459d2d3d4b1933e84, type: 2}
-    - {fileID: 11400000, guid: 001130e0da622de4c9e0abbc8875d58f, type: 2}
-    - {fileID: 11400000, guid: 338543591b42197459d2d3d4b1933e84, type: 2}
-    - {fileID: 11400000, guid: c2d190e24ae04204496d41afcc246b60, type: 2}
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 7dede64d227d5e041ac57c4471c68401, type: 2}
+    - {fileID: 11400000, guid: ae163079efc87d44aac2ef4cfbb11ceb, type: 2}
+    - {fileID: 11400000, guid: 7dede64d227d5e041ac57c4471c68401, type: 2}
+    - {fileID: 11400000, guid: cd5abb9d0bb0941409d8cd944978f462, type: 2}
     flat: 0
+    yaw: 1
     rule:
       Pattern: 3
       Count: 0
@@ -205,6 +229,6 @@ MonoBehaviour:
       Radius: 4
       MinPerGroup: 4
       MaxPerGroup: 0
-      Spacing: 1.7
+      Spacing: 1.9
       Clearance: 0
       RandomFlip: 1

@@ -20,8 +20,9 @@ namespace Hordebreak.EditorTools
     /// <see cref="SpriteSheetLibrary"/>), makes the tuning assets (player, enemies, weapons, upgrades, waves, XP curve,
     /// effects, map, run), and sets up the player, the ground, the camera, the HUD and every service. Safe to run
     /// again: it updates what exists and adds what is missing. Tuning numbers that already exist keep their values
-    /// unless you pick "Reset Tuning"; looks (sprites, effects) are always refreshed. Hand-placed landmarks under
-    /// Environment/Landmarks are never touched.
+    /// unless you pick "Reset Tuning"; looks (sprites, voxel models, effects, the map's decor) are always refreshed.
+    /// Hand-placed landmarks under Environment/Landmarks keep their place and name; their looks follow the 3D map (see
+    /// <see cref="ConvertLandmarks"/>). The voxel props come from tools/voxelart/build.py (see <see cref="VoxelModelLibrary"/>).
     /// Menu: Tools > Hordebreak. Headless: <c>-executeMethod Hordebreak.EditorTools.SurvivorContentBuilder.BuildBatch</c>.
     /// </summary>
     public static class SurvivorContentBuilder
@@ -33,11 +34,21 @@ namespace Hordebreak.EditorTools
         private const string PanelSettingsPath = Root + "/UI/PanelSettings.asset";
         private const string GroundMeshPath = Root + "/Art/Pixel/Map/GroundMesh.asset";
 
-        /// <summary>The night sky behind the edge of the world.</summary>
+        /// <summary>The night sky behind the edge of the world, and the fog that fades into it.</summary>
         private static readonly Color BackgroundColor = new Color(0.035f, 0.05f, 0.055f);
+        private static readonly Color FogColor = new Color(0.05f, 0.075f, 0.09f);
+        /// <summary>Linear fog, in world units from the camera: the far edge of the view fades into the night.</summary>
+        private const float FogStart = 34f;
+        private const float FogEnd = 68f;
+
+        /// <summary>The moon: cold, from high behind the camera's left, so shadows fall away up the screen and fronts are lit.</summary>
+        private static readonly Vector3 MoonAngles = new Vector3(55f, 35f, 0f);
+        private static readonly Color MoonColor = new Color(0.72f, 0.82f, 1f);
+        private const float MoonIntensity = 1.1f;
 
         private static bool overwriteTuning;
         private static Dictionary<string, SpriteSheet> sheets;
+        private static Dictionary<string, VoxelModel> models;
 
         [MenuItem("Tools/Hordebreak/Build Survivor Content")]
         public static void Build() => BuildAll(false);
@@ -69,6 +80,7 @@ namespace Hordebreak.EditorTools
             overwriteTuning = resetTuning;
             foreach (string sub in new[] { "Run", "Enemies", "Weapons", "Upgrades" }) EnsureFolder(DataDir + "/" + sub);
             sheets = SpriteSheetLibrary.ImportAll();
+            models = VoxelModelLibrary.ImportAll();
 
             // ---- Enemies ----
             EnemyDefinition shambler = Asset<EnemyDefinition>("Enemies/Shambler", a => Set(a,
@@ -196,8 +208,9 @@ namespace Hordebreak.EditorTools
 
             WaveConfig waves = Asset<WaveConfig>("Run/WaveConfig", a =>
             {
-                Set(a, ("maxAliveEnemies", 600), ("spawnDistanceMin", 18f), ("spawnDistanceMax", 22f),
-                    ("despawnDistance", 40f), ("separation", 4f), ("gridCellSize", 2f));
+                // Spawn past the angled camera's furthest visible corner (CameraRig.VisibleGroundRadius: ~21 units at 16:9).
+                Set(a, ("maxAliveEnemies", 600), ("spawnDistanceMin", 25f), ("spawnDistanceMax", 29f),
+                    ("despawnDistance", 45f), ("separation", 4f), ("gridCellSize", 2f));
                 SetWaves(a, new[]
                 {
                     new SpawnWave(shambler, 0f, 600f, 0.8f, 5f, 3),
@@ -214,11 +227,9 @@ namespace Hordebreak.EditorTools
             SetCue(vfx, "playerHurt", new VfxCue(Sheet("HurtFlash"), 1f, followPlayer: true));
             SetCue(vfx, "gemCollected", new VfxCue(Sheet("CollectBurst"), 1f, followPlayer: true, minInterval: 0.12f));
 
-            MapConfig map = Asset<MapConfig>("Run/MapConfig", a =>
-            {
-                Set(a, ("seed", 7), ("spawnClearing", 5f), ("landmarkClearance", 2.5f));
-                SetDecor(a, StarterDecor());
-            });
+            MapConfig map = Asset<MapConfig>("Run/MapConfig", a => Set(a, ("seed", 7), ("spawnClearing", 5f), ("landmarkClearance", 2.5f)));
+            // 0.0.3: the decor is the 3D map's look (voxel props and which sprites stand), so it is refreshed on every build.
+            SetDecor(map, StarterDecor());
 
             RunConfig run = Asset<RunConfig>("Run/RunConfig", a =>
             {
@@ -247,6 +258,12 @@ namespace Hordebreak.EditorTools
             throw new InvalidOperationException($"[Hordebreak] No sprite sheet '{name}'. Run: node tools/pixelart/build.mjs");
         }
 
+        private static VoxelModel Model(string name)
+        {
+            if (models.TryGetValue(name, out VoxelModel model)) return model;
+            throw new InvalidOperationException($"[Hordebreak] No voxel model '{name}'. Run: python tools/voxelart/build.py");
+        }
+
         private static void EnemyLook(EnemyDefinition enemy, string sprite, float scale, bool boss, VfxCue death, VfxCue spawn)
         {
             Set(enemy, ("sprite", Sheet(sprite)), ("spriteScale", scale), ("isBoss", boss));
@@ -268,8 +285,9 @@ namespace Hordebreak.EditorTools
             SetCue(weapon, "impactVfx", null);
         }
 
-        /// <summary>The graveyard forest: plots of graves, groves, ruins, rocks and ground cover, a forest wall at the edge.
-        /// Counts are for the 300 x 300 arena: about 30 grass tufts, 6 rocks or bushes and 2 trees on a 26 x 15 screen.</summary>
+        /// <summary>The graveyard forest in 3D: plots of voxel graves, groves of voxel pines, ruins, rocks and bushes, ground
+        /// cover sprites standing in the grass, a forest wall of trees at the edge. Counts are for the 300 x 300 arena;
+        /// 3D trees fill more of the view than sprites did, so the tree counts are a little lower than 0.0.2's.</summary>
         private static List<DecorGroup> StarterDecor()
         {
             DecorGroup G(string name, bool flat, DecorRule rule, params string[] sprites)
@@ -278,6 +296,12 @@ namespace Hordebreak.EditorTools
                 foreach (string s in sprites) list.Add(Sheet(s));
                 return new DecorGroup(name, list, flat, rule);
             }
+            DecorGroup M(string name, DecorYaw yaw, DecorRule rule, params string[] voxelModels)
+            {
+                var list = new List<VoxelModel>();
+                foreach (string m in voxelModels) list.Add(Model(m));
+                return new DecorGroup(name, new SpriteSheet[0], false, rule, list, yaw);
+            }
             DecorRule Scatter(int count, float clearance = 1f) =>
                 new DecorRule { Pattern = DecorPattern.Scatter, Count = count, Clearance = clearance, RandomFlip = true };
             DecorRule Clusters(int count, float radius, int min, int max, float clearance = 1.5f) =>
@@ -285,19 +309,19 @@ namespace Hordebreak.EditorTools
 
             return new List<DecorGroup>
             {
-                G("Grass", true, Scatter(7000, 0f), "Tuft1", "Tuft2"),
-                G("Flowers", true, Clusters(500, 2.5f, 3, 7, 0f), "FlowersViolet", "FlowersPale"),
+                G("Grass", false, Scatter(7000, 0f), "Tuft1", "Tuft2"),
+                G("Flowers", false, Clusters(500, 2.5f, 3, 7, 0f), "FlowersViolet", "FlowersPale"),
                 G("Ground litter", true, Scatter(2000, 0f), "LeafLitter", "Bones", "Puddle"),
-                G("Grave plots", false, new DecorRule { Pattern = DecorPattern.Plots, Count = 130, MinPerGroup = 3, MaxPerGroup = 7, Spacing = 1.6f, Clearance = 3f, RandomFlip = false },
+                M("Grave plots", DecorYaw.FaceCamera, new DecorRule { Pattern = DecorPattern.Plots, Count = 130, MinPerGroup = 3, MaxPerGroup = 7, Spacing = 1.6f, Clearance = 3f, RandomFlip = false },
                     "Headstone1", "Headstone2", "Headstone3", "CrossGrave1", "CrossGrave2", "BrokenSlab"),
-                G("Groves", false, Clusters(170, 5f, 4, 10, 3f), "Pine1", "Pine2", "Pine1", "DeadTree1"),
-                G("Lone trees", false, Scatter(450, 3f), "DeadTree1", "DeadTree2", "Pine2"),
-                G("Ruins", false, Clusters(70, 3.5f, 2, 5, 4f), "Pillar", "PillarBroken", "WallRuin1", "WallRuin2", "Sarcophagus"),
-                G("Rocks and bushes", false, Scatter(1600, 1.5f), "Rock1", "Rock2", "Bush1", "Bush2"),
+                M("Groves", DecorYaw.Random, Clusters(150, 5f, 4, 9, 3f), "Pine1", "Pine2", "Pine1", "DeadTree1"),
+                M("Lone trees", DecorYaw.Random, Scatter(380, 3f), "DeadTree1", "DeadTree2", "Pine2"),
+                M("Ruins", DecorYaw.Random, Clusters(70, 3.5f, 2, 5, 4f), "Pillar", "PillarBroken", "WallRuin1", "WallRuin2", "Sarcophagus"),
+                M("Rocks and bushes", DecorYaw.Random, Scatter(1400, 1.5f), "Rock1", "Rock2", "Bush1", "Bush2"),
                 G("Mushrooms", false, Clusters(260, 1.5f, 2, 4, 1f), "Mushrooms"),
                 G("Fireflies", false, Clusters(180, 4f, 3, 6, 0f), "Firefly"),
                 G("Wisps", false, Scatter(60, 6f), "Wisp"),
-                G("Forest wall", false, new DecorRule { Pattern = DecorPattern.Border, Radius = 4f, MinPerGroup = 4, Spacing = 1.7f, RandomFlip = true },
+                M("Forest wall", DecorYaw.Random, new DecorRule { Pattern = DecorPattern.Border, Radius = 4f, MinPerGroup = 4, Spacing = 1.9f, RandomFlip = true },
                     "Pine1", "Pine2", "Pine1", "DeadTree2"),
             };
         }
@@ -339,11 +363,14 @@ namespace Hordebreak.EditorTools
             GameObject ground = FindOrCreateChild(environment.transform, "Ground");
             ground.transform.SetPositionAndRotation(new Vector3(0f, PixelGrid.GroundLayer, 0f), Quaternion.identity);
             ground.transform.localScale = Vector3.one;
-            MeshVisual(ground, groundMesh, Sheet("GroundTile").Material);
+            MeshVisual(ground, groundMesh, Sheet("GroundTile").Material, receiveShadows: true);
             GameObject clearing = FindOrCreateChild(environment.transform, "Clearing");
             clearing.transform.SetPositionAndRotation(new Vector3(0f, PixelGrid.DecalLayer, 0f), Quaternion.identity);
-            MeshVisual(clearing, Sheet("Clearing").Mesh, Sheet("Clearing").Material);
+            MeshVisual(clearing, Sheet("Clearing").Mesh, Sheet("Clearing").Material, receiveShadows: true);
             GameObject landmarks = FindOrCreateChild(environment.transform, "Landmarks");
+            models = VoxelModelLibrary.ImportAll();
+            ConvertLandmarks(landmarks.transform);
+            WireMoonAndFog(scene);
 
             GameObject systems = FindOrCreateRoot(scene, "Systems");
             GameObject game = FindOrCreateChild(systems.transform, "Game");
@@ -368,7 +395,7 @@ namespace Hordebreak.EditorTools
                 if (child != null) Object.DestroyImmediate(child.gameObject);
             }
 
-            // Camera: orthographic, straight down; CameraFollow picks the pixel zoom at run time.
+            // Camera: perspective, looking down at an angle; CameraFollow frames it and sets the clip planes at run time.
             Camera camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
             {
@@ -379,12 +406,15 @@ namespace Hordebreak.EditorTools
             }
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = BackgroundColor;
-            camera.orthographic = true;
-            camera.orthographicSize = 7.5f;
-            camera.nearClipPlane = 0.1f;
-            camera.farClipPlane = 100f;
+            camera.orthographic = false;
+            camera.fieldOfView = CameraRig.DefaultFieldOfView;
+            float distance = CameraRig.Distance(CameraRig.DefaultVisibleHeight, CameraRig.DefaultFieldOfView);
+            camera.nearClipPlane = 1f;
+            camera.farClipPlane = distance + 45f;
             camera.allowMSAA = false;
-            camera.transform.SetPositionAndRotation(new Vector3(0f, 30f, 0f), Quaternion.Euler(90f, 0f, 0f));
+            camera.allowHDR = false;
+            camera.transform.SetPositionAndRotation(CameraRig.Offset(CameraRig.DefaultPitch, distance),
+                Quaternion.Euler(CameraRig.DefaultPitch, 0f, 0f));
             GetOrAdd<CameraFollow>(camera.gameObject);
 
             // HUD.
@@ -428,14 +458,79 @@ namespace Hordebreak.EditorTools
             return existing != null ? existing : host.AddComponent<T>();
         }
 
-        /// <summary>A mesh and material on a GameObject, with no shadows (the sprites are unlit).</summary>
-        internal static void MeshVisual(GameObject host, Mesh mesh, Material material)
+        /// <summary>
+        /// The moon (the scene's directional light, made if missing) and the night fog. The voxel props take the moon's
+        /// light and shadow; the sprites carry their own light and only take its shadow on the ground.
+        /// </summary>
+        private static void WireMoonAndFog(Scene scene)
+        {
+            Light moon = null;
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (light.type == LightType.Directional && light.gameObject.scene == scene) moon = light;
+            }
+            if (moon == null)
+            {
+                var moonObject = new GameObject("Moon");
+                SceneManager.MoveGameObjectToScene(moonObject, scene);
+                moon = moonObject.AddComponent<Light>();
+                moon.type = LightType.Directional;
+            }
+            moon.gameObject.name = "Moon";
+            moon.transform.rotation = Quaternion.Euler(MoonAngles);
+            moon.color = MoonColor;
+            moon.intensity = MoonIntensity;
+            moon.shadows = LightShadows.Hard;
+            moon.shadowStrength = 1f;
+            EditorUtility.SetDirty(moon);
+
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = FogColor;
+            RenderSettings.fogStartDistance = FogStart;
+            RenderSettings.fogEndDistance = FogEnd;
+        }
+
+        /// <summary>
+        /// Brings the hand-placed landmarks into the 3D map without moving them: a landmark named after a voxel model (a
+        /// headstone, a pillar, the mausoleum) becomes that model, lit and casting shadow; a standing sprite (a torch, a
+        /// brazier, a candle) drops its old sort height and stands on the ground; flat ones (light pools) stay as they are.
+        /// Safe to run again.
+        /// </summary>
+        internal static void ConvertLandmarks(Transform root)
+        {
+            int made3D = 0, stood = 0;
+            foreach (Transform landmark in root)
+            {
+                Vector3 at = landmark.position;
+                string baseName = landmark.name.Split(' ')[0];
+                if (models.TryGetValue(baseName, out VoxelModel model))
+                {
+                    landmark.SetPositionAndRotation(new Vector3(at.x, 0f, at.z), Quaternion.Euler(0f, DecorLayout.YawFor(new Vector2(at.x, at.z), false, 8f), 0f));
+                    landmark.localScale = Vector3.one;
+                    MeshVisual(landmark.gameObject, model.Mesh, model.Material, receiveShadows: true, castShadows: true);
+                    made3D++;
+                    continue;
+                }
+                var renderer = landmark.GetComponent<MeshRenderer>();
+                Material material = renderer != null ? renderer.sharedMaterial : null;
+                if (material != null && material.HasProperty("_Billboard") && material.GetFloat("_Billboard") > 0.5f)
+                {
+                    landmark.position = new Vector3(at.x, PixelGrid.ActorLayer, at.z);
+                    stood++;
+                }
+            }
+            Debug.Log($"[Hordebreak] Landmarks: {made3D} now voxel models, {stood} sprites standing on the ground.");
+        }
+
+        /// <summary>A mesh and material on a GameObject. Sprites neither cast nor (except the ground) receive shadows.</summary>
+        internal static void MeshVisual(GameObject host, Mesh mesh, Material material, bool receiveShadows = false, bool castShadows = false)
         {
             GetOrAdd<MeshFilter>(host).sharedMesh = mesh;
             MeshRenderer renderer = GetOrAdd<MeshRenderer>(host);
             renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
+            renderer.shadowCastingMode = castShadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = receiveShadows;
             renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
         }
@@ -537,9 +632,13 @@ namespace Hordebreak.EditorTools
                 DecorGroup group = groups[i];
                 element.FindPropertyRelative("name").stringValue = group.Name;
                 element.FindPropertyRelative("flat").boolValue = group.Flat;
+                element.FindPropertyRelative("yaw").intValue = (int)group.Yaw;
                 SerializedProperty sprites = element.FindPropertyRelative("sprites");
                 sprites.arraySize = group.Sprites.Count;
                 for (int s = 0; s < group.Sprites.Count; s++) sprites.GetArrayElementAtIndex(s).objectReferenceValue = group.Sprites[s];
+                SerializedProperty voxels = element.FindPropertyRelative("models");
+                voxels.arraySize = group.Models.Count;
+                for (int m = 0; m < group.Models.Count; m++) voxels.GetArrayElementAtIndex(m).objectReferenceValue = group.Models[m];
                 DecorRule rule = group.Rule;
                 SerializedProperty r = element.FindPropertyRelative("rule");
                 r.FindPropertyRelative("Pattern").intValue = (int)rule.Pattern;

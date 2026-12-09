@@ -1,0 +1,9 @@
+{
+  "name": "Mausoleum",
+  "slices": 37,
+  "width": 34,
+  "depth": 30,
+  "pixelsPerVoxel": 2,
+  "voxels": 24750,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

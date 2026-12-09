@@ -1,0 +1,9 @@
+{
+  "name": "Rock1",
+  "slices": 9,
+  "width": 20,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 1295,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

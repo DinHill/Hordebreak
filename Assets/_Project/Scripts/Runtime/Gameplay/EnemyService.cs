@@ -239,7 +239,7 @@ namespace Hordebreak.Gameplay
                 if (!batches.TryGetValue(def, out SpriteBatch batch) || def.Sprite == null) continue;
                 int frame = def.Sprite.FrameAt(animClock + e.AnimOffset);
                 bool faceLeft = playerX < e.Position.x;
-                float height = PixelGrid.SortHeight(PixelGrid.ActorLayer, e.Position.y);
+                float height = PixelGrid.ActorLayer;
                 batch.Add(e.Position, height, frame, faceLeft, e.HitPulse > 0f, 0f, def.SpriteScale);
                 shadows.Add(e.Position, PixelGrid.ShadowLayer, 0, false, false, 0f, def.SpriteScale);
             }

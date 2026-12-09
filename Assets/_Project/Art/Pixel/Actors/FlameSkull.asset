@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0.041666687, y: 0, z: 1.7708334}
-    m_Extent: {x: 0.875, y: 0, z: 2.5625}
+    m_Center: {x: 0.041666687, y: 1.7708333, z: 1.7708333}
+    m_Extent: {x: 0.875, y: 2.5625, z: 2.5625}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0
@@ -218,7 +218,8 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _ALPHATEST_ON
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _BILLBOARD_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
@@ -238,12 +239,16 @@ Material:
     m_Floats:
     - _AlphaClip: 1
     - _AnimateByTime: 0
+    - _Billboard: 1
     - _Cutoff: 0.5
+    - _DepthPull: 0.35
     - _DstBlend: 0
+    - _ReceiveShadows: 0
     - _SrcBlend: 1
     - _ZWrite: 1
     m_Colors:
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
+    - _ShadowColor: {r: 0.45, g: 0.5, b: 0.68, a: 1}
     - _Sheet: {r: 11, g: 4, b: 36, a: 15}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

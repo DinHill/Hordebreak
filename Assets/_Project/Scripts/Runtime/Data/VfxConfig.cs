@@ -13,9 +13,9 @@ namespace Hordebreak.Data
         [SerializeField] private VfxCue gemCollected = new VfxCue();
 
         [Header("Camera shake")]
-        [Tooltip("Screen pixels the camera jolts when the player is hit.")]
+        [Tooltip("Art pixels (1/24 unit) the camera jolts when the player is hit.")]
         [SerializeField, Min(0f)] private float hurtShake = 3f;
-        [Tooltip("Screen pixels the camera jolts when a boss arrives or dies.")]
+        [Tooltip("Art pixels (1/24 unit) the camera jolts when a boss arrives or dies.")]
         [SerializeField, Min(0f)] private float bossShake = 6f;
 
         public int MaxEffects => maxEffects;

@@ -1,8 +1,16 @@
-// SH_Sprite_PixelSprite: Hordebreak's one sprite shader. Author: Hordebreak team (DinHill), Version_0.0.2.
-// Purpose: plays a frame of a pixel art sheet on a flat quad lying on the XZ ground.
-// Pipeline: URP 17 (Unity 6), Forward. Unlit. Target: desktop. Budget: 1 texture sample per pixel, no branching in the
-// fragment beyond the alpha clip; the frame math runs per vertex.
-// Keywords: _ALPHATEST_ON (shader_feature_local) only: cutout vs blend. Plus Unity's instancing variants. 4 variants.
+// SH_Sprite_PixelSprite: Hordebreak's one sprite shader. Author: Hordebreak team (DinHill), Version_0.0.3.
+// Purpose: plays a frame of a pixel art sheet on a quad, either standing up facing the camera (bodies, props, effects)
+// or lying flat on the ground (the ground itself, decals, shadows, light pools, auras).
+// Pipeline: URP 17 (Unity 6), Forward. Unlit (the art carries its own light), fogged. Target: desktop. Budget: 1 texture
+// sample per pixel (+1 shadow-map sample with _RECEIVE_SHADOWS); the frame and billboard math run per vertex.
+// Keywords: _ALPHATEST_ON (cutout vs blend) and _RECEIVE_SHADOWS (ground and ground cover take the props' moon shadows),
+// both shader_feature_local; URP's main-light shadow variants (only matter with _RECEIVE_SHADOWS); fog; instancing.
+//
+// The mesh is a quad authored flat on the XZ ground (SpriteSheetLibrary.FillQuad): x is the sprite's right, z its up.
+// Flat (_Billboard 0) draws it as authored. Upright (_Billboard 1) maps the same offsets onto the camera's right and up
+// axes, so a sprite looks exactly as it did from straight above, from any camera angle; a rotation in the matrix
+// (projectile heading, aligned effects) becomes a roll on screen. An upright quad sits at one depth, its pivot's, pulled
+// _DepthPull units toward the camera so the ground never cuts the part below the pivot and its feet never z-fight.
 //
 // The frame comes from the object matrix: the quad is flat, so its local Y axis is free, and the length of the matrix's
 // Y column carries 1 + frame + (hit flash ? 1024 : 0) (Hordebreak.Core.SpriteFrames.Pack). That lets one instanced draw
@@ -20,9 +28,14 @@ Shader "Hordebreak/PixelSprite"
         _Tint ("Tint", Color) = (1, 1, 1, 1)
         _Sheet ("Columns, Rows, Frames, Fps", Vector) = (1, 1, 1, 0)
         [Toggle] _AnimateByTime ("Animate by time", Float) = 0
+        [Header(Facing)]
+        [Toggle] _Billboard ("Stand up facing the camera", Float) = 0
+        _DepthPull ("Depth pull toward camera (world units)", Range(0, 4)) = 0.35
         [Header(Look)]
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.5
         _FlashColor ("Hit flash color (alpha = strength)", Color) = (1, 1, 1, 0.85)
+        [Toggle(_RECEIVE_SHADOWS)] _ReceiveShadows ("Receive moon shadows", Float) = 0
+        _ShadowColor ("Shadow color (multiplies)", Color) = (0.45, 0.5, 0.68, 1)
         [Header(Blending)]
         [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha clip", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 1
@@ -50,8 +63,11 @@ Shader "Hordebreak/PixelSprite"
             half4 _Tint;
             float4 _Sheet;
             float _AnimateByTime;
+            float _Billboard;
+            float _DepthPull;
             half _Cutoff;
             half4 _FlashColor;
+            half4 _ShadowColor;
         CBUFFER_END
 
         struct Attributes
@@ -66,6 +82,8 @@ Shader "Hordebreak/PixelSprite"
             float4 positionCS : SV_POSITION;
             float2 uv : TEXCOORD0;
             half flash : TEXCOORD1;
+            half fog : TEXCOORD2;
+            float3 positionWS : TEXCOORD3;
         };
 
         Varyings SpriteVert(Attributes input)
@@ -78,12 +96,12 @@ Shader "Hordebreak/PixelSprite"
             float value = max(0.0, round(packed) - 1.0);
             float flash = step(SPRITE_MAX_FRAMES - 0.5, value);
             float frame = value - flash * SPRITE_MAX_FRAMES;
+            float3 origin = float3(m._m03, m._m13, m._m23);
 
             float frames = max(1.0, _Sheet.z);
             if (_AnimateByTime > 0.5)
             {
-                float2 origin = float2(m._m03, m._m23);
-                float phase = frac(sin(dot(origin, PHASE_HASH_DIR)) * PHASE_HASH_SCALE);
+                float phase = frac(sin(dot(origin.xz, PHASE_HASH_DIR)) * PHASE_HASH_SCALE);
                 frame = floor(_Time.y * _Sheet.w + phase * frames);
             }
             frame = fmod(max(frame, 0.0), frames);
@@ -95,8 +113,25 @@ Shader "Hordebreak/PixelSprite"
             float column = fmod(frame, columns);
             float row = floor(frame / columns);
             output.uv = float2((column + input.uv.x) / columns, (rows - 1.0 - row + input.uv.y) / rows);
-            output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+
+            // The quad's offset from its pivot as the matrix places it on the ground (scale, mirror, heading). Its local
+            // y is 0, so the packed Y column adds nothing.
+            float3 offset = mul((float3x3)m, input.positionOS.xyz);
+            float3 cameraRight = UNITY_MATRIX_V[0].xyz;
+            float3 cameraUp = UNITY_MATRIX_V[1].xyz;
+            float3 upright = origin + cameraRight * offset.x + cameraUp * offset.z;
+            float3 positionWS = lerp(origin + offset, upright, _Billboard);
+            output.positionCS = TransformWorldToHClip(positionWS);
+
+            // Upright: every vertex takes the depth of the pivot pulled toward the camera (same view depth, so same w).
+            float3 toCamera = normalize(GetCameraPositionWS() - origin);
+            float4 pivotCS = TransformWorldToHClip(origin + toCamera * _DepthPull);
+            float pulledZ = pivotCS.z / pivotCS.w * output.positionCS.w;
+            output.positionCS.z = lerp(output.positionCS.z, pulledZ, _Billboard);
+
+            output.positionWS = positionWS;
             output.flash = (half)flash;
+            output.fog = (half)ComputeFogFactor(output.positionCS.z);
             return output;
         }
         ENDHLSL
@@ -114,7 +149,11 @@ Shader "Hordebreak/PixelSprite"
             #pragma vertex SpriteVert
             #pragma fragment Frag
             #pragma multi_compile_instancing
+            #pragma multi_compile_fog
             #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local _RECEIVE_SHADOWS
+            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -124,6 +163,11 @@ Shader "Hordebreak/PixelSprite"
                 color.a = 1.0;
                 #endif
                 color.rgb = lerp(color.rgb, _FlashColor.rgb, input.flash * _FlashColor.a);
+                #if defined(_RECEIVE_SHADOWS)
+                half shadow = MainLightRealtimeShadow(TransformWorldToShadowCoord(input.positionWS));
+                color.rgb *= lerp(_ShadowColor.rgb, half3(1, 1, 1), shadow);
+                #endif
+                color.rgb = MixFog(color.rgb, input.fog);
                 return color;
             }
             ENDHLSL

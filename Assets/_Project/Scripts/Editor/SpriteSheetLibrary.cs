@@ -12,7 +12,7 @@ namespace Hordebreak.EditorTools
     /// <summary>
     /// Turns the pixel art pipeline's output (Art/Pixel/**/&lt;name&gt;.png + &lt;name&gt;.sheet.json, written by
     /// tools/pixelart/build.mjs) into SpriteSheet assets next to them, each holding its quad mesh and PixelSprite
-    /// material as sub-assets. Safe to run again: existing assets are updated in place, so references survive.
+    /// material as sub-assets. It decides here which sheets stand up facing the camera and which lie flat. Safe to run again: existing assets are updated in place, so references survive.
     /// <code>
     /// Dictionary&lt;string, SpriteSheet&gt; sheets = SpriteSheetLibrary.ImportAll();
     /// SpriteSheet slime = sheets["Slime"];
@@ -25,6 +25,23 @@ namespace Hordebreak.EditorTools
         private const int CutoutQueue = (int)RenderQueue.AlphaTest;
         private const int BlendQueue = (int)RenderQueue.Transparent;
         private const float Cutoff = 0.5f;
+
+        /// <summary>Sheets that lie flat on the ground; every other sheet stands up facing the camera.</summary>
+        private static readonly HashSet<string> FlatSheets = new HashSet<string>
+        {
+            "GroundTile", "Clearing", "LightPool", "Shadow", "Puddle", "LeafLitter", "Bones", "HolyAura", "ManaBurst", "BossPortal"
+        };
+
+        /// <summary>The ground and the low cover on it: darkened where the voxel props' moon shadows fall.</summary>
+        private static readonly HashSet<string> ShadowReceivers = new HashSet<string>
+        {
+            "GroundTile", "Clearing", "Puddle", "LeafLitter", "Bones", "Tuft1", "Tuft2", "FlowersViolet", "FlowersPale", "Mushrooms"
+        };
+
+        /// <summary>World units an upright body or prop is pulled toward the camera: just enough to clear the ground.</summary>
+        private const float BodyDepthPull = 0.35f;
+        /// <summary>Effects and projectiles are centred above the ground and soft: pulled further so the ground never cuts them.</summary>
+        private const float EffectDepthPull = 1.5f;
 
         [Serializable]
         private sealed class SheetJson
@@ -87,6 +104,9 @@ namespace Hordebreak.EditorTools
             material.shader = shader;
             material.name = data.name + "_Mat";
             ConfigureMaterial(material, texture, data.columns, data.rows, data.frameCount, data.fps, data.animate, blend);
+            bool effect = blend || assetPath.Contains("/Vfx/") || assetPath.Contains("/Weapons/") || assetPath.Contains("/Zones/");
+            ConfigureFacing(material, !FlatSheets.Contains(data.name), ShadowReceivers.Contains(data.name),
+                effect ? EffectDepthPull : BodyDepthPull);
 
             SurvivorContentBuilder.Set(sheet,
                 ("texture", texture), ("material", material), ("mesh", mesh),
@@ -121,8 +141,22 @@ namespace Hordebreak.EditorTools
         }
 
         /// <summary>
+        /// Sets how a PixelSprite material faces: standing up toward the camera (pulled <paramref name="depthPull"/> units
+        /// toward it so the ground never cuts it) or flat on the ground, and whether it darkens in the moon's shadows.
+        /// </summary>
+        public static void ConfigureFacing(Material material, bool upright, bool receiveShadows, float depthPull)
+        {
+            material.SetFloat("_Billboard", upright ? 1f : 0f);
+            material.SetFloat("_DepthPull", upright ? depthPull : 0f);
+            material.SetFloat("_ReceiveShadows", receiveShadows ? 1f : 0f);
+            if (receiveShadows) material.EnableKeyword("_RECEIVE_SHADOWS");
+            else material.DisableKeyword("_RECEIVE_SHADOWS");
+        }
+
+        /// <summary>
         /// A quad lying on the XZ ground, facing up (+y), one art pixel per 1/PixelsPerUnit units, with the pivot at the
-        /// origin. uvRepeat tiles the texture across it (for the ground).
+        /// origin: the sprite's right is +x and its up is +z. An upright material stands it up in the shader. uvRepeat
+        /// tiles the texture across it (for the ground).
         /// </summary>
         public static void FillQuad(Mesh mesh, float widthPixels, float heightPixels, Vector2 pivotPixels, Vector2? uvRepeat = null)
         {
@@ -136,6 +170,12 @@ namespace Hordebreak.EditorTools
             mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.RecalculateBounds();
+            // An upright sprite stands where the flat quad lies: grow the bounds upward too, so a landmark's renderer is
+            // not culled while its top is still on screen.
+            Bounds bounds = mesh.bounds;
+            bounds.Encapsulate(new Vector3(x0, Mathf.Max(0f, z1), z0));
+            bounds.Encapsulate(new Vector3(x1, Mathf.Min(0f, z0), z1));
+            mesh.bounds = bounds;
         }
 
         private static T SubAsset<T>(ScriptableObject owner, Func<T> create) where T : UnityEngine.Object

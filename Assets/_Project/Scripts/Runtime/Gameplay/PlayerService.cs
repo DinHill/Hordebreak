@@ -112,7 +112,7 @@ namespace Hordebreak.Gameplay
             shadowBatch.Clear();
             if (batch.Sheet == null) return;
             bool blink = invulnerableFor > 0f && Mathf.FloorToInt(invulnerableFor / BlinkSeconds) % 2 == 0;
-            batch.Add(Position, PixelGrid.SortHeight(PixelGrid.ActorLayer, Position.y), batch.Sheet.FrameAt(animClock), faceLeft, blink);
+            batch.Add(Position, PixelGrid.ActorLayer, batch.Sheet.FrameAt(animClock), faceLeft, blink);
             shadowBatch.Add(Position, PixelGrid.ShadowLayer, 0);
             shadowBatch.Draw();
             batch.Draw();

@@ -74,3 +74,4 @@ Desktop.ini
 # Pixel art pipeline: the pinned pixelfx checkout and preview renders (tools/pixelart/build.mjs makes both)
 /tools/pixelart/.pixelfx/
 /tools/pixelart/preview/
+/tools/voxelart/preview/

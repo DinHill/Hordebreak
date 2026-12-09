@@ -200,5 +200,26 @@ namespace Hordebreak.Core
         }
 
         private static float Range(System.Random random, float min, float max) => min + (float)random.NextDouble() * (max - min);
+
+        /// <summary>
+        /// The yaw (degrees about the vertical axis) a 3D piece at <paramref name="position"/> turns to: anywhere in a full
+        /// turn when <paramref name="random"/>, else within <paramref name="jitterDegrees"/> of facing the camera (0).
+        /// Hashed from the position, so the same map always turns the same way.
+        /// <code>float yaw = DecorLayout.YawFor(piece.Position, random: true, jitterDegrees: 10f);</code>
+        /// </summary>
+        public static float YawFor(Vector2 position, bool random, float jitterDegrees)
+        {
+            unchecked
+            {
+                int hx = Mathf.RoundToInt(position.x * 64f);
+                int hz = Mathf.RoundToInt(position.y * 64f);
+                uint h = (uint)(hx * 73856093 ^ hz * 19349663);
+                h ^= h >> 15;
+                h *= 0x2C1B3C6Du;
+                h ^= h >> 12;
+                float t = (h & 0xFFFF) / 65535f;
+                return random ? t * 360f : (t * 2f - 1f) * jitterDegrees;
+            }
+        }
     }
 }

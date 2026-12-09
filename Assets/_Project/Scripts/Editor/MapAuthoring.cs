@@ -10,8 +10,8 @@ using UnityEngine.SceneManagement;
 namespace Hordebreak.EditorTools
 {
     /// <summary>
-    /// Places hand-made landmarks in the open Game.unity, under Environment/Landmarks: each is a sprite sheet on a
-    /// GameObject, at a ground point snapped to the art pixel grid and at the right draw height. Built to be called
+    /// Places hand-made landmarks in the open Game.unity, under Environment/Landmarks: each is a voxel model or a sprite
+    /// sheet on a GameObject, at a ground point snapped to the art pixel grid and at the right height. Built to be called
     /// from the Unity CLI (or any editor script) while the Editor is open. Scattered decor keeps clear of every
     /// landmark. Save with <see cref="Save"/>.
     /// <code>
@@ -29,7 +29,7 @@ namespace Hordebreak.EditorTools
         /// <summary>Where a landmark draws.</summary>
         public enum Layer
         {
-            /// <summary>Standing up, sorted with the player and enemies by where it stands.</summary>
+            /// <summary>Standing on the ground; the depth buffer sorts it with the player and enemies.</summary>
             Upright,
             /// <summary>Lying on the ground under everything.</summary>
             Decal,
@@ -37,10 +37,15 @@ namespace Hordebreak.EditorTools
             Light
         }
 
-        /// <summary>Adds one landmark. Returns it. <paramref name="name"/> defaults to the sheet name.</summary>
+        /// <summary>
+        /// Adds one landmark. Returns it. <paramref name="name"/> defaults to the sheet name. A name with a voxel model
+        /// (Art/Voxel, e.g. "Mausoleum", "Pillar") places the lit 3D model; otherwise the sprite sheet, standing up facing
+        /// the camera or lying flat as its material says.
+        /// </summary>
         public static GameObject Place(string sheetName, float x, float z, bool flip = false, Layer layer = Layer.Upright, string name = null)
         {
-            SpriteSheet sheet = FindSheet(sheetName);
+            VoxelModel model = FindModel(sheetName);
+            SpriteSheet sheet = model == null ? FindSheet(sheetName) : null;
             Transform root = LandmarksRoot();
             var go = new GameObject(string.IsNullOrEmpty(name) ? sheetName : name);
             Undo.RegisterCreatedObjectUndo(go, "Place landmark");
@@ -51,12 +56,21 @@ namespace Hordebreak.EditorTools
             {
                 Layer.Decal => PixelGrid.DecalLayer,
                 Layer.Light => PixelGrid.LightLayer,
-                _ => PixelGrid.SortHeight(PixelGrid.ActorLayer, at.y)
+                _ => PixelGrid.ActorLayer
             };
-            go.transform.SetPositionAndRotation(new Vector3(at.x, height, at.y), Quaternion.identity);
-            go.transform.localScale = new Vector3(flip ? -1f : 1f, 1f, 1f);
             go.isStatic = true;
-            SurvivorContentBuilder.MeshVisual(go, sheet.Mesh, sheet.Material);
+            if (model != null)
+            {
+                // Models turn instead of mirroring: a negative scale would turn them inside out.
+                go.transform.SetPositionAndRotation(new Vector3(at.x, 0f, at.y), Quaternion.Euler(0f, flip ? 180f : 0f, 0f));
+                SurvivorContentBuilder.MeshVisual(go, model.Mesh, model.Material, receiveShadows: true, castShadows: true);
+            }
+            else
+            {
+                go.transform.SetPositionAndRotation(new Vector3(at.x, height, at.y), Quaternion.identity);
+                go.transform.localScale = new Vector3(flip ? -1f : 1f, 1f, 1f);
+                SurvivorContentBuilder.MeshVisual(go, sheet.Mesh, sheet.Material);
+            }
             EditorSceneManager.MarkSceneDirty(go.scene);
             return go;
         }
@@ -112,6 +126,12 @@ namespace Hordebreak.EditorTools
                 landmarks.SetParent(environment.transform, false);
             }
             return landmarks;
+        }
+
+        private static VoxelModel FindModel(string modelName)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<VoxelModel>(VoxelModelLibrary.Folder + "/" + modelName + ".asset");
+            return model != null && model.Mesh != null && model.Material != null ? model : null;
         }
 
         private static SpriteSheet FindSheet(string sheetName)

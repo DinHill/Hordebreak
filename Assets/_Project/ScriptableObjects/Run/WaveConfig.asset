@@ -50,8 +50,8 @@ MonoBehaviour:
     rateAtEnd: 0
     burstCount: 2
   maxAliveEnemies: 600
-  spawnDistanceMin: 18
-  spawnDistanceMax: 22
-  despawnDistance: 40
+  spawnDistanceMin: 25
+  spawnDistanceMax: 29
+  despawnDistance: 45
   separation: 4
   gridCellSize: 2

@@ -1,0 +1,9 @@
+{
+  "name": "Pillar",
+  "slices": 40,
+  "width": 16,
+  "depth": 16,
+  "pixelsPerVoxel": 1,
+  "voxels": 4792,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

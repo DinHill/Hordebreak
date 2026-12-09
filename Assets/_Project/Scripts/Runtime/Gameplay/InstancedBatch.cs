@@ -30,7 +30,9 @@ namespace Hordebreak.Gameplay
         public int Submissions { get; private set; }
         public int Capacity => matrices.Length;
 
-        public InstancedBatch(Mesh mesh, Material material, int capacity)
+        /// <param name="castShadows">True for solid 3D props (voxel models) that cast the moon's shadow and receive it.
+        /// Sprites leave it false: they are unlit and carry their own shadow.</param>
+        public InstancedBatch(Mesh mesh, Material material, int capacity, bool castShadows = false)
         {
             this.mesh = mesh;
             matrices = new Matrix4x4[Mathf.Max(1, capacity)];
@@ -39,12 +41,12 @@ namespace Hordebreak.Gameplay
 
             if (!material.enableInstancing)
                 Debug.LogWarning($"[Hordebreak] Material {material.name} needs GPU instancing enabled to draw crowds.", material);
-            // Flat unlit sprites: no shadows. One big bounds box, so Unity skips per-instance bounds work; the batches
-            // are small enough to draw whole.
+            // One big bounds box, so Unity skips per-instance bounds work: callers cull (MapDecorService by chunk) or the
+            // batches are small enough to draw whole.
             renderParams = new RenderParams(material)
             {
-                shadowCastingMode = ShadowCastingMode.Off,
-                receiveShadows = false,
+                shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                receiveShadows = castShadows,
                 worldBounds = new Bounds(Vector3.zero, new Vector3(WorldBoundsSize, WorldBoundsSize, WorldBoundsSize))
             };
         }

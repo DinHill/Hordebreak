@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Hordebreak.Core;
+using Hordebreak.Data;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Hordebreak.EditorTools
+{
+    /// <summary>
+    /// Turns the voxel art pipeline's output (Art/Voxel/&lt;name&gt;.png slice strips + &lt;name&gt;.voxel.json, written by
+    /// tools/voxelart/build.py with the sprite-stacking skill) into VoxelModel assets next to them: each strip is meshed
+    /// by <see cref="VoxelMesher"/> into a sub-asset mesh, and every model shares one Hordebreak/Voxel material, so the
+    /// whole forest draws in one SRP Batcher-friendly material. Safe to run again: assets update in place.
+    /// <code>
+    /// Dictionary&lt;string, VoxelModel&gt; models = VoxelModelLibrary.ImportAll();
+    /// VoxelModel pine = models["Pine1"];
+    /// </code>
+    /// </summary>
+    public static class VoxelModelLibrary
+    {
+        public const string Folder = "Assets/_Project/Art/Voxel";
+        public const string ShaderName = "Hordebreak/Voxel";
+        private const string MaterialPath = Folder + "/M_Env_Voxel.mat";
+        private const string MetaSuffix = ".voxel.json";
+
+        [Serializable]
+        private sealed class VoxelJson
+        {
+            public string name;
+            public int slices, width, depth, pixelsPerVoxel;
+            public string source;
+        }
+
+        /// <summary>Imports or updates every model under Art/Voxel. Returns them by name; empty if the folder is missing.</summary>
+        public static Dictionary<string, VoxelModel> ImportAll()
+        {
+            var result = new Dictionary<string, VoxelModel>();
+            if (!AssetDatabase.IsValidFolder(Folder))
+            {
+                Debug.LogWarning("[Hordebreak] " + Folder + " is missing, so the map has no 3D props. Run: python tools/voxelart/build.py");
+                return result;
+            }
+            Material material = SharedMaterial();
+            foreach (string file in Directory.GetFiles(Folder, "*" + MetaSuffix))
+            {
+                string jsonPath = file.Replace('\\', '/');
+                string baseName = jsonPath.Substring(0, jsonPath.Length - MetaSuffix.Length);
+                var data = JsonUtility.FromJson<VoxelJson>(File.ReadAllText(jsonPath));
+                string pngPath = baseName + ".png";
+                if (!File.Exists(pngPath))
+                {
+                    Debug.LogError("[Hordebreak] No slice strip for " + jsonPath);
+                    continue;
+                }
+                if (result.ContainsKey(data.name)) throw new InvalidOperationException("[Hordebreak] Two voxel models are called " + data.name);
+                result.Add(data.name, Import(baseName + ".asset", pngPath, data, material));
+            }
+            AssetDatabase.SaveAssets();
+            return result;
+        }
+
+        /// <summary>
+        /// Reads a slice strip: `slices` top-down slices of width x depth, left to right from the ground up, the model's
+        /// front facing down the image. Unity's texture rows run bottom up, so texture row t is depth t from the front.
+        /// </summary>
+        public static VoxelGrid ReadStrip(Texture2D strip, int slices, int width, int depth)
+        {
+            if (strip.width != slices * width || strip.height != depth)
+                throw new InvalidOperationException($"[Hordebreak] Strip is {strip.width}x{strip.height}, expected {slices * width}x{depth}. Rebuild with tools/voxelart/build.py.");
+            Color32[] pixels = strip.GetPixels32();
+            var grid = new VoxelGrid(width, slices, depth);
+            for (int y = 0; y < slices; y++)
+            {
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++) grid.Set(x, y, z, pixels[z * strip.width + y * width + x]);
+                }
+            }
+            return grid;
+        }
+
+        private static VoxelModel Import(string assetPath, string pngPath, VoxelJson data, Material material)
+        {
+            var strip = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!strip.LoadImage(File.ReadAllBytes(pngPath))) throw new InvalidOperationException("[Hordebreak] Could not read " + pngPath);
+                VoxelGrid grid = ReadStrip(strip, data.slices, data.width, data.depth);
+                float voxelSize = Mathf.Max(1, data.pixelsPerVoxel) / (float)PixelGrid.PixelsPerUnit;
+                VoxelMeshData meshData = VoxelMesher.Build(grid, voxelSize);
+
+                var model = AssetDatabase.LoadAssetAtPath<VoxelModel>(assetPath);
+                if (model == null)
+                {
+                    model = ScriptableObject.CreateInstance<VoxelModel>();
+                    AssetDatabase.CreateAsset(model, assetPath);
+                }
+                Mesh mesh = SubAsset(model, () => new Mesh());
+                mesh.Clear();
+                mesh.name = data.name + "_Voxels";
+                mesh.indexFormat = meshData.Vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+                mesh.SetVertices(meshData.Vertices);
+                mesh.SetNormals(meshData.Normals);
+                mesh.SetColors(meshData.Colors);
+                mesh.SetTriangles(meshData.Triangles, 0);
+                mesh.RecalculateBounds();
+                mesh.UploadMeshData(false);
+
+                float halfW = data.width * voxelSize * 0.5f, halfD = data.depth * voxelSize * 0.5f;
+                SurvivorContentBuilder.Set(model,
+                    ("mesh", mesh), ("material", material),
+                    ("footprintRadius", Mathf.Sqrt(halfW * halfW + halfD * halfD)),
+                    ("height", data.slices * voxelSize),
+                    ("source", data.source ?? ""));
+                EditorUtility.SetDirty(mesh);
+                Debug.Log($"[Hordebreak] Voxel model {data.name}: {grid.SolidCount} voxels, {meshData.QuadCount} quads.");
+                return model;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(strip);
+            }
+        }
+
+        private static Material SharedMaterial()
+        {
+            Shader shader = Shader.Find(ShaderName);
+            if (shader == null) throw new InvalidOperationException("[Hordebreak] Shader not found: " + ShaderName);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            if (material == null)
+            {
+                material = new Material(shader) { name = "M_Env_Voxel" };
+                AssetDatabase.CreateAsset(material, MaterialPath);
+            }
+            material.shader = shader;
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static T SubAsset<T>(ScriptableObject owner, Func<T> create) where T : UnityEngine.Object
+        {
+            string path = AssetDatabase.GetAssetPath(owner);
+            foreach (UnityEngine.Object o in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (o is T found) return found;
+            }
+            T made = create();
+            AssetDatabase.AddObjectToAsset(made, owner);
+            return made;
+        }
+    }
+}

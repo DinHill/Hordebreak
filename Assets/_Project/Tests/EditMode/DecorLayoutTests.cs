@@ -105,5 +105,20 @@ namespace Hordebreak.Tests
             DecorLayout.Generate(Seed, Half, new List<DecorRule>(), null, placed);
             Assert.AreEqual(0, placed.Count);
         }
+
+        [Test]
+        public void YawFor_IsStable_AndFaceCameraStaysWithinTheJitter()
+        {
+            var at = new Vector2(12.3f, -45.6f);
+            Assert.AreEqual(DecorLayout.YawFor(at, true, 10f), DecorLayout.YawFor(at, true, 10f));
+            for (int i = 0; i < 200; i++)
+            {
+                var p = new Vector2(i * 1.37f, i * -0.71f);
+                float facing = DecorLayout.YawFor(p, false, 10f);
+                Assert.LessOrEqual(Mathf.Abs(facing), 10f);
+                float any = DecorLayout.YawFor(p, true, 10f);
+                Assert.That(any, Is.InRange(0f, 360f));
+            }
+        }
     }
 }

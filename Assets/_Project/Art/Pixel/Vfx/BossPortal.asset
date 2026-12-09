@@ -32,12 +32,16 @@ Material:
     m_Floats:
     - _AlphaClip: 0
     - _AnimateByTime: 0
+    - _Billboard: 0
     - _Cutoff: 0.5
+    - _DepthPull: 0
     - _DstBlend: 10
+    - _ReceiveShadows: 0
     - _SrcBlend: 5
     - _ZWrite: 0
     m_Colors:
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
+    - _ShadowColor: {r: 0.45, g: 0.5, b: 0.68, a: 1}
     - _Sheet: {r: 8, g: 12, b: 96, a: 30}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
@@ -219,8 +223,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0.18749988, y: 0, z: 1.5416667}
-    m_Extent: {x: 4.1041665, y: 0, z: 2.6666667}
+    m_Center: {x: 0.18749976, y: 1.5416667, z: 1.5416667}
+    m_Extent: {x: 4.1041665, y: 2.6666667, z: 2.6666667}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0
