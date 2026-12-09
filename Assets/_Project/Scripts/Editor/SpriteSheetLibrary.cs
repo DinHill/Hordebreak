@@ -29,14 +29,24 @@ namespace Hordebreak.EditorTools
         /// <summary>Sheets that lie flat on the ground; every other sheet stands up facing the camera.</summary>
         private static readonly HashSet<string> FlatSheets = new HashSet<string>
         {
-            "GroundTile", "Clearing", "LightPool", "Shadow", "Puddle", "LeafLitter", "Bones", "HolyAura", "ManaBurst", "BossPortal"
+            "GroundTile", "Clearing", "LightPool", "Shadow", "Puddle", "LeafLitter", "Bones", "HolyAura", "ManaBurst", "BossPortal",
+            "Plaza", "LilyPads", "Pebbles", "Scorch", "IcePatch", "SnowDrift" // 0.0.4: the lobby and the stages
         };
 
         /// <summary>The ground and the low cover on it: darkened where the voxel props' moon shadows fall.</summary>
         private static readonly HashSet<string> ShadowReceivers = new HashSet<string>
         {
-            "GroundTile", "Clearing", "Puddle", "LeafLitter", "Bones", "Tuft1", "Tuft2", "FlowersViolet", "FlowersPale", "Mushrooms"
+            "GroundTile", "Clearing", "Puddle", "LeafLitter", "Bones", "Tuft1", "Tuft2", "FlowersViolet", "FlowersPale", "Mushrooms",
+            "Plaza", "LilyPads", "Pebbles", "Scorch", "IcePatch", "SnowDrift", "Reeds"
         };
+
+        /// <summary>A stage's own ground tile or grass (GroundTile_Frost, Tuft_Ashen): looks up as the graveyard's.</summary>
+        private static string BaseLook(string sheetName)
+        {
+            if (sheetName.StartsWith("GroundTile_")) return "GroundTile";
+            if (sheetName.StartsWith("Tuft_")) return "Tuft1";
+            return sheetName;
+        }
 
         /// <summary>World units an upright body or prop is pulled toward the camera: just enough to clear the ground.</summary>
         private const float BodyDepthPull = 0.35f;
@@ -105,7 +115,7 @@ namespace Hordebreak.EditorTools
             material.name = data.name + "_Mat";
             ConfigureMaterial(material, texture, data.columns, data.rows, data.frameCount, data.fps, data.animate, blend);
             bool effect = blend || assetPath.Contains("/Vfx/") || assetPath.Contains("/Weapons/") || assetPath.Contains("/Zones/");
-            ConfigureFacing(material, !FlatSheets.Contains(data.name), ShadowReceivers.Contains(data.name),
+            ConfigureFacing(material, !FlatSheets.Contains(BaseLook(data.name)), ShadowReceivers.Contains(BaseLook(data.name)),
                 effect ? EffectDepthPull : BodyDepthPull);
 
             SurvivorContentBuilder.Set(sheet,

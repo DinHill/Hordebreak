@@ -1,0 +1,9 @@
+{
+  "name": "CliffRock2",
+  "slices": 30,
+  "width": 35,
+  "depth": 26,
+  "pixelsPerVoxel": 2,
+  "voxels": 16041,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

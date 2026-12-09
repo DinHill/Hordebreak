@@ -1,0 +1,9 @@
+{
+  "name": "LampPost",
+  "slices": 46,
+  "width": 8,
+  "depth": 8,
+  "pixelsPerVoxel": 1,
+  "voxels": 676,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

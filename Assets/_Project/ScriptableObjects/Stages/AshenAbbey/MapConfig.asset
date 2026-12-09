@@ -1,0 +1,189 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07a88acca5585764d9b99f85abfd6689, type: 3}
+  m_Name: MapConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.MapConfig
+  seed: 13
+  spawnClearing: 5
+  landmarkClearance: 2.5
+  groups:
+  - name: Ash grass
+    sprites:
+    - {fileID: 11400000, guid: 056aa797fdbcfa64dafc747ce8caff20, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 4000
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Scorch
+    sprites:
+    - {fileID: 11400000, guid: afc7d40f9d2a95e42a52e69deeb34108, type: 2}
+    - {fileID: 11400000, guid: afc7d40f9d2a95e42a52e69deeb34108, type: 2}
+    - {fileID: 11400000, guid: 4370151032efa1c44a8fa28321ffbb8f, type: 2}
+    models: []
+    flat: 1
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 900
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Embers
+    sprites:
+    - {fileID: 11400000, guid: 6621fc162fc031a4394a82e9ae995f18, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 300
+      Variants: 1
+      Radius: 3
+      MinPerGroup: 2
+      MaxPerGroup: 5
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Abbey ruins
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: d94f115921476e74184aeb39ef5afd9f, type: 2}
+    - {fileID: 11400000, guid: ad77ee0454e34ad4f935d3f8f6818d1b, type: 2}
+    - {fileID: 11400000, guid: c251c41e456155b4f8da1561a40d58c5, type: 2}
+    - {fileID: 11400000, guid: fd4d00b727e3b2445b875fef2fc04a68, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 90
+      Variants: 4
+      Radius: 4
+      MinPerGroup: 2
+      MaxPerGroup: 5
+      Spacing: 0
+      Clearance: 4
+      RandomFlip: 1
+  - name: Bell towers
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 382309166c8982f488a4bfa7e7db79cd, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 25
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 12
+      RandomFlip: 1
+  - name: Charred groves
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: d667c0164128fac42abae68c254a8105, type: 2}
+    - {fileID: 11400000, guid: 8f23856c667f21e48891e7b6d227b0b7, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 140
+      Variants: 2
+      Radius: 5
+      MinPerGroup: 3
+      MaxPerGroup: 8
+      Spacing: 0
+      Clearance: 3
+      RandomFlip: 1
+  - name: Ash rocks
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 9519217d144da454b987caddbf7cafe3, type: 2}
+    - {fileID: 11400000, guid: a95e97dda80f7cc4084281ecbddcbb55, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 900
+      Variants: 2
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 1.5
+      RandomFlip: 1
+  - name: Monks' graves
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 85daa0e560f8e4c4c8f73e385b78042b, type: 2}
+    - {fileID: 11400000, guid: e0a621b22ffa2f64fab4c6eadcf90229, type: 2}
+    - {fileID: 11400000, guid: 81baba6ef0e180547bc6eac9079ca2ef, type: 2}
+    flat: 0
+    yaw: 0
+    rule:
+      Pattern: 2
+      Count: 70
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 3
+      MaxPerGroup: 6
+      Spacing: 1.6
+      Clearance: 3
+      RandomFlip: 0
+  - name: Braziers
+    sprites:
+    - {fileID: 11400000, guid: 7e69f731bae53c144ad0a84625cf39b2, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 80
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 8
+      RandomFlip: 1
+  - name: Forest wall
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: d667c0164128fac42abae68c254a8105, type: 2}
+    - {fileID: 11400000, guid: 8f23856c667f21e48891e7b6d227b0b7, type: 2}
+    - {fileID: 11400000, guid: cd5abb9d0bb0941409d8cd944978f462, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 3
+      Count: 0
+      Variants: 3
+      Radius: 4
+      MinPerGroup: 4
+      MaxPerGroup: 0
+      Spacing: 1.9
+      Clearance: 0
+      RandomFlip: 1

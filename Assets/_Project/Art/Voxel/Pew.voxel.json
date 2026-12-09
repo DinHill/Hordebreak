@@ -1,0 +1,9 @@
+{
+  "name": "Pew",
+  "slices": 16,
+  "width": 34,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 1646,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

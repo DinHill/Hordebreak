@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94d187477dcb0de44a5ff63dfe613db3, type: 3}
+  m_Name: WaveConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WaveConfig
+  waves:
+  - enemy: {fileID: 11400000, guid: ab8c791b9fc77f14b9c966992cf10be4, type: 2}
+    startTime: 0
+    endTime: 600
+    rateAtStart: 0.8
+    rateAtEnd: 5
+    burstCount: 3
+  - enemy: {fileID: 11400000, guid: e9c32f17b9269b84fa85edab4bad9431, type: 2}
+    startTime: 45
+    endTime: 600
+    rateAtStart: 0.3
+    rateAtEnd: 3.5
+    burstCount: 0
+  - enemy: {fileID: 11400000, guid: 2739bec0afbb3e0449a2cebe27b567c2, type: 2}
+    startTime: 120
+    endTime: 600
+    rateAtStart: 0.05
+    rateAtEnd: 0.7
+    burstCount: 0
+  - enemy: {fileID: 11400000, guid: e9c32f17b9269b84fa85edab4bad9431, type: 2}
+    startTime: 240
+    endTime: 250
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 30
+  - enemy: {fileID: 11400000, guid: ecfb057143f064641b15c3676446bd1d, type: 2}
+    startTime: 300
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 1
+  - enemy: {fileID: 11400000, guid: ecfb057143f064641b15c3676446bd1d, type: 2}
+    startTime: 540
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 2
+  maxAliveEnemies: 600
+  spawnDistanceMin: 25
+  spawnDistanceMax: 29
+  despawnDistance: 45
+  separation: 4
+  gridCellSize: 2

@@ -11,7 +11,8 @@ namespace Hordebreak.UI
 {
     /// <summary>
     /// The in-run HUD (UI Toolkit, Hud.uxml): XP bar, level, run clock, kills, weapons, health, and the
-    /// level-up, pause and end-of-run overlays. It only reads gameplay state; gameplay never calls it.
+    /// level-up, pause and end-of-run overlays (play again, or back to the lobby). It only reads gameplay state;
+    /// gameplay never calls it.
     /// The document is bound on the first tick, after the UIDocument has built its tree.
     /// </summary>
     public sealed class HudView : MonoBehaviour, IGameService, ITickService
@@ -29,6 +30,7 @@ namespace Hordebreak.UI
         private PlayerService player;
         private ProgressionService progression;
         private WeaponService weapons;
+        private StageService stages;
 
         private VisualElement xpFill, healthFill, levelUpPanel, pausePanel, endPanel, choicesRoot;
         private Label levelLabel, timeLabel, killsLabel, healthLabel, weaponsLabel, endTitle, endStats;
@@ -50,6 +52,7 @@ namespace Hordebreak.UI
             player = services.Get<PlayerService>();
             progression = services.Get<ProgressionService>();
             weapons = services.Get<WeaponService>();
+            services.TryGet(out stages);
             if (document == null) document = GetComponent<UIDocument>();
 
             progression.OnChoicesOffered += _ => choicesDirty = true;
@@ -116,6 +119,13 @@ namespace Hordebreak.UI
             endTitle = root.Q<Label>("end-title");
             endStats = root.Q<Label>("end-stats");
             root.Q<Button>("restart-button").clicked += session.Restart;
+            Button lobbyButton = root.Q<Button>("lobby-button");
+            if (lobbyButton != null)
+            {
+                bool hasLobby = stages != null && stages.Catalog != null;
+                lobbyButton.EnableInClassList("hidden", !hasLobby);
+                if (hasLobby) lobbyButton.clicked += stages.ReturnToLobby;
+            }
 
             for (int i = 0; i < MaxChoiceButtons; i++)
             {
@@ -146,6 +156,7 @@ namespace Hordebreak.UI
             if (RunPhaseRules.IsOver(session.Phase))
             {
                 endTitle.text = session.Phase == RunPhase.Won ? "YOU SURVIVED" : "YOU FELL";
+                if (stages != null && stages.Stage != null) endTitle.text += "\n<size=26>" + stages.Stage.DisplayName + "</size>";
                 endStats.text = $"Time {FormatTime(Mathf.FloorToInt(session.Elapsed))}   ·   Level {progression.Level}   ·   Kills {session.Kills}";
             }
         }

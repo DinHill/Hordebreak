@@ -70,7 +70,7 @@ namespace Hordebreak.Core
                 return;
             }
 
-            if (Phase == RunPhase.Playing && GameInput.PausePressed) SetPaused(!IsPaused);
+            if (Phase == RunPhase.Playing && (config == null || config.AllowPause) && GameInput.PausePressed) SetPaused(!IsPaused);
             if (!IsRunning) return;
 
             Elapsed += deltaTime;

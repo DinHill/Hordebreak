@@ -1,0 +1,9 @@
+{
+  "name": "IceRock",
+  "slices": 10,
+  "width": 22,
+  "depth": 15,
+  "pixelsPerVoxel": 1,
+  "voxels": 1736,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

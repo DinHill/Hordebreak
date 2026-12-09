@@ -6,7 +6,7 @@ namespace Hordebreak.Data
     /// <summary>
     /// Everything one run is made of, in one asset: the player, the waves, the XP curve, the starting
     /// weapon and the upgrade pool. The GameSession holds it and every service reads it from there.
-    /// A new stage or character is a new RunConfig.
+    /// A new stage or character is a new RunConfig; the lobby has one too (endless, no waves, no pause).
     /// </summary>
     [CreateAssetMenu(menuName = "Hordebreak/Run Config", fileName = "RunConfig")]
     public sealed class RunConfig : ScriptableObject
@@ -21,6 +21,8 @@ namespace Hordebreak.Data
         [SerializeField, Min(1)] private int maxProjectiles = 500;
         [Tooltip("Damaging areas (auras, clouds) alive at once; the pool is filled before play.")]
         [SerializeField, Min(1)] private int maxZones = 64;
+        [Tooltip("Esc pauses the run. Off in the lobby, where there is nothing to pause.")]
+        [SerializeField] private bool allowPause = true;
 
         [SerializeField] private PlayerConfig player;
         [SerializeField] private WaveConfig waves;
@@ -38,6 +40,7 @@ namespace Hordebreak.Data
         public int RandomSeed => randomSeed;
         public int MaxProjectiles => maxProjectiles;
         public int MaxZones => maxZones;
+        public bool AllowPause => allowPause;
         public PlayerConfig Player => player;
         public WaveConfig Waves => waves;
         public ProgressionConfig Progression => progression;

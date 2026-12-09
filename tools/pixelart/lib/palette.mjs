@@ -47,3 +47,76 @@ export const LEAVES_GOLD = ["#2a220a", "#4e3e10", "#7a6418", "#a08a2c", "#bea85a
 
 /** The 1-pixel outline round every body: near-black with a little violet, darker than any ground. */
 export const INK = "#08060c";
+
+// ---- 0.0.4: the lobby and four new stages. Each adds one accent ramp (GDD, Stages).
+
+/**
+ * Ground tiles per stage (lib/stages.mjs stageGround): base cover and bare patches dark to light, blades and pebbles
+ * light to dark. The Frostfell snow is the one light ground, so its monsters are drawn dark (STAGE_ENEMIES.frost).
+ */
+export const STAGE_GROUNDS = {
+  drowned: {
+    seed: 41, base: ["#081117", "#0b171e", "#0e1e26", "#12262e", "#172f37", "#1d3940"],
+    patch: ["#0c1012", "#121a1c", "#182426", "#1e2e30", "#26383a"], patchLevel: 0.62,
+    blade: ["#3a6a4a", "#2c5640", "#21402f"], pebble: ["#6e8481", "#51666a", "#3a4c52"],
+  },
+  ossuary: {
+    seed: 42, base: ["#17130f", "#1f1a15", "#27211b", "#2f2821", "#383027", "#42392e"],
+    patch: ["#2a2620", "#35302a", "#403a33", "#4b443c", "#575047"], patchLevel: 0.6,
+    blade: ["#6a6240", "#544e32", "#3e3a26"], pebble: ["#c9bfa6", "#958a74", "#6e6556"], bladeDensity: 2,
+  },
+  ashen: {
+    seed: 43, base: ["#0e0d10", "#141216", "#1a171c", "#201d22", "#272329", "#2f2a31"],
+    patch: ["#08070a", "#0d0b0e", "#121014", "#18151a", "#1e1a20"], patchLevel: 0.64,
+    blade: ["#4a4346", "#3a3437", "#2e2a2c"], pebble: ["#6c6874", "#4f4b57", "#37343e"], bladeDensity: 2,
+    sparks: 90, sparkColours: ["#d8501e", "#ff8a30", "#982a16"],
+  },
+  frost: {
+    seed: 44, base: ["#3a4658", "#424f62", "#4a586c", "#536276", "#5c6c80", "#66778b"],
+    patch: ["#1a1e26", "#20252e", "#272c36", "#2e343f", "#363c48"], patchLevel: 0.7,
+    blade: ["#9aacbe", "#8294a8", "#6e8094"], pebble: ["#b6bccb", "#8b92a7", "#676e84"], bladeDensity: 1,
+  },
+};
+
+/** Grass blades per stage, for the standing tufts: light to dark. */
+export const STAGE_BLADES = {
+  drowned: ["#44704e", "#355a42", "#2a4a36"],
+  ossuary: ["#8a8456", "#6a6440", "#4a462e"],
+  ashen: ["#5a5256", "#463f42", "#332e31"],
+  frost: ["#d8e2f4", "#a6b6cc", "#7a8aa2"],
+};
+
+/**
+ * The monsters recoloured per stage, as pixelfx palette options (dark to light, like SLIME, BAT, IRIS, SPIRIT_FLAME):
+ * bog green in the Drowned Chapel, bone and ochre in the Ossuary Hills, ember in the Ashen Abbey, and dark with icy
+ * light in the Frostfell Barrows, so they read against the pale snow.
+ */
+export const STAGE_ENEMIES = {
+  drowned: {
+    slime: ["#060e0c", "#0c1f1a", "#14362b", "#22543c", "#3a7a4e", "#7ab874", "#d8f0b0"],
+    bat: ["#070c10", "#10202a", "#1a3440", "#28505c", "#3c707a", "#6c9ea4", "#c0dcdc"],
+    iris: ["#0a1a14", "#1a4a38", "#2e8a64", "#7ad0a0", "#d8fff0"],
+    flame: ["#0c1406", "#1c2a0a", "#34440e", "#566618", "#7c8a26", "#a8b23a", "#d2d868", "#f0f4b0", "#ffffff"],
+  },
+  ossuary: {
+    slime: ["#140e06", "#2a1e0c", "#4a3414", "#6e4e20", "#9a7234", "#c8a464", "#f0e0b0"],
+    bat: ["#0e0a08", "#201812", "#38291e", "#54402e", "#735a42", "#9c8466", "#d4c2a4"],
+    iris: ["#1a0e04", "#4a2a0a", "#8a5a14", "#d4a040", "#fff0c0"],
+    flame: ["#100c14", "#241c2c", "#3c3048", "#5a4c66", "#7e7088", "#a89cae", "#d4cac8", "#f2eada", "#ffffff"],
+  },
+  ashen: {
+    slime: ["#140404", "#300a06", "#561608", "#86280c", "#c04a14", "#f08a30", "#ffd890"],
+    bat: ["#08070a", "#16131a", "#262028", "#3a2e34", "#5a3a34", "#8a4a32", "#e08048"],
+    iris: ["#1a0604", "#5a1608", "#b0401a", "#ff9a40", "#fff0c0"],
+    flame: ["#140404", "#360a04", "#601404", "#902404", "#c03c0c", "#e8641c", "#ffa040", "#ffe090", "#ffffff"],
+  },
+  frost: {
+    slime: ["#04060e", "#0a1024", "#121c3e", "#1c2c5c", "#2e4884", "#5a86c0", "#b8e4ff"],
+    bat: ["#05060c", "#0c0f1c", "#161a2e", "#222842", "#343c5c", "#56648a", "#9aaed0"],
+    iris: ["#0a1020", "#1a3060", "#3a6aa8", "#8ac4f0", "#eaf8ff"],
+    flame: ["#040a14", "#0a1a30", "#12305a", "#1e4c84", "#3270b0", "#56a0d8", "#94d0f4", "#d8f4ff", "#ffffff"],
+  },
+};
+
+/** Sheet-name suffix per stage key: Slime_Drowned, GroundTile_Frost and so on. */
+export const STAGE_SUFFIX = { drowned: "Drowned", ossuary: "Ossuary", ashen: "Ashen", frost: "Frost" };

@@ -17,6 +17,7 @@ MonoBehaviour:
   randomSeed: 0
   maxProjectiles: 500
   maxZones: 64
+  allowPause: 1
   player: {fileID: 11400000, guid: c0adfcd2777829746b77d517952534ff, type: 2}
   waves: {fileID: 11400000, guid: c5745da78e211d64c871bfb6b0b746ca, type: 2}
   progression: {fileID: 11400000, guid: 7fb8910347fda6a48851e187558abdec, type: 2}

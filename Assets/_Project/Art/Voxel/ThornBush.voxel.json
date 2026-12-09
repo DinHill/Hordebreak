@@ -1,0 +1,9 @@
+{
+  "name": "ThornBush",
+  "slices": 16,
+  "width": 22,
+  "depth": 20,
+  "pixelsPerVoxel": 1,
+  "voxels": 2122,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

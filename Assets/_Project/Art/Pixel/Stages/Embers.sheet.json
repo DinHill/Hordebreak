@@ -1,0 +1,15 @@
+{
+  "name": "Embers",
+  "source": "hordebreak:stages",
+  "frameWidth": 12,
+  "frameHeight": 22,
+  "columns": 5,
+  "rows": 3,
+  "frameCount": 12,
+  "fps": 10,
+  "loop": true,
+  "pivotX": 6,
+  "pivotY": 1,
+  "render": "blend",
+  "animate": true
+}

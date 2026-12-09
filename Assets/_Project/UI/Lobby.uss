@@ -1,0 +1,77 @@
+/* The lobby's title and stage card, in the HUD's pixel style (Hud.uss): square corners, bevelled borders, the
+   Moonlit palette. The card's accent bar takes the stage's own colour (StageMood.Accent). */
+
+.lobby-title {
+    align-self: center;
+    margin-top: 18px;
+    font-size: 64px;
+    color: rgb(255, 216, 74);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(42, 20, 5);
+}
+
+.lobby-hint {
+    align-self: center;
+    font-size: 20px;
+    color: rgb(214, 220, 200);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 10, 18);
+}
+
+.stage-card {
+    align-self: center;
+    width: 560px;
+    padding: 16px 22px 18px 22px;
+    margin-bottom: 28px;
+    background-color: rgba(10, 18, 22, 0.92);
+    border-width: 3px;
+    border-top-color: rgb(79, 132, 96);
+    border-left-color: rgb(79, 132, 96);
+    border-right-color: rgb(8, 16, 16);
+    border-bottom-color: rgb(8, 16, 16);
+    border-radius: 0;
+    align-items: center;
+}
+
+.stage-accent {
+    height: 6px;
+    width: 100%;
+    margin-bottom: 10px;
+    background-color: rgb(86, 201, 192);
+}
+
+.stage-number {
+    font-size: 16px;
+    color: rgb(166, 242, 226);
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+}
+
+.stage-name {
+    font-size: 40px;
+    color: rgb(255, 216, 74);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(42, 20, 5);
+}
+
+.stage-tagline {
+    font-size: 18px;
+    color: rgb(226, 232, 214);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 6px;
+}
+
+.stage-hazard {
+    font-size: 17px;
+    color: rgb(255, 170, 120);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 14px;
+}
+
+.stage-enter {
+    margin: 0;
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Bat_Ossuary",
+  "source": "pixelfx:critters/bat",
+  "frameWidth": 101,
+  "frameHeight": 64,
+  "columns": 5,
+  "rows": 8,
+  "frameCount": 36,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 54,
+  "pivotY": 17,
+  "render": "cutout",
+  "animate": false
+}

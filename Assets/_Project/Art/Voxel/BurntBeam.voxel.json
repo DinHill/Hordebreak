@@ -1,0 +1,9 @@
+{
+  "name": "BurntBeam",
+  "slices": 10,
+  "width": 44,
+  "depth": 30,
+  "pixelsPerVoxel": 1,
+  "voxels": 4549,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

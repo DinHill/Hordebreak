@@ -130,6 +130,7 @@
 
 .overlay-title {
     font-size: 56px;
+    -unity-text-align: middle-center;
     color: rgb(255, 216, 74);
     -unity-font-style: bold;
     -unity-text-outline-width: 3px;
@@ -192,4 +193,9 @@
     min-height: 60px;
     font-size: 22px;
     -unity-text-align: middle-center;
+}
+
+.end-buttons {
+    flex-direction: row;
+    justify-content: center;
 }

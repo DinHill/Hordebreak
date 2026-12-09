@@ -1,0 +1,9 @@
+{
+  "name": "SkullCairn",
+  "slices": 30,
+  "width": 21,
+  "depth": 22,
+  "pixelsPerVoxel": 1,
+  "voxels": 3639,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

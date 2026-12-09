@@ -1,0 +1,15 @@
+{
+  "name": "Eyeball_Ossuary",
+  "source": "pixelfx:critters/eyeball",
+  "frameWidth": 52,
+  "frameHeight": 69,
+  "columns": 8,
+  "rows": 6,
+  "frameCount": 48,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 26,
+  "pivotY": 14,
+  "render": "cutout",
+  "animate": false
+}

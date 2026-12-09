@@ -25,7 +25,7 @@ namespace Hordebreak.EditorTools
     /// <see cref="ConvertLandmarks"/>). The voxel props come from tools/voxelart/build.py (see <see cref="VoxelModelLibrary"/>).
     /// Menu: Tools > Hordebreak. Headless: <c>-executeMethod Hordebreak.EditorTools.SurvivorContentBuilder.BuildBatch</c>.
     /// </summary>
-    public static class SurvivorContentBuilder
+    public static partial class SurvivorContentBuilder
     {
         private const string Root = "Assets/_Project";
         private const string DataDir = Root + "/ScriptableObjects";
@@ -243,11 +243,17 @@ namespace Hordebreak.EditorTools
             // References added in 0.0.2: set on every build, so an existing RunConfig picks them up.
             Set(run, ("vfx", vfx), ("map", map), ("shadow", Sheet("Shadow")));
 
+            // ---- 0.0.4: the lobby and the stages (SurvivorContentBuilder.Stages.cs) ----
+            List<SceneSpec> scenes = BuildStages(run, new[] { shambler, runner, brute, warden });
             AssetDatabase.SaveAssets();
-            Mesh groundMesh = GroundMesh(run.ArenaHalfSize);
-            WireScene(AssetDatabase.GetAssetPath(run), AssetDatabase.GetAssetPath(groundMesh));
+            RememberLooks();
+            string catalogPath = DataDir + "/" + CatalogPath + ".asset";
+            foreach (SceneSpec spec in scenes) WireScene(spec, catalogPath);
+            SetBuildScenes(scenes);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Hordebreak] Pixel art content built and Game.unity wired. Press Play.");
+            EditorSceneManager.OpenScene(LobbyScenePath, OpenSceneMode.Single);
+            GameSceneAutoOpen.Apply(); // Play now starts in the lobby
+            Debug.Log($"[Hordebreak] Content built and {scenes.Count} scenes wired (the lobby and every stage). Press Play.");
         }
 
         // ---------------- Looks ----------------
@@ -327,16 +333,16 @@ namespace Hordebreak.EditorTools
         }
 
         /// <summary>The ground: one quad the size of the arena plus a margin, its tile repeating at one art pixel per pixel.</summary>
-        private static Mesh GroundMesh(float arenaHalfSize)
+        private static Mesh GroundMesh(float arenaHalfSize, string path)
         {
-            SpriteSheet tile = Sheet("GroundTile");
+            SpriteSheet tile = Sheet("GroundTile"); // every stage's tile is the same size
             float size = (arenaHalfSize + 30f) * 2f;
             float pixels = size * PixelGrid.PixelsPerUnit;
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(GroundMeshPath);
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh == null)
             {
-                mesh = new Mesh { name = "GroundMesh" };
-                AssetDatabase.CreateAsset(mesh, GroundMeshPath);
+                mesh = new Mesh { name = Path.GetFileNameWithoutExtension(path) };
+                AssetDatabase.CreateAsset(mesh, path);
             }
             float repeat = pixels / tile.FrameWidth;
             SpriteSheetLibrary.FillQuad(mesh, pixels, pixels, new Vector2(pixels * 0.5f, pixels * 0.5f), new Vector2(repeat, repeat));
@@ -346,56 +352,43 @@ namespace Hordebreak.EditorTools
 
         // ---------------- Scene ----------------
 
-        private static void WireScene(string runPath, string groundMeshPath)
+        /// <summary>
+        /// Wires one scene (made if missing): the ground, the landmarks, the moon and fog of its stage, the services, the
+        /// player, the camera and its UI. A stage gets every gameplay service and the HUD; the lobby gets its gates and
+        /// stage card instead. Everything made earlier is loaded again by path, because opening a scene unloads it.
+        /// </summary>
+        private static void WireScene(SceneSpec spec, string catalogPath)
         {
-            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Scene scene = OpenOrCreateScene(spec.ScenePath);
+            ReloadLooks();
+            var run = AssetDatabase.LoadAssetAtPath<RunConfig>(spec.RunPath);
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>(spec.StagePath);
+            var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(catalogPath);
+            var groundMesh = AssetDatabase.LoadAssetAtPath<Mesh>(spec.GroundMeshPath);
+            if (run == null || stage == null || catalog == null || groundMesh == null)
+                throw new InvalidOperationException("[Hordebreak] Content assets did not reload after opening " + spec.ScenePath);
 
-            // Opening a scene in Single mode unloads unreferenced assets, so objects made earlier in
-            // this call can be gone: load them again by path.
-            var run = AssetDatabase.LoadAssetAtPath<RunConfig>(runPath);
-            var groundMesh = AssetDatabase.LoadAssetAtPath<Mesh>(groundMeshPath);
-            sheets = SpriteSheetLibrary.ImportAll();
-            if (run == null || groundMesh == null)
-                throw new InvalidOperationException("[Hordebreak] Content assets did not reload after opening the scene.");
-
-            // Environment: the ground, the bare clearing at the spawn, and a home for hand-placed landmarks.
+            // Environment: the ground, the bare clearing at the spawn (stages that have one), and the landmarks.
             GameObject environment = FindOrCreateRoot(scene, "Environment");
             GameObject ground = FindOrCreateChild(environment.transform, "Ground");
             ground.transform.SetPositionAndRotation(new Vector3(0f, PixelGrid.GroundLayer, 0f), Quaternion.identity);
             ground.transform.localScale = Vector3.one;
-            MeshVisual(ground, groundMesh, Sheet("GroundTile").Material, receiveShadows: true);
-            GameObject clearing = FindOrCreateChild(environment.transform, "Clearing");
-            clearing.transform.SetPositionAndRotation(new Vector3(0f, PixelGrid.DecalLayer, 0f), Quaternion.identity);
-            MeshVisual(clearing, Sheet("Clearing").Mesh, Sheet("Clearing").Material, receiveShadows: true);
-            GameObject landmarks = FindOrCreateChild(environment.transform, "Landmarks");
-            models = VoxelModelLibrary.ImportAll();
-            ConvertLandmarks(landmarks.transform);
-            WireMoonAndFog(scene);
-
-            GameObject systems = FindOrCreateRoot(scene, "Systems");
-            GameObject game = FindOrCreateChild(systems.transform, "Game");
-            Set(GetOrAdd<GameSession>(game), ("config", run));
-            GetOrAdd<EnemyService>(game);
-            GetOrAdd<EnemySpawner>(game);
-            GetOrAdd<ProjectileService>(game);
-            GetOrAdd<ZoneService>(game);
-            GetOrAdd<WeaponService>(game);
-            GetOrAdd<PickupService>(game);
-            GetOrAdd<ProgressionService>(game);
-            GetOrAdd<VfxService>(game);
-            Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
-
-            // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.
-            GameObject playerRoot = FindOrCreateRoot(scene, "Player");
-            playerRoot.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            Set(GetOrAdd<PlayerService>(playerRoot), ("body", playerRoot.transform));
-            foreach (string old in new[] { "Model", "Nose" })
+            MeshVisual(ground, groundMesh, Sheet(spec.GroundSheet).Material, receiveShadows: true);
+            Transform oldClearing = environment.transform.Find("Clearing");
+            if (spec.ClearingSheet != null)
             {
-                Transform child = playerRoot.transform.Find(old);
-                if (child != null) Object.DestroyImmediate(child.gameObject);
+                GameObject clearing = FindOrCreateChild(environment.transform, "Clearing");
+                clearing.transform.SetPositionAndRotation(new Vector3(0f, PixelGrid.DecalLayer, 0f), Quaternion.identity);
+                MeshVisual(clearing, Sheet(spec.ClearingSheet).Mesh, Sheet(spec.ClearingSheet).Material, receiveShadows: true);
             }
+            else if (oldClearing != null) Object.DestroyImmediate(oldClearing.gameObject);
+            GameObject landmarks = FindOrCreateChild(environment.transform, "Landmarks");
+            if (landmarks.transform.childCount == 0 && spec.SeedLandmarks != null) spec.SeedLandmarks(landmarks.transform);
+            ConvertLandmarks(landmarks.transform);
+            List<(StageDefinition stage, Transform anchor)> gates = spec.IsLobby ? WireGates(landmarks.transform, catalog) : null;
 
             // Camera: perspective, looking down at an angle; CameraFollow frames it and sets the clip planes at run time.
+            Vector3 start = new Vector3(spec.PlayerStart.x, 0f, spec.PlayerStart.y);
             Camera camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
             {
@@ -404,8 +397,6 @@ namespace Hordebreak.EditorTools
                 camera = cameraObject.AddComponent<Camera>();
                 cameraObject.AddComponent<AudioListener>();
             }
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = BackgroundColor;
             camera.orthographic = false;
             camera.fieldOfView = CameraRig.DefaultFieldOfView;
             float distance = CameraRig.Distance(CameraRig.DefaultVisibleHeight, CameraRig.DefaultFieldOfView);
@@ -413,23 +404,124 @@ namespace Hordebreak.EditorTools
             camera.farClipPlane = distance + 45f;
             camera.allowMSAA = false;
             camera.allowHDR = false;
-            camera.transform.SetPositionAndRotation(CameraRig.Offset(CameraRig.DefaultPitch, distance),
+            camera.transform.SetPositionAndRotation(start + CameraRig.Offset(CameraRig.DefaultPitch, distance),
                 Quaternion.Euler(CameraRig.DefaultPitch, 0f, 0f));
             GetOrAdd<CameraFollow>(camera.gameObject);
+            Light moon = WireMoon(scene);
+            StageService.ApplyMood(stage.Mood, moon, camera); // fog, sky and moon in the editor too; again at run time
+            EditorUtility.SetDirty(camera);
 
-            // HUD.
+            // Services: every scene has a session, its stage and its decor.
+            GameObject systems = FindOrCreateRoot(scene, "Systems");
+            GameObject game = FindOrCreateChild(systems.transform, "Game");
+            GetOrAdd<GameBootstrapper>(game);
+            Set(GetOrAdd<GameSession>(game), ("config", run));
+            Set(GetOrAdd<StageService>(game), ("stage", stage), ("catalog", catalog), ("moon", moon));
+            Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
+            if (spec.IsLobby)
+            {
+                SetGates(GetOrAdd<LobbyService>(game), gates);
+            }
+            else
+            {
+                GetOrAdd<EnemyService>(game);
+                GetOrAdd<EnemySpawner>(game);
+                GetOrAdd<ProjectileService>(game);
+                GetOrAdd<ZoneService>(game);
+                GetOrAdd<WeaponService>(game);
+                GetOrAdd<PickupService>(game);
+                GetOrAdd<ProgressionService>(game);
+                GetOrAdd<VfxService>(game);
+            }
+
+            // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.
+            GameObject playerRoot = FindOrCreateRoot(scene, "Player");
+            playerRoot.transform.SetPositionAndRotation(start, Quaternion.identity);
+            Set(GetOrAdd<PlayerService>(playerRoot), ("body", playerRoot.transform));
+            foreach (string old in new[] { "Model", "Nose" })
+            {
+                Transform child = playerRoot.transform.Find(old);
+                if (child != null) Object.DestroyImmediate(child.gameObject);
+            }
+
+            // UI: the HUD on a stage, the stage card in the lobby.
             GameObject ui = FindOrCreateRoot(scene, "UI");
-            GameObject hud = FindOrCreateChild(ui.transform, "Hud");
-            UIDocument document = GetOrAdd<UIDocument>(hud);
-            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
-            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(HudUxmlPath);
-            if (document.visualTreeAsset == null) Debug.LogError("[Hordebreak] " + HudUxmlPath + " did not import.");
-            EditorUtility.SetDirty(document);
-            Set(GetOrAdd<HudView>(hud), ("document", document));
-            Set(GetOrAdd<CheatPanel>(hud), ("document", document)); // F1, Editor and development builds only
+            if (spec.IsLobby)
+            {
+                UIDocument document = Document(FindOrCreateChild(ui.transform, "Lobby"), LobbyUxmlPath);
+                Set(GetOrAdd<LobbyView>(document.gameObject), ("document", document));
+            }
+            else
+            {
+                UIDocument document = Document(FindOrCreateChild(ui.transform, "Hud"), HudUxmlPath);
+                Set(GetOrAdd<HudView>(document.gameObject), ("document", document));
+                Set(GetOrAdd<CheatPanel>(document.gameObject), ("document", document)); // F1, Editor and development builds only
+            }
 
             EditorSceneManager.MarkSceneDirty(scene);
-            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save " + ScenePath);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save " + spec.ScenePath);
+        }
+
+        private static Scene OpenOrCreateScene(string path)
+        {
+            if (File.Exists(path)) return EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            EnsureFolder(Path.GetDirectoryName(path)?.Replace('\\', '/'));
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            if (!EditorSceneManager.SaveScene(scene, path)) throw new InvalidOperationException("Could not create " + path);
+            return scene;
+        }
+
+        private static UIDocument Document(GameObject host, string uxmlPath)
+        {
+            UIDocument document = GetOrAdd<UIDocument>(host);
+            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(uxmlPath);
+            if (document.visualTreeAsset == null) Debug.LogError("[Hordebreak] " + uxmlPath + " did not import.");
+            EditorUtility.SetDirty(document);
+            return document;
+        }
+
+        private static void SetGates(LobbyService lobby, IList<(StageDefinition stage, Transform anchor)> gates)
+        {
+            var so = new SerializedObject(lobby);
+            SerializedProperty list = so.FindProperty("gates");
+            list.arraySize = gates.Count;
+            for (int i = 0; i < gates.Count; i++)
+            {
+                SerializedProperty element = list.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("stage").objectReferenceValue = gates[i].stage;
+                element.FindPropertyRelative("anchor").objectReferenceValue = gates[i].anchor;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(lobby);
+        }
+
+        /// <summary>Where each sheet and model asset lives, so they can be loaded again after a scene change.</summary>
+        private static Dictionary<string, string> sheetPaths, modelPaths;
+
+        private static void RememberLooks()
+        {
+            sheetPaths = new Dictionary<string, string>();
+            foreach (KeyValuePair<string, SpriteSheet> pair in sheets) sheetPaths[pair.Key] = AssetDatabase.GetAssetPath(pair.Value);
+            modelPaths = new Dictionary<string, string>();
+            foreach (KeyValuePair<string, VoxelModel> pair in models) modelPaths[pair.Key] = AssetDatabase.GetAssetPath(pair.Value);
+        }
+
+        /// <summary>Loads every sheet and model again by path: cheap, unlike importing them all again.</summary>
+        private static void ReloadLooks()
+        {
+            sheets = new Dictionary<string, SpriteSheet>();
+            foreach (KeyValuePair<string, string> pair in sheetPaths)
+            {
+                var sheet = AssetDatabase.LoadAssetAtPath<SpriteSheet>(pair.Value);
+                if (sheet != null) sheets[pair.Key] = sheet;
+            }
+            models = new Dictionary<string, VoxelModel>();
+            foreach (KeyValuePair<string, string> pair in modelPaths)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<VoxelModel>(pair.Value);
+                if (model != null) models[pair.Key] = model;
+            }
         }
 
         private static GameObject FindOrCreateRoot(Scene scene, string name)
@@ -459,10 +551,11 @@ namespace Hordebreak.EditorTools
         }
 
         /// <summary>
-        /// The moon (the scene's directional light, made if missing) and the night fog. The voxel props take the moon's
-        /// light and shadow; the sprites carry their own light and only take its shadow on the ground.
+        /// The moon: the scene's directional light, made if missing, with hard shadows. Its angle, colour and strength
+        /// come from the stage's mood (<see cref="StageService.ApplyMood"/>). The voxel props take the moon's light and
+        /// shadow; the sprites carry their own light and only take its shadow on the ground.
         /// </summary>
-        private static void WireMoonAndFog(Scene scene)
+        private static Light WireMoon(Scene scene)
         {
             Light moon = null;
             foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
@@ -477,18 +570,10 @@ namespace Hordebreak.EditorTools
                 moon.type = LightType.Directional;
             }
             moon.gameObject.name = "Moon";
-            moon.transform.rotation = Quaternion.Euler(MoonAngles);
-            moon.color = MoonColor;
-            moon.intensity = MoonIntensity;
             moon.shadows = LightShadows.Hard;
             moon.shadowStrength = 1f;
             EditorUtility.SetDirty(moon);
-
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = FogColor;
-            RenderSettings.fogStartDistance = FogStart;
-            RenderSettings.fogEndDistance = FogEnd;
+            return moon;
         }
 
         /// <summary>
@@ -598,6 +683,7 @@ namespace Hordebreak.EditorTools
                 case string s: property.stringValue = s; break;
                 case Vector2 v2: property.vector2Value = v2; break;
                 case Vector3 v: property.vector3Value = v; break;
+                case Color c: property.colorValue = c; break;
                 case Enum e: property.intValue = Convert.ToInt32(e); break;
                 case Object o: property.objectReferenceValue = o; break;
                 default: throw new InvalidOperationException("Unsupported value type " + value.GetType().Name);

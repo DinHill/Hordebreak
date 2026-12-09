@@ -16,6 +16,9 @@ namespace Hordebreak.Bootstrap
         /// <summary>The world: level bounds, obstacles and anything else read from the scene.</summary>
         public const int StartWorld = 50;
 
+        /// <summary>The stage's light and air (StageService): before the map and the camera read the scene.</summary>
+        public const int StartStage = 40;
+
         /// <summary>The map's decor: laid out once from the run's MapConfig.</summary>
         public const int StartMap = 50;
 
@@ -31,6 +34,8 @@ namespace Hordebreak.Bootstrap
         /// <summary>After projectiles: the starting weapon is equipped here and needs the projectile pools.</summary>
         public const int StartWeapons = 140;
         public const int StartProgression = 150;
+        /// <summary>The lobby's gates (LobbyService), after the player it watches.</summary>
+        public const int StartLobby = 160;
 
         /// <summary>Presentation last (camera, UI, audio): it only reads what the systems above set up.</summary>
         public const int StartPresentation = 200;
@@ -39,11 +44,14 @@ namespace Hordebreak.Bootstrap
         /// <summary>After the camera: effects hook its shake.</summary>
         public const int StartVfx = 205;
         public const int StartHud = 210;
+        public const int StartLobbyView = 210;
 
         // ---- Update order each frame (lower updates first) ----
 
         /// <summary>Input and session state (pause, phases, run clock) before anything moves.</summary>
         public const int TickCore = 0;
+        /// <summary>After the session: leaving a finished run for the lobby.</summary>
+        public const int TickStage = 5;
 
         /// <summary>Gameplay systems. Order them so readers update after the systems they read.</summary>
         public const int TickGameplay = 100;
@@ -61,6 +69,8 @@ namespace Hordebreak.Bootstrap
         public const int TickPickups = 150;
         /// <summary>Level-ups open after this frame's XP is collected.</summary>
         public const int TickProgression = 160;
+        /// <summary>The lobby's gates, after the player has moved this frame.</summary>
+        public const int TickLobby = 170;
 
         /// <summary>UI last, so it shows this frame's numbers.</summary>
         public const int TickPresentation = 200;
@@ -69,6 +79,7 @@ namespace Hordebreak.Bootstrap
         public const int TickVfx = 190;
         public const int TickMap = 195;
         public const int TickHud = 200;
+        public const int TickLobbyView = 200;
 
         // ---- Late update order (after every Tick) ----
 

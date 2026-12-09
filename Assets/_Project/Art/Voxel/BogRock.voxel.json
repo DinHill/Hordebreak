@@ -1,0 +1,9 @@
+{
+  "name": "BogRock",
+  "slices": 9,
+  "width": 22,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 1862,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

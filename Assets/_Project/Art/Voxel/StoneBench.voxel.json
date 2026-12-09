@@ -1,0 +1,9 @@
+{
+  "name": "StoneBench",
+  "slices": 9,
+  "width": 30,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 1380,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

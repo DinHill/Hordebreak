@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07a88acca5585764d9b99f85abfd6689, type: 3}
+  m_Name: MapConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.MapConfig
+  seed: 5
+  spawnClearing: 4
+  landmarkClearance: 2.5
+  groups:
+  - name: Grass
+    sprites:
+    - {fileID: 11400000, guid: 969a4449b12441e45b3b68cbcccd7d3e, type: 2}
+    - {fileID: 11400000, guid: 9256dd13feefb4146bbb570b2c8f59f0, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 500
+      Variants: 2
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Flowers
+    sprites:
+    - {fileID: 11400000, guid: cf63313b4264b454a9926894c7ce925f, type: 2}
+    - {fileID: 11400000, guid: d48aec67163e092429b4c32c9af31db6, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 30
+      Variants: 2
+      Radius: 2
+      MinPerGroup: 3
+      MaxPerGroup: 6
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Rocks and bushes
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: a95e97dda80f7cc4084281ecbddcbb55, type: 2}
+    - {fileID: 11400000, guid: 4f4f2b4517eac454f8e71a90a7a5cbca, type: 2}
+    - {fileID: 11400000, guid: 302f8a2ffdeca9946965afcd1709c3fc, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 25
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 1.5
+      RandomFlip: 1
+  - name: Fireflies
+    sprites:
+    - {fileID: 11400000, guid: e95fcda8f0a9aac468868115b9d8e01a, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 14
+      Variants: 1
+      Radius: 3
+      MinPerGroup: 3
+      MaxPerGroup: 6
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Forest wall
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 7dede64d227d5e041ac57c4471c68401, type: 2}
+    - {fileID: 11400000, guid: ae163079efc87d44aac2ef4cfbb11ceb, type: 2}
+    - {fileID: 11400000, guid: 7dede64d227d5e041ac57c4471c68401, type: 2}
+    - {fileID: 11400000, guid: cd5abb9d0bb0941409d8cd944978f462, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 3
+      Count: 0
+      Variants: 4
+      Radius: 4
+      MinPerGroup: 4
+      MaxPerGroup: 0
+      Spacing: 1.9
+      Clearance: 0
+      RandomFlip: 1

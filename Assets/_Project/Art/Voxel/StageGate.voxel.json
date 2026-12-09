@@ -1,0 +1,9 @@
+{
+  "name": "StageGate",
+  "slices": 50,
+  "width": 42,
+  "depth": 10,
+  "pixelsPerVoxel": 2,
+  "voxels": 8100,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

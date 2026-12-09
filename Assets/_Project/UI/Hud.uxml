@@ -32,7 +32,10 @@
         <ui:VisualElement name="end-panel" class="overlay hidden">
             <ui:Label name="end-title" text="YOU FELL" class="overlay-title" />
             <ui:Label name="end-stats" text="" class="overlay-hint" />
-            <ui:Button name="restart-button" text="Play again (Enter)" class="choice choice--restart" />
+            <ui:VisualElement class="end-buttons">
+                <ui:Button name="restart-button" text="Play again (Enter)" class="choice choice--restart" />
+                <ui:Button name="lobby-button" text="Lobby (Esc)" class="choice choice--restart" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

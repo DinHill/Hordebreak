@@ -2,7 +2,7 @@
 // Builds Hordebreak's pixel art into Assets/_Project/Art/Pixel/: sprite sheets (PNG) and their frame data (.sheet.json).
 //
 //   node tools/pixelart/build.mjs            everything
-//   node tools/pixelart/build.mjs Vfx Map    only these groups (Actors, Hero, Weapons, Vfx, Zones, Pickups, Map)
+//   node tools/pixelart/build.mjs Vfx Map    only these groups (Actors, Hero, Weapons, Vfx, Zones, Pickups, Map, Stages)
 //
 // Effects, enemies and pickups come from pixelfx (https://github.com/patch-gg/pixelfx, MIT), pinned below and cloned
 // into tools/pixelart/.pixelfx on first run. The hero is pixelfx's rigged character, recolored. The graveyard (ground,
@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { clipFrames, cropFrames, fromPixelfx, rotateFramesCCW, writeSheet } from "./lib/sheet.mjs";
 import { renderHero } from "./lib/hero.mjs";
 import * as G from "./lib/graveyard.mjs";
+import * as S from "./lib/stages.mjs";
 import * as M from "./lib/palette.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -99,6 +100,17 @@ const EFFECTS = [
   { group: "Map", name: "Leaves", id: "weather/falling-leaves", render: "blend", fps: 15, animate: true, opts: { palette: M.LEAVES, reds: M.LEAVES_RED, golds: M.LEAVES_GOLD } },
 ];
 
+// 0.0.4: each new stage's monsters, recoloured from the same pixelfx critters (palette.mjs STAGE_ENEMIES).
+for (const [key, p] of Object.entries(M.STAGE_ENEMIES)) {
+  const sfx = M.STAGE_SUFFIX[key];
+  EFFECTS.push(
+    { group: "Actors", name: `Slime_${sfx}`, id: "critters/slime", fps: 15, outline: true, opts: { palette: p.slime } },
+    { group: "Actors", name: `Bat_${sfx}`, id: "critters/bat", fps: 15, pivot: [56, 58], outline: true, opts: { palette: p.bat } },
+    { group: "Actors", name: `Eyeball_${sfx}`, id: "critters/eyeball", fps: 15, pivot: [48, 88], outline: true, opts: { iris: p.iris } },
+    { group: "Actors", name: `FlameSkull_${sfx}`, id: "critters/flying-skull", fps: 15, pivot: [48, 104], outline: true, opts: { palette: p.flame } },
+  );
+}
+
 const only = new Set(process.argv.slice(2));
 const wanted = (group) => only.size === 0 || only.has(group);
 const results = [];
@@ -168,6 +180,24 @@ if (wanted("Map")) {
   map("Firefly", G.firefly(26), { render: "blend" });
   map("Shadow", G.blobShadow(), { render: "blend" });
   map("LightPool", G.lightPool(), { render: "blend" });
+}
+
+// ---- the lobby and the four 0.0.4 stages (lib/stages.mjs)
+if (wanted("Stages")) {
+  const stage = (name, art, { render = "cutout", animate } = {}) =>
+    emit("Stages", name, art.frames, { fps: art.fps ?? 1, loop: art.loop ?? false, pivot: art.pivot, source: "hordebreak:stages", render, animate: animate ?? !!art.loop });
+  Object.entries(M.STAGE_SUFFIX).forEach(([key, sfx], i) => {
+    stage(`GroundTile_${sfx}`, S.stageGround(key));
+    stage(`Tuft_${sfx}`, S.tuftOf(81 + i, M.STAGE_BLADES[key]));
+  });
+  stage("Plaza", S.plaza());
+  stage("Reeds", S.reeds(71));
+  stage("LilyPads", S.lilyPads(72));
+  stage("Pebbles", S.pebbles(73));
+  stage("Scorch", S.scorch(74));
+  stage("Embers", S.embers(75), { render: "blend" });
+  stage("IcePatch", S.icePatch(76));
+  stage("SnowDrift", S.snowDrift(77));
 }
 
 console.log(results.join("\n"));

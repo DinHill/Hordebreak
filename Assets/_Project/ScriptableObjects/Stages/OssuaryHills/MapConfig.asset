@@ -1,0 +1,189 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07a88acca5585764d9b99f85abfd6689, type: 3}
+  m_Name: MapConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.MapConfig
+  seed: 12
+  spawnClearing: 5
+  landmarkClearance: 2.5
+  groups:
+  - name: Dry grass
+    sprites:
+    - {fileID: 11400000, guid: e772552a8c07fb64588e8e65745dcad2, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 4500
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Bone litter
+    sprites:
+    - {fileID: 11400000, guid: 4370151032efa1c44a8fa28321ffbb8f, type: 2}
+    - {fileID: 11400000, guid: f28fefbdf2ec12745a403a899af8766f, type: 2}
+    - {fileID: 11400000, guid: f28fefbdf2ec12745a403a899af8766f, type: 2}
+    models: []
+    flat: 1
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 2200
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Cliffs
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 6eba7a1c0b8043445b0bdad601a3add3, type: 2}
+    - {fileID: 11400000, guid: 12030d2620505214fad315553c55e056, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 90
+      Variants: 2
+      Radius: 6
+      MinPerGroup: 2
+      MaxPerGroup: 5
+      Spacing: 0
+      Clearance: 4
+      RandomFlip: 1
+  - name: Bone heaps
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 12301e7ea9d66d0488ac9f3465a70bce, type: 2}
+    - {fileID: 11400000, guid: b1fabe4f0b3446046bf4966430353230, type: 2}
+    - {fileID: 11400000, guid: 12301e7ea9d66d0488ac9f3465a70bce, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 120
+      Variants: 3
+      Radius: 4
+      MinPerGroup: 2
+      MaxPerGroup: 4
+      Spacing: 0
+      Clearance: 2
+      RandomFlip: 1
+  - name: Giant ribs
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: e15b9d677f9996d4ea4789250378a8a6, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 40
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 10
+      RandomFlip: 1
+  - name: Thorns and rocks
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: d636a770a61a0ac469e9447510f862ad, type: 2}
+    - {fileID: 11400000, guid: c741d3342417a5f4983a7e30e0f31aeb, type: 2}
+    - {fileID: 11400000, guid: d636a770a61a0ac469e9447510f862ad, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 900
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 1.5
+      RandomFlip: 1
+  - name: Dead trees
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 9855d4eacadedc84bb7af0553166f3c8, type: 2}
+    - {fileID: 11400000, guid: cd5abb9d0bb0941409d8cd944978f462, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 160
+      Variants: 2
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 3
+      RandomFlip: 1
+  - name: Old graves
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: fc860b7abe286cb41b7b66f0d45c56b8, type: 2}
+    - {fileID: 11400000, guid: e0a621b22ffa2f64fab4c6eadcf90229, type: 2}
+    - {fileID: 11400000, guid: 81baba6ef0e180547bc6eac9079ca2ef, type: 2}
+    flat: 0
+    yaw: 0
+    rule:
+      Pattern: 2
+      Count: 50
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 3
+      MaxPerGroup: 5
+      Spacing: 1.6
+      Clearance: 3
+      RandomFlip: 0
+  - name: Wisps
+    sprites:
+    - {fileID: 11400000, guid: ee2749efb5ac1654cac90b4d185f2ab0, type: 2}
+    models: []
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 50
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 6
+      RandomFlip: 1
+  - name: Cliff wall
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 6eba7a1c0b8043445b0bdad601a3add3, type: 2}
+    - {fileID: 11400000, guid: 12030d2620505214fad315553c55e056, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 3
+      Count: 0
+      Variants: 2
+      Radius: 4
+      MinPerGroup: 4
+      MaxPerGroup: 0
+      Spacing: 2.4
+      Clearance: 0
+      RandomFlip: 1

@@ -1,4 +1,4 @@
-"""Hordebreak voxel props: the graveyard forest's trees, graves, ruins and rocks as real 3D voxel models.
+"""Hordebreak voxel props: the 3D models of every map (the graveyard forest, the lobby and the four 0.0.4 stages).
 
 Built with the sprite-stacking skill (.claude/skills/sprite-stacking): grave markers are drawn as four orthographic
 views and carved with its visual-hull `carve`; trees, rocks, bushes and ruins are sculpted with its `VoxelVolume`.
@@ -94,7 +94,9 @@ def speckle(v: VoxelVolume, colours, amount: float, seed: int, top_only: bool = 
 
 # ---------------------------------------------------------------- trees (2 art px per voxel)
 
-def pine(height: int, radius: float, tiers: int, seed: int) -> VoxelVolume:
+def pine(height: int, radius: float, tiers: int, seed: int, needles=None, snow=None) -> VoxelVolume:
+    """needles: the foliage ramp (default PINE). snow: a ramp to cap each tier's top with (Frostfell Barrows)."""
+    needles = needles or PINE
     size = int(radius * 2 + 4)
     v = VoxelVolume(size, size, height)
     c = (size - 1) / 2
@@ -111,22 +113,28 @@ def pine(height: int, radius: float, tiers: int, seed: int) -> VoxelVolume:
             k = (z - z0) / max(1, z1 - z0)
             r = max(0.8, r0 * (1.0 - k) ** 0.9)
             jitter = rng.random() * 0.6
-            v.cyl_z(c, c, r + jitter, z, z, PINE[1])
-    v.cyl_z(c, c, 1.0, height - 3, height - 1, PINE[1])
+            v.cyl_z(c, c, r + jitter, z, z, needles[1])
+    v.cyl_z(c, c, 1.0, height - 3, height - 1, needles[1])
     foliage = v.occ & (np.arange(height)[:, None, None] > base - 1)
     trunk = v.occ & ~foliage
-    paint(v, foliage, PINE, seed)
+    paint(v, foliage, needles, seed)
     paint(v, trunk, BARK, seed + 7)
     # A dusting of lighter needles on the tier tops: the moon catches them.
     up_open = np.ones_like(v.occ)
     up_open[:-1] = ~v.occ[1:]
-    tips = foliage & up_open & (noise(v.occ.shape, seed + 3) < 0.35)
-    v.rgb[tips] = PINE[0]
+    tips = foliage & up_open & (noise(v.occ.shape, seed + 3) < (0.8 if snow else 0.35))
+    if snow:
+        paint(v, tips, snow, seed + 4, cell=2)
+    else:
+        v.rgb[tips] = needles[0]
     return v
 
 
-def dead_tree(height: int, seed: int, branches: list[tuple[float, float, float, float]]) -> VoxelVolume:
-    """branches: (height fraction, angle degrees, length, rise) each."""
+def dead_tree(height: int, seed: int, branches: list[tuple[float, float, float, float]], bark=None, moss=None,
+              moss_amount: float = 0.06) -> VoxelVolume:
+    """branches: (height fraction, angle degrees, length, rise) each. bark and moss: ramps (defaults BARK and MOSS)."""
+    bark = bark or BARK
+    moss = moss or MOSS
     size = 30
     v = VoxelVolume(size, size, height)
     c = (size - 1) / 2
@@ -150,8 +158,8 @@ def dead_tree(height: int, seed: int, branches: list[tuple[float, float, float, 
         a2 = a + (0.7 if i % 2 else -0.7)
         v.tube((x1, y1, z1), (x1 + math.cos(a2) * length * 0.45, y1 + math.sin(a2) * length * 0.45, z1 + rise * 0.6), 0.6, BARK[1])
     v.tube((c, c, height * 0.6), top, 1.0, BARK[1])
-    paint(v, v.occ, BARK, seed)
-    speckle(v, MOSS[1:], 0.06, seed + 5)
+    paint(v, v.occ, bark, seed)
+    speckle(v, moss[1:] if len(moss) > 1 else moss, moss_amount, seed + 5)
     return v
 
 
@@ -268,7 +276,9 @@ def pillar(height: int, broken: bool, seed: int) -> VoxelVolume:
     return v
 
 
-def wall_ruin(kind: int, seed: int) -> VoxelVolume:
+def wall_ruin(kind: int, seed: int, stone=None, joints=None, moss=None, moss_amount: float = 0.12) -> VoxelVolume:
+    """kind 0: an arched window, 1: a broken doorway, 2: a tall lancet window (Ashen Abbey)."""
+    stone, joints, moss = stone or STONE, joints or STONE_DARK, moss or MOSS
     w, l, h = 46, 8, 30
     v = VoxelVolume(w, l, h)
     rng = np.random.default_rng(seed)
@@ -282,21 +292,25 @@ def wall_ruin(kind: int, seed: int) -> VoxelVolume:
     if kind == 0:
         v.box(12, 18, 0, l - 1, 6, 15, (0, 0, 0), fill=False)
         v.cyl_y(15, 15, 3.5, 0, l - 1, (0, 0, 0), fill=False)
+    elif kind == 2:
+        v.box(19, 25, 0, l - 1, 5, 19, (0, 0, 0), fill=False)
+        v.cyl_y(22, 19, 3.2, 0, l - 1, (0, 0, 0), fill=False)
+        v.box(21, 23, 0, l - 1, 22, h - 1, (0, 0, 0), fill=False)   # the window's tip, opening to the broken top
     else:
         v.box(26, 33, 0, l - 1, 0, 12, (0, 0, 0), fill=False)
         v.cyl_y(29.5, 12, 4.0, 0, l - 1, (0, 0, 0), fill=False)
-    paint(v, v.occ, STONE, seed)
+    paint(v, v.occ, stone, seed)
     # Brick courses: every 4th row and staggered joints a shade darker.
     zz, yy, xx = np.nonzero(v.occ)
     joint = (zz % 4 == 0) | (((xx + (zz // 4) % 2 * 3) % 7) == 0)
-    v.rgb[zz[joint], yy[joint], xx[joint]] = STONE_DARK[1]
-    speckle(v, MOSS, 0.12, seed + 2)
+    v.rgb[zz[joint], yy[joint], xx[joint]] = joints[1]
+    speckle(v, moss, moss_amount, seed + 2)
     # Rubble at the foot.
     for _ in range(10):
         x = int(rng.integers(0, w - 3))
         y = int(rng.integers(0, 2)) + (l if rng.random() < 0.5 else -2)
         y = int(np.clip(y, 0, l - 1))
-        v.box(x, x + 1, y, y + 1, 0, 1, STONE[2])
+        v.box(x, x + 1, y, y + 1, 0, 1, stone[2])
     return v
 
 
@@ -357,9 +371,10 @@ def blob(w: int, l: int, h: int, seed: int, colours, lumps: int, flat_top: float
     return v
 
 
-def rock(w: int, l: int, h: int, seed: int) -> VoxelVolume:
-    v = blob(w, l, h, seed, STONE[1:], 4, flat_top=0.9)
-    speckle(v, MOSS, 0.3, seed + 3, top_only=True)
+def rock(w: int, l: int, h: int, seed: int, colours=None, top=None, top_amount: float = 0.3) -> VoxelVolume:
+    """colours: the rock's ramp (default stone). top: what grows or settles on it (default moss)."""
+    v = blob(w, l, h, seed, colours or STONE[1:], 4, flat_top=0.9)
+    speckle(v, top or MOSS, top_amount, seed + 3, top_only=True)
     return v
 
 
@@ -418,6 +433,391 @@ MODELS = {
     "Bush2": (lambda: bush(102), 1),
     "Mausoleum": (lambda: mausoleum(111), 2),
 }
+
+
+# ---------------------------------------------------------------- 0.0.4: the lobby and four new stages
+# Each stage adds one accent ramp to the Moonlit palette (GDD, Stages): murky teal for the Drowned Chapel, bone and
+# ochre for the Ossuary Hills, char and ember for the Ashen Abbey, frost and snow for the Frostfell Barrows.
+
+BOG_STONE = ramp("#93a7a2", "#6e8481", "#51666a", "#3a4c52")
+ALGAE = ramp("#6f9a5a", "#4a7246", "#2f4f36")
+WOOD = ramp("#7a5e48", "#5e4636", "#45332a", "#2e221d")
+BRONZE = ramp("#a8945e", "#857244", "#64522f", "#433620")
+VERDIGRIS = ramp("#7cc4ae", "#529a8a", "#336e64")
+CLIFF = ramp("#b0a390", "#8c8072", "#6a6058", "#4b4440", "#34302e")
+BONE_DARK = ramp("#c9bfa6", "#958a74", "#6e6556", "#4a4438")
+THORN = ramp("#6e5c4a", "#514236", "#3a3028")
+DRY = ramp("#9a9060", "#746c46", "#524c32")
+CHAR = ramp("#4e484c", "#3a343c", "#29242b", "#19161c")
+EMBER = ramp("#ffc060", "#ff8a30", "#d8501e", "#982a16")
+SOOT_STONE = ramp("#8e8a92", "#6c6874", "#4f4b57", "#37343e")
+ASH = ramp("#a29ca0", "#7e787e", "#5e585e")
+SNOW = ramp("#f4f8ff", "#d8e2f4", "#b6c4de")
+ICE = ramp("#d4ecff", "#a2cdee", "#70a4ce", "#4c7aa6")
+FROST_PINE = ramp("#4e7f86", "#3d6a74", "#2c525e", "#1e3c48")
+LICHEN = ramp("#b4c49c", "#8aa07a", "#647a5c")
+IRON = ramp("#727684", "#545866", "#3a3e4a", "#262934")
+FLAME = hexc("#ffd27a")
+
+
+def stage_gate(seed: int) -> VoxelVolume:
+    """The lobby's stage gate (2 art px per voxel): two square piers and a pointed arch, about 3.5 by 4 units."""
+    w, l, h = 42, 10, 50
+    v = VoxelVolume(w, l, h)
+    v.box(0, w - 1, 0, l - 1, 0, 2, STONE[2])                    # threshold step
+    for x0 in (2, w - 10):
+        v.box(x0, x0 + 7, 1, l - 2, 3, 36, STONE[1])              # piers
+        v.box(x0 - 1, x0 + 8, 0, l - 1, 3, 5, STONE[2])           # pier bases
+        v.box(x0 - 1, x0 + 8, 0, l - 1, 33, 35, STONE[0])         # capitals
+    cx = (w - 1) / 2
+    for z in range(36, h):                                        # the pointed arch: two arcs meeting at the top
+        k = (z - 36) / (h - 37)
+        half = (w / 2 - 1) * math.sqrt(max(0.0, 1.0 - k * k)) * 0.98
+        inner = max(0.0, (w / 2 - 10) * math.sqrt(max(0.0, 1.0 - (k * 1.35) ** 2)))
+        v.box(cx - half, cx + half, 1, l - 2, z, z, STONE[1])
+        if inner > 0.5:
+            v.box(cx - inner, cx + inner, 0, l - 1, z, z, (0, 0, 0), fill=False)
+    v.box(cx - 2, cx + 2, 0, l - 1, h - 6, h - 1, STONE[0])       # keystone
+    paint(v, v.occ, STONE, seed)
+    zz, yy, xx = np.nonzero(v.occ)
+    joint = (zz % 5 == 0) & (zz > 5) & (zz < 33)
+    v.rgb[zz[joint], yy[joint], xx[joint]] = STONE_DARK[1]
+    speckle(v, MOSS, 0.06, seed + 1)
+    v.box(cx - 1, cx + 1, l - 1, l - 1, h - 5, h - 3, SPIRIT)     # a rune on the keystone
+    return v
+
+
+def lamp_post(seed: int) -> VoxelVolume:
+    """An iron lamp post with a lit lantern (the lobby, the Drowned Chapel)."""
+    v = VoxelVolume(12, 12, 46)
+    v.box(3, 8, 3, 8, 0, 2, IRON[2])
+    v.box(5, 6, 5, 6, 3, 34, IRON[1])
+    v.box(2, 9, 2, 9, 35, 36, IRON[2])
+    v.box(3, 8, 3, 8, 37, 42, FLAME)                              # the glass
+    for x in (3, 8):
+        for y in (3, 8):
+            v.box(x, x, y, y, 37, 42, IRON[2])                    # frame
+    v.box(2, 9, 2, 9, 43, 43, IRON[2])
+    v.box(4, 7, 4, 7, 44, 45, IRON[3])
+    paint(v, v.occ & (v.rgb.sum(axis=-1) < 500), IRON, seed)
+    return v
+
+
+def stone_bench(seed: int) -> VoxelVolume:
+    v = VoxelVolume(30, 10, 9)
+    for x0 in (2, 23):
+        v.box(x0, x0 + 4, 1, 8, 0, 5, STONE[2])
+    v.box(0, 29, 0, 9, 6, 8, STONE[1])
+    paint(v, v.occ, STONE, seed)
+    speckle(v, MOSS, 0.15, seed + 1, top_only=True)
+    return v
+
+
+def fire_ring(seed: int) -> VoxelVolume:
+    """A ring of stones round the lobby's campfire (the flames are a sprite)."""
+    v = VoxelVolume(26, 26, 6)
+    rng = np.random.default_rng(seed)
+    for i in range(11):
+        a = i / 11 * math.tau
+        cx, cy = 12.5 + math.cos(a) * 10, 12.5 + math.sin(a) * 10
+        v.cyl_z(cx, cy, rng.uniform(2.0, 2.8), 0, int(rng.integers(3, 6)), STONE[1])
+    v.cyl_z(12.5, 12.5, 7.5, 0, 0, CHAR[2])                       # ash in the middle
+    paint(v, v.occ & (np.arange(6)[:, None, None] > 0), STONE, seed)
+    return v
+
+
+def chapel_arch(seed: int) -> VoxelVolume:
+    """A drowned chapel's broken gothic arch (2 art px per voxel), the waterline a dark band of algae at its foot."""
+    w, l, h = 40, 9, 56
+    v = VoxelVolume(w, l, h)
+    for x0 in (1, w - 9):
+        v.box(x0, x0 + 7, 0, l - 1, 0, 38, BOG_STONE[1])
+    cx = (w - 1) / 2
+    for z in range(38, h):
+        k = (z - 38) / (h - 39)
+        half = (w / 2 - 1) * math.sqrt(max(0.0, 1.0 - k * k))
+        inner = max(0.0, (w / 2 - 9) * math.sqrt(max(0.0, 1.0 - (k * 1.3) ** 2)))
+        v.box(cx - half, cx + half, 0, l - 1, z, z, BOG_STONE[1])
+        if inner > 0.5:
+            v.box(cx - inner, cx + inner, 0, l - 1, z, z, (0, 0, 0), fill=False)
+    rng = np.random.default_rng(seed)
+    for x in range(int(cx) + 6, w):                               # the right shoulder has crumbled
+        cut = h - 1 - int((x - cx - 6) * 0.9 + rng.integers(0, 3))
+        v.box(x, x, 0, l - 1, max(36, cut), h - 1, (0, 0, 0), fill=False)
+    paint(v, v.occ, BOG_STONE, seed)
+    low = v.occ & (np.arange(h)[:, None, None] < 7)
+    paint(v, low, ALGAE[1:] + [BOG_STONE[3]], seed + 2, cell=2)
+    speckle(v, ALGAE, 0.1, seed + 3)
+    return v
+
+
+def fallen_bell(seed: int) -> VoxelVolume:
+    """A chapel bell lying on its side, green with verdigris, its mouth dark."""
+    v = VoxelVolume(26, 22, 18)
+    for x in range(2, 24):
+        k = (x - 2) / 21
+        r = 5.0 + 3.8 * k ** 2.2
+        v.cyl_x(11, r, r, x, x, BRONZE[1])
+    v.cyl_x(11, 8.8, 8.0, 23, 25, (0, 0, 0), fill=False)
+    v.cyl_x(11, 8.8, 6.8, 21, 25, (0, 0, 0), fill=False)          # hollow mouth
+    v.cyl_x(11, 4.5, 2.0, 0, 2, BRONZE[2])                        # crown
+    paint(v, v.occ, BRONZE, seed)
+    speckle(v, VERDIGRIS[1:], 0.14, seed + 1)
+    return v
+
+
+def pew(seed: int) -> VoxelVolume:
+    """A broken chapel pew, half sunk."""
+    v = VoxelVolume(34, 12, 16)
+    v.box(0, 33, 2, 9, 5, 6, WOOD[1])                             # seat
+    v.box(0, 33, 9, 11, 5, 15, WOOD[1])                           # back
+    for x0 in (1, 30):
+        v.box(x0, x0 + 2, 2, 11, 0, 4, WOOD[2])                   # ends
+    for x in range(20, 34):                                       # the far half has snapped and dropped
+        v.box(x, x, 0, 11, 13 - (x - 20) // 2, 15, (0, 0, 0), fill=False)
+    paint(v, v.occ, WOOD, seed, cell=2)
+    zz, yy, xx = np.nonzero(v.occ)
+    grain = (xx % 6 == 0)
+    v.rgb[zz[grain], yy[grain], xx[grain]] = WOOD[3]
+    speckle(v, ALGAE, 0.1, seed + 1)
+    return v
+
+
+def willow(seed: int) -> VoxelVolume:
+    """A dead weeping willow (2 art px per voxel): a squat trunk and long drooping strands of moss."""
+    size, height = 40, 40
+    v = VoxelVolume(size, size, height)
+    c = (size - 1) / 2
+    for z in range(22):
+        v.cyl_z(c, c, 2.8 - z * 0.05 + (1.5 if z < 2 else 0), z, z, BARK[1])
+    rng = np.random.default_rng(seed)
+    tips = []
+    for i in range(8):
+        a = i / 8 * math.tau + rng.uniform(-0.3, 0.3)
+        reach = rng.uniform(9, 15)
+        p0 = (c, c, rng.uniform(18, 24))
+        p1 = (c + math.cos(a) * reach * 0.6, c + math.sin(a) * reach * 0.6, rng.uniform(30, 36))
+        p2 = (c + math.cos(a) * reach, c + math.sin(a) * reach, rng.uniform(26, 32))
+        v.tube(p0, p1, 1.0, BARK[1])
+        v.tube(p1, p2, 0.8, BARK[1])
+        tips.append(p2)
+        tips.append(p1)
+    paint(v, v.occ, BARK, seed)
+    for (x, y, z) in tips:                                        # hanging strands
+        for dx in (-1.5, 0, 1.5):
+            drop = rng.uniform(10, 18)
+            v.box(x + dx, x + dx + 0.6, y, y + 0.6, max(4, z - drop), z, ALGAE[1])
+    strands = v.occ & np.all(v.rgb == ALGAE[1], axis=-1)
+    paint(v, strands, ALGAE, seed + 4, cell=2)
+    return v
+
+
+def cliff_rock(w: int, l: int, h: int, seed: int) -> VoxelVolume:
+    """A steep slab of ochre rock (2 art px per voxel) with dark strata: the Ossuary Hills' cliffs."""
+    v = VoxelVolume(w, l, h)
+    rng = np.random.default_rng(seed)
+    zz, yy, xx = np.mgrid[0:h, 0:l, 0:w]
+    field = np.full((h, l, w), -1.0, np.float32)
+    for _ in range(6):                                            # angular lumps: boxes with tapering tops
+        cx, cy = rng.uniform(w * 0.25, w * 0.75), rng.uniform(l * 0.3, l * 0.7)
+        hx, hy = rng.uniform(w * 0.18, w * 0.38), rng.uniform(l * 0.2, l * 0.42)
+        top = rng.uniform(h * 0.55, h * 0.98)
+        taper = 1.0 - zz / top * 0.45
+        d = np.maximum(np.abs(xx - cx) / (hx * taper), np.abs(yy - cy) / (hy * taper))
+        field = np.maximum(field, np.where(zz < top, 1.0 - d, -1.0))
+    v.occ = field > 0.0
+    paint(v, v.occ, CLIFF, seed, cell=3)
+    zz2, yy2, xx2 = np.nonzero(v.occ)
+    strata = ((zz2 + (xx2 // 9)) % 7 == 0)
+    v.rgb[zz2[strata], yy2[strata], xx2[strata]] = CLIFF[4]
+    speckle(v, DRY, 0.12, seed + 2, top_only=True)
+    return v
+
+
+def skull(v: VoxelVolume, x: float, y: float, z: float, r: float = 2.4) -> None:
+    v.cyl_z(x, y, r, z, z + r * 1.6, BONE[0])
+    v.box(x - r * 0.6, x + r * 0.6, y, y + r, z, z + r * 0.4, BONE[1])       # jaw
+    for ex in (x - r * 0.45, x + r * 0.45):                                   # eye sockets on the front (+y)
+        v.box(ex, ex, y + r - 0.2, y + r + 0.2, z + r * 0.8, z + r * 0.9, VOID)
+
+
+def bone_pile(seed: int) -> VoxelVolume:
+    v = VoxelVolume(28, 24, 12)
+    rng = np.random.default_rng(seed)
+    for _ in range(26):                                           # long bones in a heap, higher in the middle
+        cx, cy = rng.uniform(5, 23), rng.uniform(5, 19)
+        a = rng.uniform(0, math.tau)
+        z = max(0.6, 6 - math.hypot(cx - 14, cy - 12) * 0.45 + rng.uniform(-1, 1))
+        half = rng.uniform(3, 6)
+        p0 = (cx - math.cos(a) * half, cy - math.sin(a) * half, z)
+        p1 = (cx + math.cos(a) * half, cy + math.sin(a) * half, z + rng.uniform(-1, 1))
+        v.tube(p0, p1, 0.6, BONE[1])
+        v.box(p1[0] - 1, p1[0] + 1, p1[1] - 1, p1[1] + 1, p1[2] - 1, p1[2] + 1, BONE[0])
+    for _ in range(3):
+        skull(v, rng.uniform(8, 20), rng.uniform(8, 16), rng.uniform(4, 7))
+    paint(v, v.occ & ~np.all(v.rgb == VOID, axis=-1), BONE_DARK[:3], seed, cell=2)
+    return v
+
+
+def skull_cairn(seed: int) -> VoxelVolume:
+    """Skulls stacked into a cone round a stake."""
+    v = VoxelVolume(24, 24, 30)
+    v.box(11, 12, 11, 12, 0, 29, WOOD[2])
+    rng = np.random.default_rng(seed)
+    for ring, (rad, z, count) in enumerate([(8, 0, 9), (6, 5, 7), (4, 10, 5), (2, 15, 3), (0, 20, 1)]):
+        for i in range(count):
+            a = i / max(1, count) * math.tau + ring * 0.4
+            skull(v, 11.5 + math.cos(a) * rad, 11.5 + math.sin(a) * rad, z + rng.uniform(0, 1), 2.6)
+    v.box(10, 13, 10, 13, 26, 29, BONE[1])                        # a skull on the stake
+    return v
+
+
+def rib_arch(seed: int) -> VoxelVolume:
+    """A giant's ribs rising out of the ground (2 art px per voxel): a spine along x and curved ribs over it."""
+    w, l, h = 52, 30, 34
+    v = VoxelVolume(w, l, h)
+    for x in range(2, w - 2):
+        v.cyl_x(l / 2, 2.0, 2.4, x, x, BONE[1])                    # the spine, half buried
+    for i, x in enumerate(range(6, w - 6, 8)):
+        top = h - 4 - abs(i - 2.5) * 3
+        for side in (-1, 1):
+            pts = []
+            for k in range(9):
+                t = k / 8
+                pts.append((x + t * 3, l / 2 + side * math.sin(t * math.pi * 0.62) * (l / 2 - 2), 2 + math.sin(t * math.pi * 0.5) * top))
+            for a, b in zip(pts, pts[1:]):
+                v.tube(a, b, 1.3 - 0.4 * (b[2] / h), BONE[1])
+    paint(v, v.occ, BONE_DARK, seed, cell=2)
+    speckle(v, DRY, 0.06, seed + 1)
+    return v
+
+
+def thorn_bush(seed: int) -> VoxelVolume:
+    v = VoxelVolume(24, 22, 16)
+    rng = np.random.default_rng(seed)
+    for _ in range(18):
+        a, rise = rng.uniform(0, math.tau), rng.uniform(4, 14)
+        reach = rng.uniform(4, 10)
+        p1 = (12 + math.cos(a) * reach, 11 + math.sin(a) * reach, rise)
+        v.tube((12, 11, 0), p1, 0.6, THORN[1])
+        a2 = a + rng.choice([-0.9, 0.9])
+        v.tube(p1, (p1[0] + math.cos(a2) * 3, p1[1] + math.sin(a2) * 3, p1[2] + 1.5), 0.5, THORN[1])
+    paint(v, v.occ, THORN, seed, cell=2)
+    pick = v.occ & (noise(v.occ.shape, seed + 2) < 0.12)
+    paint(v, pick, DRY, seed + 3, cell=1)
+    return v
+
+
+def burnt_beam(seed: int) -> VoxelVolume:
+    """Fallen roof timbers, charred, with ember cracks still glowing."""
+    v = VoxelVolume(44, 30, 12)
+    v.tube((2, 6, 2), (41, 22, 3), 2.2, CHAR[1])
+    v.tube((6, 26, 2), (36, 4, 7), 1.8, CHAR[1])
+    v.tube((20, 2, 2), (24, 28, 2), 1.6, CHAR[1])
+    paint(v, v.occ, CHAR, seed, cell=2)
+    cracks = v.occ & (noise(v.occ.shape, seed + 1, 2) < 0.07)
+    paint(v, cracks, EMBER, seed + 2, cell=1)
+    return v
+
+
+def bell_tower(seed: int) -> VoxelVolume:
+    """The Ashen Abbey's ruined bell tower (2 art px per voxel): soot-black stone, open and broken at the top."""
+    w, l, h = 30, 30, 64
+    v = VoxelVolume(w, l, h)
+    v.box(0, w - 1, 0, l - 1, 0, 3, SOOT_STONE[2])
+    v.box(2, w - 3, 2, l - 3, 4, h - 1, SOOT_STONE[1])
+    v.box(5, w - 6, 5, l - 6, 4, h - 1, (0, 0, 0), fill=False)    # hollow
+    for z0 in (30, 46):                                           # lancet openings on every side
+        for a, b in ((12, 17),):
+            v.box(a, b, 0, l - 1, z0, z0 + 10, (0, 0, 0), fill=False)
+            v.box(0, w - 1, a, b, z0, z0 + 10, (0, 0, 0), fill=False)
+    v.box(11, 18, l - 6, l - 1, 4, 16, (0, 0, 0), fill=False)     # the door, front
+    rng = np.random.default_rng(seed)
+    for x in range(w):                                            # a jagged, collapsed top
+        for y in range(l):
+            cut = h - 1 - int(rng.integers(0, 4) + max(0, (x + y - 20)) * 0.55)
+            v.box(x, x, y, y, cut, h - 1, (0, 0, 0), fill=False)
+    paint(v, v.occ, SOOT_STONE, seed)
+    zz, yy, xx = np.nonzero(v.occ)
+    joint = (zz % 5 == 0)
+    v.rgb[zz[joint], yy[joint], xx[joint]] = SOOT_STONE[3]
+    soot = v.occ & (np.arange(h)[:, None, None] > h * 0.55) & (noise(v.occ.shape, seed + 3, 2) < 0.5)
+    paint(v, soot, CHAR, seed + 4)
+    return v
+
+
+def standing_stone(height: int, seed: int) -> VoxelVolume:
+    """A leaning menhir with lichen and a cap of snow (Frostfell Barrows)."""
+    v = VoxelVolume(16, 12, height)
+    rng = np.random.default_rng(seed)
+    lean = rng.uniform(-0.08, 0.08)
+    for z in range(height):
+        k = z / height
+        hw, hl = 6.2 - 2.4 * k ** 1.5, 4.2 - 1.6 * k
+        cx = 7.5 + lean * z
+        v.box(cx - hw, cx + hw, 5.5 - hl, 5.5 + hl, z, z, STONE[1])
+    paint(v, v.occ, STONE, seed)
+    speckle(v, LICHEN, 0.18, seed + 1)
+    speckle(v, SNOW, 0.85, seed + 2, top_only=True)
+    return v
+
+
+def barrow_mound(seed: int) -> VoxelVolume:
+    """A grassy barrow under snow (2 art px per voxel), a stone doorway in its front (+y)."""
+    w, l, h = 54, 44, 22
+    v = VoxelVolume(w, l, h)
+    zz, yy, xx = np.mgrid[0:h, 0:l, 0:w]
+    d = ((xx - w / 2) / (w / 2 - 1)) ** 2 + ((yy - l / 2) / (l / 2 - 1)) ** 2 + (zz / (h - 1)) ** 2
+    v.occ = d <= 1.0
+    paint(v, v.occ, LEAF, seed)
+    up_open = np.ones_like(v.occ)
+    up_open[:-1] = ~v.occ[1:]
+    snow = v.occ & up_open & (noise(v.occ.shape, seed + 1, 2) < 0.8)
+    paint(v, snow, SNOW, seed + 2, cell=2)
+    cx = w / 2
+    v.box(cx - 7, cx + 7, l - 9, l - 1, 0, 13, STONE[1])            # doorway stones
+    v.box(cx - 4, cx + 4, l - 9, l - 1, 0, 9, VOID)                 # dark entrance
+    v.box(cx - 8, cx + 8, l - 9, l - 1, 13, 15, STONE[0])           # lintel
+    door = v.occ & (yy >= l - 9) & (np.abs(xx - cx) <= 8) & ~np.all(v.rgb == VOID, axis=-1)
+    paint(v, door, STONE, seed + 3)
+    return v
+
+
+STAGE_MODELS = {
+    # The lobby
+    "StageGate": (lambda: stage_gate(201), 2),
+    "LampPost": (lambda: lamp_post(202), 1),
+    "StoneBench": (lambda: stone_bench(203), 1),
+    "FireRing": (lambda: fire_ring(204), 1),
+    # Drowned Chapel
+    "ChapelArch": (lambda: chapel_arch(211), 2),
+    "FallenBell": (lambda: fallen_bell(212), 1),
+    "Pew": (lambda: pew(213), 1),
+    "Willow": (lambda: willow(214), 2),
+    "BogRock": (lambda: rock(22, 18, 10, 215, BOG_STONE[1:], ALGAE, 0.45), 1),
+    # Ossuary Hills
+    "CliffRock1": (lambda: cliff_rock(48, 34, 42, 221), 2),
+    "CliffRock2": (lambda: cliff_rock(38, 30, 32, 222), 2),
+    "BonePile": (lambda: bone_pile(223), 1),
+    "SkullCairn": (lambda: skull_cairn(224), 1),
+    "RibArch": (lambda: rib_arch(225), 2),
+    "ThornBush": (lambda: thorn_bush(226), 1),
+    # Ashen Abbey
+    "CharredTree1": (lambda: dead_tree(36, 231, [(0.45, 30, 8, 5), (0.62, 170, 7, 6), (0.75, 280, 6, 4)], CHAR, EMBER, 0.04), 2),
+    "CharredTree2": (lambda: dead_tree(28, 232, [(0.5, 210, 9, 3), (0.68, 340, 7, 5)], CHAR, EMBER, 0.04), 2),
+    "BurntBeam": (lambda: burnt_beam(233), 1),
+    "AbbeyWall": (lambda: wall_ruin(2, 234, SOOT_STONE, CHAR, CHAR, 0.18), 1),
+    "BellTower": (lambda: bell_tower(235), 2),
+    "AshRock": (lambda: rock(22, 18, 11, 236, ASH, CHAR, 0.25), 1),
+    # Frostfell Barrows
+    "SnowPine1": (lambda: pine(44, 11, 5, 241, FROST_PINE, SNOW), 2),
+    "SnowPine2": (lambda: pine(36, 9.5, 4, 242, FROST_PINE, SNOW), 2),
+    "StandingStone1": (lambda: standing_stone(38, 243), 1),
+    "StandingStone2": (lambda: standing_stone(28, 244), 1),
+    "BarrowMound": (lambda: barrow_mound(245), 2),
+    "IceRock": (lambda: rock(22, 18, 12, 246, ICE[1:], SNOW, 0.7), 1),
+}
+MODELS.update(STAGE_MODELS)
 
 
 def export(name: str, vol: np.ndarray, pixels_per_voxel: int) -> dict:

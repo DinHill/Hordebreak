@@ -1,0 +1,9 @@
+{
+  "name": "BarrowMound",
+  "slices": 22,
+  "width": 53,
+  "depth": 43,
+  "pixelsPerVoxel": 2,
+  "voxels": 25600,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

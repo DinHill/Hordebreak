@@ -1,0 +1,15 @@
+{
+  "name": "FlameSkull_Ossuary",
+  "source": "pixelfx:critters/flying-skull",
+  "frameWidth": 42,
+  "frameHeight": 123,
+  "columns": 11,
+  "rows": 4,
+  "frameCount": 36,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 20,
+  "pivotY": 19,
+  "render": "cutout",
+  "animate": false
+}
