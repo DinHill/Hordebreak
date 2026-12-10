@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Hordebreak.Gameplay
 {
     /// <summary>
-    /// The game camera: perspective, looking down at the XZ ground at a fixed angle (+z is up the screen), framing about
-    /// <see cref="visibleHeight"/> units of ground at the player. Follows the player smoothly after everything has moved,
+    /// The game camera: isometric (0.0.4). Orthographic, turned <see cref="yaw"/> degrees so the ground's grid runs
+    /// diagonally, looking down at <see cref="pitch"/> degrees, <see cref="visibleHeight"/> world units across the view's
+    /// height (<see cref="CameraRig"/>). Players steer relative to the screen (<see cref="ScreenToGround"/>). Follows the player smoothly after everything has moved,
     /// shakes on request, and tells the voxel shader where the player is so props in front of them turn see-through.
     /// The scene renders at a reduced resolution with nearest upscaling (the URP asset's render scale), which keeps one
     /// art pixel about one rendered pixel at the player.
@@ -24,12 +25,14 @@ namespace Hordebreak.Gameplay
         [SerializeField] private int lateTickPriority = ServicePriorities.LateTickCamera;
 
         [Header("Framing")]
-        [Tooltip("Degrees the camera looks down from the horizon. 90 is straight down.")]
-        [SerializeField, Range(30f, 89f)] private float pitch = CameraRig.DefaultPitch;
-        [Tooltip("Vertical field of view in degrees. Narrow keeps the perspective gentle.")]
-        [SerializeField, Range(10f, 70f)] private float fieldOfView = CameraRig.DefaultFieldOfView;
-        [Tooltip("World units of ground height framed at the player. Enemies spawn past the edge of the view.")]
-        [SerializeField, Min(4f)] private float visibleHeight = CameraRig.DefaultVisibleHeight;
+        [Tooltip("Degrees the camera looks down from the horizon. 30 is classic 2:1 isometric; 90 is straight down.")]
+        [SerializeField, Range(20f, 89f)] private float pitch = CameraRig.DefaultPitch;
+        [Tooltip("Degrees the view is turned about the vertical. 45 runs the ground's grid along the screen's diagonals.")]
+        [SerializeField, Range(-180f, 180f)] private float yaw = CameraRig.DefaultYaw;
+        [Tooltip("World units across the view's height (orthographic). Enemies spawn past the edge of the view.")]
+        [SerializeField, Min(4f)] private float visibleHeight = CameraRig.DefaultViewHeight;
+        [Tooltip("How far back along its view the camera sits: sets the clip range and where the fog starts.")]
+        [SerializeField, Min(5f)] private float distance = CameraRig.DefaultDistance;
         [Tooltip("How far past the player the camera draws (fog hides the cut).")]
         [SerializeField, Min(10f)] private float drawDistance = 45f;
         [Tooltip("How quickly the camera catches up (higher is tighter).")]
@@ -58,16 +61,21 @@ namespace Hordebreak.Gameplay
         /// <summary>The camera this service drives (for culling). Never null on a configured scene.</summary>
         public Camera View => view != null ? view : view = GetComponent<Camera>();
 
+        /// <summary>Degrees the view is turned about the vertical: a rig turned this way faces the camera.</summary>
+        public float Yaw => yaw;
+
+        /// <summary>Screen-relative input (x right, y up the screen) as a direction on the ground.</summary>
+        public Vector2 ScreenToGround(Vector2 input) => CameraRig.ScreenToGround(input, yaw);
+
         public void Initialize(ServiceRegistry services)
         {
             player = services.Get<PlayerService>();
             Camera camera = View;
-            camera.orthographic = false;
-            camera.fieldOfView = fieldOfView;
-            float distance = CameraRig.Distance(visibleHeight, fieldOfView);
-            camera.nearClipPlane = Mathf.Max(0.3f, distance * 0.25f);
+            camera.orthographic = true;
+            camera.orthographicSize = visibleHeight * 0.5f;
+            camera.nearClipPlane = 0.3f;
             camera.farClipPlane = distance + drawDistance;
-            transform.rotation = Quaternion.Euler(pitch, 0f, 0f);
+            transform.rotation = CameraRig.Rotation(pitch, yaw);
             smoothed = player.Position;
             shakeLeft = 0f;
             Place(smoothed, Vector3.zero);
@@ -102,8 +110,7 @@ namespace Hordebreak.Gameplay
 
         private void Place(Vector2 ground, Vector3 shake)
         {
-            float distance = CameraRig.Distance(visibleHeight, fieldOfView);
-            transform.position = GroundPlane.ToWorld(ground, 0f) + CameraRig.Offset(pitch, distance) + shake;
+            transform.position = GroundPlane.ToWorld(ground, 0f) + CameraRig.Offset(pitch, yaw, distance) + shake;
         }
 
         // A tiny xorshift: shake needs jitter, not quality, and must not touch UnityEngine.Random's shared state.

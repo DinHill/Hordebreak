@@ -2023,6 +2023,104 @@ def weapon_models() -> dict:
 MODELS.update(weapon_models())
 
 
+# ---------------------------------------------------------------- 0.0.4 step 2: stage hazards
+#
+# One tile per terrain cell (one Unity unit across), which TerrainService lays out and MapDecorService draws, so what the
+# player sees is exactly what slows, burns, slides or stops them. Every tile fills its whole footprint so neighbours join
+# up; three variants each, turned a quarter at a time by the cell. Flat tiles are 1 art px per voxel, one or two voxels
+# thick; cliff columns 2 px per voxel, 1.5 to 2.2 units tall, ragged on top so a wall of them reads as rock.
+
+TILE = 24
+
+
+def terrain_water(seed: int) -> VoxelVolume:
+    """Still, dark mire water with a few pale glints (Drowned Chapel: slows everyone)."""
+    v = VoxelVolume(TILE, TILE, 1)
+    tone = noise((TILE, TILE), seed, 4)
+    pal = [MIRE[0], MIRE[1], WATER[0], MIRE[2]]
+    for y in range(TILE):
+        for x in range(TILE):
+            v.set(x, y, 0, pal[min(3, int(tone[y, x] * 4))])
+    for y, x in zip(*np.nonzero(noise((TILE, TILE), seed + 1) < 0.035)):
+        v.set(x, y, 0, WATER_GLINT)
+    return v
+
+
+def terrain_ash(seed: int) -> VoxelVolume:
+    """Grey-black ash with soft drifts and embers glowing through it (Ashen Abbey: burns everyone)."""
+    v = VoxelVolume(TILE, TILE, 2)
+    tone = noise((TILE, TILE), seed, 3)
+    pal = [ASH[1], ASH[2], CHAR[0], CHAR[1], CHAR[2]]
+    for y in range(TILE):
+        for x in range(TILE):
+            v.set(x, y, 0, pal[min(4, int(tone[y, x] * 5))])
+            if tone[y, x] < 0.22:
+                v.set(x, y, 1, ASH[0] if tone[y, x] < 0.1 else ASH[1])
+    rng = np.random.default_rng(seed + 2)
+    for _ in range(5):
+        x, y = rng.integers(1, TILE - 1, 2)
+        v.set(x, y, 0, EMBER[int(rng.integers(0, 3))], emissive=True)
+        if rng.random() < 0.5:
+            v.set(x + 1, y, 0, EMBER[2], emissive=True)
+    return v
+
+
+def terrain_ice(seed: int) -> VoxelVolume:
+    """Black ice: blue sheen, pale streaks raised on top, a dark crack (Frostfell Barrows: everyone slides)."""
+    v = VoxelVolume(TILE, TILE, 2)
+    tone = noise((TILE, TILE), seed, 4)
+    for y in range(TILE):
+        for x in range(TILE):
+            v.set(x, y, 0, ICE[2] if tone[y, x] < 0.6 else ICE[1])
+    streak = (np.add.outer(np.arange(TILE), np.arange(TILE)) + seed) % 11 == 0
+    for y, x in zip(*np.nonzero(streak & (noise((TILE, TILE), seed + 1, 2) < 0.6))):
+        v.set(x, y, 1, ICE[0])
+    rng = np.random.default_rng(seed + 3)
+    x, y, a = rng.uniform(4, 20), rng.uniform(4, 20), rng.uniform(0, math.tau)
+    for _ in range(10):
+        a += rng.uniform(-0.6, 0.6)
+        x, y = x + math.cos(a), y + math.sin(a)
+        if 0 <= x < TILE and 0 <= y < TILE:
+            v.set(x, y, 0, ICE[3])
+            v.clear(x, y, 1)
+    return v
+
+
+def terrain_cliff(height: int, seed: int) -> VoxelVolume:
+    """A column of ochre rock one cell across: solid to two thirds up, then ragged steps (Ossuary Hills: blocks everyone)."""
+    w = TILE // 2
+    v = VoxelVolume(w, w, height)
+    top = (height * (0.62 + 0.38 * noise((w, w), seed, 3))).astype(int)
+    edge = np.minimum.outer(np.minimum(np.arange(w), w - 1 - np.arange(w)), np.minimum(np.arange(w), w - 1 - np.arange(w)))
+    top = np.where(edge == 0, np.minimum(top, int(height * 0.8)), top)    # edges a little lower: tops read as lumps
+    zz = np.arange(height)[:, None, None]
+    v.occ = zz < top[None]
+    paint(v, v.occ, CLIFF, seed, cell=3)
+    zz2, yy2, xx2 = np.nonzero(v.occ)
+    strata = (zz2 + (xx2 + yy2) // 5) % 6 == 0
+    v.rgb[zz2[strata], yy2[strata], xx2[strata]] = CLIFF[4]
+    speckle(v, DRY, 0.18, seed + 2, top_only=True)
+    return v
+
+
+def terrain_models() -> dict:
+    models = {}
+
+    def add(name, builder, ppv=1, shadow=False):
+        models[name] = (builder, ppv)
+        LOOKS[name] = ("", shadow)
+
+    for i in range(3):
+        add(f"Terrain_Water{i + 1}", lambda s=401 + i: terrain_water(s))
+        add(f"Terrain_Ash{i + 1}", lambda s=411 + i: terrain_ash(s))
+        add(f"Terrain_Ice{i + 1}", lambda s=421 + i: terrain_ice(s))
+        add(f"Terrain_Cliff{i + 1}", lambda s=431 + i, h=(18, 22, 26)[i]: terrain_cliff(h, s), ppv=2, shadow=True)
+    return models
+
+
+MODELS.update(terrain_models())
+
+
 def export_rig(name: str, rig: dict) -> None:
     for i, p in enumerate(rig["parts"]):
         if p["model"] not in MODELS:

@@ -13,6 +13,8 @@ namespace Hordebreak.Gameplay
     {
         public EnemyDefinition Definition;
         public Vector2 Position;
+        /// <summary>Last frame's movement in units per second: kept so bodies on ice slide.</summary>
+        public Vector2 Velocity;
         public float Health;
         public float HitPulse;
         /// <summary>Seconds added to the animation clock, so a crowd doesn't move in step.</summary>
@@ -27,6 +29,8 @@ namespace Hordebreak.Gameplay
     /// has one, else as pixel sprites (mirrored to face the player, a soft shadow underneath); either flashes white when
     /// hit. Enemies come from a pool filled
     /// before play. Its spatial grid answers "which enemies are near here" for weapons and projectiles.
+    /// The stage's ground (<see cref="TerrainService"/>) slows them in water, slides them on ice, burns them in ash, and
+    /// turns them round cliffs along its flow field.
     /// Design: design/game-brief.md, "Enemies".
     /// </summary>
     public sealed class EnemyService : MonoBehaviour, IGameService, ITickService
@@ -43,6 +47,7 @@ namespace Hordebreak.Gameplay
         private GameSession session;
         private PlayerService player;
         private PickupService pickups;
+        private TerrainService terrain;
         private WaveConfig waves;
 
         private readonly List<Enemy> active = new List<Enemy>(1024);
@@ -76,6 +81,7 @@ namespace Hordebreak.Gameplay
             session = services.Get<GameSession>();
             player = services.Get<PlayerService>();
             pickups = services.Get<PickupService>();
+            services.TryGet(out terrain);
             waves = session.Config.Waves;
             if (waves == null) throw new InvalidOperationException("[Hordebreak] The RunConfig has no WaveConfig.");
 
@@ -102,6 +108,7 @@ namespace Hordebreak.Gameplay
             Enemy enemy = pool.Get();
             enemy.Definition = definition;
             enemy.Position = position;
+            enemy.Velocity = Vector2.zero;
             enemy.Health = definition.MaxHealth;
             enemy.HitPulse = 0f;
             nextOffset = (nextOffset + OffsetStep) % 1f;
@@ -115,11 +122,14 @@ namespace Hordebreak.Gameplay
         }
 
         /// <summary>Damages an enemy; at zero health it dies, drops its XP and counts as a kill.</summary>
-        public void Damage(Enemy enemy, float amount)
+        public void Damage(Enemy enemy, float amount) => Damage(enemy, amount, true);
+
+        /// <summary>Damage with or without the white hit flash: burning ash hurts every frame and would keep it lit.</summary>
+        private void Damage(Enemy enemy, float amount, bool flash)
         {
             if (enemy == null || !enemy.Alive || amount <= 0f) return;
             enemy.Health -= amount;
-            enemy.HitPulse = HitPulseSeconds;
+            if (flash) enemy.HitPulse = HitPulseSeconds;
             if (enemy.Health <= 0f) Kill(enemy);
         }
 
@@ -182,6 +192,7 @@ namespace Hordebreak.Gameplay
         {
             Vector2 target = player.Position;
             float despawnSq = waves.DespawnDistance * waves.DespawnDistance;
+            bool hazards = terrain != null && terrain.Map != null;
 
             for (int i = 0; i < active.Count; i++)
             {
@@ -194,10 +205,14 @@ namespace Hordebreak.Gameplay
                 if (distSq > despawnSq)
                 {
                     e.Position = target - toPlayer.normalized * waves.SpawnDistanceMin;
+                    e.Velocity = Vector2.zero;
                     continue;
                 }
 
-                Vector2 step = distSq > 1e-6f ? toPlayer / Mathf.Sqrt(distSq) * def.MoveSpeed : Vector2.zero;
+                TerrainKind ground = hazards ? terrain.KindAt(e.Position) : TerrainKind.None;
+                if (!hazards || !terrain.TryPath(e.Position, target, out Vector2 way))
+                    way = distSq > 1e-6f ? toPlayer / Mathf.Sqrt(distSq) : Vector2.zero;
+                Vector2 step = way * (def.MoveSpeed * (hazards ? terrain.SpeedFactor(ground) : 1f));
 
                 if (waves.Separation > 0f)
                 {
@@ -217,15 +232,29 @@ namespace Hordebreak.Gameplay
                     step += push * waves.Separation;
                 }
 
-                e.Position += step * deltaTime;
+                e.Velocity = hazards ? terrain.Steer(e.Velocity, step, ground, deltaTime) : step;
+                e.Position = hazards ? terrain.Move(e.Position, e.Velocity * deltaTime, def.Radius) : e.Position + e.Velocity * deltaTime;
                 if (e.HitPulse > 0f) e.HitPulse -= deltaTime;
 
                 float touch = def.Radius + player.Radius;
                 if ((target - e.Position).sqrMagnitude <= touch * touch) player.TakeDamage(def.ContactDamage);
             }
 
+            if (hazards) Burn(deltaTime);
             grid.Clear();
             for (int i = 0; i < active.Count; i++) grid.Insert(active[i], active[i].Position);
+        }
+
+        // Monsters standing in ash take its damage. Backwards: a death swaps the last monster into this slot, already done.
+        private void Burn(float deltaTime)
+        {
+            float burn = terrain.Config.AshEnemyDamagePerSecond * deltaTime;
+            if (burn <= 0f) return;
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                Enemy e = active[i];
+                if (terrain.KindAt(e.Position) == TerrainKind.Ash) Damage(e, burn, false);
+            }
         }
 
         private void Render()

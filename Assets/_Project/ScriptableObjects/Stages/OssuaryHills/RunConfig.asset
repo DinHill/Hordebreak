@@ -24,6 +24,7 @@ MonoBehaviour:
   pickups: {fileID: 11400000, guid: 92af24495d0c5cd409afc3aac3cb55ad, type: 2}
   vfx: {fileID: 11400000, guid: 54a289439b5a39d468286315fd40da78, type: 2}
   map: {fileID: 11400000, guid: 331753159839fb04780e898491ef9262, type: 2}
+  terrain: {fileID: 11400000, guid: 6144457ac5c377744821713ece261980, type: 2}
   shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
   startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
   upgrades:

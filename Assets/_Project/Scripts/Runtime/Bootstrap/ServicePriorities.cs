@@ -18,6 +18,8 @@ namespace Hordebreak.Bootstrap
 
         /// <summary>The stage's light and air (StageService): before the map and the camera read the scene.</summary>
         public const int StartStage = 40;
+        /// <summary>The stage's hazards (TerrainService): laid out before the decor keeps clear of its cliffs.</summary>
+        public const int StartTerrain = 45;
 
         /// <summary>The map's decor: laid out once from the run's MapConfig.</summary>
         public const int StartMap = 50;
@@ -58,6 +60,8 @@ namespace Hordebreak.Bootstrap
 
         /// <summary>The player moves first, so everything this frame reads its new position.</summary>
         public const int TickPlayer = 100;
+        /// <summary>After the player moves: the horde's path round cliffs follows its new position this frame.</summary>
+        public const int TickTerrain = 105;
         /// <summary>Spawns before enemies move, so new enemies join this frame's grid.</summary>
         public const int TickSpawner = 110;
         /// <summary>Enemies move, hurt the player and rebuild their spatial grid.</summary>

@@ -566,6 +566,7 @@ GameObject:
   - component: {fileID: 371246539}
   - component: {fileID: 371246538}
   - component: {fileID: 371246537}
+  - component: {fileID: 371246542}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -680,6 +681,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Bootstrap.GameBootstrapper
   services: []
   logStartupOrder: 1
+--- !u!114 &371246542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371246535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf055e77af1ea241a23953d6d61415f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.TerrainService
+  startPriority: 45
+  tickPriority: 105
+  landmarksRoot: {fileID: 807561496}
 --- !u!1 &499510296
 GameObject:
   m_ObjectHideFlags: 0
@@ -1470,9 +1486,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.CameraFollow
   startPriority: 200
   lateTickPriority: 0
-  pitch: 40
-  fieldOfView: 30
-  visibleHeight: 14
+  pitch: 30
+  yaw: 45
+  visibleHeight: 15
+  distance: 26
   drawDistance: 45
   sharpness: 8
   focusHeight: 0.8
@@ -1517,11 +1534,11 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 1
-  far clip plane: 71.12436
+  near clip plane: 0.3
+  far clip plane: 71
   field of view: 30
-  orthographic: 0
-  orthographic size: 5
+  orthographic: 1
+  orthographic size: 7.5
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -1545,8 +1562,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1380588159}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.34202015, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 16.792412, z: -24.012417}
+  m_LocalRotation: {x: 0.23911761, y: 0.36964384, z: -0.09904577, w: 0.8923991}
+  m_LocalPosition: {x: -15.921684, y: 12.999999, z: -19.921682}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -213,7 +213,7 @@ namespace Hordebreak.EditorTools
 
             WaveConfig waves = Asset<WaveConfig>("Run/WaveConfig", a =>
             {
-                // Spawn past the angled camera's furthest visible corner (CameraRig.VisibleGroundRadius: ~21 units at 16:9).
+                // Spawn past the isometric camera's furthest visible corner (CameraRig.VisibleGroundRadius: 20.1 units at 16:9).
                 Set(a, ("maxAliveEnemies", 600), ("spawnDistanceMin", 25f), ("spawnDistanceMax", 29f),
                     ("despawnDistance", 45f), ("separation", 4f), ("gridCellSize", 2f));
                 SetWaves(a, new[]
@@ -398,7 +398,7 @@ namespace Hordebreak.EditorTools
             ConvertLandmarks(landmarks.transform);
             List<(StageDefinition stage, Transform anchor)> gates = spec.IsLobby ? WireGates(landmarks.transform, catalog) : null;
 
-            // Camera: perspective, looking down at an angle; CameraFollow frames it and sets the clip planes at run time.
+            // Camera: isometric (orthographic, turned 45 degrees, 30 down); CameraFollow frames it again at run time.
             Vector3 start = new Vector3(spec.PlayerStart.x, 0f, spec.PlayerStart.y);
             Camera camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
@@ -408,16 +408,15 @@ namespace Hordebreak.EditorTools
                 camera = cameraObject.AddComponent<Camera>();
                 cameraObject.AddComponent<AudioListener>();
             }
-            camera.orthographic = false;
-            camera.fieldOfView = CameraRig.DefaultFieldOfView;
-            float distance = CameraRig.Distance(CameraRig.DefaultVisibleHeight, CameraRig.DefaultFieldOfView);
-            camera.nearClipPlane = 1f;
-            camera.farClipPlane = distance + 45f;
+            camera.orthographic = true;
+            camera.orthographicSize = CameraRig.DefaultViewHeight * 0.5f;
+            camera.nearClipPlane = 0.3f;
+            camera.farClipPlane = CameraRig.DefaultDistance + 45f;
             camera.allowMSAA = false;
-            camera.transform.SetPositionAndRotation(start + CameraRig.Offset(CameraRig.DefaultPitch, distance),
-                Quaternion.Euler(CameraRig.DefaultPitch, 0f, 0f));
-            Set(GetOrAdd<CameraFollow>(camera.gameObject), ("pitch", CameraRig.DefaultPitch),
-                ("fieldOfView", CameraRig.DefaultFieldOfView), ("visibleHeight", CameraRig.DefaultVisibleHeight));
+            camera.transform.SetPositionAndRotation(start + CameraRig.Offset(CameraRig.DefaultPitch, CameraRig.DefaultYaw, CameraRig.DefaultDistance),
+                CameraRig.Rotation(CameraRig.DefaultPitch, CameraRig.DefaultYaw));
+            Set(GetOrAdd<CameraFollow>(camera.gameObject), ("pitch", CameraRig.DefaultPitch), ("yaw", CameraRig.DefaultYaw),
+                ("visibleHeight", CameraRig.DefaultViewHeight), ("distance", CameraRig.DefaultDistance));
             WirePostFx(scene, camera);
             Light moon = WireMoon(scene);
             StageService.ApplyMood(stage.Mood, moon, camera); // fog, sky and moon in the editor too; again at run time
@@ -430,6 +429,7 @@ namespace Hordebreak.EditorTools
             Set(GetOrAdd<GameSession>(game), ("config", run));
             Set(GetOrAdd<StageService>(game), ("stage", stage), ("catalog", catalog), ("moon", moon));
             Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
+            Set(GetOrAdd<TerrainService>(game), ("landmarksRoot", landmarks.transform));
             if (spec.IsLobby)
             {
                 SetGates(GetOrAdd<LobbyService>(game), gates);

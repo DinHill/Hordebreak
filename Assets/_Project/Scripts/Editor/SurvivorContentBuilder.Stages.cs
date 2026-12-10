@@ -38,6 +38,7 @@ namespace Hordebreak.EditorTools
             public int Seed;
             public StageMood Mood;
             public Func<List<DecorGroup>> Decor;
+            public Func<TerrainRule[]> Terrain;
             public Action<Transform> Landmarks;
         }
 
@@ -59,6 +60,7 @@ namespace Hordebreak.EditorTools
                 EnemyNames = new[] { "Bog Slime", "Drowned Bat", "Mire Eye", "The Bell Matron" },
                 Mood = new StageMood(Hex("#070d10"), Hex("#0f1c20"), 22f, 55f, Hex("#9fd2d6"), new Vector3(52f, 30f, 0f), 1.0f, Hex("#4fb0a0")),
                 Decor = DrownedDecor,
+                Terrain = DrownedTerrain,
                 Landmarks = root =>
                 {
                     PlaceModel(root, "ChapelArch", 0f, 7f);
@@ -77,6 +79,7 @@ namespace Hordebreak.EditorTools
                 EnemyNames = new[] { "Ochre Slime", "Carrion Bat", "Bone Eye", "The Ossuary King" },
                 Mood = new StageMood(Hex("#0d0b09"), Hex("#1c1712"), 34f, 70f, Hex("#ecdcbc"), new Vector3(58f, 40f, 0f), 1.15f, Hex("#d4a040")),
                 Decor = OssuaryDecor,
+                Terrain = OssuaryTerrain,
                 Landmarks = root =>
                 {
                     PlaceModel(root, "RibArch", 0f, 8f);
@@ -94,6 +97,7 @@ namespace Hordebreak.EditorTools
                 EnemyNames = new[] { "Cinder Slime", "Ash Bat", "Ember Eye", "The Burning Abbot" },
                 Mood = new StageMood(Hex("#0c0607"), Hex("#1c0e0b"), 30f, 64f, Hex("#ffa070"), new Vector3(50f, 28f, 0f), 0.95f, Hex("#ff8a30")),
                 Decor = AshenDecor,
+                Terrain = AshenTerrain,
                 Landmarks = root =>
                 {
                     PlaceModel(root, "BellTower", 0f, 9f);
@@ -113,6 +117,7 @@ namespace Hordebreak.EditorTools
                 EnemyNames = new[] { "Rime Slime", "Frost Bat", "Ice Eye", "The Barrow Wight" },
                 Mood = new StageMood(Hex("#0b1018"), Hex("#2a3442"), 26f, 60f, Hex("#c8e0ff"), new Vector3(56f, 32f, 0f), 1.25f, Hex("#8ac4f0")),
                 Decor = FrostDecor,
+                Terrain = FrostTerrain,
                 Landmarks = root =>
                 {
                     PlaceModel(root, "BarrowMound", 0f, 9f);
@@ -241,7 +246,8 @@ namespace Hordebreak.EditorTools
                 ("runDuration", graveRun.RunDuration), ("arenaHalfSize", graveRun.ArenaHalfSize), ("randomSeed", 0),
                 ("maxProjectiles", graveRun.MaxProjectiles), ("maxZones", graveRun.MaxZones)));
             Set(run, ("player", graveRun.Player), ("waves", waves), ("progression", graveRun.Progression), ("pickups", graveRun.Pickups),
-                ("vfx", graveRun.Vfx), ("map", map), ("shadow", graveRun.Shadow), ("startingWeapon", graveRun.StartingWeapon));
+                ("vfx", graveRun.Vfx), ("map", map), ("shadow", graveRun.Shadow), ("startingWeapon", graveRun.StartingWeapon),
+                ("terrain", BuildTerrain(dir, recipe.Terrain)));
             var pool = new List<Object>();
             foreach (UpgradeDefinition u in graveRun.Upgrades) pool.Add(u);
             AddMissing(run, "upgrades", pool);

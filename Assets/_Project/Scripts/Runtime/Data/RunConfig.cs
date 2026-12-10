@@ -30,6 +30,8 @@ namespace Hordebreak.Data
         [SerializeField] private PickupConfig pickups;
         [SerializeField] private VfxConfig vfx;
         [SerializeField] private MapConfig map;
+        [Tooltip("The stage's hazards (water, cliffs, ash, ice). Empty: plain ground.")]
+        [SerializeField] private TerrainConfig terrain;
         [Tooltip("The soft shadow under the player and every enemy.")]
         [SerializeField] private SpriteSheet shadow;
         [SerializeField] private WeaponDefinition startingWeapon;
@@ -47,6 +49,7 @@ namespace Hordebreak.Data
         public PickupConfig Pickups => pickups;
         public VfxConfig Vfx => vfx;
         public MapConfig Map => map;
+        public TerrainConfig Terrain => terrain;
         public SpriteSheet Shadow => shadow;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;

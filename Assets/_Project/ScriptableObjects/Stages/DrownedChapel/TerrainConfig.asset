@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0648b30de479f814f8175e332f4d1981, type: 3}
+  m_Name: TerrainConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.TerrainConfig
+  cellSize: 1
+  rules:
+  - Kind: 1
+    Shape: 0
+    Count: 160
+    RadiusMin: 2.5
+    RadiusMax: 6
+    LengthMin: 0
+    LengthMax: 0
+    Spacing: 9
+  waterSpeedFactor: 0.7
+  ashPlayerDamage: 5
+  ashEnemyDamagePerSecond: 8
+  iceGrip: 6
+  flowWindowCells: 96
+  looks:
+  - kind: 1
+    tiles:
+    - {fileID: 11400000, guid: c07569099cd817443990233b6a31cc50, type: 2}
+    - {fileID: 11400000, guid: 8b6a9777ea0a4874a8d1223d0aaee0ca, type: 2}
+    - {fileID: 11400000, guid: e95e2cbf296bca54a8db8d161916d06d, type: 2}
+  - kind: 2
+    tiles:
+    - {fileID: 11400000, guid: 7fe5937c515bd19419564847056c8f48, type: 2}
+    - {fileID: 11400000, guid: 10f93627096f6c8418c53fa997f787e4, type: 2}
+    - {fileID: 11400000, guid: a5c4f6e05f53c994fbb672d3219f0bae, type: 2}
+  - kind: 3
+    tiles:
+    - {fileID: 11400000, guid: ad112f9c0b0582346be65b36a37ae00f, type: 2}
+    - {fileID: 11400000, guid: a5c838232205cc34f9f7af41a9c977da, type: 2}
+    - {fileID: 11400000, guid: f5f26adb2b34c8b4cbd8b8700123678d, type: 2}
+  - kind: 4
+    tiles:
+    - {fileID: 11400000, guid: 8e388467f1893894b8798891819ee4b6, type: 2}
+    - {fileID: 11400000, guid: e825c180e1474a54fb33f687255d043d, type: 2}
+    - {fileID: 11400000, guid: 3de557e32715b3e4ea605f354aaa5c55, type: 2}

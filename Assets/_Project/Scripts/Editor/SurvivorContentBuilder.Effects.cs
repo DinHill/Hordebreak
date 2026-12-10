@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Hordebreak.Core;
 using Hordebreak.Data;
 using UnityEditor;
@@ -143,22 +142,6 @@ namespace Hordebreak.EditorTools
             effects[name] = effect;
         }
 
-        /// <summary>Copies every public field of the motion into its serialized struct, so a new field can't be missed.</summary>
-        private static void WriteMotion(SerializedProperty target, EffectMotion motion)
-        {
-            foreach (FieldInfo field in typeof(EffectMotion).GetFields(BindingFlags.Public | BindingFlags.Instance))
-            {
-                SerializedProperty p = target.FindPropertyRelative(field.Name);
-                if (p == null) throw new InvalidOperationException("[Hordebreak] EffectMotion has no serialized field " + field.Name);
-                object value = field.GetValue(motion);
-                switch (value)
-                {
-                    case float f: p.floatValue = f; break;
-                    case int n: p.intValue = n; break;
-                    case Enum e: p.enumValueIndex = Convert.ToInt32(e); break;
-                    default: throw new InvalidOperationException("[Hordebreak] Unsupported EffectMotion field " + field.Name);
-                }
-            }
-        }
+        private static void WriteMotion(SerializedProperty target, EffectMotion motion) => WriteFields(target, motion);
     }
 }

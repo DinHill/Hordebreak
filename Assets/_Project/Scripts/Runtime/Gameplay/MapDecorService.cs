@@ -13,7 +13,8 @@ namespace Hordebreak.Gameplay
     /// filed into square chunks when the run starts, and each frame only the chunks the camera can see (plus a margin for
     /// shadows) are drawn, instanced: thousands of pieces, a few dozen draw calls, no GameObjects, cost set by what is on
     /// screen. It keeps clear of the spawn point and of every hand-placed landmark under <c>landmarksRoot</c>
-    /// (Environment/Landmarks in Game.unity). Decor is scenery: nothing collides with it.
+    /// (Environment/Landmarks in Game.unity). Decor is scenery: nothing collides with it. On a stage with hazards it also
+    /// draws one voxel tile per <see cref="TerrainService"/> cell (water, cliffs, ash, ice), and keeps its scatter off them.
     /// Design: design/game-brief.md, "Look and references".
     /// </summary>
     public sealed class MapDecorService : MonoBehaviour, IGameService, ITickService
@@ -46,6 +47,7 @@ namespace Hordebreak.Gameplay
         private int[] visible;
         private int visibleCount;
         private CameraFollow cameraFollow;
+        private TerrainService terrain;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -63,6 +65,7 @@ namespace Hordebreak.Gameplay
             placements.Clear();
             visibleCount = 0;
             cameraFollow = services.Get<CameraFollow>();
+            services.TryGet(out terrain);
             RunConfig run = services.Get<GameSession>().Config;
             MapConfig map = run.Map;
             if (map == null) return;
@@ -79,6 +82,8 @@ namespace Hordebreak.Gameplay
             }
 
             DecorLayout.Generate(map.Seed, run.ArenaHalfSize, rules, keepOut, placements);
+            TerrainMap ground = terrain != null ? terrain.Map : null;
+            if (ground != null) placements.RemoveAll(p => ground.KindAt(p.Position) != TerrainKind.None);
 
             // The border rule plants a band just outside the arena too: size the chunks to hold it.
             float extent = run.ArenaHalfSize + MaxBorderDepth(map) + chunkSize;
@@ -141,7 +146,49 @@ namespace Hordebreak.Gameplay
                     set.Add(chunk, Matrix4x4.TRS(GroundPlane.ToWorld(p.Position, 0f), Quaternion.Euler(0f, yaw, 0f), Vector3.one));
                 }
             }
+            AddTerrainTiles();
             foreach (ChunkedInstances set in sets) set.Seal();
+        }
+
+        // One tile per hazard cell, its variant and quarter turn picked by the cell so the same map always looks the same.
+        private void AddTerrainTiles()
+        {
+            TerrainMap ground = terrain != null ? terrain.Map : null;
+            if (ground == null) return;
+            var tileSets = new Dictionary<VoxelModel, ChunkedInstances>();
+            var scale = new Vector3(ground.CellSize, ground.CellSize, ground.CellSize);
+            foreach (TerrainLook look in terrain.Config.Looks)
+            {
+                if (look == null || look.Tiles.Count == 0) continue;
+                for (int y = 0; y < ground.Side; y++)
+                for (int x = 0; x < ground.Side; x++)
+                {
+                    if (ground.KindOf(x, y) != look.Kind) continue;
+                    uint hash = CellHash(x, y);
+                    VoxelModel model = look.Tiles[(int)(hash % (uint)look.Tiles.Count)];
+                    if (model == null || model.Mesh == null || model.Material == null) continue;
+                    if (!tileSets.TryGetValue(model, out ChunkedInstances set))
+                    {
+                        set = new ChunkedInstances(model.Mesh, model.Material, chunks.Count, model.CastsShadow);
+                        tileSets.Add(model, set);
+                        sets.Add(set);
+                    }
+                    Vector2 at = ground.CenterOf(x, y);
+                    float yaw = (hash >> 8 & 3u) * 90f;
+                    set.Add(chunks.IndexOf(at), Matrix4x4.TRS(GroundPlane.ToWorld(at, 0f), Quaternion.Euler(0f, yaw, 0f), scale));
+                }
+            }
+        }
+
+        private static uint CellHash(int x, int y)
+        {
+            unchecked
+            {
+                uint h = (uint)x * 73856093u ^ (uint)y * 19349663u;
+                h ^= h >> 13;
+                h *= 0x5bd1e995u;
+                return h ^ (h >> 15);
+            }
         }
 
         private ChunkedInstances MakeSet(DecorGroup group, int variant)
