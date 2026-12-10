@@ -211,7 +211,8 @@ namespace Hordebreak.EditorTools
                 EnemyDefinition enemy = Asset<EnemyDefinition>($"Enemies/{recipe.Id}/{source.name}", a => Set(a,
                     ("displayName", recipe.EnemyNames[i]), ("maxHealth", source.MaxHealth), ("moveSpeed", source.MoveSpeed),
                     ("contactDamage", source.ContactDamage), ("radius", source.Radius), ("xpDrop", source.XpDrop)));
-                Set(enemy, ("sprite", Sheet(sprites[i] + "_" + recipe.Suffix)), ("spriteScale", source.SpriteScale), ("isBoss", source.IsBoss));
+                string look = sprites[i] + "_" + recipe.Suffix;
+                Set(enemy, ("sprite", Sheet(look)), ("spriteScale", source.SpriteScale), ("isBoss", source.IsBoss), ("rig", Rig(look)));
                 SetCue(enemy, "deathVfx", source.DeathVfx);
                 SetCue(enemy, "spawnVfx", source.SpawnVfx);
                 remap[source] = enemy;

@@ -62,6 +62,12 @@ namespace Hordebreak.Core
             ApplyTimeScale();
         }
 
+        /// <summary>
+        /// Restarts the run's random numbers from <paramref name="seed"/>, so a run plays out the same way every time:
+        /// for replays and tests. Call it before the first tick. Example: <c>session.Reseed(2);</c>
+        /// </summary>
+        public void Reseed(int seed) => Random = new System.Random(seed);
+
         public void Tick(float deltaTime)
         {
             if (RunPhaseRules.IsOver(Phase))

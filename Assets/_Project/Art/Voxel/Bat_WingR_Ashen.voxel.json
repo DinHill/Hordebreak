@@ -1,0 +1,9 @@
+{
+  "name": "Bat_WingR_Ashen",
+  "slices": 1,
+  "width": 18,
+  "depth": 15,
+  "pixelsPerVoxel": 1,
+  "voxels": 120,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "FlameSkull_Flame_Ossuary",
+  "slices": 27,
+  "width": 15,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 2609,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Slime_Ossuary",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 22,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "Slime_Body_Ossuary",
+      "parent": -1,
+      "joint": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 3.0,
+          "frequency": 0.9,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": true
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.14,
+          "frequency": 1.8,
+          "phase": 0.75,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 3.0,
+          "frequency": 0.9,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

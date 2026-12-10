@@ -5,6 +5,7 @@ using Hordebreak.Core;
 using Hordebreak.Data;
 using Hordebreak.Gameplay;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,6 +23,11 @@ namespace Hordebreak.Tests
         private const string GameScenePath = "Assets/_Project/Scenes/Game.unity";
         private const float FrameTime = 1f / 60f;
         private const int Frames = 60 * 60;
+        // The runs are seeded, so they play out the same way every time (the scene's RunConfig takes a new seed per run).
+        private const int RunSeed = 2;
+        private const string TargetEnemyPath = "Assets/_Project/ScriptableObjects/Enemies/Shambler.asset";
+        private const float TargetReach = 5f;
+        private static readonly Vector2 TargetOffset = new Vector2(4f, 0f);
 
         [Test]
         public void SimulatedMinute_SpawnsKillsAndLevelsUp()
@@ -37,6 +43,7 @@ namespace Hordebreak.Tests
                 var runner = new ServiceRunner();
                 runner.Start(services);
                 var session = runner.Registry.Get<GameSession>();
+                session.Reseed(RunSeed);
                 var progression = runner.Registry.Get<ProgressionService>();
                 var enemies = runner.Registry.Get<EnemyService>();
                 var vfx = runner.Registry.Get<VfxService>();
@@ -89,10 +96,17 @@ namespace Hordebreak.Tests
                 var runner = new ServiceRunner();
                 runner.Start(services);
                 var session = runner.Registry.Get<GameSession>();
+                session.Reseed(RunSeed);
                 var progression = runner.Registry.Get<ProgressionService>();
                 var weapons = runner.Registry.Get<WeaponService>();
                 var zones = runner.Registry.Get<ZoneService>();
                 var projectiles = runner.Registry.Get<ProjectileService>();
+                var enemies = runner.Registry.Get<EnemyService>();
+                var player = runner.Registry.Get<PlayerService>();
+                // The full arsenal kills monsters before most come near, and the poison cloud only aims at one in
+                // range: keep a monster within reach so every aimed weapon has a target.
+                var target = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(TargetEnemyPath);
+                Assert.IsNotNull(target, "The smoke test's target monster should exist.");
                 foreach (UpgradeDefinition upgrade in session.Config.Upgrades)
                 {
                     if (upgrade != null && upgrade.Kind == UpgradeKind.NewWeapon) weapons.AddWeapon(upgrade.Weapon);
@@ -104,6 +118,7 @@ namespace Hordebreak.Tests
                 for (int frame = 0; frame < Frames / 2 && !RunPhaseRules.IsOver(session.Phase); frame++)
                 {
                     if (session.Phase == RunPhase.LevelUp) progression.Choose(0);
+                    if (enemies.FindNearest(player.Position, TargetReach) == null) enemies.Spawn(target, player.Position + TargetOffset);
                     runner.Tick(FrameTime);
                     runner.LateTick(FrameTime);
                     maxZones = Mathf.Max(maxZones, zones.ActiveCount);

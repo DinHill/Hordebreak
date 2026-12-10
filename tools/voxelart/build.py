@@ -975,6 +975,317 @@ RIGS = {
 }
 
 
+# ---------------------------------------------------------------- monsters (1 art px per voxel), 0.0.4 full 3D
+#
+# The four monsters at the size of their old sprites (the game scales them by EnemyDefinition.spriteScale), in every
+# stage's colours. Ramps are tools/pixelart/lib/palette.mjs's (SLIME, BAT, IRIS, SPIRIT_FLAME and STAGE_ENEMIES), dark
+# to light as written there. Monsters always face the hero and never stand still, so every motion is gated Always.
+
+MONSTER_PALETTES = {
+    "": {   # the graveyard forest
+        "slime": ["#06141a", "#0b2f33", "#125a55", "#1f8f7a", "#3cc79a", "#9cf0c4", "#eafff4"],
+        "bat": ["#0c0912", "#1d1530", "#33244d", "#4f3a6e", "#735a94", "#a088bc", "#d8c8ec"],
+        "iris": ["#120a1e", "#3b1f5a", "#7c48a6", "#b98ae0", "#f0dcff"],
+        "flame": ["#061418", "#0b2a33", "#114a55", "#1a6f78", "#2a9a9c", "#56c9c0", "#a6f2e2", "#e8fffa", "#ffffff"],
+    },
+    "_Drowned": {
+        "slime": ["#060e0c", "#0c1f1a", "#14362b", "#22543c", "#3a7a4e", "#7ab874", "#d8f0b0"],
+        "bat": ["#070c10", "#10202a", "#1a3440", "#28505c", "#3c707a", "#6c9ea4", "#c0dcdc"],
+        "iris": ["#0a1a14", "#1a4a38", "#2e8a64", "#7ad0a0", "#d8fff0"],
+        "flame": ["#0c1406", "#1c2a0a", "#34440e", "#566618", "#7c8a26", "#a8b23a", "#d2d868", "#f0f4b0", "#ffffff"],
+    },
+    "_Ossuary": {
+        "slime": ["#140e06", "#2a1e0c", "#4a3414", "#6e4e20", "#9a7234", "#c8a464", "#f0e0b0"],
+        "bat": ["#0e0a08", "#201812", "#38291e", "#54402e", "#735a42", "#9c8466", "#d4c2a4"],
+        "iris": ["#1a0e04", "#4a2a0a", "#8a5a14", "#d4a040", "#fff0c0"],
+        "flame": ["#100c14", "#241c2c", "#3c3048", "#5a4c66", "#7e7088", "#a89cae", "#d4cac8", "#f2eada", "#ffffff"],
+    },
+    "_Ashen": {
+        "slime": ["#140404", "#300a06", "#561608", "#86280c", "#c04a14", "#f08a30", "#ffd890"],
+        "bat": ["#08070a", "#16131a", "#262028", "#3a2e34", "#5a3a34", "#8a4a32", "#e08048"],
+        "iris": ["#1a0604", "#5a1608", "#b0401a", "#ff9a40", "#fff0c0"],
+        "flame": ["#140404", "#360a04", "#601404", "#902404", "#c03c0c", "#e8641c", "#ffa040", "#ffe090", "#ffffff"],
+    },
+    "_Frost": {
+        "slime": ["#04060e", "#0a1024", "#121c3e", "#1c2c5c", "#2e4884", "#5a86c0", "#b8e4ff"],
+        "bat": ["#05060c", "#0c0f1c", "#161a2e", "#222842", "#343c5c", "#56648a", "#9aaed0"],
+        "iris": ["#0a1020", "#1a3060", "#3a6aa8", "#8ac4f0", "#eaf8ff"],
+        "flame": ["#040a14", "#0a1a30", "#12305a", "#1e4c84", "#3270b0", "#56a0d8", "#94d0f4", "#d8f4ff", "#ffffff"],
+    },
+}
+BAT_FLESH = ramp("#e86a8a", "#c8466a", "#962e52", "#621c3a")       # the bat's body stays rose in every stage
+EYE_RED = hexc("#d81c2c")
+SCLERA = ramp("#fff4ec", "#f2dcd2", "#dcbcb4", "#b8948e")
+VEIN = ramp("#d0404a", "#a42a3c")
+STALK = ramp("#d0566a", "#a8384e", "#7a2438", "#521628")
+SKULL_BONE = ramp("#efe6cc", "#d4c8a4", "#a89c7c", "#7a7058")
+
+
+def ellipsoid(v: VoxelVolume, cx: float, cy: float, cz: float, rx: float, ry: float, rz: float, colour) -> np.ndarray:
+    """Fills an ellipsoid and returns its mask."""
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    mask = ((xx + 0.5 - cx) / rx) ** 2 + ((yy + 0.5 - cy) / ry) ** 2 + ((zz + 0.5 - cz) / rz) ** 2 <= 1.0
+    v.occ |= mask
+    v.rgb[mask] = colour
+    return mask
+
+
+def slime_body(pal: list[str], seed: int) -> VoxelVolume:
+    """A wobbling dome: dark at the base, a glossy highlight on top, two eyes and a small mouth on the front."""
+    c = [hexc(h) for h in pal]
+    v = VoxelVolume(32, 28, 16)
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    # A low dome that bulges out at the bottom, like a drop sitting on the ground.
+    r = np.sqrt(((xx + 0.5 - 16) / 16) ** 2 + ((yy + 0.5 - 14) / 14) ** 2)
+    top = 15.5 * np.clip(1.0 - r ** 2.2, 0, 1) ** 0.6
+    v.occ = (zz + 0.5 <= top) & (r <= 1.0)
+    t = (zz / 15.0) * 0.75 + noise(v.occ.shape, seed, 3) * 0.25
+    idx = np.clip((t * 4).astype(int), 0, 3) + 2                        # pal[2] at the base .. pal[5] on top
+    v.rgb[v.occ] = np.array(c, np.uint8)[idx[v.occ]]
+    base = v.occ & (zz <= 1)
+    v.rgb[base] = c[2]
+    hl = v.occ & (((xx - 10) / 4.0) ** 2 + ((yy - 18) / 3.5) ** 2 + ((zz - 14) / 2.5) ** 2 <= 1.0)
+    v.rgb[hl] = c[6]
+    # Face on the front (+y): the first occupied voxel along y at each x, z.
+    front = np.argmax(v.occ[:, ::-1, :], axis=1)                       # [z, x]: steps in from the front
+    def on_front(x: int, z: int, col) -> None:
+        y = v.L - 1 - front[z, x]
+        v.rgb[z, y, x] = col
+    for x in (11, 12, 13, 18, 19, 20):
+        for z in (7, 8, 9, 10):
+            if not (x in (11, 20) and z in (7, 10)):
+                on_front(x, z, c[0])
+    for x in (14, 15, 16, 17):
+        on_front(x, 5, c[1])
+    on_front(12, 10, c[6]); on_front(19, 10, c[6])                     # a glint in each eye
+    return v
+
+
+def bat_body(seed: int) -> VoxelVolume:
+    """A furry rose body with pointed ears, red eyes and two little fangs."""
+    v = VoxelVolume(10, 9, 13)
+    ellipsoid(v, 5, 4.5, 5.5, 4.8, 4.3, 5.4, BAT_FLESH[1])
+    paint(v, v.occ.copy(), BAT_FLESH[:3], seed, bias=-0.1, cell=2)
+    for x in (1, 2, 7, 8):                                           # ears
+        v.box(x, x, 3, 5, 10, 11, BAT_FLESH[2])
+    v.box(1, 1, 4, 4, 12, 12, BAT_FLESH[3]); v.box(8, 8, 4, 4, 12, 12, BAT_FLESH[3])
+    v.set(3, 8, 6, EYE_RED, emissive=True); v.set(6, 8, 6, EYE_RED, emissive=True)
+    v.set(4, 8, 3, SCLERA[0]); v.set(5, 8, 3, SCLERA[0])               # fangs
+    return v
+
+
+def bat_wing(pal: list[str], seed: int, right: bool) -> VoxelVolume:
+    """A membrane wing spread flat to the side (the game camera looks down on it), with a dark leading bone, two
+    finger bones and a scalloped trailing edge. Built as the left wing (reaching to -x); the right one is its mirror."""
+    c = [hexc(h) for h in pal]
+    w, l = 18, 15
+    v = VoxelVolume(w, l, 1)
+    for x in range(w):
+        reach = (w - 1 - x) / (w - 1)                                    # 0 at the shoulder, 1 at the tip
+        front = l - 1 - int(reach * 5)                                   # the leading edge sweeps back to the tip
+        back = int(reach * 10 + 3.0 * abs(math.sin(reach * math.pi * 3.0)))  # scallops between the fingers
+        for y in range(min(back, front), front + 1):
+            v.set(x, y, 0, c[4])
+    paint(v, v.occ.copy(), [c[5], c[4], c[4], c[3]], seed, cell=2)
+    for x in range(w):                                                   # the leading bone
+        ys = np.nonzero(v.occ[0, :, x])[0]
+        if len(ys):
+            v.rgb[0, ys.max(), x] = c[2]
+    for (ex, ey) in ((10, 1), (3, 6)):                                   # finger bones fanning from the shoulder
+        for s_ in range(24):
+            t = s_ / 23
+            x, y = round((w - 1) * (1 - t) + ex * t), round((l - 2) * (1 - t) + ey * t)
+            if v.occ[0, y, x]:
+                v.rgb[0, y, x] = c[2]
+    if right:
+        v.occ = v.occ[:, :, ::-1].copy(); v.rgb = v.rgb[:, :, ::-1].copy(); v.emi = v.emi[:, :, ::-1].copy()
+    return v
+
+
+def eye_ball(pal: list[str], seed: int) -> VoxelVolume:
+    """A bloodshot eyeball, its glowing iris on the front, a red rim round the back."""
+    c = [hexc(h) for h in pal]
+    n, R = 21, 10.4
+    v = VoxelVolume(n, n, n)
+    ball = ellipsoid(v, n / 2, n / 2, n / 2, R, R, R, SCLERA[0])
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    paint(v, ball, SCLERA[:3], seed, bias=-0.25, cell=4)
+    back = ball & (yy <= 1)
+    v.rgb[back] = STALK[1]
+    rng = np.random.default_rng(seed)
+    for _ in range(9):                                                 # veins crawling round from the back
+        ang = rng.uniform(0, 2 * math.pi)
+        for s in range(12):
+            a = ang + math.sin(s * 0.7 + ang) * 0.25
+            y = 2 + s
+            rr = (R - 0.2) * math.sqrt(max(0.0, 1 - ((y + 0.5 - n / 2) / R) ** 2))
+            x, z = n / 2 + math.cos(a) * rr, n / 2 + math.sin(a) * rr
+            xi, yi, zi = int(x), int(y), int(z)
+            if 0 <= xi < n and 0 <= zi < n and v.occ[zi, yi, xi]:
+                v.rgb[zi, yi, xi] = VEIN[s % 2]
+    # The iris: rings on the front cap, outer ring dark, inner glowing, a black pupil and a white glint.
+    d = np.sqrt((xx + 0.5 - n / 2) ** 2 + (zz + 0.5 - n / 2) ** 2)
+    cap = ball & (yy >= n - 5)
+    v.rgb[cap & (d <= 6.0)] = c[1]
+    v.rgb[cap & (d <= 5.0)] = c[2]
+    glow = cap & (d <= 3.9)
+    v.rgb[glow] = c[2]
+    v.emi[glow] = True
+    v.rgb[cap & (d <= 1.9)] = c[0]
+    v.emi[cap & (d <= 1.9)] = False
+    for y in (n - 2, n - 1):
+        v.set(8, y, 13, SCLERA[0])
+    v.emi[13, n - 2:n, 8] = False
+    return v
+
+
+def eye_stalk(seed: int) -> VoxelVolume:
+    """The fleshy tail hanging under the eyeball, thinning to a point with a little curl."""
+    v = VoxelVolume(9, 9, 16)
+    for z in range(16):
+        t = 1 - z / 15                                                 # 1 at the bottom tip, 0 at the eyeball
+        r = 1.2 + (1 - t) * 1.6
+        x = 4.5 + math.sin(t * 2.2) * 2.0
+        y = 4.5 + math.sin(t * 1.4) * 1.0
+        for yy in range(9):
+            for xx in range(9):
+                if (xx + 0.5 - x) ** 2 + (yy + 0.5 - y) ** 2 <= r * r:
+                    v.set(xx, yy, z, STALK[1])
+    paint(v, v.occ.copy(), STALK[:3], seed, cell=2)
+    return v
+
+
+def skull_head(pal: list[str], seed: int) -> VoxelVolume:
+    """The boss's skull: a cracked cranium, sockets lit by the flame's colour, a nose hole and the upper teeth.
+    Its lower front is open for the jaw (a part of its own)."""
+    c = [hexc(h) for h in pal]
+    v = VoxelVolume(22, 20, 22)
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    ellipsoid(v, 11, 9.5, 13.5, 10.6, 9.6, 8.6, SKULL_BONE[1])        # cranium
+    v.box(5, 16, 10, 18, 4, 9, SKULL_BONE[1])                          # cheekbones and upper jaw
+    v.box(6, 15, 12, 18, 3, 3, SKULL_BONE[1])
+    paint(v, v.occ.copy(), SKULL_BONE[:3], seed, bias=-0.2, cell=3)
+    for (x0, x1) in ((5, 9), (12, 16)):                                # eye sockets
+        v.box(x0, x1, 16, 19, 9, 12, SKULL_BONE[3])
+        v.box(x0 + 1, x1 - 1, 17, 19, 10, 11, (0, 0, 0), fill=False)
+        v.box(x0 + 1, x1 - 1, 16, 16, 10, 11, VOID)
+        v.box(x0 + 2, x1 - 2, 16, 16, 10, 11, c[5], emissive=True)     # the glow deep in the socket
+    v.box(10, 11, 18, 18, 7, 8, VOID)                                  # the nose
+    v.box(10, 11, 17, 17, 7, 8, VOID)
+    for x in range(6, 16):                                             # upper teeth
+        v.set(x, 18, 4, SKULL_BONE[0] if x % 2 else SKULL_BONE[2])
+        v.set(x, 18, 3, SKULL_BONE[0] if x % 2 else SKULL_BONE[2])
+    crack = v.occ & (np.abs(xx - (16 - (zz - 14) * 0.6)) < 0.6) & (zz >= 14) & (zz <= 21) & (yy >= 12)   # a crack on the brow
+    v.rgb[crack] = SKULL_BONE[3]
+    return v
+
+
+def skull_jaw(seed: int) -> VoxelVolume:
+    """The lower jaw with its row of teeth: it chatters."""
+    v = VoxelVolume(12, 10, 4)
+    v.box(0, 11, 0, 9, 0, 1, SKULL_BONE[1])
+    v.box(0, 1, 0, 9, 2, 3, SKULL_BONE[1]); v.box(10, 11, 0, 9, 2, 3, SKULL_BONE[1])
+    v.box(1, 10, 8, 9, 0, 1, SKULL_BONE[1])
+    paint(v, v.occ.copy(), SKULL_BONE[:3], seed, cell=2)
+    for x in range(2, 10):
+        v.set(x, 9, 2, SKULL_BONE[0] if x % 2 else SKULL_BONE[2])
+    return v
+
+
+def skull_flame(pal: list[str], seed: int, tongue: bool) -> VoxelVolume:
+    """The ghost flame on the skull: a tall teardrop of fire, brightest at its heart, its tips licking upward.
+    tongue: a smaller lick that flickers out of the flame's top on its own beat."""
+    c = [hexc(h) for h in pal]
+    w, l, h = (9, 9, 13) if tongue else (19, 17, 27)
+    v = VoxelVolume(w, l, h)
+    rng = np.random.default_rng(seed)
+    cx, cy = w / 2, l / 2
+    tongues = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.15, 0.32), rng.uniform(0.6, 1.0), rng.uniform(-0.15, 0.15))
+               for _ in range(3 if tongue else 7)]
+    for z in range(h):
+        t = z / (h - 1)
+        body = (0.48 * math.sin(math.pi * min(1.0, t * 0.9 + 0.12)) ** 0.8) * (1 - t) ** 0.35   # a fat bulb, then a point
+        for y in range(l):
+            for x in range(w):
+                dx, dy = (x + 0.5 - cx) / w, (y + 0.5 - cy) / l
+                d = math.hypot(dx, dy)
+                inside = d <= body
+                for (ang, off, top, lean) in tongues:           # tongues: thin licks that rise past the body, leaning
+                    if t <= top:
+                        k = t / top
+                        tx = math.cos(ang) * off * (1 - k * 0.4) + lean * k * k
+                        ty = math.sin(ang) * off * (1 - k * 0.4)
+                        if math.hypot(dx - tx, dy - ty) <= 0.13 * (1 - k) ** 0.8 + 0.015:
+                            inside = True
+                if inside:
+                    heat = 1.1 - t * 0.9 - d * 0.8 + rng.uniform(-0.12, 0.12)
+                    i = int(np.clip(3.5 + heat * 3.5, 4, 7))
+                    v.set(x, y, z, c[i], emissive=True)
+    return v
+
+
+def monster_models() -> dict:
+    out = {"Bat_Body": (lambda: bat_body(401), 1), "Eyeball_Stalk": (lambda: eye_stalk(402), 1),
+           "FlameSkull_Jaw": (lambda: skull_jaw(403), 1)}
+    for sfx, p in MONSTER_PALETTES.items():
+        out[f"Slime_Body{sfx}"] = (lambda p=p: slime_body(p["slime"], 411), 1)
+        out[f"Bat_WingL{sfx}"] = (lambda p=p: bat_wing(p["bat"], 412, False), 1)
+        out[f"Bat_WingR{sfx}"] = (lambda p=p: bat_wing(p["bat"], 412, True), 1)
+        out[f"Eyeball_Eye{sfx}"] = (lambda p=p: eye_ball(p["iris"], 413), 1)
+        out[f"FlameSkull_Head{sfx}"] = (lambda p=p: skull_head(p["flame"], 414), 1)
+        out[f"FlameSkull_Flame{sfx}"] = (lambda p=p: skull_flame(p["flame"], 415, False), 1)
+        out[f"FlameSkull_Tongue{sfx}"] = (lambda p=p: skull_flame(p["flame"], 416, True), 1)
+    return out
+
+
+MONSTER_MODELS = monster_models()
+MODELS.update(MONSTER_MODELS)
+
+
+def monster_rigs(sfx: str) -> dict:
+    """The four monsters' rigs in one stage's colours (sfx "" is the graveyard)."""
+    hop = 0.9                                                          # slime hops per half second (|sin| doubles it)
+    flap = 5.0                                                         # bat wingbeats per second
+    return {
+        # Hops along, stretching tall in the air and flattening as it lands.
+        f"Slime{sfx}": {"height": 22, "parts": [
+            part("Body", f"Slime_Body{sfx}", -1, (0, 0, 0), motions=[
+                wave("Lift", 3.0, hop, 0.0, rectify=True), wave("Squash", 0.14, hop * 2, 0.75),
+                wave("Roll", 3.0, hop, 0.0)]),
+        ]},
+        # Hovers at the hero's chest, bobbing with each wingbeat; the wings flap through a raised V.
+        f"Bat{sfx}": {"height": 34, "parts": [
+            part("Body", "Bat_Body", -1, (0, 14, 0), motions=[
+                wave("Lift", 1.5, flap, 0.25), wave("Pitch", -6, 0.0, 0.25), wave("Roll", 5, 0.7)]),
+            part("WingL", f"Bat_WingL{sfx}", 0, (-3, 8, 0.5), (-9, -0.5, 0), [
+                held("Roll", -12), wave("Roll", -30, flap, 0.0)]),
+            part("WingR", f"Bat_WingR{sfx}", 0, (3, 8, 0.5), (9, -0.5, 0), [
+                held("Roll", 12), wave("Roll", 30, flap, 0.0)]),
+        ]},
+        # Floats high, bobbing and rolling a little; the stalk under it sways like a tail.
+        f"Eyeball{sfx}": {"height": 40, "parts": [
+            part("Eye", f"Eyeball_Eye{sfx}", -1, (0, 18, 0), motions=[
+                held("Pitch", -24), wave("Lift", 2.0, 0.7), wave("Roll", 5, 0.45), wave("Pitch", 4, 0.6, 0.3)]),
+            part("Stalk", "Eyeball_Stalk", 0, (0, 1, 1), (0, -15, 0), [
+                held("Pitch", 24), wave("Pitch", 14, 1.1), wave("Roll", 10, 0.8, 0.2)]),
+        ]},
+        # The boss: a skull hovering under a towering ghost flame, its jaw chattering.
+        f"FlameSkull{sfx}": {"height": 56, "parts": [
+            part("Head", f"FlameSkull_Head{sfx}", -1, (0, 10, 0), motions=[
+                wave("Lift", 2.0, 0.6), wave("Pitch", 4, 0.5, 0.2), wave("Roll", 3, 0.35)]),
+            part("Jaw", "FlameSkull_Jaw", 0, (0, 4, 1), (0, -4, -5), [wave("Pitch", -12, 2.5, 0.0, rectify=True)]),
+            part("Flame", f"FlameSkull_Flame{sfx}", 0, (0, 16, 1.5), motions=[
+                wave("Squash", 0.08, 4.0), wave("Pulse", 0.04, 6.5, 0.3), wave("Roll", 4, 2.2), wave("Pitch", 3, 1.7, 0.4)]),
+            part("Tongue", f"FlameSkull_Tongue{sfx}", 2, (1.5, 17, 0.5), motions=[
+                wave("Roll", 12, 3.1), wave("Squash", 0.2, 5.0, 0.5), wave("Pitch", 8, 2.3)]),
+        ]},
+    }
+
+
+for _sfx in MONSTER_PALETTES:
+    RIGS.update(monster_rigs(_sfx))
+
+
 def export_rig(name: str, rig: dict) -> None:
     for i, p in enumerate(rig["parts"]):
         if p["model"] not in MODELS:

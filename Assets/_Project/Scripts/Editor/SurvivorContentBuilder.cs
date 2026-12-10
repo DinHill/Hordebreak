@@ -283,7 +283,7 @@ namespace Hordebreak.EditorTools
 
         private static void EnemyLook(EnemyDefinition enemy, string sprite, float scale, bool boss, VfxCue death, VfxCue spawn)
         {
-            Set(enemy, ("sprite", Sheet(sprite)), ("spriteScale", scale), ("isBoss", boss));
+            Set(enemy, ("sprite", Sheet(sprite)), ("spriteScale", scale), ("isBoss", boss), ("rig", Rig(sprite)));
             SetCue(enemy, "deathVfx", death);
             SetCue(enemy, "spawnVfx", spawn);
         }

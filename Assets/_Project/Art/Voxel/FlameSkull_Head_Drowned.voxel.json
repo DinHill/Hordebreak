@@ -1,0 +1,9 @@
+{
+  "name": "FlameSkull_Head_Drowned",
+  "slices": 22,
+  "width": 22,
+  "depth": 20,
+  "pixelsPerVoxel": 1,
+  "voxels": 4118,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

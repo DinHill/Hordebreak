@@ -1,0 +1,9 @@
+{
+  "name": "Eyeball_Eye",
+  "slices": 21,
+  "width": 21,
+  "depth": 21,
+  "pixelsPerVoxel": 1,
+  "voxels": 4730,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+}

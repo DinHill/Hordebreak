@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: Slime_Frost
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Body
+    model: {fileID: 11400000, guid: d419d2903c765a44689d1252e1d90315, type: 2}
+    parent: -1
+    joint: {x: 0, y: 0, z: 0}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 0
+      Amplitude: 0.125
+      Frequency: 0.9
+      Phase: 0
+      Gate: 0
+      Rectify: 1
+    - Channel: 4
+      Amplitude: 0.14
+      Frequency: 1.8
+      Phase: 0.75
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 3
+      Frequency: 0.9
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  height: 0.9166667
+  source: tools/voxelart/build.py (sprite-stacking skill)
