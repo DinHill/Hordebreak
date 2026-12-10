@@ -120,3 +120,32 @@ export const STAGE_ENEMIES = {
 
 /** Sheet-name suffix per stage key: Slime_Drowned, GroundTile_Frost and so on. */
 export const STAGE_SUFFIX = { drowned: "Drowned", ossuary: "Ossuary", ashen: "Ashen", frost: "Frost" };
+
+// ---- Elites, bosses, chests and the enemies' own shots (lib/cues.mjs, the Hostile sheets).
+
+/** Crimson: the elite's rim, the hostile fire, the HUD's health. Light to dark. */
+export const CRIMSON = ["#ff8a78", "#e8504a", "#cc2a34", "#a01824", "#6a101c", "#3a0a14"];
+/** The elite's ground ring: gold light to dark, its rim crimson out to in. */
+export const CUE_ELITE = { gold: ["#fff6c4", "#ffe066", "#f0b424", "#c48412"], rim: ["#a01824", "#d0402c"] };
+/** A boss's attack warning: rim bright to dark, fill (by the rim, in the middle). Red-orange, never the hero's gold. */
+export const CUE_WARN = { rim: ["#ff6a2a", "#ffa040", "#c0301c"], fill: ["#e8401c", "#b82a18"] };
+/** The chest's pillar of light, core to sheath. */
+export const BEAM = ["#fff6c4", "#ffe066", "#f0b424", "#c48412"];
+
+// The enemies' projectiles, as pixelfx palette options (dark to light). None may read as the player's own:
+// the spirit orb is teal, the fireball orange-gold, the ice shard blue.
+/** A sickly violet-magenta orb. */
+export const HOSTILE_ORB = ["#0c0614", "#1e0a2c", "#36104a", "#561a6c", "#782a8a", "#9a44a4", "#bc78c4", "#e2c4ea"];
+/** Deep red, crimson fire. */
+export const HOSTILE_FIRE = ["#160208", "#32060e", "#560a16", "#7e1020", "#a8182a", "#cc2a34", "#e8504a", "#ff8a78", "#ffd0c4"];
+/** Pale, icy white-blue. */
+export const HOSTILE_ICE = ["#1a2436", "#2c405a", "#46668a", "#6e94b8", "#9cc0dc", "#c8e2f2", "#eaf6ff", "#ffffff"];
+/** A bell's toll: bronze body, verdigris rim and teeth. */
+export const HOSTILE_TOLL = ["#120c08", "#2e2010", "#58401c", "#8a6228", "#b88c40", "#5aa88a", "#a8dcc0"];
+
+/** One-shots: gold dark to light (pixelfx order), and a violet accent for an evolution. */
+export const GOLD_UP = ["#2a1a06", "#86520c", "#c48412", "#f0b424", "#ffe066", "#fff6c4", "#ffffff"];
+export const VIOLET_UP = ["#24133a", "#59307e", "#a774cf", "#d6b0f0", "#f4e8ff"];
+/** An elite's death: crimson sparks round a gold core, smoke tinged bone-gold. */
+export const ELITE_SPARKS = ["#3a0a14", "#6a101c", "#a01824", "#d42a30", "#ff7a5a", "#ffc0a8", "#ffffff"];
+export const ELITE_SMOKE = ["#3a2830", "#7a6458", "#b89c78", "#e0c890", "#f8ecc8", "#ffffff"];

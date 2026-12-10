@@ -83,12 +83,13 @@ namespace Hordebreak.UI
             Header(scroll, "Weapons");
             AddButton(scroll, "All weapons", () =>
             {
-                foreach (WeaponDefinition w in PoolWeapons()) weapons.AddWeapon(w);
+                foreach (WeaponDefinition w in PoolWeapons()) progression.GrantWeapon(w);
             });
             foreach (WeaponDefinition w in PoolWeapons())
             {
                 WeaponDefinition weapon = w;
-                AddButton(scroll, "+ " + weapon.DisplayName, () => weapons.AddWeapon(weapon));
+                AddButton(scroll, "+ " + weapon.DisplayName, () => progression.GrantWeapon(weapon));
+                AddButton(scroll, "Max " + weapon.DisplayName, () => progression.MaxWeapon(weapon));
             }
 
             Header(scroll, "Player");

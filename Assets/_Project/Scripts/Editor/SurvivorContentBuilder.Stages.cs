@@ -234,7 +234,7 @@ namespace Hordebreak.EditorTools
                 foreach (SpawnWave w in src.Waves)
                 {
                     EnemyDefinition e = w.Enemy != null && remap.TryGetValue(w.Enemy, out EnemyDefinition mapped) ? mapped : w.Enemy;
-                    list.Add(new SpawnWave(e, w.StartTime, w.EndTime, w.RateAtStart, w.RateAtEnd, w.BurstCount));
+                    list.Add(new SpawnWave(e, w.StartTime, w.EndTime, w.RateAtStart, w.RateAtEnd, w.BurstCount, w.Elites));
                 }
                 SetWaves(a, list);
             });

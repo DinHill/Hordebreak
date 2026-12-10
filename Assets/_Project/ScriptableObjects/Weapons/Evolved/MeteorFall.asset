@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de770e858d9c8594991cd8d8fa706813, type: 3}
+  m_Name: MeteorFall
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WeaponDefinition
+  displayName: Meteor Fall
+  description: Meteors crash down on the horde in great bursts of fire.
+  pattern: 4
+  damage: 45
+  cooldown: 2.4
+  projectiles: 3
+  spreadDegrees: 15
+  pierce: 0
+  targetRange: 12
+  projectileSpeed: 15
+  projectileLifetime: 1.5
+  projectileRadius: 0.3
+  homingTurnDegrees: 0
+  orbitRadius: 2
+  rehitInterval: 0
+  areaRadius: 3
+  zoneDuration: 3
+  zoneTickInterval: 0.5
+  levels:
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 0
+    CooldownPercent: 15
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  evolution: {fileID: 0}
+  partner: {fileID: 0}
+  isEvolution: 1
+  repeats: 0
+  repeatInterval: 0.25
+  repeatTurn: 0
+  healPerHit: 0
+  slowTo: 1
+  slowSeconds: 0.6
+  pickupRadiusBonus: 0
+  chainShare: 0
+  projectileSprite: {fileID: 11400000, guid: 102ca8b8b15d74645b9b6c55af238634, type: 2}
+  projectileSpriteScale: 1
+  projectileModel: {fileID: 0}
+  projectileScale: 1
+  projectileHeight: 0.55
+  projectileSpin: 0
+  projectileRoll: 0
+  projectileFrames: []
+  projectileFrameRate: 12
+  projectilePulse: 0
+  projectilePulseRate: 6
+  trail:
+  - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
+    motion:
+      Spacing: 0.04
+      Life: 0.32
+      StartSize: 0.6
+      EndSize: 0
+      Scatter: 0.4
+      Rise: 1
+      Spin: 540
+      Height: 0.55
+  zoneSprite: {fileID: 0}
+  zoneModel: {fileID: 0}
+  zoneSpin: 30
+  zonePulse: 0.06
+  zonePulseRate: 1.2
+  castVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 772c06f237fa9ad439e3baec0a6731cd, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 1
+    minInterval: 0.05
+    unscaledTime: 0
+  icon: {fileID: 2800000, guid: 75f4bb5bb7d9cc3498cce72504880367, type: 3}
+  fireSfx:
+    clips:
+    - {fileID: 8300000, guid: d8094fca2ffcd6f408f88910dceb542b, type: 3}
+    volume: 0.35
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.08
+    maxVoices: 2
+  hitSfx:
+    clips:
+    - {fileID: 8300000, guid: 4c88bb4ff1d5fe64c90158db0972cc18, type: 3}
+    volume: 0.3
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 3
+  impactVfx:
+    sheet: {fileID: 11400000, guid: 1eb21d6fecc2a0245ba5fac5fa633104, type: 2}
+    sheetScale: 2
+    effect: {fileID: 11400000, guid: b095c353feb5c674d99945697f06f509, type: 2}
+    scale: 2
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.05
+    unscaledTime: 0
+  expireVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 6449247b9af49824a9dd87584885b630, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.05
+    unscaledTime: 0

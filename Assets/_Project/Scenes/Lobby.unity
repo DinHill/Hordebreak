@@ -567,6 +567,8 @@ GameObject:
   - component: {fileID: 371246538}
   - component: {fileID: 371246537}
   - component: {fileID: 371246542}
+  - component: {fileID: 371246544}
+  - component: {fileID: 371246543}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -696,6 +698,33 @@ MonoBehaviour:
   startPriority: 45
   tickPriority: 105
   landmarksRoot: {fileID: 807561496}
+--- !u!114 &371246543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371246535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ad80b0c67d50f41ae517329f4624b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.AudioService
+  startPriority: 10
+  tickPriority: 198
+--- !u!114 &371246544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371246535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 795776992a947a149b2d58dfdf620365, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.SaveService
+  startPriority: 5
 --- !u!1 &499510296
 GameObject:
   m_ObjectHideFlags: 0

@@ -19,39 +19,133 @@ MonoBehaviour:
     rateAtStart: 0.8
     rateAtEnd: 5
     burstCount: 3
+    elites: 0
   - enemy: {fileID: 11400000, guid: e9c32f17b9269b84fa85edab4bad9431, type: 2}
     startTime: 45
     endTime: 600
     rateAtStart: 0.3
     rateAtEnd: 3.5
     burstCount: 0
+    elites: 0
   - enemy: {fileID: 11400000, guid: 2739bec0afbb3e0449a2cebe27b567c2, type: 2}
     startTime: 120
     endTime: 600
     rateAtStart: 0.05
     rateAtEnd: 0.7
     burstCount: 0
+    elites: 0
   - enemy: {fileID: 11400000, guid: e9c32f17b9269b84fa85edab4bad9431, type: 2}
     startTime: 240
     endTime: 250
     rateAtStart: 0
     rateAtEnd: 0
     burstCount: 30
+    elites: 0
   - enemy: {fileID: 11400000, guid: ecfb057143f064641b15c3676446bd1d, type: 2}
     startTime: 300
     endTime: 0
     rateAtStart: 0
     rateAtEnd: 0
     burstCount: 1
-  - enemy: {fileID: 11400000, guid: ecfb057143f064641b15c3676446bd1d, type: 2}
+    elites: 0
+  - enemy: {fileID: 11400000, guid: dedee41220800cb48960695a646f713c, type: 2}
     startTime: 540
     endTime: 0
     rateAtStart: 0
     rateAtEnd: 0
-    burstCount: 2
+    burstCount: 1
+    elites: 0
+  - enemy: {fileID: 11400000, guid: a1bd4441b26bd0143804db7e8bbc209c, type: 2}
+    startTime: 150
+    endTime: 600
+    rateAtStart: 0.1
+    rateAtEnd: 0.8
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 5738198fe4a8dc64ab75f136dbc58b8a, type: 2}
+    startTime: 90
+    endTime: 600
+    rateAtStart: 0.15
+    rateAtEnd: 1.2
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 172f5e5319c416d42884f4cb9065b82a, type: 2}
+    startTime: 240
+    endTime: 600
+    rateAtStart: 0.05
+    rateAtEnd: 0.5
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: ab8c791b9fc77f14b9c966992cf10be4, type: 2}
+    startTime: 150
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: e9c32f17b9269b84fa85edab4bad9431, type: 2}
+    startTime: 210
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: 2739bec0afbb3e0449a2cebe27b567c2, type: 2}
+    startTime: 390
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: ab8c791b9fc77f14b9c966992cf10be4, type: 2}
+    startTime: 450
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: e9c32f17b9269b84fa85edab4bad9431, type: 2}
+    startTime: 510
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
   maxAliveEnemies: 600
   spawnDistanceMin: 25
   spawnDistanceMax: 29
   despawnDistance: 45
   separation: 4
   gridCellSize: 2
+  eliteHealthMultiplier: 10
+  eliteScale: 1.5
+  eliteDamageMultiplier: 1.5
+  eliteXpMultiplier: 5
+  eliteAura: {fileID: 11400000, guid: c7c76ab8aafcdae4bbf0262a64f677c1, type: 2}
+  eliteAuraScale: 1.2
+  eliteDeathVfx:
+    sheet: {fileID: 11400000, guid: 5549dc842dbdbc54fa86d0205b26d708, type: 2}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  eliteSpawnSfx:
+    clips:
+    - {fileID: 8300000, guid: 36fc90d28683fe54eb31d58ee587b69e, type: 3}
+    volume: 0.6
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.3
+    maxVoices: 1
+  eliteDeathSfx:
+    clips:
+    - {fileID: 8300000, guid: 4fb81d6ca66804741af9d2ccfd783677, type: 3}
+    volume: 0.7
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.1
+    maxVoices: 2
+  bossWarningSeconds: 3

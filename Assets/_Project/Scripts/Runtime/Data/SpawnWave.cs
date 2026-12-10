@@ -21,6 +21,8 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float rateAtEnd = 1f;
         [Tooltip("Enemies spawned at once when the wave opens (bosses, elite packs).")]
         [SerializeField, Min(0)] private int burstCount;
+        [Tooltip("How many of the burst arrive as elites, leading the rest (GDD: an elite at the head of a pack).")]
+        [SerializeField, Min(0)] private int elites;
 
         public EnemyDefinition Enemy => enemy;
         public float StartTime => startTime;
@@ -28,12 +30,14 @@ namespace Hordebreak.Data
         public float RateAtStart => rateAtStart;
         public float RateAtEnd => rateAtEnd;
         public int BurstCount => burstCount;
+        public int Elites => Mathf.Min(elites, burstCount);
 
         public SpawnWave() { }
 
         /// <summary>For tests and tools; the game reads waves from a <see cref="WaveConfig"/> asset.</summary>
-        public SpawnWave(EnemyDefinition enemy, float startTime, float endTime, float rateAtStart, float rateAtEnd, int burstCount = 0)
+        public SpawnWave(EnemyDefinition enemy, float startTime, float endTime, float rateAtStart, float rateAtEnd, int burstCount = 0, int elites = 0)
         {
+            this.elites = elites;
             this.enemy = enemy;
             this.startTime = startTime;
             this.endTime = endTime;

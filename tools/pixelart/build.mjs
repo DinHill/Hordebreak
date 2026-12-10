@@ -2,7 +2,8 @@
 // Builds Hordebreak's pixel art into Assets/_Project/Art/Pixel/: sprite sheets (PNG) and their frame data (.sheet.json).
 //
 //   node tools/pixelart/build.mjs            everything
-//   node tools/pixelart/build.mjs Vfx Map    only these groups (Actors, Hero, Weapons, Vfx, Zones, Pickups, Map, Stages)
+//   node tools/pixelart/build.mjs Vfx Map    only these groups (Actors, Hero, Weapons, Hostile, Vfx, Zones, Pickups, Map,
+//                                            Stages, Icons, Ui)
 //
 // Effects, enemies and pickups come from pixelfx (https://github.com/patch-gg/pixelfx, MIT), pinned below and cloned
 // into tools/pixelart/.pixelfx on first run. The hero is pixelfx's rigged character, recolored. The graveyard (ground,
@@ -13,10 +14,13 @@ import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { clipFrames, cropFrames, fromPixelfx, rotateFramesCCW, writeSheet } from "./lib/sheet.mjs";
+import { clipFrames, cropFrames, fromPixelfx, rotateFramesCCW, stackFrames, writeContact, writePlain, writeSheet } from "./lib/sheet.mjs";
 import { renderHero } from "./lib/hero.mjs";
 import * as G from "./lib/graveyard.mjs";
 import * as S from "./lib/stages.mjs";
+import * as C from "./lib/cues.mjs";
+import * as I from "./lib/icons.mjs";
+import * as U from "./lib/ui.mjs";
 import * as M from "./lib/palette.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -87,6 +91,19 @@ const EFFECTS = [
   // Zones: ground loops a weapon leaves (aura, clouds). The game sizes and times them.
   { group: "Zones", name: "HolyAura", id: "arcane/rune-circle", render: "blend", opts: { palette: GOLD }, clip: [0, 58, 136, 100] },
   { group: "Zones", name: "PoisonCloud", id: "nature/poison-cloud", render: "blend", opts: { spread: 0.5 } },
+
+  // Hostile: the enemies' projectiles. Loops that face right, like the Weapons, in colours the player's never use.
+  { group: "Hostile", name: "EnemyOrb", id: "arcane/arcane-orb", render: "blend", opts: { palette: M.HOSTILE_ORB }, clip: [20, 16, 116, 86], pivot: [68, 51] },
+  { group: "Hostile", name: "EnemyFire", id: "fire/fireball", render: "blend", opts: { palette: M.HOSTILE_FIRE, radius: 4 } },
+  { group: "Hostile", name: "EnemyIce", id: "ice/ice-lance", render: "blend", opts: { palette: M.HOSTILE_ICE, length: 12 } },
+  { group: "Hostile", name: "EnemyToll", id: "projectiles/energy-disc", render: "blend", opts: { palette: M.HOSTILE_TOLL, size: 7, teeth: 10 } },
+
+  // One-shots for evolutions, chests and elites. skip: seconds of the effect dropped from its start (the firework's
+  // climbing shell). under: a second effect drawn beneath, its origin `at` from this one's.
+  { group: "Vfx", name: "EvolutionBurst", id: "explosions/plasma-explosion", render: "blend", speed: 1.2, until: 1.25, opts: { palette: M.GOLD_UP, accent: M.VIOLET_UP } },
+  { group: "Vfx", name: "ChestOpen", id: "explosions/firework-burst", render: "blend", speed: 1.6, skip: 0.42, until: 2.5, opts: { palette: M.GOLD_UP.slice(1), core: M.GOLD_UP } },
+  { group: "Vfx", name: "EliteDeath", id: "spawn/poof", render: "blend", speed: 1.3, opts: { palette: M.ELITE_SMOKE, stars: ["#d42a30", "#ffe066", "#ffffff"] },
+    under: { id: "explosions/firework-burst", speed: 1.8, skip: 0.42, until: 2.4, at: [0, -17], opts: { palette: M.ELITE_SPARKS, core: M.GOLD_UP } } },
 ];
 
 // 0.0.4: each new stage's monsters, recoloured from the same pixelfx critters (palette.mjs STAGE_ENEMIES).
@@ -109,14 +126,33 @@ const emit = (group, name, frames, opts) => {
 };
 
 // ---- pixelfx effects
+/**
+ * An effect's frames at `fps` playback, `speed` times faster, its first `skip` seconds (of effect time) dropped and,
+ * with `until`, everything after that many seconds cut, the last frames fading out so the cut never pops.
+ */
+const renderFx = async ({ id, opts, speed = 1, skip = 0, until }, fps) => {
+  const fx = await fxlib.loadEffect(id, join(PIXELFX, "src", "fx"));
+  const r = fxlib.renderFrames(fx, { fps: fps / speed, options: opts, actor: false, bg: "none" });
+  let frames = fromPixelfx(r);
+  if (until !== undefined) {
+    frames = frames.slice(0, Math.round((until * fps) / speed) + 1);
+    const fade = Math.min(5, frames.length - 1);
+    frames.slice(-fade).forEach((f, i) => { const k = (fade - i) / (fade + 1); for (let p = 3; p < f.data.length; p += 4) f.data[p] = Math.round(f.data[p] * k); });
+  }
+  return { fx, frames: frames.slice(Math.round((skip * fps) / speed)) };
+};
 for (const e of EFFECTS) {
   if (!wanted(e.group)) continue;
   const fx = await fxlib.loadEffect(e.id, join(PIXELFX, "src", "fx"));
-  const fps = e.fps ?? fx.meta.fps, speed = e.speed ?? 1;
-  const r = fxlib.renderFrames(fx, { fps: fps / speed, options: e.opts, actor: false, bg: "none" });
+  const fps = e.fps ?? fx.meta.fps;
+  let { frames } = await renderFx(e, fps);
   let pivot = e.pivot ?? fx.meta.origin;
   const render = e.render ?? "cutout";
-  let frames = e.clip ? clipFrames(fromPixelfx(r), e.clip) : fromPixelfx(r);
+  if (e.clip) clipFrames(frames, e.clip);
+  if (e.under) {
+    const u = await renderFx(e.under, fps);
+    ({ frames, pivot } = stackFrames(u.frames, u.fx.meta.origin, frames, pivot, e.under.at));
+  }
   if (e.turn) ({ frames, pivot } = rotateFramesCCW(frames, pivot));
   if (e.outline) for (const f of frames) f.outline(M.INK);
   const cropped = cropFrames(frames, pivot, { minAlpha: render === "cutout" ? 90 : 10 });
@@ -141,6 +177,35 @@ if (wanted("Map")) {
   map("Clearing", G.clearing());
   map("Shadow", G.blobShadow(), { render: "blend" });
   map("LightPool", G.lightPool(), { render: "blend" });
+  // The fog bank is drawn with the cues (lib/cues.mjs), straight alpha: see writeSheet.
+  const fog = C.fogBank();
+  emit("Map", "FogBank", fog.frames, { fps: fog.fps, loop: fog.loop, pivot: fog.pivot, source: "hordebreak:cues", render: "blend", animate: true, straight: true });
+}
+
+// ---- cues drawn in code (lib/cues.mjs): the elite's ring, boss warnings, the chest's beam, the slam's shockwave
+const cue = (group, name, art, { animate = false } = {}) =>
+  emit(group, name, art.frames, { fps: art.fps, loop: art.loop, pivot: art.pivot, source: "hordebreak:cues", render: "blend", animate, straight: true });
+if (wanted("Zones")) {
+  cue("Zones", "EliteAura", C.eliteAura());
+  cue("Zones", "Telegraph", C.telegraph());
+  cue("Zones", "TelegraphLine", C.telegraphLine());
+}
+if (wanted("Vfx")) {
+  cue("Vfx", "ChestBeam", C.chestBeam());
+  cue("Vfx", "SlamImpact", C.slamImpact());
+}
+
+// ---- plain images, no sheet: the HUD's icons (lib/icons.mjs) and its 9-slice frames (lib/ui.mjs)
+const plain = (group, items, scale) => {
+  for (const [name, img] of items) writePlain(encodePNG, join(OUT, group), name, img);
+  writeContact(encodePNG, join(PREVIEW, `${group}.png`), items, scale);
+  results.push(`${group}  ${items.length} images`);
+};
+if (wanted("Icons")) plain("Icons", I.icons(), 4);
+if (wanted("Ui")) {
+  const ui = U.frames();
+  plain("Ui", ui, 4);
+  writeContact(encodePNG, join(PREVIEW, "Ui-9slice.png"), [["demo", U.sliceDemo(ui)]], 3, 400);
 }
 
 // ---- the lobby and the four 0.0.4 stages (lib/stages.mjs)

@@ -1,0 +1,15 @@
+{
+  "name": "SlamImpact",
+  "source": "hordebreak:cues",
+  "frameWidth": 80,
+  "frameHeight": 80,
+  "columns": 4,
+  "rows": 3,
+  "frameCount": 12,
+  "fps": 20,
+  "loop": false,
+  "pivotX": 40,
+  "pivotY": 40,
+  "render": "blend",
+  "animate": false
+}

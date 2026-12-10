@@ -25,6 +25,8 @@ MonoBehaviour:
   vfx: {fileID: 11400000, guid: 54a289439b5a39d468286315fd40da78, type: 2}
   map: {fileID: 11400000, guid: 6bc43dfe8a454dc4c9202996f832b7c5, type: 2}
   terrain: {fileID: 11400000, guid: 79f1839742f936944b8a56ee008dd5ca, type: 2}
+  chests: {fileID: 11400000, guid: f59f59792281bbb47a4573713b653f87, type: 2}
+  audio: {fileID: 11400000, guid: 296d199cf6827f34fa4aa00a1dc87083, type: 2}
   shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
   startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
   upgrades:
@@ -48,3 +50,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b71a7bd42864f214da8356038e89ee52, type: 2}
   - {fileID: 11400000, guid: af91646045b6e0641ae3756d543297ca, type: 2}
   - {fileID: 11400000, guid: 36ef5b570117c9a4588f92d2b24b9da0, type: 2}
+  - {fileID: 11400000, guid: b2bd0f565be0138498be50912c4fa4a6, type: 2}

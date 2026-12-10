@@ -14,6 +14,20 @@ namespace Hordebreak.Data
         [SerializeField] private VfxCue playerHurt = new VfxCue();
         [SerializeField] private VfxCue gemCollected = new VfxCue();
 
+        [Header("Ground warnings")]
+        [Tooltip("The looping circle that marks where an attack will land (flat, sized to the attack).")]
+        [SerializeField] private SpriteSheet telegraph;
+        [Tooltip("The looping bar that marks a charge's path (flat, pivot at its start, stretched along the charge).")]
+        [SerializeField] private SpriteSheet telegraphLine;
+
+        [Header("Hit reaction (monsters)")]
+        [Tooltip("Seconds a monster reacts to a hit: a white flash, a red flush and a squash that springs back.")]
+        [SerializeField, Min(0.02f)] private float hitSeconds = 0.16f;
+        [Tooltip("Share of the reaction drawn white before the red flush.")]
+        [SerializeField, Range(0f, 1f)] private float hitWhiteShare = 0.35f;
+        [Tooltip("How flat and wide a hit squashes a monster (0.2 = 20% shorter at the hit).")]
+        [SerializeField, Range(0f, 0.6f)] private float hitSquash = 0.22f;
+
         [Header("Camera shake")]
         [Tooltip("Art pixels (1/24 unit) the camera jolts when the player is hit.")]
         [SerializeField, Min(0f)] private float hurtShake = 3f;
@@ -25,6 +39,11 @@ namespace Hordebreak.Data
         public VfxCue LevelUp => levelUp;
         public VfxCue PlayerHurt => playerHurt;
         public VfxCue GemCollected => gemCollected;
+        public SpriteSheet Telegraph => telegraph;
+        public SpriteSheet TelegraphLine => telegraphLine;
+        public float HitSeconds => hitSeconds;
+        public float HitWhiteShare => hitWhiteShare;
+        public float HitSquash => hitSquash;
         public float HurtShake => hurtShake;
         public float BossShake => bossShake;
     }

@@ -30,7 +30,8 @@ namespace Hordebreak.EditorTools
         private static readonly HashSet<string> FlatSheets = new HashSet<string>
         {
             "GroundTile", "Clearing", "LightPool", "Shadow", "BossPortal",
-            "HolyAura", "ManaBurst" // rings of light on the ground
+            "HolyAura", "ManaBurst", // rings of light on the ground
+            "EliteAura", "Telegraph", "TelegraphLine", "SlamImpact" // drawn top-down: an elite's ring, attack warnings, a slam's shockwave
         };
 
         /// <summary>
@@ -40,7 +41,7 @@ namespace Hordebreak.EditorTools
         private static readonly HashSet<string> PerspectiveSheets = new HashSet<string> { "HolyAura" };
 
         /// <summary>Smoke and shadowy effects: pale greys and dark purples that should never bloom.</summary>
-        private static readonly HashSet<string> NoGlowSheets = new HashSet<string> { "Poof", "PoisonCloud", "BossDeath" };
+        private static readonly HashSet<string> NoGlowSheets = new HashSet<string> { "Poof", "PoisonCloud", "BossDeath", "FogBank" };
 
         /// <summary>
         /// Sheets tinted to sit in the moonlit night: pixelfx's death poof is near-white smoke, which glares in a crowd of

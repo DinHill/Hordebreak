@@ -1,0 +1,15 @@
+{
+  "name": "FogBank",
+  "source": "hordebreak:cues",
+  "frameWidth": 120,
+  "frameHeight": 40,
+  "columns": 2,
+  "rows": 4,
+  "frameCount": 8,
+  "fps": 3,
+  "loop": true,
+  "pivotX": 60,
+  "pivotY": 2,
+  "render": "blend",
+  "animate": true
+}

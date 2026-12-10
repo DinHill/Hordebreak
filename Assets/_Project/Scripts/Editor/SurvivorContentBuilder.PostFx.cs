@@ -40,6 +40,20 @@ namespace Hordebreak.EditorTools
             bloom.scatter.Override(0.62f);
             bloom.highQualityFiltering.Override(false);
             EditorUtility.SetDirty(bloom);
+
+            // 0.0.3 Phase B's vignette: the screen's corners sink into the night, so the eye stays on the hero.
+            if (!profile.TryGet(out Vignette vignette))
+            {
+                vignette = profile.Add<Vignette>(true);
+                vignette.name = "Vignette";
+                AssetDatabase.AddObjectToAsset(vignette, profile);
+            }
+            vignette.active = true;
+            vignette.color.Override(new Color(0.02f, 0.015f, 0.04f));
+            vignette.intensity.Override(0.34f);
+            vignette.smoothness.Override(0.42f);
+            vignette.rounded.Override(false);
+            EditorUtility.SetDirty(vignette);
             EditorUtility.SetDirty(profile);
 
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);

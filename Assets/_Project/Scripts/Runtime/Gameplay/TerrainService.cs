@@ -26,7 +26,10 @@ namespace Hordebreak.Gameplay
 
         private readonly List<DecorKeepOut> keepOut = new List<DecorKeepOut>(64);
         private PlayerService player;
+        private GameSession session;
+        private TelegraphService telegraphs;
         private FlowField flow;
+        private float fallTimer;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -41,9 +44,12 @@ namespace Hordebreak.Gameplay
         {
             Map = null;
             flow = null;
-            RunConfig run = services.Get<GameSession>().Config;
+            session = services.Get<GameSession>();
+            RunConfig run = session.Config;
             services.TryGet(out player);
+            services.TryGet(out telegraphs);
             Config = run.Terrain;
+            fallTimer = Config != null ? Config.FallingHazardStart : 0f;
             if (Config == null) return;
 
             MapConfig decor = run.Map;
@@ -64,6 +70,16 @@ namespace Hordebreak.Gameplay
 
         public void Tick(float deltaTime)
         {
+            if (Config != null && Config.FallingHazard && telegraphs != null && player != null && session.IsRunning)
+            {
+                // Falling bones: every cooldown, spots round the hero are marked, then struck (GDD, Ossuary Hills).
+                fallTimer -= deltaTime;
+                if (fallTimer <= 0f)
+                {
+                    telegraphs.Rain(Config.BoneFall, player.Position, session.Random);
+                    fallTimer = Config.BoneFall.Cooldown;
+                }
+            }
             if (flow == null || player == null) return;
             Map.CellOf(player.Position, out int x, out int y);
             if (flow.TargetCell.x != x || flow.TargetCell.y != y || flow.StepsAt(Map, player.Position) == FlowField.Unreached)

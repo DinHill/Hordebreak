@@ -90,20 +90,21 @@ namespace Hordebreak.Gameplay
             Register(config.PlayerHurt);
             Register(config.GemCollected);
             RunConfig run = session.Config;
-            RegisterWeapon(run.StartingWeapon);
-            foreach (UpgradeDefinition upgrade in run.Upgrades)
+            foreach (WeaponDefinition weapon in RunEnemies.Weapons(run)) RegisterWeapon(weapon);
+            foreach (EnemyDefinition enemy in RunEnemies.All(run))
             {
-                if (upgrade != null) RegisterWeapon(upgrade.Weapon);
+                Register(enemy.SpawnVfx);
+                Register(enemy.DeathVfx);
+                Register(enemy.DeathBlastVfx);
+                foreach (BossAttack attack in enemy.Attacks) Register(attack?.LandVfx);
             }
-            if (run.Waves != null)
+            if (run.Waves != null) Register(run.Waves.EliteDeathVfx);
+            if (run.Chests != null)
             {
-                foreach (SpawnWave wave in run.Waves.Waves)
-                {
-                    if (wave?.Enemy == null) continue;
-                    Register(wave.Enemy.SpawnVfx);
-                    Register(wave.Enemy.DeathVfx);
-                }
+                Register(run.Chests.OpenVfx);
+                Register(run.Chests.EvolveVfx);
             }
+            Register(run.Terrain != null ? run.Terrain.BoneFall?.LandVfx : null);
 
             var enemies = services.Get<EnemyService>();
             enemies.OnEnemyKilled += OnEnemyKilled;
@@ -218,7 +219,8 @@ namespace Hordebreak.Gameplay
             }
         }
 
-        private void Register(VfxCue cue)
+        /// <summary>Makes a cue's batch and interval slot. Services with cues of their own register them in Initialize.</summary>
+        public void Register(VfxCue cue)
         {
             if (cue == null || cue.IsEmpty) return;
             if (!durations.ContainsKey(cue)) durations.Add(cue, cue.Duration);
@@ -255,6 +257,7 @@ namespace Hordebreak.Gameplay
         {
             EnemyDefinition def = enemy.Definition;
             Play(def.DeathVfx, enemy.Position, 0f);
+            if (enemy.Elite && session.Config.Waves != null) Play(session.Config.Waves.EliteDeathVfx, enemy.Position, 0f);
             if (def.IsBoss && cameraFollow != null) cameraFollow.Shake(config.BossShake);
         }
 

@@ -27,6 +27,65 @@ MonoBehaviour:
   ashEnemyDamagePerSecond: 8
   iceGrip: 6
   flowWindowCells: 96
+  fallingHazard: 1
+  boneFall:
+    kind: 4
+    cooldown: 7
+    windup: 1.2
+    radius: 1.1
+    damage: 12
+    count: 4
+    speedMultiplier: 3
+    duration: 0.8
+    range: 7
+    summon: {fileID: 0}
+    shot:
+      sprite: {fileID: 0}
+      spriteScale: 1
+      model: {fileID: 0}
+      speed: 7
+      damage: 8
+      radius: 0.3
+      lifetime: 4
+      height: 0.8
+      count: 1
+      spread: 0
+      slowTo: 1
+      slowSeconds: 0
+      fireSfx:
+        clips: []
+        volume: 0.8
+        pitchMin: 0.95
+        pitchMax: 1.05
+        minInterval: 0.04
+        maxVoices: 4
+    fallModel: {fileID: 0}
+    landVfx:
+      sheet: {fileID: 11400000, guid: 10ff8ff5ac905274caf991ac46b7d51d, type: 2}
+      sheetScale: 0.8
+      effect: {fileID: 11400000, guid: 0eccca700e04747488e4739cd4fd0188, type: 2}
+      scale: 0.8
+      followPlayer: 0
+      alignToDirection: 0
+      minInterval: 0.03
+      unscaledTime: 0
+    windupSfx:
+      clips:
+      - {fileID: 8300000, guid: 8d09f8cef5036ec458d021c595e9f658, type: 3}
+      volume: 0.7
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.3
+      maxVoices: 2
+    landSfx:
+      clips:
+      - {fileID: 8300000, guid: 5c3ff7078ac810144b0d12809a564743, type: 3}
+      volume: 0.6
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.06
+      maxVoices: 4
+  fallingHazardStart: 30
   looks:
   - kind: 1
     tiles:

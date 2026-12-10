@@ -55,6 +55,14 @@ namespace Hordebreak.Data
         [Tooltip("Cells along one side of the window the horde's path-finding covers round the player.")]
         [SerializeField, Min(16)] private int flowWindowCells = 96;
 
+        [Header("Falling hazard (Ossuary Hills: falling bones)")]
+        [Tooltip("Things that fall from above on marked spots round the hero (a Rain attack): bones in the Ossuary Hills.")]
+        [SerializeField] private bool fallingHazard;
+        [Tooltip("Rain: every cooldown, count spots within range of the hero are marked for the windup, then struck.")]
+        [SerializeField] private BossAttack boneFall = new BossAttack(BossAttackKind.Rain, 7f, 1.2f, 1.1f, 12f, 4, range: 7f);
+        [Tooltip("Run time (seconds) before the first fall.")]
+        [SerializeField, Min(0f)] private float fallingHazardStart = 30f;
+
         [Header("Look")]
         [SerializeField] private List<TerrainLook> looks = new List<TerrainLook>();
 
@@ -66,5 +74,8 @@ namespace Hordebreak.Data
         public float IceGrip => iceGrip;
         public int FlowWindowCells => flowWindowCells;
         public IReadOnlyList<TerrainLook> Looks => looks;
+        public bool FallingHazard => fallingHazard && boneFall != null;
+        public BossAttack BoneFall => boneFall;
+        public float FallingHazardStart => fallingHazardStart;
     }
 }

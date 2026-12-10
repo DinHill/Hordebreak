@@ -19,3 +19,4 @@ MonoBehaviour:
   maxStacks: 8
   weight: 1.2
   weapon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 5ad2b05dede72dd468e1150fd230ee35, type: 3}

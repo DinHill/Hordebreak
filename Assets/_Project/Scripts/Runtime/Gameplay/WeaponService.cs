@@ -9,8 +9,11 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// The player's weapons: each fires on its own cooldown by its <see cref="WeaponPattern"/> (projectiles, strikes,
-    /// sweeps, auras, clouds), with the player's stat multipliers applied when it fires. Starts with the run's
-    /// starting weapon; level-ups add more. Design: design/game-brief.md, "Weapons".
+    /// sweeps, auras, clouds), with its level's boost (<see cref="WeaponLevels"/>) and the player's stat multipliers
+    /// applied when it fires. Starts with the run's starting weapon; level-ups add more, level them, and evolve them
+    /// (<see cref="Evolve"/>). An evolved weapon may fire again in quick repeats, turned each time. The build itself
+    /// (which weapons, what level) is <see cref="RunBuild"/>'s, through <see cref="ProgressionService"/>.
+    /// Design: GDD "Weapons", "Weapon levels and evolutions".
     /// </summary>
     public sealed class WeaponService : MonoBehaviour, IGameService, ITickService
     {
@@ -19,7 +22,12 @@ namespace Hordebreak.Gameplay
         private sealed class OwnedWeapon
         {
             public WeaponDefinition Definition;
+            public int Level = 1;
+            public WeaponBoost Boost = WeaponBoost.None;
             public float Cooldown;
+            /// <summary>Repeat volleys still to fire after the main one, and the seconds until the next.</summary>
+            public int RepeatsLeft;
+            public float RepeatTimer;
         }
 
         [Header("Bootstrap")]
@@ -45,6 +53,9 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised when a weapon is added.</summary>
         public event Action<WeaponDefinition> OnWeaponAdded;
 
+        /// <summary>Raised when a weapon evolves: the old weapon, then what it became.</summary>
+        public event Action<WeaponDefinition, WeaponDefinition> OnWeaponEvolved;
+
         /// <summary>Raised each time a weapon fires, with where from and the volley's centre angle (degrees).</summary>
         public event Action<WeaponDefinition, Vector2, float> OnFired;
 
@@ -59,15 +70,60 @@ namespace Hordebreak.Gameplay
             projectiles = services.Get<ProjectileService>();
             zones = services.Get<ZoneService>();
 
-            // Make every weapon's projectile batch now, so equipping one mid-run allocates no buffers.
-            foreach (UpgradeDefinition upgrade in session.Config.Upgrades)
-            {
-                if (upgrade != null && upgrade.Kind == UpgradeKind.NewWeapon) projectiles.Register(upgrade.Weapon);
-            }
+            // Make every weapon's projectile batch now (evolutions too), so equipping one mid-run allocates no buffers.
+            foreach (WeaponDefinition weapon in RunEnemies.Weapons(session.Config)) projectiles.Register(weapon);
             AddWeapon(session.Config.StartingWeapon);
         }
 
         public bool Has(WeaponDefinition weapon) => weapon != null && ownedDefinitions.Contains(weapon);
+
+        /// <summary>The level of an owned weapon (1 = base), or 0 if not owned.</summary>
+        public int LevelOf(WeaponDefinition weapon)
+        {
+            OwnedWeapon w = Find(weapon);
+            return w?.Level ?? 0;
+        }
+
+        /// <summary>Sets an owned weapon's level, so its next shot uses that level's boost. False if it is not owned.</summary>
+        public bool SetLevel(WeaponDefinition weapon, int level)
+        {
+            OwnedWeapon w = Find(weapon);
+            if (w == null) return false;
+            w.Level = Mathf.Clamp(level, 1, WeaponLevels.MaxLevel(weapon.Levels));
+            w.Boost = WeaponLevels.Evaluate(weapon.Levels, w.Level);
+            return true;
+        }
+
+        /// <summary>
+        /// Replaces an owned weapon with its evolution in the same slot, ready to fire at once. Its zones go with it;
+        /// the evolution's pickup radius bonus applies now. False if <paramref name="from"/> is not owned.
+        /// </summary>
+        public bool Evolve(WeaponDefinition from, WeaponDefinition to)
+        {
+            OwnedWeapon w = Find(from);
+            if (w == null || to == null || Has(to)) return false;
+            projectiles.Register(to);
+            zones.RemoveAll(from);
+            w.Definition = to;
+            w.Level = 1;
+            w.Boost = WeaponBoost.None;
+            w.Cooldown = 0f;
+            w.RepeatsLeft = 0;
+            ownedDefinitions[ownedDefinitions.IndexOf(from)] = to;
+            if (to.PickupRadiusBonus > 0f) player.Stats.Apply(UpgradeKind.PickupRadius, to.PickupRadiusBonus);
+            OnWeaponEvolved?.Invoke(from, to);
+            return true;
+        }
+
+        private OwnedWeapon Find(WeaponDefinition weapon)
+        {
+            if (weapon == null) return null;
+            for (int i = 0; i < owned.Count; i++)
+            {
+                if (owned[i].Definition == weapon) return owned[i];
+            }
+            return null;
+        }
 
         /// <summary>Equips a weapon. Returns false if it is null or already owned.</summary>
         public bool AddWeapon(WeaponDefinition weapon)
@@ -88,21 +144,42 @@ namespace Hordebreak.Gameplay
             for (int i = 0; i < owned.Count; i++)
             {
                 OwnedWeapon weapon = owned[i];
+                WeaponDefinition def = weapon.Definition;
+                if (weapon.RepeatsLeft > 0)
+                {
+                    weapon.RepeatTimer -= deltaTime;
+                    if (weapon.RepeatTimer <= 0f)
+                    {
+                        int repeat = def.Repeats - weapon.RepeatsLeft + 1;
+                        weapon.RepeatsLeft--;
+                        weapon.RepeatTimer += def.RepeatInterval;
+                        Fire(weapon, repeat * def.RepeatTurn);
+                    }
+                }
                 weapon.Cooldown -= deltaTime;
                 if (weapon.Cooldown > 0f) continue;
-                weapon.Cooldown = Fire(weapon.Definition)
-                    ? weapon.Definition.Cooldown * player.Stats.CooldownMultiplier
-                    : 0f; // No target: try again next frame.
+                if (!Fire(weapon, 0f))
+                {
+                    weapon.Cooldown = 0f; // No target: try again next frame.
+                    continue;
+                }
+                weapon.Cooldown = def.Cooldown * weapon.Boost.Cooldown * player.Stats.CooldownMultiplier;
+                weapon.RepeatsLeft = def.Repeats;
+                weapon.RepeatTimer = def.RepeatInterval;
             }
         }
 
-        private bool Fire(WeaponDefinition weapon)
+        private bool Fire(OwnedWeapon owner, float turn)
         {
+            WeaponDefinition weapon = owner.Definition;
+            WeaponBoost boost = owner.Boost;
             PlayerStats stats = player.Stats;
-            int count = Mathf.Max(1, weapon.Projectiles + stats.ExtraProjectiles);
-            float damage = weapon.Damage * stats.DamageMultiplier;
+            int count = Mathf.Max(1, weapon.Projectiles + boost.Projectiles + stats.ExtraProjectiles);
+            float damage = weapon.Damage * boost.Damage * stats.DamageMultiplier;
             float speed = weapon.ProjectileSpeed * stats.ProjectileSpeedMultiplier;
-            int pierce = weapon.Pierce + stats.ExtraPierce;
+            int pierce = weapon.Pierce + boost.Pierce + stats.ExtraPierce;
+            float area = weapon.AreaRadius * boost.Area;
+            float lifetime = weapon.ProjectileLifetime * boost.Duration;
             Vector2 origin = player.Position;
             float baseAngle;
 
@@ -111,22 +188,22 @@ namespace Hordebreak.Gameplay
                 case WeaponPattern.AimedAtNearest:
                     Enemy target = enemies.FindNearest(origin, weapon.TargetRange);
                     if (target == null) return false;
-                    baseAngle = GroundPlane.Angle(target.Position - origin);
-                    Volley(weapon, origin, baseAngle, weapon.SpreadDegrees, count, speed, damage, pierce);
+                    baseAngle = GroundPlane.Angle(target.Position - origin) + turn;
+                    Volley(weapon, origin, baseAngle, weapon.SpreadDegrees, count, speed, damage, pierce, area, lifetime);
                     break;
                 case WeaponPattern.Facing:
-                    baseAngle = GroundPlane.Angle(player.Facing);
-                    Volley(weapon, origin, baseAngle, weapon.SpreadDegrees, count, speed, damage, pierce);
+                    baseAngle = GroundPlane.Angle(player.Facing) + turn;
+                    Volley(weapon, origin, baseAngle, weapon.SpreadDegrees, count, speed, damage, pierce, area, lifetime);
                     break;
                 case WeaponPattern.Radial:
-                    baseAngle = radialSpin;
-                    Volley(weapon, origin, baseAngle, 360f - 360f / count, count, speed, damage, pierce);
+                    baseAngle = radialSpin + turn;
+                    Volley(weapon, origin, baseAngle, 360f - 360f / count, count, speed, damage, pierce, area, lifetime);
                     break;
                 case WeaponPattern.Orbit:
-                    baseAngle = radialSpin;
+                    baseAngle = radialSpin + turn;
                     for (int i = 0; i < count; i++)
                     {
-                        if (!projectiles.LaunchOrbit(weapon, baseAngle + 360f * i / count, speed, damage, pierce)) break;
+                        if (!projectiles.LaunchOrbit(weapon, baseAngle + 360f * i / count, speed, damage, pierce, lifetime)) break;
                     }
                     break;
                 case WeaponPattern.Strike:
@@ -135,27 +212,29 @@ namespace Hordebreak.Gameplay
                     for (int i = 0; i < picked.Count; i++)
                     {
                         Vector2 at = picked[i].Position;
-                        enemies.DamageInRadius(at, weapon.AreaRadius, damage);
+                        int hit = enemies.DamageInRadius(at, area, damage, weapon.SlowTo, weapon.SlowSeconds);
+                        if (hit > 0 && weapon.HealPerHit > 0f) player.Heal(hit * weapon.HealPerHit);
                         OnStrike?.Invoke(weapon, at);
                     }
                     break;
                 case WeaponPattern.Sweep:
-                    baseAngle = GroundPlane.Angle(player.Facing);
+                    baseAngle = GroundPlane.Angle(player.Facing) + turn;
                     // Extra projectiles add sweeps evenly round the player: a second one swings behind.
-                    for (int i = 0; i < count; i++) Sweep(baseAngle + 360f * i / count, weapon, origin, damage);
+                    for (int i = 0; i < count; i++) Sweep(baseAngle + 360f * i / count, weapon, origin, damage, boost.Area);
                     break;
                 case WeaponPattern.Aura:
                     baseAngle = 0f;
-                    float interval = weapon.Cooldown * stats.CooldownMultiplier;
-                    if (!zones.Refresh(weapon, damage, interval))
-                        zones.Spawn(weapon, origin, true, damage, interval, float.PositiveInfinity);
+                    float interval = weapon.Cooldown * boost.Cooldown * stats.CooldownMultiplier;
+                    if (!zones.Refresh(weapon, damage, interval, area))
+                        zones.Spawn(weapon, origin, true, damage, interval, float.PositiveInfinity, area);
                     break;
                 default: // Cloud
                     if (!PickTargets(origin, weapon.TargetRange, count)) return false;
                     baseAngle = 0f;
+                    float duration = weapon.ZoneDuration * boost.Duration;
                     for (int i = 0; i < picked.Count; i++)
                     {
-                        if (!zones.Spawn(weapon, picked[i].Position, false, damage, weapon.ZoneTickInterval, weapon.ZoneDuration)) break;
+                        if (!zones.Spawn(weapon, picked[i].Position, false, damage, weapon.ZoneTickInterval, duration, area)) break;
                     }
                     break;
             }
@@ -163,25 +242,32 @@ namespace Hordebreak.Gameplay
             return true;
         }
 
-        private void Volley(WeaponDefinition weapon, Vector2 origin, float baseAngle, float spread, int count, float speed, float damage, int pierce)
+        private void Volley(WeaponDefinition weapon, Vector2 origin, float baseAngle, float spread, int count, float speed,
+            float damage, int pierce, float area, float lifetime)
         {
             for (int i = 0; i < count; i++)
             {
                 Vector2 direction = GroundPlane.Direction(baseAngle + WeaponMath.FanOffset(i, count, spread));
-                if (!projectiles.Launch(weapon, origin, direction * speed, damage, pierce)) break;
+                if (!projectiles.Launch(weapon, origin, direction * speed, damage, pierce, area, lifetime)) break;
             }
         }
 
-        private void Sweep(float facing, WeaponDefinition weapon, Vector2 origin, float damage)
+        // A swing's reach grows with the weapon's area boost.
+        private void Sweep(float facing, WeaponDefinition weapon, Vector2 origin, float damage, float areaBoost)
         {
-            enemies.QueryNear(origin, weapon.TargetRange + enemies.MaxRadius, candidates);
+            float range = weapon.TargetRange * areaBoost;
+            enemies.QueryNear(origin, range + enemies.MaxRadius, candidates);
+            int hit = 0;
             for (int i = 0; i < candidates.Count; i++)
             {
                 Enemy e = candidates[i];
                 if (!e.Alive) continue;
-                if (WeaponMath.InArc(origin, facing, weapon.SpreadDegrees, weapon.TargetRange, e.Position, e.Definition.Radius))
-                    enemies.Damage(e, damage);
+                if (!WeaponMath.InArc(origin, facing, weapon.SpreadDegrees, range, e.Position, e.Radius)) continue;
+                if (weapon.Slows) enemies.Slow(e, weapon.SlowTo, weapon.SlowSeconds);
+                enemies.Damage(e, damage, origin);
+                hit++;
             }
+            if (hit > 0 && weapon.HealPerHit > 0f) player.Heal(hit * weapon.HealPerHit);
         }
 
         /// <summary>Fills <see cref="picked"/> with up to <paramref name="count"/> different random living enemies within range. False if none.</summary>

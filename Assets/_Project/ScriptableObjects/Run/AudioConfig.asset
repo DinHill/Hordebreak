@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 166aed82869d7c44e96a34e9ba80914b, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.AudioConfig
+  voices: 32
+  playerHurt:
+    clips:
+    - {fileID: 8300000, guid: 3cbabb1d95251ef498392ea0d7dc592d, type: 3}
+    volume: 0.7
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.15
+    maxVoices: 1
+  playerDeath:
+    clips:
+    - {fileID: 8300000, guid: 7aad3bd544cec4843a0e31912a7cd526, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 1
+    maxVoices: 1
+  levelUp:
+    clips:
+    - {fileID: 8300000, guid: d71a2c6cbf307ff4f8a6800f2ab0bbf9, type: 3}
+    volume: 0.8
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.2
+    maxVoices: 1
+  cardPick:
+    clips:
+    - {fileID: 8300000, guid: b3a3405443f1ea3408a01c702f014553, type: 3}
+    volume: 0.7
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.1
+    maxVoices: 1
+  gemPickup:
+    clips:
+    - {fileID: 8300000, guid: a36a9ee0a581b8342a3af49b419d5326, type: 3}
+    volume: 0.35
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.03
+    maxVoices: 4
+  bigGemValue: 5
+  gemBig:
+    clips:
+    - {fileID: 8300000, guid: 8a0c3dadae371b742a25417ee1b6cd0a, type: 3}
+    volume: 0.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 2
+  gemStreakStep: 0.5
+  gemStreakMax: 12
+  gemStreakReset: 0.6
+  goldPickup:
+    clips:
+    - {fileID: 8300000, guid: 988f180fd14967b4798eaa1d4ca62db7, type: 3}
+    volume: 0.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.15
+    maxVoices: 1
+  healPickup:
+    clips:
+    - {fileID: 8300000, guid: 68ff9461a3ab0ec4991226acd2d5cf92, type: 3}
+    volume: 0.6
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.2
+    maxVoices: 1
+  bossWarning:
+    clips:
+    - {fileID: 8300000, guid: f07161714a624ff448cba080fe666c90, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 1
+    maxVoices: 1
+  bossDeath:
+    clips:
+    - {fileID: 8300000, guid: 9f7503e4638fd5646b93946202f739ff, type: 3}
+    volume: 1
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  runWin:
+    clips:
+    - {fileID: 8300000, guid: 88f40473d4c002d459579493612fe66b, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 1
+    maxVoices: 1
+  runLose:
+    clips:
+    - {fileID: 8300000, guid: ff1a715832d22d946b1be6307d97dfa8, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 1
+    maxVoices: 1
+  gateEnter:
+    clips:
+    - {fileID: 8300000, guid: 7c90d402fc1098642866ba4e306455ed, type: 3}
+    volume: 0.8
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  uiHover:
+    clips:
+    - {fileID: 8300000, guid: 44e42b37fab16a04da161e3bbd04f825, type: 3}
+    volume: 0.3
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.03
+    maxVoices: 2
+  uiClick:
+    clips:
+    - {fileID: 8300000, guid: 4a224abb5c6ab49478d7d225ad585f18, type: 3}
+    volume: 0.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.03
+    maxVoices: 2
+  uiConfirm:
+    clips:
+    - {fileID: 8300000, guid: cfd2e09e00548814fb83a8cfbee28095, type: 3}
+    volume: 0.6
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 1
+  uiBack:
+    clips:
+    - {fileID: 8300000, guid: e93c6bb88c920df4588695dbbb40d986, type: 3}
+    volume: 0.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 1
+  uiPause:
+    clips:
+    - {fileID: 8300000, guid: 44391df132d21714cb33b4f96e9fe80b, type: 3}
+    volume: 0.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.1
+    maxVoices: 1
+  lobbyMusic: {fileID: 0}
+  stageMusic: {fileID: 0}
+  bossMusic: {fileID: 0}
+  musicFade: 1.5

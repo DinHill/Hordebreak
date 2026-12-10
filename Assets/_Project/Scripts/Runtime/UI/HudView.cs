@@ -163,7 +163,7 @@ namespace Hordebreak.UI
 
         private void FillChoices()
         {
-            IReadOnlyList<UpgradeDefinition> choices = progression.Choices;
+            IReadOnlyList<UpgradeOffer> choices = progression.Choices;
             for (int i = 0; i < choiceButtons.Count; i++)
             {
                 Button button = choiceButtons[i];
@@ -171,9 +171,8 @@ namespace Hordebreak.UI
                 button.style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!used) continue;
 
-                UpgradeDefinition upgrade = choices[i];
-                int taken = progression.StacksOf(upgrade);
-                button.text = $"<b>{i + 1}. {upgrade.Title}</b>\n\n{upgrade.Description}\n\n<size=13>{taken} / {upgrade.MaxStacks}</size>";
+                UpgradeOffer offer = choices[i];
+                button.text = $"<b>{i + 1}. {offer.Title}</b>\n\n{offer.Description}\n\n<size=13>Lv {offer.Level} / {offer.MaxLevel}</size>";
             }
         }
 

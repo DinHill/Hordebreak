@@ -1025,6 +1025,12 @@ GameObject:
   - component: {fileID: 279588486}
   - component: {fileID: 279588487}
   - component: {fileID: 279588488}
+  - component: {fileID: 279588494}
+  - component: {fileID: 279588493}
+  - component: {fileID: 279588492}
+  - component: {fileID: 279588491}
+  - component: {fileID: 279588490}
+  - component: {fileID: 279588489}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -1239,6 +1245,89 @@ MonoBehaviour:
   startPriority: 45
   tickPriority: 105
   landmarksRoot: {fileID: 1903226094}
+--- !u!114 &279588489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36d235e2a4b5ad940b1a52d841a0bb90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.ChestService
+  startPriority: 155
+  tickPriority: 155
+--- !u!114 &279588490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab6d5e6d0156f274fb19b30744593ae4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.BossService
+  startPriority: 125
+  tickPriority: 115
+--- !u!114 &279588491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdd6d880528e41048b92c865cccc1d0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.TelegraphService
+  startPriority: 114
+  tickPriority: 147
+--- !u!114 &279588492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 403f36debf6edb04ca75a4fb3276b2d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.HostileShotService
+  startPriority: 112
+  tickPriority: 142
+--- !u!114 &279588493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ad80b0c67d50f41ae517329f4624b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.AudioService
+  startPriority: 10
+  tickPriority: 198
+--- !u!114 &279588494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 795776992a947a149b2d58dfdf620365, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.SaveService
+  startPriority: 5
 --- !u!1 &327869780
 GameObject:
   m_ObjectHideFlags: 0

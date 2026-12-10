@@ -25,6 +25,7 @@ namespace Hordebreak.EditorTools
         public const string ShaderName = "Hordebreak/Voxel";
         private const string MaterialPath = Folder + "/M_Env_Voxel.mat";
         private const string FlashMaterialPath = Folder + "/M_Voxel_Flash.mat";
+        private const string HurtMaterialPath = Folder + "/M_Voxel_Hurt.mat";
         private const string ActorMaterialPath = Folder + "/M_Actor_Voxel.mat";
         private const string SwayMaterialPath = Folder + "/M_Env_Voxel_Sway.mat";
         private const string FlickerMaterialPath = Folder + "/M_Env_Voxel_Flicker.mat";
@@ -178,6 +179,18 @@ namespace Hordebreak.EditorTools
             flash.SetFloat("_Flash", 1f);
             EditorUtility.SetDirty(flash);
             return flash;
+        }
+
+        /// <summary>The hit-reaction material after the flash: the characters' material flushed red. A monster still reacting draws with it.</summary>
+        public static Material HurtMaterial()
+        {
+            Material actor = ActorMaterial();
+            Material hurt = Variant(HurtMaterialPath, "M_Voxel_Hurt");
+            hurt.CopyPropertiesFromMaterial(actor);
+            hurt.SetFloat("_Flash", 0.6f);
+            hurt.SetColor("_FlashColor", new Color(1.5f, 0.2f, 0.16f, 1f)); // above 1: the flush reads in the moonlight, under the bloom threshold
+            EditorUtility.SetDirty(hurt);
+            return hurt;
         }
 
         /// <summary>The still material with one motion's values set: what a swaying, flickering or drifting model draws with.</summary>

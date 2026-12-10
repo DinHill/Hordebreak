@@ -29,6 +29,7 @@ namespace Hordebreak.Gameplay
         [Tooltip("The camera every scene shares (framing, fog, see-through, shake). Empty: CameraConfig's defaults.")]
         [SerializeField] private CameraConfig config;
 
+        private SaveService save;
         private PlayerService player;
         private CameraConfig settings;
         private Camera view;
@@ -64,6 +65,7 @@ namespace Hordebreak.Gameplay
         public void Initialize(ServiceRegistry services)
         {
             player = services.Get<PlayerService>();
+            services.TryGet(out save);
             settings = Settings;
             Frame(View, settings);
             transform.rotation = CameraRig.Rotation(settings.Pitch, settings.Yaw);
@@ -75,6 +77,7 @@ namespace Hordebreak.Gameplay
         /// <summary>Jolts the camera by up to <paramref name="artPixels"/> art pixels, fading out. A stronger shake replaces a weaker one.</summary>
         public void Shake(float artPixels)
         {
+            if (save != null) artPixels *= save.Settings.screenShake; // the player's shake option
             if (artPixels <= 0f) return;
             float seconds = Settings.ShakeSeconds;
             if (shakeLeft > 0f && shakeStrength * (shakeLeft / seconds) > artPixels) return;

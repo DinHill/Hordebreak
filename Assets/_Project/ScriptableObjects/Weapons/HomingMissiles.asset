@@ -30,6 +30,46 @@ MonoBehaviour:
   areaRadius: 0
   zoneDuration: 3
   zoneTickInterval: 0.5
+  levels:
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 0
+    CooldownPercent: 15
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  evolution: {fileID: 11400000, guid: 87361ed90b2d40c4089a850dfcc46039, type: 2}
+  partner: {fileID: 11400000, guid: a59b3e5ddcf7fa54db90586f2f9e33cc, type: 2}
+  isEvolution: 0
+  repeats: 0
+  repeatInterval: 0.25
+  repeatTurn: 0
+  healPerHit: 0
+  slowTo: 1
+  slowSeconds: 0.6
+  pickupRadiusBonus: 0
+  chainShare: 0
   projectileSprite: {fileID: 11400000, guid: 51e63788ac6610c46b2641b6939fb9b4, type: 2}
   projectileSpriteScale: 1
   projectileModel: {fileID: 0}
@@ -66,6 +106,23 @@ MonoBehaviour:
     alignToDirection: 0
     minInterval: 0.1
     unscaledTime: 0
+  icon: {fileID: 2800000, guid: 79e5963181740854f9e625d4a7c397ea, type: 3}
+  fireSfx:
+    clips:
+    - {fileID: 8300000, guid: 1460bce3d28644e43b84b16afc12069f, type: 3}
+    volume: 0.35
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.08
+    maxVoices: 2
+  hitSfx:
+    clips:
+    - {fileID: 8300000, guid: 687db50e29685a34aa8d8907e27c0879, type: 3}
+    volume: 0.3
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 3
   impactVfx:
     sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
     sheetScale: 1

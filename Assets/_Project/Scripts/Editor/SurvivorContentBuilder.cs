@@ -287,6 +287,13 @@ namespace Hordebreak.EditorTools
 
             // ---- 0.0.4: the lobby and the stages (SurvivorContentBuilder.Stages.cs) ----
             List<SceneSpec> scenes = BuildStages(run, new[] { shambler, runner, brute, warden });
+
+            // ---- 0.0.3/0.0.4: levels, evolutions, chests, elites, bosses, stage monsters, audio (SurvivorContentBuilder.Build.cs) ----
+            foreach (EnemyDefinition small in new[] { shambler, runner, brute })
+                Put(small, "deathSfx", Sfx(0.3f, 0.05f, 4, "Enemy_Death_1", "Enemy_Death_2", "Enemy_Death_3"));
+            BuildStructure(run, new[] { bolt, nova, fan, fireball, orbs, strike, aura, scythe, missiles, cloud },
+                new[] { shambler, runner, brute, warden });
+            BuildFallingBones();
             AssetDatabase.SaveAssets();
             RememberLooks();
             string catalogPath = DataDir + "/" + CatalogPath + ".asset";
@@ -503,6 +510,8 @@ namespace Hordebreak.EditorTools
             Set(GetOrAdd<StageService>(game), ("stage", stage), ("catalog", catalog), ("moon", moon));
             Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
             Set(GetOrAdd<TerrainService>(game), ("landmarksRoot", landmarks.transform));
+            GetOrAdd<SaveService>(game);
+            GetOrAdd<AudioService>(game);
             if (spec.IsLobby)
             {
                 SetGates(GetOrAdd<LobbyService>(game), gates);
@@ -517,6 +526,10 @@ namespace Hordebreak.EditorTools
                 GetOrAdd<PickupService>(game);
                 GetOrAdd<ProgressionService>(game);
                 GetOrAdd<VfxService>(game);
+                GetOrAdd<HostileShotService>(game);
+                GetOrAdd<TelegraphService>(game);
+                GetOrAdd<BossService>(game);
+                GetOrAdd<ChestService>(game);
             }
 
             // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.
@@ -867,6 +880,7 @@ namespace Hordebreak.EditorTools
                 element.FindPropertyRelative("rateAtStart").floatValue = wave.RateAtStart;
                 element.FindPropertyRelative("rateAtEnd").floatValue = wave.RateAtEnd;
                 element.FindPropertyRelative("burstCount").intValue = wave.BurstCount;
+                element.FindPropertyRelative("elites").intValue = wave.Elites;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }

@@ -82,12 +82,19 @@ export function cropFrames(frames, pivot, { minAlpha = 10, pad = 1 } = {}) {
 /**
  * Writes `<dir>/<name>.png` (frames in a grid, top-left first) and `<dir>/<name>.sheet.json`, and a 3x preview strip
  * to `previewDir`. pivot: [x, y] in frame pixels from the top-left; the JSON stores it from the bottom-left, Unity's way.
+ * straight: copy the frames' pixels as they are. Without it they are alpha-blended onto the empty sheet, which darkens
+ * every soft pixel by its own alpha (a second time once the blend material draws it). The sheets made before 0.0.4's cues
+ * were tuned in the game that way and keep it; the soft cues (fog, warnings, auras) need their colours as drawn.
  */
-export function writeSheet(encodePNG, dir, name, frames, { fps, loop, pivot, source, render = "cutout", animate = false, previewDir }) {
+export function writeSheet(encodePNG, dir, name, frames, { fps, loop, pivot, source, render = "cutout", animate = false, previewDir, straight = false }) {
   const n = frames.length, { w, h } = frames[0];
   const columns = Math.max(1, Math.min(n, Math.ceil(Math.sqrt((n * h) / w)))), rows = Math.ceil(n / columns);
   const sheet = new Img(columns * w, rows * h);
-  frames.forEach((f, i) => sheet.paste(f, (i % columns) * w, Math.floor(i / columns) * h));
+  frames.forEach((f, i) => {
+    const x = (i % columns) * w, y = Math.floor(i / columns) * h;
+    if (!straight) return sheet.paste(f, x, y);
+    for (let j = 0; j < h; j++) sheet.data.set(f.data.subarray(j * w * 4, (j + 1) * w * 4), ((y + j) * sheet.w + x) * 4);
+  });
 
   const json = {
     name, source, frameWidth: w, frameHeight: h, columns, rows, frameCount: n, fps, loop,
@@ -99,6 +106,38 @@ export function writeSheet(encodePNG, dir, name, frames, { fps, loop, pivot, sou
 
   if (previewDir) writePreview(encodePNG, join(previewDir, `${name}.png`), frames, pivot);
   return json;
+}
+
+/** Writes one image as `<dir>/<name>.png`, with no sheet data: HUD icons and 9-slice frames, which UI Toolkit loads as is. */
+export function writePlain(encodePNG, dir, name, img) {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${name}.png`), encodePNG(img.w, img.h, img.data));
+}
+
+/**
+ * A contact sheet of plain images, `scale` times bigger, over the HUD's dark panel colour and a lighter one beside it
+ * (so both ink outlines and dark bodies show): for looking at, not shipping.
+ */
+export function writeContact(encodePNG, file, items, scale = 4, maxWidth = 200) {
+  // Shelf layout: left to right, wrapping at maxWidth; each image twice, over dark and over light.
+  const gap = 3, places = [];
+  let x = gap, y = gap, rowH = 0, width = 0;
+  for (const [, img] of items) {
+    if (x + img.w + gap > maxWidth && x > gap) { x = gap; y += rowH * 2 + gap * 2; rowH = 0; }
+    places.push([img, x, y]);
+    x += img.w + gap; rowH = Math.max(rowH, img.h); width = Math.max(width, x);
+  }
+  const sheet = new Img(width, y + rowH * 2 + gap * 2);
+  sheet.rect(0, 0, sheet.w, sheet.h, "#141c1c");
+  for (const [img, px, py] of places) {
+    const below = py + img.h + gap;
+    sheet.rect(px - 1, below - 1, img.w + 2, img.h + 2, "#5a6274");
+    sheet.paste(img, px, py);
+    sheet.paste(img, px, below);
+  }
+  const big = sheet.scaled(scale);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, encodePNG(big.w, big.h, big.data));
 }
 
 /** Up to 12 frames side by side over a night-ground color, 3x, with the pivot marked: for looking at, not shipping. */
@@ -115,6 +154,24 @@ function writePreview(encodePNG, file, frames, pivot) {
   const big = strip.scaled(k);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, encodePNG(big.w, big.h, big.data));
+}
+
+/**
+ * Layers two animations into one: `under` is drawn first, `over` on top, their origins `at` apart (under's origin
+ * at over's origin + at). Frame i of each is used while it lasts. Returns { frames, pivot } with pivot at over's origin.
+ */
+export function stackFrames(under, underOrigin, over, overOrigin, at = [0, 0]) {
+  const ux = overOrigin[0] + at[0] - underOrigin[0], uy = overOrigin[1] + at[1] - underOrigin[1]; // under's top-left in over's space
+  const x0 = Math.min(0, ux), y0 = Math.min(0, uy);
+  const x1 = Math.max(over[0].w, ux + under[0].w), y1 = Math.max(over[0].h, uy + under[0].h);
+  const n = Math.max(under.length, over.length);
+  const frames = Array.from({ length: n }, (_, i) => {
+    const img = new Img(x1 - x0, y1 - y0);
+    if (i < under.length) img.paste(under[i], ux - x0, uy - y0);
+    if (i < over.length) img.paste(over[i], -x0, -y0);
+    return img;
+  });
+  return { frames, pivot: [overOrigin[0] - x0, overOrigin[1] - y0] };
 }
 
 /** pixelfx frames ({ clear: RGBA } at the effect's size) as Img objects. */

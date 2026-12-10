@@ -12,6 +12,10 @@ namespace Hordebreak.Bootstrap
 
         /// <summary>Core state first: the session, config, save data, rules.</summary>
         public const int StartCore = 0;
+        /// <summary>The save file, right after the session: everything after it may read settings and unlocks.</summary>
+        public const int StartSave = 5;
+        /// <summary>Sound: early, so every service can play through it from its first tick.</summary>
+        public const int StartAudio = 10;
 
         /// <summary>The world: level bounds, obstacles and anything else read from the scene.</summary>
         public const int StartWorld = 50;
@@ -36,6 +40,11 @@ namespace Hordebreak.Bootstrap
         /// <summary>After projectiles: the starting weapon is equipped here and needs the projectile pools.</summary>
         public const int StartWeapons = 140;
         public const int StartProgression = 150;
+        /// <summary>Enemy shots, ground warnings, bosses and chests: after the enemies, weapons and build they serve.</summary>
+        public const int StartHostileShots = 112;
+        public const int StartTelegraphs = 114;
+        public const int StartBosses = 125;
+        public const int StartChests = 155;
         /// <summary>The lobby's gates (LobbyService), after the player it watches.</summary>
         public const int StartLobby = 160;
 
@@ -73,6 +82,13 @@ namespace Hordebreak.Bootstrap
         public const int TickPickups = 150;
         /// <summary>Level-ups open after this frame's XP is collected.</summary>
         public const int TickProgression = 160;
+        /// <summary>Bosses decide before the horde moves, so a dash or a stand-still applies this frame.</summary>
+        public const int TickBosses = 115;
+        /// <summary>Enemy shots fly and ground warnings count down after the horde has moved.</summary>
+        public const int TickHostileShots = 142;
+        public const int TickTelegraphs = 147;
+        /// <summary>Chests open after this frame's pickups, before level-ups.</summary>
+        public const int TickChests = 155;
         /// <summary>The lobby's gates, after the player has moved this frame.</summary>
         public const int TickLobby = 170;
 
@@ -83,6 +99,8 @@ namespace Hordebreak.Bootstrap
         public const int TickVfx = 190;
         public const int TickMap = 195;
         public const int TickHud = 200;
+        /// <summary>Music follows the run clock.</summary>
+        public const int TickAudio = 198;
         public const int TickLobbyView = 200;
 
         // ---- Late update order (after every Tick) ----

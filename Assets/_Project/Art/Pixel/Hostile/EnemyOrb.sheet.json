@@ -1,0 +1,15 @@
+{
+  "name": "EnemyOrb",
+  "source": "pixelfx:arcane/arcane-orb",
+  "frameWidth": 74,
+  "frameHeight": 68,
+  "columns": 9,
+  "rows": 8,
+  "frameCount": 72,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 37,
+  "pivotY": 32,
+  "render": "blend",
+  "animate": false
+}

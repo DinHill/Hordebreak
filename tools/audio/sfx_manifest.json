@@ -1,0 +1,422 @@
+{
+  "generator": "tools/audio/build_sfx.py",
+  "licence": "Synthesised from code in this repository; the project's own work.",
+  "sample_rate": 44100,
+  "channels": 1,
+  "bits_per_sample": 16,
+  "sounds": [
+    {
+      "name": "Fire_ArcBolt",
+      "file": "Assets/_Project/Audio/Sfx/Fire_ArcBolt.wav",
+      "duration_s": 0.16,
+      "peak_dbfs": -3.0,
+      "description": "Electric zap: a jittered pulse buzz diving in pitch, with a crackle on the attack."
+    },
+    {
+      "name": "Fire_NovaRing",
+      "file": "Assets/_Project/Audio/Sfx/Fire_NovaRing.wav",
+      "duration_s": 0.32,
+      "peak_dbfs": -3.0,
+      "description": "Whooshing ring: band-passed noise and a ringing triangle both rising outward."
+    },
+    {
+      "name": "Fire_ShardFan",
+      "file": "Assets/_Project/Audio/Sfx/Fire_ShardFan.wav",
+      "duration_s": 0.24,
+      "peak_dbfs": -3.0,
+      "description": "Icy burst: a fan of six glassy high tinks spilling out over a short frost hiss."
+    },
+    {
+      "name": "Fire_Fireball",
+      "file": "Assets/_Project/Audio/Sfx/Fire_Fireball.wav",
+      "duration_s": 0.3,
+      "peak_dbfs": -3.0,
+      "description": "Fiery whoomph: a low sub thump under a noise roar whose filter rises open."
+    },
+    {
+      "name": "Fire_SpiritOrbs",
+      "file": "Assets/_Project/Audio/Sfx/Fire_SpiritOrbs.wav",
+      "duration_s": 0.3,
+      "peak_dbfs": -4.0,
+      "description": "Soft ghostly chime: a breathy A5 sine pair with vibrato and a fifth above, in a crypt reverb."
+    },
+    {
+      "name": "Fire_Lightning",
+      "file": "Assets/_Project/Audio/Sfx/Fire_Lightning.wav",
+      "duration_s": 0.35,
+      "peak_dbfs": -2.0,
+      "description": "Thunder crack: a sharp bright noise snap with crackle, then a low rumbling tail."
+    },
+    {
+      "name": "Fire_HolyAura",
+      "file": "Assets/_Project/Audio/Sfx/Fire_HolyAura.wav",
+      "duration_s": 0.3,
+      "peak_dbfs": -10.0,
+      "description": "Quiet warm shimmer: a soft C major triangle chord pulsing with a gentle tremolo."
+    },
+    {
+      "name": "Fire_Scythe",
+      "file": "Assets/_Project/Audio/Sfx/Fire_Scythe.wav",
+      "duration_s": 0.22,
+      "peak_dbfs": -4.0,
+      "description": "Blade swish: resonant band-passed noise sweeping up then down."
+    },
+    {
+      "name": "Fire_Missiles",
+      "file": "Assets/_Project/Audio/Sfx/Fire_Missiles.wav",
+      "duration_s": 0.25,
+      "peak_dbfs": -4.0,
+      "description": "Small rocket launch: a square pop dropping in pitch under a rising exhaust hiss."
+    },
+    {
+      "name": "Fire_PoisonCloud",
+      "file": "Assets/_Project/Audio/Sfx/Fire_PoisonCloud.wav",
+      "duration_s": 0.33,
+      "peak_dbfs": -4.0,
+      "description": "Wet bubbling hiss: a band-passed hiss with a cluster of popping bubbles."
+    },
+    {
+      "name": "Hit_Zap",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Zap.wav",
+      "duration_s": 0.08,
+      "peak_dbfs": -6.0,
+      "description": "Electric hit: a tiny crushed pulse buzz falling in pitch."
+    },
+    {
+      "name": "Hit_Spark",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Spark.wav",
+      "duration_s": 0.06,
+      "peak_dbfs": -6.0,
+      "description": "Spark hit: a bright noise snap and a short high sine blip."
+    },
+    {
+      "name": "Hit_Ice",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Ice.wav",
+      "duration_s": 0.1,
+      "peak_dbfs": -6.0,
+      "description": "Ice hit: two glassy tinks and a crisp frost tick."
+    },
+    {
+      "name": "Hit_Fire",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Fire.wav",
+      "duration_s": 0.12,
+      "peak_dbfs": -6.0,
+      "description": "Fire hit: a short low-passed noise puff with crackling embers."
+    },
+    {
+      "name": "Hit_Orb",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Orb.wav",
+      "duration_s": 0.1,
+      "peak_dbfs": -6.0,
+      "description": "Spirit orb hit: a soft round sine drop with a faint puff."
+    },
+    {
+      "name": "Hit_Missile",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Missile.wav",
+      "duration_s": 0.18,
+      "peak_dbfs": -6.0,
+      "description": "Small explosion: a crushed noise burst closing down over a falling sub thump."
+    },
+    {
+      "name": "Hit_Thunder",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Thunder.wav",
+      "duration_s": 0.15,
+      "peak_dbfs": -6.0,
+      "description": "Thunder hit: a white crack with crackle over a short low thump."
+    },
+    {
+      "name": "Hit_Slash",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Slash.wav",
+      "duration_s": 0.09,
+      "peak_dbfs": -6.0,
+      "description": "Slash hit: a fast resonant noise swipe falling in pitch."
+    },
+    {
+      "name": "Hit_Poison",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Poison.wav",
+      "duration_s": 0.12,
+      "peak_dbfs": -6.0,
+      "description": "Poison hit: a wet squelch sweeping down with one bubble pop."
+    },
+    {
+      "name": "Hit_Generic",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Generic.wav",
+      "duration_s": 0.07,
+      "peak_dbfs": -6.0,
+      "description": "Generic hit: a dull triangle thud with a soft click."
+    },
+    {
+      "name": "Enemy_Death_1",
+      "file": "Assets/_Project/Audio/Sfx/Enemy_Death_1.wav",
+      "duration_s": 0.2,
+      "peak_dbfs": -8.0,
+      "description": "Enemy death, squelchy: a wet band-passed noise drop over a soft body thump."
+    },
+    {
+      "name": "Enemy_Death_2",
+      "file": "Assets/_Project/Audio/Sfx/Enemy_Death_2.wav",
+      "duration_s": 0.2,
+      "peak_dbfs": -8.0,
+      "description": "Enemy death, bony: a few dry bone clicks tumbling into a dusty puff."
+    },
+    {
+      "name": "Enemy_Death_3",
+      "file": "Assets/_Project/Audio/Sfx/Enemy_Death_3.wav",
+      "duration_s": 0.22,
+      "peak_dbfs": -8.0,
+      "description": "Enemy death, poof: a closing noise puff with a crushed thin-pulse drop."
+    },
+    {
+      "name": "Enemy_EliteDeath",
+      "file": "Assets/_Project/Audio/Sfx/Enemy_EliteDeath.wav",
+      "duration_s": 0.6,
+      "peak_dbfs": -3.0,
+      "description": "Elite death: a heavy bitcrushed crunch and falling square, crowned by a bell chime."
+    },
+    {
+      "name": "Enemy_Shot",
+      "file": "Assets/_Project/Audio/Sfx/Enemy_Shot.wav",
+      "duration_s": 0.14,
+      "peak_dbfs": -7.0,
+      "description": "Monster spit: a wet noise flick with a low pulse 'ptoo'."
+    },
+    {
+      "name": "Enemy_Split",
+      "file": "Assets/_Project/Audio/Sfx/Enemy_Split.wav",
+      "duration_s": 0.26,
+      "peak_dbfs": -4.0,
+      "description": "Splitting splat: a wet splat, then two blips diverging, one up and one down."
+    },
+    {
+      "name": "Enemy_Spawn_Elite",
+      "file": "Assets/_Project/Audio/Sfx/Enemy_Spawn_Elite.wav",
+      "duration_s": 1.0,
+      "peak_dbfs": -2.0,
+      "description": "Elite arrives: an ominous detuned saw growl rising from the depths, filter opening."
+    },
+    {
+      "name": "Player_Hurt",
+      "file": "Assets/_Project/Audio/Sfx/Player_Hurt.wav",
+      "duration_s": 0.22,
+      "peak_dbfs": -2.0,
+      "description": "Player hurt: a punchy grunt-like square hit sliding down, with a click."
+    },
+    {
+      "name": "Player_Death",
+      "file": "Assets/_Project/Audio/Sfx/Player_Death.wav",
+      "duration_s": 1.5,
+      "peak_dbfs": -1.0,
+      "description": "Player death: a tragic descending D minor square arpeggio ending in a low thud and reverb."
+    },
+    {
+      "name": "Gem_Pickup",
+      "file": "Assets/_Project/Audio/Sfx/Gem_Pickup.wav",
+      "duration_s": 0.06,
+      "peak_dbfs": -10.0,
+      "description": "Gem pickup: a tiny clean E6 blip (pitch-shifted up by the game during streaks)."
+    },
+    {
+      "name": "Gem_Big",
+      "file": "Assets/_Project/Audio/Sfx/Gem_Big.wav",
+      "duration_s": 0.14,
+      "peak_dbfs": -6.0,
+      "description": "Big gem pickup: a brighter two-note blip, B5 then E6."
+    },
+    {
+      "name": "Gold_Pickup",
+      "file": "Assets/_Project/Audio/Sfx/Gold_Pickup.wav",
+      "duration_s": 0.2,
+      "peak_dbfs": -5.0,
+      "description": "Coin clink: two quick metallic strikes, the second higher."
+    },
+    {
+      "name": "Heal_Pickup",
+      "file": "Assets/_Project/Audio/Sfx/Heal_Pickup.wav",
+      "duration_s": 0.45,
+      "peak_dbfs": -4.0,
+      "description": "Heal pickup: a soft warm triangle tone rising an octave with a fifth above."
+    },
+    {
+      "name": "LevelUp",
+      "file": "Assets/_Project/Audio/Sfx/LevelUp.wav",
+      "duration_s": 0.8,
+      "peak_dbfs": -1.0,
+      "description": "Level up: a bright rising C major pulse arpeggio resolving to a shimmering chord."
+    },
+    {
+      "name": "Card_Pick",
+      "file": "Assets/_Project/Audio/Sfx/Card_Pick.wav",
+      "duration_s": 0.25,
+      "peak_dbfs": -3.0,
+      "description": "Card picked: a confirming G5 to C6 pulse pair over a plucked string."
+    },
+    {
+      "name": "Chest_Drop",
+      "file": "Assets/_Project/Audio/Sfx/Chest_Drop.wav",
+      "duration_s": 0.7,
+      "peak_dbfs": -1.0,
+      "description": "Chest drop: a heavy wooden thud with resonant planks, then a scatter of coin jingle."
+    },
+    {
+      "name": "Chest_Open",
+      "file": "Assets/_Project/Audio/Sfx/Chest_Open.wav",
+      "duration_s": 1.2,
+      "peak_dbfs": -1.0,
+      "description": "Chest open: a stick-slip wooden hinge creak, then a sparkling rising arpeggio."
+    },
+    {
+      "name": "Chest_Item",
+      "file": "Assets/_Project/Audio/Sfx/Chest_Item.wav",
+      "duration_s": 0.5,
+      "peak_dbfs": -2.0,
+      "description": "Item reveal: a quick upward glint into a single bright bell sparkle."
+    },
+    {
+      "name": "Evolution",
+      "file": "Assets/_Project/Audio/Sfx/Evolution.wav",
+      "duration_s": 2.0,
+      "peak_dbfs": -1.0,
+      "description": "Weapon evolution: a detuned saw and noise riser swelling into a big C major chord with a bell."
+    },
+    {
+      "name": "Boss_Warning",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Warning.wav",
+      "duration_s": 3.0,
+      "peak_dbfs": -1.0,
+      "description": "Boss warning: a deep church bell toll on G2 with beating, long-decaying inharmonic partials."
+    },
+    {
+      "name": "Boss_Arrive",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Arrive.wav",
+      "duration_s": 1.5,
+      "peak_dbfs": -1.0,
+      "description": "Boss arrives: a deep impact, then a growling detuned saw roar over a ground rumble."
+    },
+    {
+      "name": "Boss_Death",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Death.wav",
+      "duration_s": 2.0,
+      "peak_dbfs": -1.0,
+      "description": "Boss death: a chain of collapsing crushed explosions under a long falling square tone."
+    },
+    {
+      "name": "Boss_Telegraph",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Telegraph.wav",
+      "duration_s": 0.5,
+      "peak_dbfs": -3.0,
+      "description": "Boss telegraph: a rising square warning whine with a fast tremolo."
+    },
+    {
+      "name": "Boss_Slam",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Slam.wav",
+      "duration_s": 0.6,
+      "peak_dbfs": -1.0,
+      "description": "Boss slam: a heavy sub impact with a crushed crunch, rumble and falling debris."
+    },
+    {
+      "name": "Boss_Charge",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Charge.wav",
+      "duration_s": 0.45,
+      "peak_dbfs": -2.0,
+      "description": "Boss charge: a fast band-passed whoosh dash over a rising low saw."
+    },
+    {
+      "name": "Boss_Summon",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Summon.wav",
+      "duration_s": 1.0,
+      "peak_dbfs": -2.0,
+      "description": "Boss summon: an eerie rising choir-like pad of detuned squares through vowel formants."
+    },
+    {
+      "name": "Boss_Shot",
+      "file": "Assets/_Project/Audio/Sfx/Boss_Shot.wav",
+      "duration_s": 0.35,
+      "peak_dbfs": -3.0,
+      "description": "Boss shot: a deep falling sine orb launch with a sub pulse and a short whoosh."
+    },
+    {
+      "name": "Hazard_Burn",
+      "file": "Assets/_Project/Audio/Sfx/Hazard_Burn.wav",
+      "duration_s": 0.15,
+      "peak_dbfs": -8.0,
+      "description": "Burning ground: a short high sizzle with crackle."
+    },
+    {
+      "name": "Hazard_BoneFall_Warn",
+      "file": "Assets/_Project/Audio/Sfx/Hazard_BoneFall_Warn.wav",
+      "duration_s": 0.6,
+      "peak_dbfs": -5.0,
+      "description": "Falling-bones warning: a whistle falling in pitch over a rattling clatter."
+    },
+    {
+      "name": "Hazard_BoneFall",
+      "file": "Assets/_Project/Audio/Sfx/Hazard_BoneFall.wav",
+      "duration_s": 0.4,
+      "peak_dbfs": -2.0,
+      "description": "Bones crash: a thud and a tumbling clatter of dry bone ticks."
+    },
+    {
+      "name": "Hazard_Splash",
+      "file": "Assets/_Project/Audio/Sfx/Hazard_Splash.wav",
+      "duration_s": 0.3,
+      "peak_dbfs": -4.0,
+      "description": "Small splash: a falling band-passed noise splash with bubbles and a droplet."
+    },
+    {
+      "name": "Ui_Hover",
+      "file": "Assets/_Project/Audio/Sfx/Ui_Hover.wav",
+      "duration_s": 0.03,
+      "peak_dbfs": -14.0,
+      "description": "UI hover: a tiny quiet tick."
+    },
+    {
+      "name": "Ui_Click",
+      "file": "Assets/_Project/Audio/Sfx/Ui_Click.wav",
+      "duration_s": 0.06,
+      "peak_dbfs": -6.0,
+      "description": "UI click: a clicky two-step pulse blip."
+    },
+    {
+      "name": "Ui_Confirm",
+      "file": "Assets/_Project/Audio/Sfx/Ui_Confirm.wav",
+      "duration_s": 0.22,
+      "peak_dbfs": -4.0,
+      "description": "UI confirm: a positive rising fourth, E5 to A5."
+    },
+    {
+      "name": "Ui_Back",
+      "file": "Assets/_Project/Audio/Sfx/Ui_Back.wav",
+      "duration_s": 0.22,
+      "peak_dbfs": -5.0,
+      "description": "UI back: a darker descending two-note, A4 to E4."
+    },
+    {
+      "name": "Ui_Pause",
+      "file": "Assets/_Project/Audio/Sfx/Ui_Pause.wav",
+      "duration_s": 0.45,
+      "peak_dbfs": -5.0,
+      "description": "UI pause: a soft muffled A minor seventh chord."
+    },
+    {
+      "name": "Run_Win",
+      "file": "Assets/_Project/Audio/Sfx/Run_Win.wav",
+      "duration_s": 2.5,
+      "peak_dbfs": -1.0,
+      "description": "Victory: a short triumphant D major folk-chiptune fanfare with strummed plucks and a bell."
+    },
+    {
+      "name": "Run_Lose",
+      "file": "Assets/_Project/Audio/Sfx/Run_Lose.wav",
+      "duration_s": 2.5,
+      "peak_dbfs": -1.0,
+      "description": "Defeat: a sombre descending A minor phrase over plucked chords, a drone and a low bell."
+    },
+    {
+      "name": "Gate_Enter",
+      "file": "Assets/_Project/Audio/Sfx/Gate_Enter.wav",
+      "duration_s": 1.0,
+      "peak_dbfs": -1.0,
+      "description": "Portal enter: a swirling band-passed whoosh rising and falling, with a bright chime."
+    }
+  ]
+}

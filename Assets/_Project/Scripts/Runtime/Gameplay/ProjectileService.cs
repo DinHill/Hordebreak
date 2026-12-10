@@ -21,6 +21,8 @@ namespace Hordebreak.Gameplay
         public Vector2 Velocity;
         public float Damage;
         public float Radius;
+        /// <summary>Blast radius on the first hit (0: no blast): the weapon's area times its level's.</summary>
+        public float Area;
         public float LifeLeft;
         /// <summary>Seconds in flight: drives the sprite's animation and the model's spin.</summary>
         public float Age;
@@ -118,8 +120,12 @@ namespace Hordebreak.Gameplay
             batchList.Add(batch);
         }
 
-        /// <summary>Fires one projectile. Returns false when every pooled projectile is in flight.</summary>
-        public bool Launch(WeaponDefinition weapon, Vector2 position, Vector2 velocity, float damage, int pierce)
+        /// <summary>
+        /// Fires one projectile. <paramref name="area"/> and <paramref name="lifetime"/> override the weapon's blast radius
+        /// and flight time when not negative (weapon levels grow them). Returns false when every pooled projectile is in flight.
+        /// </summary>
+        public bool Launch(WeaponDefinition weapon, Vector2 position, Vector2 velocity, float damage, int pierce,
+            float area = -1f, float lifetime = -1f)
         {
             if (weapon == null || active.Count >= capacity) return false;
             Projectile p = pool.Get();
@@ -128,7 +134,8 @@ namespace Hordebreak.Gameplay
             p.Velocity = velocity;
             p.Damage = damage;
             p.Radius = weapon.ProjectileRadius;
-            p.LifeLeft = weapon.ProjectileLifetime;
+            p.Area = area >= 0f ? area : weapon.AreaRadius;
+            p.LifeLeft = lifetime >= 0f ? lifetime : weapon.ProjectileLifetime;
             p.Age = 0f;
             p.HitsLeft = 1 + Mathf.Max(0, pierce);
             p.OrbitAngle = 0f;
@@ -144,10 +151,10 @@ namespace Hordebreak.Gameplay
         /// Fires one projectile that circles the player, starting <paramref name="angle"/> degrees round, at the weapon's
         /// orbit radius and <paramref name="speed"/> units per second. Returns false when the pool is empty.
         /// </summary>
-        public bool LaunchOrbit(WeaponDefinition weapon, float angle, float speed, float damage, int pierce)
+        public bool LaunchOrbit(WeaponDefinition weapon, float angle, float speed, float damage, int pierce, float lifetime = -1f)
         {
             Vector2 at = WeaponMath.OrbitPoint(player.Position, weapon.OrbitRadius, angle);
-            if (!Launch(weapon, at, GroundPlane.Direction(angle + 90f) * speed, damage, pierce)) return false;
+            if (!Launch(weapon, at, GroundPlane.Direction(angle + 90f) * speed, damage, pierce, -1f, lifetime)) return false;
             active[active.Count - 1].OrbitAngle = angle;
             return true;
         }
@@ -184,20 +191,24 @@ namespace Hordebreak.Gameplay
                 {
                     Enemy e = hits[h];
                     if (!e.Alive || p.AlreadyHit.Contains(e)) continue;
-                    float reach = p.Radius + e.Definition.Radius;
+                    float reach = p.Radius + e.Radius;
                     if ((e.Position - p.Position).sqrMagnitude > reach * reach) continue;
                     // An enemy it cannot remember would be hit every frame: a full list waits for the rehit interval.
                     if (p.AlreadyHit.Count >= Projectile.MaxTrackedHits) break;
 
                     p.AlreadyHit.Add(e);
                     OnHit?.Invoke(p, e);
-                    if (p.Weapon.AreaRadius > 0f)
+                    WeaponDefinition w = p.Weapon;
+                    if (w.HealPerHit > 0f) player.Heal(w.HealPerHit);
+                    if (p.Area > 0f)
                     {
-                        enemies.DamageInRadius(p.Position, p.Weapon.AreaRadius, p.Damage);
+                        enemies.DamageInRadius(p.Position, p.Area, p.Damage, w.SlowTo, w.SlowSeconds);
                         p.HitsLeft = 0;
                         break;
                     }
-                    enemies.Damage(e, p.Damage);
+                    if (w.Slows) enemies.Slow(e, w.SlowTo, w.SlowSeconds);
+                    enemies.Damage(e, p.Damage, p.Position - p.Velocity.normalized);
+                    if (w.ChainShare > 0f) Chain(p, e);
                     p.HitsLeft--;
                 }
 
@@ -208,6 +219,15 @@ namespace Hordebreak.Gameplay
                     Remove(i);
                 }
             }
+        }
+
+        // An evolved lance arcs on from what it hit to the nearest other monster, for a share of its damage.
+        private void Chain(Projectile p, Enemy from)
+        {
+            Enemy next = enemies.FindNearest(from.Position, p.Weapon.TargetRange, from);
+            if (next == null) return;
+            OnHit?.Invoke(p, next);
+            enemies.Damage(next, p.Damage * p.Weapon.ChainShare, from.Position);
         }
 
         private void Move(Projectile p, float deltaTime)

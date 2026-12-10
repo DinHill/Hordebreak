@@ -32,6 +32,10 @@ namespace Hordebreak.Data
         [SerializeField] private MapConfig map;
         [Tooltip("The stage's hazards (water, cliffs, ash, ice). Empty: plain ground.")]
         [SerializeField] private TerrainConfig terrain;
+        [Tooltip("Chests dropped by elites and bosses. Empty: no chests (the lobby).")]
+        [SerializeField] private ChestConfig chests;
+        [Tooltip("The game's own sounds and music hooks, shared by every stage.")]
+        [SerializeField] private AudioConfig audio;
         [Tooltip("The soft shadow under the player and every enemy.")]
         [SerializeField] private SpriteSheet shadow;
         [SerializeField] private WeaponDefinition startingWeapon;
@@ -50,6 +54,8 @@ namespace Hordebreak.Data
         public VfxConfig Vfx => vfx;
         public MapConfig Map => map;
         public TerrainConfig Terrain => terrain;
+        public ChestConfig Chests => chests;
+        public AudioConfig Audio => audio;
         public SpriteSheet Shadow => shadow;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;

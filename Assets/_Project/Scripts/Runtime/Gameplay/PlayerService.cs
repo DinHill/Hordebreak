@@ -41,6 +41,7 @@ namespace Hordebreak.Gameplay
         private float animClock;
         private RigBatch rigBatch;
         private float rigClock, gait, yaw;
+        private float slowTimer, slowTo = 1f;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -90,6 +91,22 @@ namespace Hordebreak.Gameplay
             rigClock = 0f;
             gait = 0f;
             yaw = view != null ? view.Yaw : 0f; // facing the camera
+            slowTimer = 0f;
+            slowTo = 1f;
+        }
+
+        /// <summary>Slows the player to <paramref name="speedShare"/> of their speed for <paramref name="seconds"/> (an icy shot).</summary>
+        public void Slow(float speedShare, float seconds)
+        {
+            if (seconds <= 0f || speedShare >= 1f) return;
+            if (slowTimer <= 0f || speedShare < slowTo) slowTo = Mathf.Clamp(speedShare, 0.1f, 1f);
+            slowTimer = Mathf.Max(slowTimer, seconds);
+        }
+
+        /// <summary>Heals the player (a vampiric aura, a chest's empty item). Ignored once dead.</summary>
+        public void Heal(float amount)
+        {
+            if (amount > 0f && !Health.IsDead) Health.Heal(amount);
         }
 
         public void Tick(float deltaTime)
@@ -114,7 +131,9 @@ namespace Hordebreak.Gameplay
 
             bool hazards = terrain != null && terrain.Map != null;
             TerrainKind ground = hazards ? terrain.KindAt(Position) : TerrainKind.None;
-            Vector2 desired = moving ? move * (Stats.MoveSpeed * (hazards ? terrain.SpeedFactor(ground) : 1f)) : Vector2.zero;
+            if (slowTimer > 0f) slowTimer -= deltaTime;
+            float slow = slowTimer > 0f ? slowTo : 1f;
+            Vector2 desired = moving ? move * (Stats.MoveSpeed * slow * (hazards ? terrain.SpeedFactor(ground) : 1f)) : Vector2.zero;
             velocity = hazards ? terrain.Steer(velocity, desired, ground, deltaTime) : desired;
             if (velocity.sqrMagnitude > 1e-8f)
             {
@@ -178,6 +197,7 @@ namespace Hordebreak.Gameplay
             {
                 case UpgradeKind.MaxHealth: Health.IncreaseMax(amount); return true;
                 case UpgradeKind.Heal: Health.Heal(amount); return true;
+                case UpgradeKind.Gold: session.AddGold(Mathf.RoundToInt(amount)); return true;
                 default: return Stats.Apply(kind, amount);
             }
         }

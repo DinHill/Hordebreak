@@ -61,6 +61,33 @@ namespace Hordebreak.Data
         [Tooltip("Cloud pattern: seconds between a cloud's hits. Auras hit every cooldown.")]
         [SerializeField, Min(0.05f)] private float zoneTickInterval = 0.5f;
 
+        [Header("Levels and evolution")]
+        [Tooltip("Level 2, 3 and so on: each adds its step on top of the one before. Level 1 is the base weapon.")]
+        [SerializeField] private List<WeaponLevelStep> levels = WeaponLevelStep.DefaultTable();
+        [Tooltip("What it becomes in a boss chest at its top level, if the hero owns its partner passive.")]
+        [SerializeField] private WeaponDefinition evolution;
+        [Tooltip("The passive it needs to evolve.")]
+        [SerializeField] private UpgradeDefinition partner;
+        [Tooltip("An evolved weapon: it has no levels left and never evolves again.")]
+        [SerializeField] private bool isEvolution;
+
+        [Header("Extras (evolutions)")]
+        [Tooltip("Fires this many more times after each attack, a repeat interval apart (a second ring).")]
+        [SerializeField, Min(0)] private int repeats;
+        [Tooltip("Seconds between repeats.")]
+        [SerializeField, Min(0.02f)] private float repeatInterval = 0.25f;
+        [Tooltip("Degrees each repeat turns the volley (a reversed ring sits between the first one's bolts).")]
+        [SerializeField] private float repeatTurn;
+        [Tooltip("Health the hero regains for each enemy an aura or cloud tick hurts, at most once per enemy per tick.")]
+        [SerializeField, Min(0f)] private float healPerHit;
+        [Tooltip("Hits slow enemies to this share of their speed for the slow seconds (0 = no slow; 0.7 = 30% slower).")]
+        [SerializeField, Range(0f, 1f)] private float slowTo = 1f;
+        [SerializeField, Min(0f)] private float slowSeconds = 0.6f;
+        [Tooltip("+% pickup radius while the hero owns it (a lantern that draws gems).")]
+        [SerializeField, Min(0f)] private float pickupRadiusBonus;
+        [Tooltip("Projectiles that also strike one more enemy near each one they hit, for this share of the damage (0 = off).")]
+        [SerializeField, Min(0f)] private float chainShare;
+
         [Header("Look")]
         [Tooltip("The projectile's energy: a looping pixel art sheet facing right, standing up to the camera and rolled to " +
                  "the flight direction on screen (bolts, flame, orbs). Drawn with the voxel model when both are set.")]
@@ -101,12 +128,34 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float zonePulseRate = 1.2f;
         [Tooltip("Plays at the player each time the weapon fires.")]
         [SerializeField] private VfxCue castVfx = new VfxCue();
+        [Tooltip("The HUD and card icon (16 x 16 pixel art).")]
+        [SerializeField] private Texture2D icon;
+        [SerializeField] private SfxCue fireSfx = new SfxCue();
+        [SerializeField] private SfxCue hitSfx = new SfxCue();
         [Tooltip("Plays where a projectile hits an enemy, or where a strike lands.")]
         [SerializeField] private VfxCue impactVfx = new VfxCue();
         [Tooltip("Plays where a projectile runs out of time without being used up, so it fizzles instead of vanishing.")]
         [SerializeField] private VfxCue expireVfx = new VfxCue();
 
         public string DisplayName => displayName;
+        public Texture2D Icon => icon;
+        public SfxCue FireSfx => fireSfx;
+        public SfxCue HitSfx => hitSfx;
+        public IReadOnlyList<WeaponLevelStep> Levels => isEvolution ? NoLevels : levels;
+        public WeaponDefinition Evolution => isEvolution ? null : evolution;
+        public UpgradeDefinition Partner => partner;
+        public bool IsEvolution => isEvolution;
+        public int Repeats => repeats;
+        public float RepeatInterval => repeatInterval;
+        public float RepeatTurn => repeatTurn;
+        public float HealPerHit => healPerHit;
+        public float SlowTo => slowTo;
+        public float SlowSeconds => slowSeconds;
+        public bool Slows => slowTo < 1f && slowSeconds > 0f;
+        public float PickupRadiusBonus => pickupRadiusBonus;
+        public float ChainShare => chainShare;
+
+        private static readonly List<WeaponLevelStep> NoLevels = new List<WeaponLevelStep>();
         public string Description => description;
         public WeaponPattern Pattern => pattern;
         public float Damage => damage;

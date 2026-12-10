@@ -105,5 +105,6 @@ MonoBehaviour:
       Rectify: 0
   material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
   flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
   height: 2.3333335
   source: tools/voxelart/build.py (sprite-stacking skill)

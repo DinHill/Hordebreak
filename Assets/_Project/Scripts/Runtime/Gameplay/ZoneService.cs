@@ -70,22 +70,22 @@ namespace Hordebreak.Gameplay
             PoolPrewarm.Fill(pool, capacity);
 
             // Every zone weapon the run can grant gets its batch now, so equipping one mid-run allocates nothing.
-            Register(session.Config.StartingWeapon);
-            foreach (UpgradeDefinition upgrade in session.Config.Upgrades)
-            {
-                if (upgrade != null) Register(upgrade.Weapon);
-            }
+            foreach (WeaponDefinition weapon in RunEnemies.Weapons(session.Config)) Register(weapon);
         }
 
-        /// <summary>Leaves a zone. Returns false when every pooled zone is in use.</summary>
-        public bool Spawn(WeaponDefinition weapon, Vector2 position, bool followPlayer, float damage, float tickInterval, float duration)
+        /// <summary>
+        /// Leaves a zone, <paramref name="radius"/> across (the weapon's area when negative). Returns false when every
+        /// pooled zone is in use.
+        /// </summary>
+        public bool Spawn(WeaponDefinition weapon, Vector2 position, bool followPlayer, float damage, float tickInterval,
+            float duration, float radius = -1f)
         {
             if (weapon == null || active.Count >= capacity) return false;
             Zone z = pool.Get();
             z.Weapon = weapon;
             z.Position = position;
             z.FollowPlayer = followPlayer;
-            z.Radius = weapon.AreaRadius;
+            z.Radius = radius >= 0f ? radius : weapon.AreaRadius;
             z.Damage = damage;
             z.TickInterval = tickInterval;
             z.TickTimer = 0f; // Hurts as soon as it lands.
@@ -99,7 +99,7 @@ namespace Hordebreak.Gameplay
         /// Updates the damage and tick interval of the weapon's zone that follows the player (an aura), so upgrades
         /// taken since apply. Returns false if it has none yet.
         /// </summary>
-        public bool Refresh(WeaponDefinition weapon, float damage, float tickInterval)
+        public bool Refresh(WeaponDefinition weapon, float damage, float tickInterval, float radius = -1f)
         {
             for (int i = 0; i < active.Count; i++)
             {
@@ -107,7 +107,7 @@ namespace Hordebreak.Gameplay
                 if (z.Weapon != weapon || !z.FollowPlayer) continue;
                 z.Damage = damage;
                 z.TickInterval = tickInterval;
-                z.Radius = weapon.AreaRadius;
+                z.Radius = radius >= 0f ? radius : weapon.AreaRadius;
                 return true;
             }
             return false;
@@ -119,7 +119,17 @@ namespace Hordebreak.Gameplay
             Render();
         }
 
-        private void Register(WeaponDefinition weapon)
+        /// <summary>Removes every zone of <paramref name="weapon"/> (a weapon evolved into another).</summary>
+        public void RemoveAll(WeaponDefinition weapon)
+        {
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                if (active[i].Weapon == weapon) Remove(i);
+            }
+        }
+
+        /// <summary>Makes a zone weapon's batches. Initialize registers every weapon the run can grant.</summary>
+        public void Register(WeaponDefinition weapon)
         {
             if (weapon == null || !weapon.UsesZones || batches.ContainsKey(weapon) || spriteBatches.ContainsKey(weapon)) return;
             VoxelModel model = weapon.ZoneModel;
@@ -137,7 +147,12 @@ namespace Hordebreak.Gameplay
                 z.LifeLeft -= deltaTime;
 
                 int ticks = WeaponMath.TicksDue(ref z.TickTimer, deltaTime, z.TickInterval);
-                for (int t = 0; t < ticks; t++) enemies.DamageInRadius(z.Position, z.Radius, z.Damage);
+                WeaponDefinition w = z.Weapon;
+                for (int t = 0; t < ticks; t++)
+                {
+                    int hit = enemies.DamageInRadius(z.Position, z.Radius, z.Damage, w.SlowTo, w.SlowSeconds);
+                    if (hit > 0 && w.HealPerHit > 0f) player.Heal(hit * w.HealPerHit);
+                }
 
                 if (z.LifeLeft <= 0f) Remove(i);
             }

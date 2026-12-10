@@ -1,0 +1,15 @@
+{
+  "name": "EliteAura",
+  "source": "hordebreak:cues",
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "columns": 4,
+  "rows": 4,
+  "frameCount": 16,
+  "fps": 12,
+  "loop": true,
+  "pivotX": 24,
+  "pivotY": 24,
+  "render": "blend",
+  "animate": false
+}

@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e674b7315d6e0478c6460b52f1461f, type: 3}
+  m_Name: BogSpawn
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.EnemyDefinition
+  displayName: Bog Spawn
+  maxHealth: 6
+  moveSpeed: 3.2
+  contactDamage: 3
+  radius: 0.3
+  xpDrop: 1
+  sprite: {fileID: 11400000, guid: 5acdaa2c7d24b554bb8f4e70b9ab62b8, type: 2}
+  spriteScale: 0.6
+  rig: {fileID: 0}
+  isBoss: 0
+  spawnVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  deathVfx:
+    sheet: {fileID: 11400000, guid: 10ff8ff5ac905274caf991ac46b7d51d, type: 2}
+    sheetScale: 0.45000002
+    effect: {fileID: 11400000, guid: 0eccca700e04747488e4739cd4fd0188, type: 2}
+    scale: 0.6
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.04
+    unscaledTime: 0
+  deathSfx:
+    clips:
+    - {fileID: 8300000, guid: 14e35c7f494d7f048babda820fd50003, type: 3}
+    volume: 0.3
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.06
+    maxVoices: 3
+  behaviour: 0
+  preferredRange: 7
+  fireInterval: 2.5
+  shot:
+    sprite: {fileID: 0}
+    spriteScale: 1
+    model: {fileID: 0}
+    speed: 7
+    damage: 8
+    radius: 0.3
+    lifetime: 4
+    height: 0.8
+    count: 1
+    spread: 0
+    slowTo: 1
+    slowSeconds: 0
+    fireSfx:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.95
+      pitchMax: 1.05
+      minInterval: 0.04
+      maxVoices: 4
+  lungeRange: 4
+  lungeWindup: 0.45
+  lungeSpeed: 12
+  lungeSeconds: 0.35
+  lungeCooldown: 2.5
+  splitCount: 0
+  splitInto: {fileID: 0}
+  shieldArc: 0
+  shieldFactor: 0.3
+  deathBlastRadius: 0
+  deathBlastDamage: 0
+  deathBlastDelay: 0.7
+  deathBlastVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  attacks: []
+  arriveSfx:
+    clips: []
+    volume: 0.8
+    pitchMin: 0.95
+    pitchMax: 1.05
+    minInterval: 0.04
+    maxVoices: 4

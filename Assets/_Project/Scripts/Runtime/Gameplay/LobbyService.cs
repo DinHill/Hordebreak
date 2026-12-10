@@ -50,6 +50,7 @@ namespace Hordebreak.Gameplay
 
         private readonly List<Vector2> doorsteps = new List<Vector2>(8);
         private GameSession session;
+        private SaveService save;
         private PlayerService player;
         private StageService stages;
 
@@ -69,6 +70,7 @@ namespace Hordebreak.Gameplay
             session = services.Get<GameSession>();
             player = services.Get<PlayerService>();
             stages = services.Get<StageService>();
+            services.TryGet(out save);
             Selected = -1;
             doorsteps.Clear();
             foreach (LobbyGate gate in gates)
@@ -96,11 +98,25 @@ namespace Hordebreak.Gameplay
             {
                 if (GameInput.ChoicePressed(i, includeGamepad: false))
                 {
-                    stages.Enter(gates[i].Stage);
+                    TryEnter(i);
                     return;
                 }
             }
-            if (Selected >= 0 && GameInput.ConfirmPressed) stages.Enter(gates[Selected].Stage);
+            if (Selected >= 0 && GameInput.ConfirmPressed) TryEnter(Selected);
+        }
+
+        /// <summary>True if gate <paramref name="index"/>'s stage is open (its previous stage cleared, per the save file).</summary>
+        public bool IsOpen(int index) =>
+            index >= 0 && index < gates.Count && (save == null || save.IsUnlocked(gates[index].Stage));
+
+        /// <summary>Raised when the hero tries a locked gate, with its index.</summary>
+        public event Action<int> OnGateLocked;
+
+        private void TryEnter(int index)
+        {
+            if (index < 0 || index >= gates.Count) return;
+            if (IsOpen(index)) stages.Enter(gates[index].Stage);
+            else OnGateLocked?.Invoke(index);
         }
     }
 }

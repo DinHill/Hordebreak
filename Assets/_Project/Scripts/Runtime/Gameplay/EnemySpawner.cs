@@ -7,8 +7,9 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// Spawns the wave table (<see cref="WaveConfig"/>) on a ring around the player, outside the view.
-    /// The timing rule is <see cref="SpawnSchedule"/>; this service only places enemies, never inside a cliff.
-    /// Design: design/game-brief.md, "Waves".
+    /// The timing rule is <see cref="SpawnSchedule"/>; this service only places enemies, never inside a cliff. A wave
+    /// with elites leads its burst with them, the pack gathered round one point; bosses always find room (the farthest
+    /// ordinary monster gives way). Design: GDD "Waves", "Elites".
     /// </summary>
     public sealed class EnemySpawner : MonoBehaviour, IGameService, ITickService
     {
@@ -26,6 +27,7 @@ namespace Hordebreak.Gameplay
         private WaveConfig waves;
         private SpawnSchedule schedule;
         private int[] counts;
+        private int[] elitesLeft;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -39,6 +41,8 @@ namespace Hordebreak.Gameplay
             waves = session.Config.Waves;
             schedule = new SpawnSchedule(waves.Waves);
             counts = new int[schedule.WaveCount];
+            elitesLeft = new int[schedule.WaveCount];
+            for (int i = 0; i < elitesLeft.Length; i++) elitesLeft[i] = waves.Waves[i].Elites;
         }
 
         public void Tick(float deltaTime)
@@ -48,12 +52,28 @@ namespace Hordebreak.Gameplay
             schedule.Advance(session.Elapsed, deltaTime, counts);
             for (int i = 0; i < counts.Length; i++)
             {
-                EnemyDefinition enemy = waves.Waves[i].Enemy;
+                SpawnWave wave = waves.Waves[i];
+                EnemyDefinition enemy = wave.Enemy;
+                if (enemy == null || counts[i] <= 0) continue;
+                // A pack (a wave with elites) gathers round one point on the ring; everything else scatters.
+                bool pack = wave.Elites > 0;
+                Vector2 centre = pack ? SpawnPoint(enemy.Radius * waves.EliteScale) : Vector2.zero;
                 for (int n = 0; n < counts[i]; n++)
                 {
-                    if (!enemies.Spawn(enemy, SpawnPoint(enemy.Radius))) return; // The horde is full.
+                    bool elite = elitesLeft[i] > 0;
+                    if (elite) elitesLeft[i]--;
+                    Vector2 at = pack ? PackPoint(centre, n, enemy.Radius) : SpawnPoint(enemy.Radius);
+                    if (!enemies.Spawn(enemy, at, elite, enemy.IsBoss || elite) && !enemy.IsBoss) return; // The horde is full.
                 }
             }
+        }
+
+        // The n-th member of a pack: the leader at the centre, the rest on a widening spiral round it.
+        private static Vector2 PackPoint(Vector2 centre, int n, float radius)
+        {
+            if (n == 0) return centre;
+            float angle = n * 137.5f;
+            return centre + GroundPlane.Direction(angle) * (radius * 2.2f * Mathf.Sqrt(n));
         }
 
         // A random point on the ring; on a stage with cliffs, a few more tries for open ground (the last try stands: the

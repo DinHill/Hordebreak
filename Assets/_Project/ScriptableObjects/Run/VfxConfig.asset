@@ -41,5 +41,10 @@ MonoBehaviour:
     alignToDirection: 0
     minInterval: 0.12
     unscaledTime: 0
+  telegraph: {fileID: 11400000, guid: 4ec8acffde4ae6447bacd7a18a15e0cc, type: 2}
+  telegraphLine: {fileID: 11400000, guid: fe2c3e612b384d747ad88e5a70b7e916, type: 2}
+  hitSeconds: 0.16
+  hitWhiteShare: 0.35
+  hitSquash: 0.22
   hurtShake: 3
   bossShake: 6
