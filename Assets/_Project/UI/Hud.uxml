@@ -25,16 +25,20 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="pause-panel" class="overlay hidden">
-            <ui:Label text="PAUSED" class="overlay-title" />
-            <ui:Label text="Esc to resume" class="overlay-hint" />
+            <ui:VisualElement name="pause-box" class="panel">
+                <ui:Label text="PAUSED" class="overlay-title" />
+                <ui:Label text="Esc to resume" class="overlay-hint" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="end-panel" class="overlay hidden">
-            <ui:Label name="end-title" text="YOU FELL" class="overlay-title" />
-            <ui:Label name="end-stats" text="" class="overlay-hint" />
-            <ui:VisualElement class="end-buttons">
-                <ui:Button name="restart-button" text="Play again (Enter)" class="choice choice--restart" />
-                <ui:Button name="lobby-button" text="Lobby (Esc)" class="choice choice--restart" />
+            <ui:VisualElement name="end-box" class="panel">
+                <ui:Label name="end-title" text="YOU FELL" class="overlay-title" />
+                <ui:Label name="end-stats" text="" class="overlay-hint" />
+                <ui:VisualElement class="end-buttons">
+                    <ui:Button name="restart-button" text="Play again (Enter)" class="choice choice--restart" />
+                    <ui:Button name="lobby-button" text="Lobby (Esc)" class="choice choice--restart" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

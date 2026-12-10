@@ -6,7 +6,6 @@
     margin-top: 18px;
     font-size: 64px;
     color: rgb(255, 216, 74);
-    -unity-font-style: bold;
     -unity-text-outline-width: 3px;
     -unity-text-outline-color: rgb(42, 20, 5);
 }
@@ -22,14 +21,16 @@
 .stage-card {
     align-self: center;
     width: 560px;
-    padding: 16px 22px 18px 22px;
+    padding: 26px 34px 30px 34px;
     margin-bottom: 28px;
-    background-color: rgba(10, 18, 22, 0.92);
-    border-width: 3px;
-    border-top-color: rgb(79, 132, 96);
-    border-left-color: rgb(79, 132, 96);
-    border-right-color: rgb(8, 16, 16);
-    border-bottom-color: rgb(8, 16, 16);
+    background-image: url("../Art/Pixel/Ui/Frame_Panel.png");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+    border-width: 0;
     border-radius: 0;
     align-items: center;
 }
@@ -44,14 +45,12 @@
 .stage-number {
     font-size: 16px;
     color: rgb(166, 242, 226);
-    -unity-font-style: bold;
     letter-spacing: 3px;
 }
 
 .stage-name {
     font-size: 40px;
     color: rgb(255, 216, 74);
-    -unity-font-style: bold;
     -unity-text-outline-width: 2px;
     -unity-text-outline-color: rgb(42, 20, 5);
 }
@@ -114,4 +113,14 @@
 .stage-locked--flash {
     color: rgb(255, 120, 96);
     scale: 1.1 1.1;
+}
+
+/* The title logo (164 x 32 art pixels) drawn at 3x. */
+.lobby-logo {
+    align-self: center;
+    width: 492px;
+    height: 96px;
+    margin-top: 18px;
+    background-image: url("../Art/Pixel/Ui/Title_Logo.png");
+    -unity-background-scale-mode: scale-to-fit;
 }

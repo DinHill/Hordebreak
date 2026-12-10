@@ -4,6 +4,7 @@
 
 .hud-root {
     flex-grow: 1;
+    -unity-font-definition: url("Fonts/PixelifySans.ttf");
     padding: 12px 20px 20px 20px;
 }
 
@@ -17,13 +18,16 @@
 
 /* ---- XP bar across the top ---- */
 .xp-bar {
-    height: 14px;
-    background-color: rgb(8, 22, 26);
-    border-width: 3px;
-    border-top-color: rgb(58, 92, 98);
-    border-left-color: rgb(58, 92, 98);
-    border-right-color: rgb(4, 10, 12);
-    border-bottom-color: rgb(4, 10, 12);
+    height: 24px;
+    padding: 6px;
+    background-image: url("../Art/Pixel/Ui/Bar_Frame.png");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 3px;
+    border-width: 0;
     border-radius: 0;
     overflow: hidden;
 }
@@ -31,9 +35,8 @@
 .xp-fill {
     height: 100%;
     width: 0%;
-    background-color: rgb(76, 232, 216);
-    border-bottom-width: 3px;
-    border-bottom-color: rgb(16, 128, 136);
+    background-image: url("../Art/Pixel/Ui/Bar_Fill_Xp.png");
+    -unity-background-scale-mode: stretch-to-fill;
 }
 
 .top-row {
@@ -47,7 +50,6 @@
     width: 160px;
     font-size: 22px;
     color: rgb(236, 232, 212);
-    -unity-font-style: bold;
     -unity-text-outline-width: 2px;
     -unity-text-outline-color: rgb(10, 10, 18);
 }
@@ -59,7 +61,6 @@
 .timer {
     font-size: 34px;
     color: rgb(255, 224, 102);
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
     -unity-text-outline-width: 2px;
     -unity-text-outline-color: rgb(30, 18, 6);
@@ -74,43 +75,42 @@
 .weapons {
     font-size: 18px;
     color: rgb(226, 244, 232);
-    -unity-font-style: bold;
     -unity-text-outline-width: 2px;
     -unity-text-outline-color: rgb(10, 10, 18);
 }
 
 .health-bar {
     align-self: center;
-    width: 420px;
-    height: 24px;
-    background-color: rgb(30, 8, 14);
-    border-width: 3px;
-    border-top-color: rgb(110, 56, 66);
-    border-left-color: rgb(110, 56, 66);
-    border-right-color: rgb(12, 4, 8);
-    border-bottom-color: rgb(12, 4, 8);
+    width: 432px;
+    height: 30px;
+    padding: 6px;
+    background-image: url("../Art/Pixel/Ui/Bar_Frame.png");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 3px;
+    border-width: 0;
     border-radius: 0;
     overflow: hidden;
-    justify-content: center;
 }
 
 .health-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
+    height: 100%;
     width: 100%;
-    background-color: rgb(217, 69, 63);
-    border-top-width: 3px;
-    border-top-color: rgb(255, 122, 92);
-    border-bottom-width: 3px;
-    border-bottom-color: rgb(104, 25, 46);
+    background-image: url("../Art/Pixel/Ui/Bar_Fill_Health.png");
+    -unity-background-scale-mode: stretch-to-fill;
 }
 
 .health-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
     font-size: 14px;
     color: rgb(255, 244, 230);
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
     -unity-text-outline-width: 2px;
     -unity-text-outline-color: rgb(40, 6, 14);
@@ -132,7 +132,6 @@
     font-size: 56px;
     -unity-text-align: middle-center;
     color: rgb(255, 216, 74);
-    -unity-font-style: bold;
     -unity-text-outline-width: 3px;
     -unity-text-outline-color: rgb(42, 20, 5);
 }
@@ -154,15 +153,17 @@
 
 .choice {
     width: 260px;
-    min-height: 150px;
+    min-height: 168px;
     margin: 0 10px;
-    padding: 14px;
-    background-color: rgb(20, 38, 36);
-    border-width: 3px;
-    border-top-color: rgb(79, 132, 96);
-    border-left-color: rgb(79, 132, 96);
-    border-right-color: rgb(8, 16, 16);
-    border-bottom-color: rgb(8, 16, 16);
+    padding: 26px 24px 24px 24px;
+    background-image: url("../Art/Pixel/Ui/Frame_Card.png");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+    border-width: 0;
     border-radius: 0;
     color: rgb(236, 240, 220);
     font-size: 17px;
@@ -173,29 +174,47 @@
 }
 
 .choice:hover {
-    background-color: rgb(34, 58, 50);
-    border-top-color: rgb(255, 224, 102);
-    border-left-color: rgb(255, 224, 102);
-    border-right-color: rgb(134, 82, 12);
-    border-bottom-color: rgb(134, 82, 12);
+    background-image: url("../Art/Pixel/Ui/Frame_CardHover.png");
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .choice:active {
-    background-color: rgb(16, 28, 26);
-    border-top-color: rgb(8, 16, 16);
-    border-left-color: rgb(8, 16, 16);
-    border-right-color: rgb(79, 132, 96);
-    border-bottom-color: rgb(79, 132, 96);
+    translate: 0 3px;
 }
 
 .choice--restart {
     width: 300px;
     min-height: 60px;
+    padding: 12px 18px;
     font-size: 22px;
     -unity-text-align: middle-center;
+    background-image: url("../Art/Pixel/Ui/Frame_Button.png");
+    -unity-slice-left: 6;
+    -unity-slice-right: 6;
+    -unity-slice-top: 6;
+    -unity-slice-bottom: 6;
 }
 
 .end-buttons {
     flex-direction: row;
     justify-content: center;
+}
+
+.choice--restart:hover {
+    background-image: url("../Art/Pixel/Ui/Frame_ButtonHover.png");
+}
+
+/* A framed panel inside the pause and end-of-run overlays. */
+.panel {
+    align-items: center;
+    padding: 30px 40px 32px 40px;
+    background-image: url("../Art/Pixel/Ui/Frame_Panel.png");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+    border-width: 0;
+    border-radius: 0;
 }
