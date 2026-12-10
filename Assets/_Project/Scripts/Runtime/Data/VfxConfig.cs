@@ -8,6 +8,8 @@ namespace Hordebreak.Data
     {
         [Tooltip("Effects alive at once; past it, new ones are skipped. Pooled before play.")]
         [SerializeField, Min(1)] private int maxEffects = 256;
+        [Tooltip("Pieces of one voxel model (a kind of spark, ring or puff) drawn at once; past it, the extra pieces are skipped.")]
+        [SerializeField, Min(1)] private int maxPiecesPerModel = 2048;
         [SerializeField] private VfxCue levelUp = new VfxCue();
         [SerializeField] private VfxCue playerHurt = new VfxCue();
         [SerializeField] private VfxCue gemCollected = new VfxCue();
@@ -19,6 +21,7 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float bossShake = 6f;
 
         public int MaxEffects => maxEffects;
+        public int MaxPiecesPerModel => maxPiecesPerModel;
         public VfxCue LevelUp => levelUp;
         public VfxCue PlayerHurt => playerHurt;
         public VfxCue GemCollected => gemCollected;

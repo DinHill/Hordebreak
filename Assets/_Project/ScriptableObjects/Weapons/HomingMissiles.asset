@@ -30,18 +30,23 @@ MonoBehaviour:
   areaRadius: 0
   zoneDuration: 3
   zoneTickInterval: 0.5
-  projectileSprite: {fileID: 11400000, guid: 51e63788ac6610c46b2641b6939fb9b4, type: 2}
+  projectileModel: {fileID: 11400000, guid: 0156f6fcd7e43be47a7b923344908d6c, type: 2}
   projectileScale: 1
-  zoneSprite: {fileID: 0}
+  projectileHeight: 0.45
+  projectileSpin: 0
+  zoneModel: {fileID: 0}
+  zoneSpin: 30
+  zonePulse: 0.06
+  zonePulseRate: 1.2
   castVfx:
-    sheet: {fileID: 0}
+    effect: {fileID: 0}
     scale: 1
     followPlayer: 0
     alignToDirection: 0
     minInterval: 0
     unscaledTime: 0
   impactVfx:
-    sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
+    effect: {fileID: 11400000, guid: 841bfbd6285f39844af84c86453c4723, type: 2}
     scale: 1
     followPlayer: 0
     alignToDirection: 1

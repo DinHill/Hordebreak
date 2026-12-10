@@ -1,0 +1,11 @@
+{
+  "name": "Proj_NovaDisc",
+  "slices": 2,
+  "width": 10,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 176,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

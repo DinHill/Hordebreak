@@ -14,9 +14,11 @@ namespace Hordebreak.Core
     /// </summary>
     public static class CameraRig
     {
-        public const float DefaultPitch = 52f;
-        public const float DefaultFieldOfView = 32f;
-        public const float DefaultVisibleHeight = 15f;
+        // 0.0.4: lower (40 degrees, was 52) so the voxel world reads in 3D, not from above. The narrower view and framed height
+        // keep the far corners (24.3 units at 16:9) inside the spawn ring (25 to 29), so monsters still appear off screen.
+        public const float DefaultPitch = 40f;
+        public const float DefaultFieldOfView = 30f;
+        public const float DefaultVisibleHeight = 14f;
 
         /// <summary>Distance from the focus at which <paramref name="visibleHeight"/> units fill the view's height there.</summary>
         public static float Distance(float visibleHeight, float fieldOfViewDegrees)

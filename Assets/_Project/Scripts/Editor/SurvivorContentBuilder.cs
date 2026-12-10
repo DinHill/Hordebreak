@@ -79,10 +79,11 @@ namespace Hordebreak.EditorTools
         private static void BuildAll(bool resetTuning)
         {
             overwriteTuning = resetTuning;
-            foreach (string sub in new[] { "Run", "Enemies", "Weapons", "Upgrades" }) EnsureFolder(DataDir + "/" + sub);
+            foreach (string sub in new[] { "Run", "Enemies", "Weapons", "Upgrades", EffectsDir }) EnsureFolder(DataDir + "/" + sub);
             sheets = SpriteSheetLibrary.ImportAll();
             models = VoxelModelLibrary.ImportAll();
             rigs = VoxelRigLibrary.ImportAll(models);
+            BuildEffects();
             BuildPostFx();
 
             // ---- Enemies ----
@@ -100,11 +101,11 @@ namespace Hordebreak.EditorTools
                 ("radius", 1.4f), ("xpDrop", 60)));
 
             // Looks: a slime shambles, a bat runs, an eyeball brutes, a green-flame skull is the warden.
-            var poof = new VfxCue(Sheet("Poof"));
+            var poof = new VfxCue(Fx("Poof"));
             EnemyLook(shambler, "Slime", 1f, false, poof, null);
             EnemyLook(runner, "Bat", 1f, false, poof, null);
-            EnemyLook(brute, "Eyeball", 2f, false, new VfxCue(Sheet("Poof"), 2f), null);
-            EnemyLook(warden, "FlameSkull", 3f, true, new VfxCue(Sheet("BossDeath"), 1f), new VfxCue(Sheet("BossPortal"), 1f));
+            EnemyLook(brute, "Eyeball", 2f, false, new VfxCue(Fx("Poof"), 2f), null);
+            EnemyLook(warden, "FlameSkull", 3f, true, new VfxCue(Fx("BossDeath"), 1f), new VfxCue(Fx("BossPortal"), 1f));
 
             // ---- Weapons ----
             WeaponDefinition bolt = Asset<WeaponDefinition>("Weapons/ArcBolt", a => Set(a,
@@ -154,19 +155,20 @@ namespace Hordebreak.EditorTools
                 ("pattern", WeaponPattern.Cloud), ("damage", 3f), ("cooldown", 3f), ("projectiles", 1),
                 ("targetRange", 9f), ("areaRadius", 1.8f), ("zoneDuration", 4f), ("zoneTickInterval", 0.4f)));
 
-            // Looks: an electric bolt that zaps, golden discs from a golden burst, ice lances that shatter into sparks.
-            WeaponLook(bolt, "ArcBolt", null, new VfxCue(Sheet("ZapHit"), 1f, alignToDirection: true, minInterval: 0.03f));
-            WeaponLook(nova, "NovaDisc", new VfxCue(Sheet("ManaBurst"), 1f, followPlayer: true),
-                new VfxCue(Sheet("SparkGold"), 1f, alignToDirection: true, minInterval: 0.03f));
-            WeaponLook(fan, "IceShard", null, new VfxCue(Sheet("SparkIce"), 1f, alignToDirection: true, minInterval: 0.03f));
-            // 0.0.3: a fireball that bursts, spirit orbs, bolts from the sky, a holy ring, a scythe, missiles, poison.
-            WeaponLook(fireball, "Fireball", null, new VfxCue(Sheet("FireBlast"), 1f, minInterval: 0.05f));
-            WeaponLook(orbs, "SpiritOrb", null, new VfxCue(Sheet("OrbHit"), 1f, alignToDirection: true, minInterval: 0.05f));
-            WeaponLook(strike, null, null, new VfxCue(Sheet("LightningStrike"), 1f));
-            ZoneLook(aura, "HolyAura");
-            WeaponLook(scythe, null, new VfxCue(Sheet("ScytheReap"), 1f, followPlayer: true, alignToDirection: true), null);
-            WeaponLook(missiles, "Missile", null, new VfxCue(Sheet("MissileHit"), 1f, alignToDirection: true, minInterval: 0.03f));
-            ZoneLook(cloud, "PoisonCloud");
+            // Looks (0.0.4: voxels): an electric bolt that zaps, spinning golden discs from a golden burst, ice lances that
+            // shatter into sparks, a fireball that bursts, spirit orbs, bolts from the sky, a holy ring, a scythe's blade of
+            // light, missiles, a poison cloud.
+            WeaponLook(bolt, "Proj_ArcBolt", 0f, null, new VfxCue(Fx("ZapHit"), 1f, alignToDirection: true, minInterval: 0.03f));
+            WeaponLook(nova, "Proj_NovaDisc", 720f, new VfxCue(Fx("ManaBurst"), 1f, followPlayer: true),
+                new VfxCue(Fx("SparkGold"), 1f, alignToDirection: true, minInterval: 0.03f));
+            WeaponLook(fan, "Proj_IceShard", 0f, null, new VfxCue(Fx("SparkIce"), 1f, alignToDirection: true, minInterval: 0.03f));
+            WeaponLook(fireball, "Proj_Fireball", 0f, null, new VfxCue(Fx("FireBlast"), 1f, minInterval: 0.05f));
+            WeaponLook(orbs, "Proj_SpiritOrb", 240f, null, new VfxCue(Fx("OrbHit"), 1f, alignToDirection: true, minInterval: 0.05f));
+            WeaponLook(strike, null, 0f, null, new VfxCue(Fx("LightningStrike"), 1f));
+            ZoneLook(aura, "Zone_HolyAura", 40f, 0.05f);
+            WeaponLook(scythe, null, 0f, new VfxCue(Fx("ScytheReap"), 1f, followPlayer: true, alignToDirection: true), null);
+            WeaponLook(missiles, "Proj_Missile", 0f, null, new VfxCue(Fx("MissileHit"), 1f, alignToDirection: true, minInterval: 0.03f));
+            ZoneLook(cloud, "Zone_PoisonCloud", 15f, 0.1f);
 
             // ---- Upgrades ----
             var upgrades = new List<Object>
@@ -226,9 +228,9 @@ namespace Hordebreak.EditorTools
             });
 
             VfxConfig vfx = Asset<VfxConfig>("Run/VfxConfig", a => Set(a, ("maxEffects", 256), ("hurtShake", 3f), ("bossShake", 6f)));
-            SetCue(vfx, "levelUp", new VfxCue(Sheet("LevelUp"), 1f, followPlayer: true, unscaledTime: true));
-            SetCue(vfx, "playerHurt", new VfxCue(Sheet("HurtFlash"), 1f, followPlayer: true));
-            SetCue(vfx, "gemCollected", new VfxCue(Sheet("CollectBurst"), 1f, followPlayer: true, minInterval: 0.12f));
+            SetCue(vfx, "levelUp", new VfxCue(Fx("LevelUp"), 1f, followPlayer: true, unscaledTime: true));
+            SetCue(vfx, "playerHurt", new VfxCue(Fx("HurtFlash"), 1f, followPlayer: true));
+            SetCue(vfx, "gemCollected", new VfxCue(Fx("CollectBurst"), 1f, followPlayer: true, minInterval: 0.12f));
 
             MapConfig map = Asset<MapConfig>("Run/MapConfig", a => Set(a, ("seed", 7), ("spawnClearing", 5f), ("landmarkClearance", 2.5f)));
             // 0.0.3: the decor is the 3D map's look (voxel props and which sprites stand), so it is refreshed on every build.
@@ -288,16 +290,19 @@ namespace Hordebreak.EditorTools
             SetCue(enemy, "spawnVfx", spawn);
         }
 
-        private static void WeaponLook(WeaponDefinition weapon, string sprite, VfxCue cast, VfxCue impact)
+        /// <summary>A weapon's projectile model (null for none), how fast it spins in flight, and its cast and impact cues.</summary>
+        private static void WeaponLook(WeaponDefinition weapon, string model, float spin, VfxCue cast, VfxCue impact)
         {
-            Set(weapon, ("projectileSprite", sprite != null ? Sheet(sprite) : null), ("projectileScale", 1f));
+            Set(weapon, ("projectileModel", model != null ? Model(model) : null), ("projectileScale", 1f), ("projectileSpin", spin),
+                ("zoneModel", null));
             SetCue(weapon, "castVfx", cast);
             SetCue(weapon, "impactVfx", impact);
         }
 
-        private static void ZoneLook(WeaponDefinition weapon, string zone)
+        /// <summary>A zone weapon's model (one unit across the radius), how fast it turns and how much it swells.</summary>
+        private static void ZoneLook(WeaponDefinition weapon, string model, float spin, float pulse)
         {
-            Set(weapon, ("zoneSprite", Sheet(zone)), ("projectileSprite", null));
+            Set(weapon, ("zoneModel", Model(model)), ("zoneSpin", spin), ("zonePulse", pulse), ("projectileModel", null));
             SetCue(weapon, "castVfx", null);
             SetCue(weapon, "impactVfx", null);
         }
@@ -411,7 +416,8 @@ namespace Hordebreak.EditorTools
             camera.allowMSAA = false;
             camera.transform.SetPositionAndRotation(start + CameraRig.Offset(CameraRig.DefaultPitch, distance),
                 Quaternion.Euler(CameraRig.DefaultPitch, 0f, 0f));
-            GetOrAdd<CameraFollow>(camera.gameObject);
+            Set(GetOrAdd<CameraFollow>(camera.gameObject), ("pitch", CameraRig.DefaultPitch),
+                ("fieldOfView", CameraRig.DefaultFieldOfView), ("visibleHeight", CameraRig.DefaultVisibleHeight));
             WirePostFx(scene, camera);
             Light moon = WireMoon(scene);
             StageService.ApplyMood(stage.Mood, moon, camera); // fog, sky and moon in the editor too; again at run time
@@ -703,7 +709,7 @@ namespace Hordebreak.EditorTools
             SerializedProperty p = so.FindProperty(field);
             if (p == null) throw new InvalidOperationException($"{target.GetType().Name} has no serialized field '{field}'.");
             cue ??= new VfxCue();
-            p.FindPropertyRelative("sheet").objectReferenceValue = cue.Sheet;
+            p.FindPropertyRelative("effect").objectReferenceValue = cue.Effect;
             p.FindPropertyRelative("scale").floatValue = cue.Scale;
             p.FindPropertyRelative("followPlayer").boolValue = cue.FollowPlayer;
             p.FindPropertyRelative("alignToDirection").boolValue = cue.AlignToDirection;

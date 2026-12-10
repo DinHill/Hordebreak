@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5a3fa683090434685781934e1d0a00, type: 3}
+  m_Name: HurtFlash
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
+  layers:
+  - model: {fileID: 11400000, guid: a69e152752fe0de4d915a2803174eed2, type: 2}
+    motion:
+      Kind: 0
+      Count: 8
+      Delay: 0
+      Duration: 0.3
+      SpeedMin: 3
+      SpeedMax: 5
+      Lift: 1.5
+      Gravity: 8
+      Drag: 0
+      Spread: 360
+      Spin: 360
+      Height: 0.6
+      StartSize: 1.1
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0
+  - model: {fileID: 11400000, guid: 1c840fff8d184d8429bdfe872cd07618, type: 2}
+    motion:
+      Kind: 1
+      Count: 1
+      Delay: 0
+      Duration: 0.25
+      SpeedMin: 0
+      SpeedMax: 0
+      Lift: 0
+      Gravity: 0
+      Drag: 0
+      Spread: 0
+      Spin: 0
+      Height: 0.1
+      StartSize: 1.2
+      EndSize: 0
+      StartReach: 0.3
+      EndReach: 1.2

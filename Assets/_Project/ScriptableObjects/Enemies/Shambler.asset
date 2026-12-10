@@ -23,14 +23,14 @@ MonoBehaviour:
   rig: {fileID: 11400000, guid: 772fed5cea0e49e4ba5d48101670ff5f, type: 2}
   isBoss: 0
   spawnVfx:
-    sheet: {fileID: 0}
+    effect: {fileID: 0}
     scale: 1
     followPlayer: 0
     alignToDirection: 0
     minInterval: 0
     unscaledTime: 0
   deathVfx:
-    sheet: {fileID: 11400000, guid: 10ff8ff5ac905274caf991ac46b7d51d, type: 2}
+    effect: {fileID: 11400000, guid: 0eccca700e04747488e4739cd4fd0188, type: 2}
     scale: 1
     followPlayer: 0
     alignToDirection: 0

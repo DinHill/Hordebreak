@@ -1,0 +1,11 @@
+{
+  "name": "Fx_Shard_Ice",
+  "slices": 4,
+  "width": 4,
+  "depth": 4,
+  "pixelsPerVoxel": 1,
+  "voxels": 56,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

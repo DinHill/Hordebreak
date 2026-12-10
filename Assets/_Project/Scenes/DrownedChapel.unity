@@ -550,9 +550,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.CameraFollow
   startPriority: 200
   lateTickPriority: 0
-  pitch: 52
-  fieldOfView: 32
-  visibleHeight: 15
+  pitch: 40
+  fieldOfView: 30
+  visibleHeight: 14
   drawDistance: 45
   sharpness: 8
   focusHeight: 0.8
@@ -598,8 +598,8 @@ Camera:
     width: 1
     height: 1
   near clip plane: 1
-  far clip plane: 71.15561
-  field of view: 32
+  far clip plane: 71.12436
+  field of view: 30
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -625,8 +625,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 289996089}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.43837115, y: 0, z: 0, w: 0.89879405}
-  m_LocalPosition: {x: 0, y: 20.6109, z: -16.103003}
+  m_LocalRotation: {x: 0.34202015, y: 0, z: 0, w: 0.9396927}
+  m_LocalPosition: {x: 0, y: 16.792412, z: -20.012417}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

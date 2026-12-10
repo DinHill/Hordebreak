@@ -19,7 +19,7 @@ namespace Hordebreak.Gameplay
         public float Damage;
         public float Radius;
         public float LifeLeft;
-        /// <summary>Seconds in flight: drives the sprite's animation.</summary>
+        /// <summary>Seconds in flight: drives the model's spin.</summary>
         public float Age;
         public int HitsLeft;
         /// <summary>Orbit pattern: degrees round the player now.</summary>
@@ -33,7 +33,7 @@ namespace Hordebreak.Gameplay
     /// Every projectile in one loop: flies straight, homes on the nearest enemy, or circles the player (orbit); hits
     /// enemies through the enemy grid (each enemy once, or again after the weapon's rehit interval), blasts an area when
     /// the weapon has one, passes through as many as its pierce allows, and expires. Pooled, and drawn as instanced pixel
-    /// sprites turned to their flight direction. Design: design/game-brief.md, "Weapons".
+    /// voxel models turned to their flight direction. Design: design/game-brief.md, "Weapons".
     /// </summary>
     public sealed class ProjectileService : MonoBehaviour, IGameService, ITickService
     {
@@ -48,7 +48,7 @@ namespace Hordebreak.Gameplay
 
         private readonly List<Projectile> active = new List<Projectile>(512);
         private readonly List<Enemy> hits = new List<Enemy>(32);
-        private readonly Dictionary<WeaponDefinition, SpriteBatch> batches = new Dictionary<WeaponDefinition, SpriteBatch>();
+        private readonly Dictionary<WeaponDefinition, InstancedBatch> batches = new Dictionary<WeaponDefinition, InstancedBatch>();
         private ObjectPool<Projectile> pool;
 
         public int StartPriority => startPriority;
@@ -72,8 +72,10 @@ namespace Hordebreak.Gameplay
         /// <summary>Makes the batch for a weapon's projectiles. Call when a weapon is equipped, not mid-shot.</summary>
         public void Register(WeaponDefinition weapon)
         {
-            if (weapon != null && !batches.ContainsKey(weapon))
-                batches.Add(weapon, new SpriteBatch(weapon.ProjectileSprite, capacity));
+            if (weapon == null || batches.ContainsKey(weapon)) return;
+            VoxelModel model = weapon.ProjectileModel;
+            batches.Add(weapon, new InstancedBatch(model != null ? model.Mesh : null, model != null ? model.Material : null, capacity,
+                model != null && model.CastsShadow));
         }
 
         /// <summary>Fires one projectile. Returns false when every pooled projectile is in flight.</summary>
@@ -190,15 +192,17 @@ namespace Hordebreak.Gameplay
 
         private void Render()
         {
-            foreach (SpriteBatch batch in batches.Values) batch.Clear();
+            foreach (InstancedBatch batch in batches.Values) batch.Clear();
             for (int i = 0; i < active.Count; i++)
             {
                 Projectile p = active[i];
-                if (!batches.TryGetValue(p.Weapon, out SpriteBatch batch) || batch.Sheet == null) continue;
-                batch.Add(p.Position, PixelGrid.ProjectileLayer, batch.Sheet.FrameAt(p.Age), false, false,
-                    GroundPlane.Angle(p.Velocity), p.Weapon.ProjectileScale);
+                if (!batches.TryGetValue(p.Weapon, out InstancedBatch batch)) continue;
+                WeaponDefinition w = p.Weapon;
+                Quaternion turn = GroundPlane.Facing(p.Velocity) * Quaternion.Euler(0f, p.Age * w.ProjectileSpin, 0f);
+                float size = w.ProjectileScale;
+                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(p.Position, w.ProjectileHeight), turn, new Vector3(size, size, size)));
             }
-            foreach (SpriteBatch batch in batches.Values) batch.Draw();
+            foreach (InstancedBatch batch in batches.Values) batch.Draw();
         }
     }
 }

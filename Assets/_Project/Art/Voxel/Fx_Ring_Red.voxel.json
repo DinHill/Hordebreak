@@ -1,0 +1,11 @@
+{
+  "name": "Fx_Ring_Red",
+  "slices": 2,
+  "width": 48,
+  "depth": 48,
+  "pixelsPerVoxel": 1,
+  "voxels": 880,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

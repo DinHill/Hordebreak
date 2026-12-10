@@ -61,12 +61,22 @@ namespace Hordebreak.Data
         [SerializeField, Min(0.05f)] private float zoneTickInterval = 0.5f;
 
         [Header("Look")]
-        [Tooltip("A looping sheet facing right; it turns to the flight direction.")]
-        [SerializeField] private SpriteSheet projectileSprite;
-        [Tooltip("Art pixel scale: whole numbers keep the pixels square.")]
-        [SerializeField, Min(1f)] private float projectileScale = 1f;
-        [Tooltip("Aura and cloud patterns: the looping ground sheet, sized to the area radius.")]
-        [SerializeField] private SpriteSheet zoneSprite;
+        [Tooltip("The projectile: a voxel model whose nose points forward (+z); it turns to the flight direction.")]
+        [SerializeField] private VoxelModel projectileModel;
+        [Tooltip("The projectile model's size.")]
+        [SerializeField, Min(0.1f)] private float projectileScale = 1f;
+        [Tooltip("Height (units) the projectile flies at.")]
+        [SerializeField, Min(0f)] private float projectileHeight = 0.45f;
+        [Tooltip("Degrees per second the projectile turns about its own up axis as it flies (discs and orbs spin).")]
+        [SerializeField] private float projectileSpin;
+        [Tooltip("Aura and cloud patterns: the voxel model, built one unit across the radius and sized to the area radius.")]
+        [SerializeField] private VoxelModel zoneModel;
+        [Tooltip("Aura and cloud patterns: degrees per second the zone turns.")]
+        [SerializeField] private float zoneSpin = 30f;
+        [Tooltip("Aura and cloud patterns: how much the zone swells and shrinks, as a share of its size.")]
+        [SerializeField, Range(0f, 0.5f)] private float zonePulse = 0.06f;
+        [Tooltip("Aura and cloud patterns: swells per second.")]
+        [SerializeField, Min(0f)] private float zonePulseRate = 1.2f;
         [Tooltip("Plays at the player each time the weapon fires.")]
         [SerializeField] private VfxCue castVfx = new VfxCue();
         [Tooltip("Plays where a projectile hits an enemy, or where a strike lands.")]
@@ -90,8 +100,13 @@ namespace Hordebreak.Data
         public float AreaRadius => areaRadius;
         public float ZoneDuration => zoneDuration;
         public float ZoneTickInterval => zoneTickInterval;
-        public SpriteSheet ProjectileSprite => projectileSprite;
-        public SpriteSheet ZoneSprite => zoneSprite;
+        public VoxelModel ProjectileModel => projectileModel;
+        public float ProjectileHeight => projectileHeight;
+        public float ProjectileSpin => projectileSpin;
+        public VoxelModel ZoneModel => zoneModel;
+        public float ZoneSpin => zoneSpin;
+        public float ZonePulse => zonePulse;
+        public float ZonePulseRate => zonePulseRate;
 
         /// <summary>Whether it fires projectiles (aimed, radial, facing, orbit), as opposed to hitting directly or leaving zones.</summary>
         public bool UsesProjectiles => pattern <= WeaponPattern.Orbit;

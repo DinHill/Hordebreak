@@ -1779,6 +1779,250 @@ def small_things() -> dict:
 MODELS.update(small_things())
 
 
+# ---------------------------------------------------------------- 0.0.4 Phase D: weapons and effects
+#
+# Effects are built from a few small glowing pieces that Unity's VfxService throws about (EffectMath): spark shards, flat
+# shock-wave rings one unit across the radius, light columns one unit tall, a smoke puff and a scythe blade. Projectiles
+# point their nose at the canvas back (y = 0), which is +z in Unity: GroundPlane.Facing turns +z to the flight direction.
+# Zones are one unit across the radius; Unity scales them to the weapon's area.
+
+FX = {  # glowing colours, deep then light: the glow brightens them past white
+    "Gold": ("#d8901c", "#f0c040"),
+    "Arc": ("#2f8ce0", "#9ad8ff"),
+    "Ice": ("#5aa8e0", "#c8ecff"),
+    "Fire": ("#e0601e", "#ffc060"),
+    "Teal": ("#1fa8a0", "#6ae8d4"),
+    "Violet": ("#8058c8", "#d0a8ff"),
+    "Red": ("#c82838", "#ff7a6a"),
+    "White": ("#a8b4cc", "#f4f8ff"),
+}
+SMOKE = ramp("#a8a2b2", "#8a8496", "#6c6878", "#545060")
+POISON = ramp("#a8e070", "#7ab848", "#5a9038", "#3e6a2a")
+
+
+def fx_shard(colour: str) -> VoxelVolume:
+    """A 4-voxel spark with its corners knocked off and a light core."""
+    deep, light = (hexc(c) for c in FX[colour])
+    v = VoxelVolume(4, 4, 4)
+    v.box(0, 3, 0, 3, 0, 3, deep, emissive=True)
+    for x in (0, 3):
+        for y in (0, 3):
+            for z in (0, 3):
+                v.clear(x, y, z)
+    v.box(1, 2, 1, 2, 1, 2, light, emissive=True)
+    v.box(1, 2, 1, 2, 3, 3, light, emissive=True)
+    return v
+
+
+def fx_ring(colour: str) -> VoxelVolume:
+    """A flat glowing ring one unit (24 voxels) across the radius, light on its outer edge."""
+    deep, light = (hexc(c) for c in FX[colour])
+    v = VoxelVolume(50, 50, 2)
+    yy, xx = np.mgrid[0:50, 0:50]
+    d = np.sqrt((xx + 0.5 - 25) ** 2 + (yy + 0.5 - 25) ** 2)
+    band = (d >= 21.5) & (d <= 24.5)
+    for z in (0, 1):
+        v.occ[z] |= band
+        v.rgb[z][band] = deep
+        v.rgb[z][band & (d >= 23.2)] = light
+    v.emi |= v.occ
+    return v
+
+
+def fx_column(colour: str) -> VoxelVolume:
+    """A pillar of light one unit (24 voxels) tall: a bright core in a deeper sheath, thinning at the top."""
+    deep, light = (hexc(c) for c in FX[colour])
+    v = VoxelVolume(10, 10, 24)
+    for z in range(24):
+        r = 4.5 - max(0, z - 16) * 0.35
+        v.cyl_z(5, 5, r, z, z, deep, emissive=True)
+        v.cyl_z(5, 5, r * 0.5, z, z, light, emissive=True)
+    return v
+
+
+def fx_puff() -> VoxelVolume:
+    """A lumpy ball of smoke, lit by the moon (no glow)."""
+    v = VoxelVolume(10, 10, 9)
+    ellipsoid(v, 5, 5, 4.5, 4.4, 4.4, 4.0, SMOKE[1])
+    ellipsoid(v, 6.5, 4, 6, 2.6, 2.6, 2.4, SMOKE[0])
+    ellipsoid(v, 3.5, 6, 3, 2.6, 2.6, 2.2, SMOKE[2])
+    paint(v, v.occ, SMOKE, 401, cell=2)
+    return v
+
+
+def fx_crescent() -> VoxelVolume:
+    """The scythe's blade of light: a flat arc 20 voxels round its centre, thick in the middle, sharp at the tips, its
+    outer edge brightest. The arc bows out along +x and runs along y (the sweep's direction in Unity)."""
+    deep, light = hexc("#9a70e0"), hexc("#efe0ff")
+    v = VoxelVolume(10, 34, 2)
+    radius = 20.0
+    for i in range(-40, 41):
+        phi = math.radians(i * 0.9)
+        thick = 3.2 * (1 - abs(i) / 41) ** 0.6 + 0.6
+        for k in range(int(thick * 2) + 1):
+            r = radius - k * 0.5
+            x = 1 + (r * math.cos(phi) - (radius - 8))
+            y = 17 + r * math.sin(phi)
+            col = light if k <= 1 else deep
+            v.set(x, y, 0, col, emissive=True)
+            v.set(x, y, 1, col, emissive=True)
+    return v
+
+
+def proj_arc_bolt() -> VoxelVolume:
+    """A crackling bolt: a white-blue core zigzagging down a blue sheath that thins toward the tail."""
+    v = VoxelVolume(7, 20, 7)
+    core, sheath = hexc("#9ad8ff"), hexc(FX["Arc"][0])
+    for y in range(20):
+        zig = (0, 1, 1, 0, -1, -1)[y % 6]
+        zag = (0, 0, 1, 1, 0, -1)[(y + 2) % 6] if y > 2 else 0
+        x, z = 3 + zig, 3 + zag
+        r = 1.6 if y < 4 else max(0.5, 1.6 - (y - 4) * 0.08)
+        v.cyl_y(x + 0.5, z + 0.5, r, y, y, sheath, emissive=True)
+        v.set(x, y, z, core, emissive=True)
+    return v
+
+
+def proj_nova_disc() -> VoxelVolume:
+    """A spinning golden disc with a bright cross in it, so its turn shows."""
+    deep, light = (hexc(c) for c in FX["Gold"])
+    v = VoxelVolume(11, 11, 2)
+    v.cyl_z(5.5, 5.5, 5.3, 0, 1, deep, emissive=True)
+    v.box(5, 5, 1, 9, 0, 1, light, emissive=True)
+    v.box(1, 9, 5, 5, 0, 1, light, emissive=True)
+    return v
+
+
+def proj_ice_shard() -> VoxelVolume:
+    """An ice lance: a diamond-section spike, sharp at the nose, tapering long to the tail, with a pale core."""
+    v = VoxelVolume(7, 18, 7)
+    for y in range(18):
+        w = 3.0 * (y / 4) if y < 4 else 3.0 * (1 - (y - 4) / 14)
+        for x in range(7):
+            for z in range(7):
+                dx, dz = abs(x - 3), abs(z - 3)
+                if dx + dz <= w:
+                    core = dx + dz <= w * 0.4
+                    v.set(x, y, z, hexc("#e4f6ff") if core else ICE[1 + (dx + dz) % 2], emissive=core)
+    return v
+
+
+def proj_fireball() -> VoxelVolume:
+    """A ball of fire with a licking tail behind it (it flickers in the game)."""
+    v = VoxelVolume(10, 18, 10)
+    v.flick = np.full(v.occ.shape, -1.0, np.float32)
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    d = np.sqrt((xx + 0.5 - 5) ** 2 + (yy + 0.5 - 5) ** 2 + (zz + 0.5 - 5) ** 2)
+    tail_t = np.clip((yy + 0.5 - 5) / 12, 0, 1)
+    tail = (yy >= 5) & (np.sqrt((xx + 0.5 - 5) ** 2 + (zz + 0.5 - 5 - tail_t * 1.5) ** 2) <= 4 * (1 - tail_t) ** 0.8)
+    mask = (d <= 4.2) | tail
+    heat = np.clip(1 - d / 4.2, 0, 1) * 0.7 + (1 - tail_t) * 0.3
+    idx = np.clip(((1 - heat) * len(FIRE)).astype(int), 0, len(FIRE) - 1)
+    v.occ |= mask
+    v.emi |= mask
+    v.rgb[mask] = np.array(FIRE, np.uint8)[idx[mask]]
+    v.flick[mask] = np.round(tail_t[mask] * 8) / 8
+    return v
+
+
+def proj_spirit_orb() -> VoxelVolume:
+    """A teal spirit orb with a pale heart and three sparks circling it."""
+    v = VoxelVolume(13, 13, 11)
+    ellipsoid(v, 6.5, 6.5, 5.5, 4.2, 4.2, 4.2, SPORE[2])
+    ellipsoid(v, 6.5, 6.0, 6.0, 2.6, 2.6, 2.6, SPORE[1])
+    ellipsoid(v, 6.5, 5.6, 6.4, 1.2, 1.2, 1.2, SPORE[0])
+    for a in (0.2, 2.3, 4.4):
+        v.set(6.5 + math.cos(a) * 5.8, 6.5 + math.sin(a) * 5.8, 5 + (a > 2) * 2, SPORE[0])
+    v.emi |= v.occ
+    return v
+
+
+def proj_missile() -> VoxelVolume:
+    """A small iron rocket: a red nose, fins at the back and a licking exhaust flame (it flickers in the game)."""
+    v = VoxelVolume(9, 20, 9)
+    v.box(3, 5, 2, 11, 3, 5, IRON[1])                                    # the body
+    v.box(3, 5, 3, 11, 5, 5, IRON[0])                                    # lit top
+    v.box(3, 5, 0, 1, 3, 5, hexc("#c83a3a"))                             # the nose
+    v.box(4, 4, 0, 0, 4, 4, hexc("#ff7a6a"))
+    for dx, dz in ((-1, 0), (1, 0), (0, 1), (0, -1)):                    # fins
+        v.box(4 + dx * 2, 4 + dx * 3, 10, 12, 4 + dz * 2, 4 + dz * 3, IRON[2])
+    v.flick = np.full(v.occ.shape, -1.0, np.float32)
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    t = np.clip((yy + 0.5 - 12) / 7, 0, 1)
+    jet = (yy >= 12) & (np.sqrt((xx + 0.5 - 4.5) ** 2 + (zz + 0.5 - 4.5) ** 2) <= 1.8 * (1 - t) + 0.4)
+    v.occ |= jet
+    v.emi |= jet
+    idx = np.clip((t * len(FIRE)).astype(int), 0, len(FIRE) - 1)
+    v.rgb[jet] = np.array(FIRE, np.uint8)[idx[jet]]
+    v.flick[jet] = np.round(t[jet] * 8) / 8
+    return v
+
+
+def zone_holy_aura() -> VoxelVolume:
+    """The holy aura, one unit across the radius: twelve blocks of golden light standing on a thin ring of light, and a
+    fainter ring inside it."""
+    deep, light = (hexc(c) for c in FX["Gold"])
+    v = VoxelVolume(52, 52, 6)
+    yy, xx = np.mgrid[0:52, 0:52]
+    d = np.sqrt((xx + 0.5 - 26) ** 2 + (yy + 0.5 - 26) ** 2)
+    v.occ[0] |= (d >= 22.5) & (d <= 24.0)
+    v.rgb[0][(d >= 22.5) & (d <= 24.0)] = deep
+    inner = (d >= 13.5) & (d <= 14.3) & ((xx + yy) % 3 == 0)
+    v.occ[0] |= inner
+    v.rgb[0][inner] = deep
+    for i in range(12):
+        a = i / 12 * math.tau
+        cx, cy = 26 + math.cos(a) * 23.2, 26 + math.sin(a) * 23.2
+        v.box(cx - 1, cx + 1, cy - 1, cy + 1, 0, 5, deep, emissive=True)
+        v.box(cx, cx, cy, cy, 1, 5, light, emissive=True)
+    v.emi |= v.occ
+    return v
+
+
+def zone_poison_cloud() -> VoxelVolume:
+    """The poison cloud, one unit across the radius: sickly green puffs heaped low, the palest of them glowing."""
+    rng = np.random.default_rng(402)
+    v = VoxelVolume(50, 50, 16)
+    for i in range(16):
+        a, rr = rng.uniform(0, math.tau), 17 * math.sqrt(rng.uniform(0, 1))
+        r = rng.uniform(4.5, 7.5)
+        ellipsoid(v, 25 + math.cos(a) * rr, 25 + math.sin(a) * rr, rng.uniform(3, 8), r, r, r * 0.75, POISON[1 + i % 3])
+    zz = np.arange(v.H)[:, None, None]
+    pale = v.occ & (noise(v.occ.shape, 403, 3) < 0.35) & (zz >= 6)
+    v.rgb[pale] = POISON[0]
+    v.emi |= pale
+    return v
+
+
+def weapon_models() -> dict:
+    models = {}
+
+    def add(name, builder, motion=""):
+        models[name] = (builder, 1)
+        LOOKS[name] = (motion, False)
+
+    for colour in FX:
+        add("Fx_Shard_" + colour, lambda c=colour: fx_shard(c))
+    for colour in ("Gold", "Arc", "Fire", "Teal", "Violet", "Red"):
+        add("Fx_Ring_" + colour, lambda c=colour: fx_ring(c))
+    for colour in ("Gold", "Arc", "Violet"):
+        add("Fx_Column_" + colour, lambda c=colour: fx_column(c))
+    add("Fx_Puff", fx_puff)
+    add("Fx_Crescent", fx_crescent)
+    add("Proj_ArcBolt", proj_arc_bolt)
+    add("Proj_NovaDisc", proj_nova_disc)
+    add("Proj_IceShard", proj_ice_shard)
+    add("Proj_Fireball", proj_fireball, motion="flicker")
+    add("Proj_SpiritOrb", proj_spirit_orb)
+    add("Proj_Missile", proj_missile, motion="flicker")
+    add("Zone_HolyAura", zone_holy_aura)
+    add("Zone_PoisonCloud", zone_poison_cloud, motion="sway")
+    return models
+
+
+MODELS.update(weapon_models())
+
+
 def export_rig(name: str, rig: dict) -> None:
     for i, p in enumerate(rig["parts"]):
         if p["model"] not in MODELS:

@@ -29,24 +29,17 @@ namespace Hordebreak.EditorTools
         /// <summary>Sheets that lie flat on the ground; every other sheet stands up facing the camera.</summary>
         private static readonly HashSet<string> FlatSheets = new HashSet<string>
         {
-            "GroundTile", "Clearing", "LightPool", "Shadow", "Puddle", "LeafLitter", "Bones", "HolyAura", "ManaBurst", "BossPortal",
-            "Plaza", "LilyPads", "Pebbles", "Scorch", "IcePatch", "SnowDrift" // 0.0.4: the lobby and the stages
+            "GroundTile", "Clearing", "LightPool", "Shadow", "BossPortal"
         };
 
         /// <summary>The ground and the low cover on it: darkened where the voxel props' moon shadows fall.</summary>
         private static readonly HashSet<string> ShadowReceivers = new HashSet<string>
         {
-            "GroundTile", "Clearing", "Puddle", "LeafLitter", "Bones", "Tuft1", "Tuft2", "FlowersViolet", "FlowersPale", "Mushrooms",
-            "Plaza", "LilyPads", "Pebbles", "Scorch", "IcePatch", "SnowDrift", "Reeds"
+            "GroundTile", "Clearing"
         };
 
-        /// <summary>A stage's own ground tile or grass (GroundTile_Frost, Tuft_Ashen): looks up as the graveyard's.</summary>
-        private static string BaseLook(string sheetName)
-        {
-            if (sheetName.StartsWith("GroundTile_")) return "GroundTile";
-            if (sheetName.StartsWith("Tuft_")) return "Tuft1";
-            return sheetName;
-        }
+        /// <summary>A stage's own ground tile (GroundTile_Frost): looks up as the graveyard's.</summary>
+        private static string BaseLook(string sheetName) => sheetName.StartsWith("GroundTile_") ? "GroundTile" : sheetName;
 
         /// <summary>World units an upright body or prop is pulled toward the camera: just enough to clear the ground.</summary>
         private const float BodyDepthPull = 0.35f;

@@ -19,14 +19,14 @@ namespace Hordebreak.Gameplay
         public float TickInterval;
         public float TickTimer;
         public float LifeLeft;
-        /// <summary>Seconds alive: drives the sprite's animation.</summary>
+        /// <summary>Seconds alive: drives the model's turn and swell.</summary>
         public float Age;
     }
 
     /// <summary>
     /// Every damaging area in one loop: auras that follow the player and clouds left on the ground. Each hurts every
     /// enemy inside it on its tick interval until it expires (an aura lives until the run ends). Pooled, and drawn as
-    /// looping ground sprites sized to the area. Design: design/game-brief.md, "Weapons".
+    /// voxel models (a ring of light, a cloud of puffs) sized to the area, turning and swelling. Design: design/game-brief.md, "Weapons".
     /// <code>
     /// zones.Spawn(weapon, enemy.Position, false, damage, weapon.ZoneTickInterval, weapon.ZoneDuration);
     /// if (!zones.Refresh(aura, damage, interval)) zones.Spawn(aura, player.Position, true, damage, interval, float.PositiveInfinity);
@@ -44,7 +44,7 @@ namespace Hordebreak.Gameplay
         private int capacity;
 
         private readonly List<Zone> active = new List<Zone>(64);
-        private readonly Dictionary<WeaponDefinition, SpriteBatch> batches = new Dictionary<WeaponDefinition, SpriteBatch>();
+        private readonly Dictionary<WeaponDefinition, InstancedBatch> batches = new Dictionary<WeaponDefinition, InstancedBatch>();
         private ObjectPool<Zone> pool;
 
         public int StartPriority => startPriority;
@@ -117,7 +117,9 @@ namespace Hordebreak.Gameplay
         private void Register(WeaponDefinition weapon)
         {
             if (weapon == null || !weapon.UsesZones || batches.ContainsKey(weapon)) return;
-            batches.Add(weapon, new SpriteBatch(weapon.ZoneSprite, capacity));
+            VoxelModel model = weapon.ZoneModel;
+            batches.Add(weapon, new InstancedBatch(model != null ? model.Mesh : null, model != null ? model.Material : null, capacity,
+                model != null && model.CastsShadow));
         }
 
         private void Simulate(float deltaTime)
@@ -147,16 +149,18 @@ namespace Hordebreak.Gameplay
 
         private void Render()
         {
-            foreach (SpriteBatch batch in batches.Values) batch.Clear();
+            foreach (InstancedBatch batch in batches.Values) batch.Clear();
             for (int i = 0; i < active.Count; i++)
             {
                 Zone z = active[i];
-                if (!batches.TryGetValue(z.Weapon, out SpriteBatch batch) || batch.Sheet == null) continue;
-                float scale = WeaponMath.ScaleToRadius(z.Radius, batch.Sheet.WorldWidth);
-                // Ground light: under every body and shadow, over the decals.
-                batch.Add(z.Position, PixelGrid.LightLayer, batch.Sheet.FrameAt(z.Age), false, false, 0f, scale);
+                if (!batches.TryGetValue(z.Weapon, out InstancedBatch batch)) continue;
+                WeaponDefinition w = z.Weapon;
+                // The model is one unit across its radius: scale it to the zone's, swelling a little.
+                float size = z.Radius * (1f + w.ZonePulse * Mathf.Sin(z.Age * w.ZonePulseRate * Mathf.PI * 2f));
+                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(z.Position, 0f), Quaternion.Euler(0f, z.Age * w.ZoneSpin, 0f),
+                    new Vector3(size, size, size)));
             }
-            foreach (SpriteBatch batch in batches.Values) batch.Draw();
+            foreach (InstancedBatch batch in batches.Values) batch.Draw();
         }
     }
 }
