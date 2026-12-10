@@ -31,6 +31,8 @@ namespace Hordebreak.UI
         private ProgressionService progression;
         private WeaponService weapons;
         private StageService stages;
+        private SaveService save;
+        private bool settingsDirty;
 
         private VisualElement xpFill, healthFill, levelUpPanel, pausePanel, endPanel, choicesRoot;
         private Label levelLabel, timeLabel, killsLabel, healthLabel, weaponsLabel, endTitle, endStats;
@@ -53,6 +55,7 @@ namespace Hordebreak.UI
             progression = services.Get<ProgressionService>();
             weapons = services.Get<WeaponService>();
             services.TryGet(out stages);
+            services.TryGet(out save);
             if (document == null) document = GetComponent<UIDocument>();
 
             progression.OnChoicesOffered += _ => choicesDirty = true;
@@ -127,6 +130,8 @@ namespace Hordebreak.UI
                 if (hasLobby) lobbyButton.clicked += stages.ReturnToLobby;
             }
 
+            BindPauseMenu(root);
+
             for (int i = 0; i < MaxChoiceButtons; i++)
             {
                 int index = i;
@@ -144,6 +149,15 @@ namespace Hordebreak.UI
 
         private void RefreshOverlays()
         {
+            // The options are written once, when the pause screen closes.
+            bool wasPaused = shownPhase == RunPhase.Playing && shownPaused;
+            bool isPaused = session.Phase == RunPhase.Playing && session.IsPaused;
+            if (wasPaused && !isPaused && settingsDirty && save != null)
+            {
+                settingsDirty = false;
+                save.SaveSettings();
+            }
+
             shownPhase = session.Phase;
             shownPaused = session.IsPaused;
             choicesDirty = false;
@@ -159,6 +173,66 @@ namespace Hordebreak.UI
                 if (stages != null && stages.Stage != null) endTitle.text += "\n<size=26>" + stages.Stage.DisplayName + "</size>";
                 endStats.text = $"Time {FormatTime(Mathf.FloorToInt(session.Elapsed))}   ·   Level {progression.Level}   ·   Kills {session.Kills}";
             }
+        }
+
+        // Pause screen: Resume, Lobby (only where there is one), and the options, bound to the save file's settings.
+        private void BindPauseMenu(VisualElement root)
+        {
+            Button resume = root.Q<Button>("resume-button");
+            if (resume != null) resume.clicked += () => session.SetPaused(false);
+
+            Button lobbyButton = root.Q<Button>("pause-lobby-button");
+            if (lobbyButton != null)
+            {
+                bool hasLobby = stages != null && stages.Catalog != null && !stages.IsLobby;
+                lobbyButton.EnableInClassList("hidden", !hasLobby);
+                if (hasLobby) lobbyButton.clicked += () =>
+                {
+                    if (settingsDirty && save != null) save.SaveSettings();
+                    settingsDirty = false;
+                    stages.ReturnToLobby();
+                };
+            }
+
+            VisualElement options = root.Q("options");
+            if (options == null) return;
+            options.EnableInClassList("hidden", save == null);
+            if (save == null) return;
+
+            GameSettings settings = save.Settings;
+            BindSlider(root, "opt-master", settings.masterVolume, v => settings.masterVolume = v);
+            BindSlider(root, "opt-sfx", settings.sfxVolume, v => settings.sfxVolume = v);
+            BindSlider(root, "opt-music", settings.musicVolume, v => settings.musicVolume = v);
+            BindSlider(root, "opt-shake", settings.screenShake, v => settings.screenShake = v);
+
+            Toggle damage = root.Q<Toggle>("opt-damage");
+            if (damage != null)
+            {
+                damage.SetValueWithoutNotify(settings.damageNumbers);
+                damage.RegisterValueChangedCallback(e =>
+                {
+                    settings.damageNumbers = e.newValue;
+                    OptionChanged();
+                });
+            }
+        }
+
+        private void BindSlider(VisualElement root, string name, float value, System.Action<float> write)
+        {
+            Slider slider = root.Q<Slider>(name);
+            if (slider == null) return;
+            slider.SetValueWithoutNotify(value);
+            slider.RegisterValueChangedCallback(e =>
+            {
+                write(e.newValue);
+                OptionChanged();
+            });
+        }
+
+        private void OptionChanged()
+        {
+            settingsDirty = true;
+            save.PreviewSettings();
         }
 
         private void FillChoices()

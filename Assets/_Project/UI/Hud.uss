@@ -218,3 +218,20 @@
     border-width: 0;
     border-radius: 0;
 }
+
+/* Pause options: volume, screen shake and damage numbers (HudView binds them to the save file's settings). */
+.options {
+    width: 520px;
+    margin-bottom: 20px;
+}
+
+.option {
+    margin: 4px 0;
+    font-size: 18px;
+    color: rgb(226, 232, 214);
+}
+
+.option > .unity-label {
+    min-width: 200px;
+    color: rgb(226, 232, 214);
+}

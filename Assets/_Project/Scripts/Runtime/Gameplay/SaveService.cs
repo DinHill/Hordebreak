@@ -77,6 +77,16 @@ namespace Hordebreak.Gameplay
 
         public bool IsCleared(StageDefinition stage) => stage != null && Data.IsCleared(stage.name);
 
+        /// <summary>
+        /// Tells listeners the options changed without writing the file: for live sliders. Call <see cref="SaveSettings"/>
+        /// once when the player is done.
+        /// </summary>
+        public void PreviewSettings()
+        {
+            Settings.Clamp();
+            OnSettingsChanged?.Invoke(Settings);
+        }
+
         /// <summary>Writes the options and tells listeners they changed.</summary>
         public void SaveSettings()
         {

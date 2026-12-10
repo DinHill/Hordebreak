@@ -28,6 +28,17 @@
             <ui:VisualElement name="pause-box" class="panel">
                 <ui:Label text="PAUSED" class="overlay-title" />
                 <ui:Label text="Esc to resume" class="overlay-hint" />
+                <ui:VisualElement name="options" class="options">
+                    <ui:Slider name="opt-master" label="Master volume" low-value="0" high-value="1" class="option" />
+                    <ui:Slider name="opt-sfx" label="Sound effects" low-value="0" high-value="1" class="option" />
+                    <ui:Slider name="opt-music" label="Music" low-value="0" high-value="1" class="option" />
+                    <ui:Slider name="opt-shake" label="Screen shake" low-value="0" high-value="1" class="option" />
+                    <ui:Toggle name="opt-damage" label="Damage numbers" class="option" />
+                </ui:VisualElement>
+                <ui:VisualElement class="end-buttons">
+                    <ui:Button name="resume-button" text="Resume (Esc)" class="choice choice--restart" />
+                    <ui:Button name="pause-lobby-button" text="Lobby" class="choice choice--restart" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
