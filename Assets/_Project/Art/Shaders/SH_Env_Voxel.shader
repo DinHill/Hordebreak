@@ -167,7 +167,7 @@ Shader "Hordebreak/Voxel"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 half4 color : TEXCOORD2;
-                half fog : TEXCOORD3;
+                float fogDepth : TEXCOORD3; // view depth; the fog factor is worked out per pixel
                 half glow : TEXCOORD4;
             };
 
@@ -185,7 +185,10 @@ Shader "Hordebreak/Voxel"
                 if (_SrgbColors > 0.5h) output.color.rgb = SRGBToLinear(input.color.rgb);
                 #endif
                 output.glow = (half)input.uv0.x;
-                output.fog = (half)ComputeFogFactor(output.positionCS.z);
+                // Fog from the view depth: URP's ComputeFogFactor(positionCS.z) reads distance out of a perspective
+                // depth and gives no fog at all under the orthographic camera. The depth is passed on, not the factor:
+                // the factor is clamped, and clamped values interpolate wrongly across a large triangle.
+                output.fogDepth = -TransformWorldToView(output.positionWS).z;
                 return output;
             }
 
@@ -202,7 +205,7 @@ Shader "Hordebreak/Voxel"
                 half3 color = input.color.rgb * (ambient + direct) * occlusion;
                 color = lerp(color, input.color.rgb * _GlowIntensity, input.glow);
                 color = lerp(color, _FlashColor.rgb, _Flash);
-                color = MixFog(color, input.fog);
+                color = MixFog(color, ComputeFogFactorZ0ToFar(input.fogDepth));
                 return half4(color, 1);
             }
             ENDHLSL

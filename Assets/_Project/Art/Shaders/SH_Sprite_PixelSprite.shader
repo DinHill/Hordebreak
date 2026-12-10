@@ -89,7 +89,7 @@ Shader "Hordebreak/PixelSprite"
             float4 positionCS : SV_POSITION;
             float2 uv : TEXCOORD0;
             half flash : TEXCOORD1;
-            half fog : TEXCOORD2;
+            float fogDepth : TEXCOORD2; // view depth; the fog factor is worked out per pixel
             float3 positionWS : TEXCOORD3;
         };
 
@@ -138,7 +138,9 @@ Shader "Hordebreak/PixelSprite"
 
             output.positionWS = positionWS;
             output.flash = (half)flash;
-            output.fog = (half)ComputeFogFactor(output.positionCS.z);
+            // Fog from the view depth (orthographic-safe, per pixel: see SH_Env_Voxel). An upright sprite takes its
+            // pivot's depth, so it fades as one piece; flat ground takes each pixel's, however large its triangles.
+            output.fogDepth = -TransformWorldToView(lerp(positionWS, origin, _Billboard)).z;
             return output;
         }
         ENDHLSL
@@ -177,7 +179,7 @@ Shader "Hordebreak/PixelSprite"
                 half shadow = MainLightRealtimeShadow(TransformWorldToShadowCoord(input.positionWS));
                 color.rgb *= lerp(_ShadowColor.rgb, half3(1, 1, 1), shadow);
                 #endif
-                color.rgb = MixFog(color.rgb, input.fog);
+                color.rgb = MixFog(color.rgb, ComputeFogFactorZ0ToFar(input.fogDepth));
                 return color;
             }
             ENDHLSL

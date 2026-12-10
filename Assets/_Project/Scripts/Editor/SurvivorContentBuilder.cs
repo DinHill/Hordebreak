@@ -37,9 +37,8 @@ namespace Hordebreak.EditorTools
         /// <summary>The night sky behind the edge of the world, and the fog that fades into it.</summary>
         private static readonly Color BackgroundColor = new Color(0.035f, 0.05f, 0.055f);
         private static readonly Color FogColor = new Color(0.05f, 0.075f, 0.09f);
-        /// <summary>Linear fog, in world units from the camera: the far edge of the view fades into the night.</summary>
-        private const float FogStart = 34f;
-        private const float FogEnd = 68f;
+        /// <summary>The shared camera (lobby and every stage), under the data folder.</summary>
+        private const string CameraConfigPath = "Run/CameraConfig";
 
         /// <summary>The moon: cold, from high behind the camera's left, so shadows fall away up the screen and fronts are lit.</summary>
         private static readonly Vector3 MoonAngles = new Vector3(55f, 35f, 0f);
@@ -279,6 +278,13 @@ namespace Hordebreak.EditorTools
             // References added in 0.0.2: set on every build, so an existing RunConfig picks them up.
             Set(run, ("vfx", vfx), ("map", map), ("shadow", Sheet("Shadow")));
 
+            // One camera for every scene, taken from the lobby's: isometric framing, and fog that starts just past the
+            // player so the hero always stands in clear air. Tuning: kept on rebuilds unless Reset Tuning is chosen.
+            Asset<CameraConfig>(CameraConfigPath, a => Set(a,
+                ("pitch", CameraRig.DefaultPitch), ("yaw", CameraRig.DefaultYaw), ("visibleHeight", CameraRig.DefaultViewHeight),
+                ("distance", CameraRig.DefaultDistance), ("drawDistance", 45f), ("sharpness", 8f), ("fogStart", 30f), ("fogEnd", 60f),
+                ("focusHeight", 0.8f), ("seeThroughRadius", 1.6f), ("shakeSeconds", 0.25f)));
+
             // ---- 0.0.4: the lobby and the stages (SurvivorContentBuilder.Stages.cs) ----
             List<SceneSpec> scenes = BuildStages(run, new[] { shambler, runner, brute, warden });
             AssetDatabase.SaveAssets();
@@ -444,7 +450,8 @@ namespace Hordebreak.EditorTools
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>(spec.StagePath);
             var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(catalogPath);
             var groundMesh = AssetDatabase.LoadAssetAtPath<Mesh>(spec.GroundMeshPath);
-            if (run == null || stage == null || catalog == null || groundMesh == null)
+            var cameraConfig = AssetDatabase.LoadAssetAtPath<CameraConfig>(DataDir + "/" + CameraConfigPath + ".asset");
+            if (run == null || stage == null || catalog == null || groundMesh == null || cameraConfig == null)
                 throw new InvalidOperationException("[Hordebreak] Content assets did not reload after opening " + spec.ScenePath);
 
             // Environment: the ground, the bare clearing at the spawn (stages that have one), and the landmarks.
@@ -466,7 +473,8 @@ namespace Hordebreak.EditorTools
             ConvertLandmarks(landmarks.transform);
             List<(StageDefinition stage, Transform anchor)> gates = spec.IsLobby ? WireGates(landmarks.transform, catalog) : null;
 
-            // Camera: isometric (orthographic, turned 45 degrees, 30 down); CameraFollow frames it again at run time.
+            // Camera: the shared CameraConfig (isometric: orthographic, turned 45 degrees, 30 down), the same in every
+            // scene; CameraFollow frames it again at run time.
             Vector3 start = new Vector3(spec.PlayerStart.x, 0f, spec.PlayerStart.y);
             Camera camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
@@ -476,18 +484,15 @@ namespace Hordebreak.EditorTools
                 camera = cameraObject.AddComponent<Camera>();
                 cameraObject.AddComponent<AudioListener>();
             }
-            camera.orthographic = true;
-            camera.orthographicSize = CameraRig.DefaultViewHeight * 0.5f;
-            camera.nearClipPlane = 0.3f;
-            camera.farClipPlane = CameraRig.DefaultDistance + 45f;
+            CameraFollow.Frame(camera, cameraConfig);
             camera.allowMSAA = false;
-            camera.transform.SetPositionAndRotation(start + CameraRig.Offset(CameraRig.DefaultPitch, CameraRig.DefaultYaw, CameraRig.DefaultDistance),
-                CameraRig.Rotation(CameraRig.DefaultPitch, CameraRig.DefaultYaw));
-            Set(GetOrAdd<CameraFollow>(camera.gameObject), ("pitch", CameraRig.DefaultPitch), ("yaw", CameraRig.DefaultYaw),
-                ("visibleHeight", CameraRig.DefaultViewHeight), ("distance", CameraRig.DefaultDistance));
+            camera.depth = -1f;
+            camera.transform.SetPositionAndRotation(start + CameraRig.Offset(cameraConfig.Pitch, cameraConfig.Yaw, cameraConfig.Distance),
+                CameraRig.Rotation(cameraConfig.Pitch, cameraConfig.Yaw));
+            Set(GetOrAdd<CameraFollow>(camera.gameObject), ("config", cameraConfig));
             WirePostFx(scene, camera);
             Light moon = WireMoon(scene);
-            StageService.ApplyMood(stage.Mood, moon, camera); // fog, sky and moon in the editor too; again at run time
+            StageService.ApplyMood(stage.Mood, cameraConfig, moon, camera); // fog, sky and moon in the editor too; again at run time
             EditorUtility.SetDirty(camera);
 
             // Services: every scene has a session, its stage and its decor.

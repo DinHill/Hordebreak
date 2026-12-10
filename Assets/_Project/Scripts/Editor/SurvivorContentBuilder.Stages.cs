@@ -29,7 +29,7 @@ namespace Hordebreak.EditorTools
 
         /// <summary>The graveyard forest's night (0.0.3's moon and fog), the stage every other stage is measured against.</summary>
         private static StageMood GraveyardMood() =>
-            new StageMood(BackgroundColor, FogColor, FogStart, FogEnd, MoonColor, MoonAngles, MoonIntensity, Hex("#56c9c0"));
+            new StageMood(BackgroundColor, FogColor, MoonColor, MoonAngles, MoonIntensity, Hex("#56c9c0"));
 
         private sealed class StageRecipe
         {
@@ -58,7 +58,7 @@ namespace Hordebreak.EditorTools
                 Tagline = "A flooded chapel yard where the bells still toll under the water.",
                 Hazard = "Shallow water slows everyone by 30%.",
                 EnemyNames = new[] { "Bog Slime", "Drowned Bat", "Mire Eye", "The Bell Matron" },
-                Mood = new StageMood(Hex("#070d10"), Hex("#0f1c20"), 22f, 55f, Hex("#9fd2d6"), new Vector3(52f, 30f, 0f), 1.0f, Hex("#4fb0a0")),
+                Mood = new StageMood(Hex("#070d10"), Hex("#0f1c20"), Hex("#9fd2d6"), new Vector3(52f, 30f, 0f), 1.0f, Hex("#4fb0a0")),
                 Decor = DrownedDecor,
                 Terrain = DrownedTerrain,
                 Landmarks = root =>
@@ -77,7 +77,7 @@ namespace Hordebreak.EditorTools
                 Tagline = "Bone-dry hills where the dead were stacked in heaps and the cliffs close in.",
                 Hazard = "Cliffs block the way: fight through the narrow passes.",
                 EnemyNames = new[] { "Ochre Slime", "Carrion Bat", "Bone Eye", "The Ossuary King" },
-                Mood = new StageMood(Hex("#0d0b09"), Hex("#1c1712"), 34f, 70f, Hex("#ecdcbc"), new Vector3(58f, 40f, 0f), 1.15f, Hex("#d4a040")),
+                Mood = new StageMood(Hex("#0d0b09"), Hex("#1c1712"), Hex("#ecdcbc"), new Vector3(58f, 40f, 0f), 1.15f, Hex("#d4a040")),
                 Decor = OssuaryDecor,
                 Terrain = OssuaryTerrain,
                 Landmarks = root =>
@@ -95,7 +95,7 @@ namespace Hordebreak.EditorTools
                 Tagline = "A burnt-out abbey whose ground has never stopped smouldering.",
                 Hazard = "Burning ash hurts anyone standing in it, the horde too.",
                 EnemyNames = new[] { "Cinder Slime", "Ash Bat", "Ember Eye", "The Burning Abbot" },
-                Mood = new StageMood(Hex("#0c0607"), Hex("#1c0e0b"), 30f, 64f, Hex("#ffa070"), new Vector3(50f, 28f, 0f), 0.95f, Hex("#ff8a30")),
+                Mood = new StageMood(Hex("#0c0607"), Hex("#1c0e0b"), Hex("#ffa070"), new Vector3(50f, 28f, 0f), 0.95f, Hex("#ff8a30")),
                 Decor = AshenDecor,
                 Terrain = AshenTerrain,
                 Landmarks = root =>
@@ -115,7 +115,7 @@ namespace Hordebreak.EditorTools
                 Tagline = "A frozen moor of old kings' barrows, where the dead walk out of the snow.",
                 Hazard = "Ice patches: everyone slides and turns slowly on them.",
                 EnemyNames = new[] { "Rime Slime", "Frost Bat", "Ice Eye", "The Barrow Wight" },
-                Mood = new StageMood(Hex("#0b1018"), Hex("#2a3442"), 26f, 60f, Hex("#c8e0ff"), new Vector3(56f, 32f, 0f), 1.25f, Hex("#8ac4f0")),
+                Mood = new StageMood(Hex("#0b1018"), Hex("#2a3442"), Hex("#c8e0ff"), new Vector3(56f, 32f, 0f), 1.25f, Hex("#8ac4f0")),
                 Decor = FrostDecor,
                 Terrain = FrostTerrain,
                 Landmarks = root =>
@@ -180,7 +180,7 @@ namespace Hordebreak.EditorTools
             StageDefinition lobby = Asset<StageDefinition>("Stages/Lobby", a =>
             {
                 Set(a, ("displayName", "The Lantern Yard"), ("tagline", "A last lit courtyard before the night."), ("hazard", ""));
-                SetMood(a, new StageMood(BackgroundColor, Hex("#101418"), 30f, 60f, MoonColor, MoonAngles, MoonIntensity, Hex("#f0b424")));
+                SetMood(a, new StageMood(BackgroundColor, Hex("#101418"), MoonColor, MoonAngles, MoonIntensity, Hex("#f0b424")));
             });
             Set(lobby, ("sceneName", "Lobby"), ("run", lobbyRun));
 
@@ -473,7 +473,7 @@ namespace Hordebreak.EditorTools
 
         private static void SetMood(StageDefinition stage, StageMood mood)
         {
-            Set(stage, ("mood.sky", mood.Sky), ("mood.fog", mood.Fog), ("mood.fogStart", mood.FogStart), ("mood.fogEnd", mood.FogEnd),
+            Set(stage, ("mood.sky", mood.Sky), ("mood.fog", mood.Fog),
                 ("mood.moonColor", mood.MoonColor), ("mood.moonAngles", mood.MoonAngles), ("mood.moonIntensity", mood.MoonIntensity),
                 ("mood.accent", mood.Accent));
         }

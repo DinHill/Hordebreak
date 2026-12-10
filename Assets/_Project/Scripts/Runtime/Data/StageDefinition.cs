@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Hordebreak.Data
 {
     /// <summary>
-    /// A place's light and air: the night sky behind the map, the fog that fades into it, the moon (colour, angle,
-    /// strength) and the stage's accent colour (its lobby portal and card). Applied when the scene starts by
+    /// A place's light and air: the night sky behind the map, the colour of the fog that fades into it, the moon (colour,
+    /// angle, strength) and the stage's accent colour (its lobby portal and card). Where the fog starts and ends belongs
+    /// to the shared camera (CameraConfig), so every stage is seen the same way. Applied when the scene starts by
     /// StageService, and baked into the scene by the content builder so the Editor shows the same night.
     /// </summary>
     [Serializable]
@@ -13,10 +14,8 @@ namespace Hordebreak.Data
     {
         [Tooltip("The camera's clear colour: the night past the edge of the map.")]
         [SerializeField] private Color sky = new Color(0.035f, 0.05f, 0.055f);
+        [Tooltip("The fog's colour. Its distances are the shared camera's (CameraConfig).")]
         [SerializeField] private Color fog = new Color(0.05f, 0.075f, 0.09f);
-        [Tooltip("Linear fog, in world units from the camera.")]
-        [SerializeField, Min(0f)] private float fogStart = 34f;
-        [SerializeField, Min(1f)] private float fogEnd = 68f;
         [SerializeField] private Color moonColor = new Color(0.72f, 0.82f, 1f);
         [Tooltip("The moon's rotation in degrees: high behind the camera's left keeps fronts lit and shadows falling up the screen.")]
         [SerializeField] private Vector3 moonAngles = new Vector3(55f, 35f, 0f);
@@ -26,12 +25,10 @@ namespace Hordebreak.Data
 
         public StageMood() { }
 
-        public StageMood(Color sky, Color fog, float fogStart, float fogEnd, Color moonColor, Vector3 moonAngles, float moonIntensity, Color accent)
+        public StageMood(Color sky, Color fog, Color moonColor, Vector3 moonAngles, float moonIntensity, Color accent)
         {
             this.sky = sky;
             this.fog = fog;
-            this.fogStart = fogStart;
-            this.fogEnd = fogEnd;
             this.moonColor = moonColor;
             this.moonAngles = moonAngles;
             this.moonIntensity = moonIntensity;
@@ -40,8 +37,6 @@ namespace Hordebreak.Data
 
         public Color Sky => sky;
         public Color Fog => fog;
-        public float FogStart => fogStart;
-        public float FogEnd => Mathf.Max(fogEnd, fogStart + 1f);
         public Color MoonColor => moonColor;
         public Vector3 MoonAngles => moonAngles;
         public float MoonIntensity => moonIntensity;

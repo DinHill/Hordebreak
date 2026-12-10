@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Hordebreak.Bootstrap;
 using Hordebreak.Core;
+using Hordebreak.Data;
 using Hordebreak.Gameplay;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -69,6 +70,39 @@ namespace Hordebreak.Tests
                 Assert.Greater(maxAlive, 0, "The stage's monsters should spawn.");
                 Assert.Greater(runner.Registry.Get<MapDecorService>().PlacedCount, 0, "The stage should lay out its decor.");
             });
+        }
+
+        [TestCaseSource(nameof(StageScenes))]
+        [TestCase("Game")]
+        public void Stage_UsesTheLobbysCamera(string sceneName)
+        {
+            // Arrange: the lobby's camera settings are the source every stage shares (GDD, "Camera").
+            CameraConfig lobbyCamera = SceneCamera(ScenesDir + "Lobby.unity");
+
+            // Act
+            CameraConfig stageCamera = SceneCamera(ScenesDir + sceneName + ".unity");
+
+            // Assert
+            Assert.IsNotNull(lobbyCamera, "The lobby's CameraFollow should have a CameraConfig.");
+            Assert.AreSame(lobbyCamera, stageCamera, sceneName + " should frame the player with the lobby's camera.");
+        }
+
+        /// <summary>The CameraConfig the scene's CameraFollow points at, read without starting the scene.</summary>
+        private static CameraConfig SceneCamera(string path)
+        {
+            Assert.IsTrue(File.Exists(path), path + " is missing: run Tools > Hordebreak > Build Survivor Content.");
+            Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                CameraFollow follow = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<CameraFollow>(true))
+                    .Single();
+                return new UnityEditor.SerializedObject(follow).FindProperty("config").objectReferenceValue as CameraConfig;
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
         }
 
         private static void RunScene(string path, System.Action<ServiceRunner, GameSession> body)

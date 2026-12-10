@@ -1,15 +1,17 @@
 using Hordebreak.Bootstrap;
 using Hordebreak.Core;
+using Hordebreak.Data;
 using UnityEngine;
 
 namespace Hordebreak.Gameplay
 {
     /// <summary>
-    /// The game camera: isometric (0.0.4). Orthographic, turned <see cref="yaw"/> degrees so the ground's grid runs
-    /// diagonally, looking down at <see cref="pitch"/> degrees, <see cref="visibleHeight"/> world units across the view's
-    /// height (<see cref="CameraRig"/>). Players steer relative to the screen (<see cref="ScreenToGround"/>). Follows the player smoothly after everything has moved,
-    /// shakes on request, and tells the voxel shader where the player is so props in front of them turn see-through.
-    /// The scene renders at a reduced resolution with nearest upscaling (the URP asset's render scale), which keeps one
+    /// The game camera: isometric (0.0.4). Orthographic, turned <see cref="CameraConfig.Yaw"/> degrees so the ground's grid
+    /// runs diagonally, looking down at <see cref="CameraConfig.Pitch"/> degrees, <see cref="CameraConfig.VisibleHeight"/>
+    /// world units across the view's height (<see cref="CameraRig"/>). Every scene shares one <see cref="CameraConfig"/>,
+    /// so the lobby and the stages frame the player alike. Players steer relative to the screen
+    /// (<see cref="ScreenToGround"/>). Follows the player smoothly after everything has moved, shakes on request, and
+    /// tells the voxel shader where the player is so props in front of them turn see-through. The scene renders at a reduced resolution with nearest upscaling (the URP asset's render scale), which keeps one
     /// art pixel about one rendered pixel at the player.
     /// <code>
     /// services.Get&lt;CameraFollow&gt;().Shake(4f); // a 4-art-pixel jolt
@@ -24,31 +26,11 @@ namespace Hordebreak.Gameplay
         [SerializeField] private int startPriority = ServicePriorities.StartCamera;
         [SerializeField] private int lateTickPriority = ServicePriorities.LateTickCamera;
 
-        [Header("Framing")]
-        [Tooltip("Degrees the camera looks down from the horizon. 30 is classic 2:1 isometric; 90 is straight down.")]
-        [SerializeField, Range(20f, 89f)] private float pitch = CameraRig.DefaultPitch;
-        [Tooltip("Degrees the view is turned about the vertical. 45 runs the ground's grid along the screen's diagonals.")]
-        [SerializeField, Range(-180f, 180f)] private float yaw = CameraRig.DefaultYaw;
-        [Tooltip("World units across the view's height (orthographic). Enemies spawn past the edge of the view.")]
-        [SerializeField, Min(4f)] private float visibleHeight = CameraRig.DefaultViewHeight;
-        [Tooltip("How far back along its view the camera sits: sets the clip range and where the fog starts.")]
-        [SerializeField, Min(5f)] private float distance = CameraRig.DefaultDistance;
-        [Tooltip("How far past the player the camera draws (fog hides the cut).")]
-        [SerializeField, Min(10f)] private float drawDistance = 45f;
-        [Tooltip("How quickly the camera catches up (higher is tighter).")]
-        [SerializeField, Min(0.1f)] private float sharpness = 8f;
-
-        [Header("See-through")]
-        [Tooltip("Height above the player's feet kept visible through props.")]
-        [SerializeField, Min(0f)] private float focusHeight = 0.8f;
-        [Tooltip("Radius of the see-through hole at the player, in world units. 0 turns it off.")]
-        [SerializeField, Min(0f)] private float seeThroughRadius = 1.6f;
-
-        [Header("Shake")]
-        [Tooltip("Seconds a shake takes to settle.")]
-        [SerializeField, Min(0.01f)] private float shakeSeconds = 0.25f;
+        [Tooltip("The camera every scene shares (framing, fog, see-through, shake). Empty: CameraConfig's defaults.")]
+        [SerializeField] private CameraConfig config;
 
         private PlayerService player;
+        private CameraConfig settings;
         private Camera view;
         private Vector2 smoothed;
         private float shakeStrength;
@@ -62,20 +44,29 @@ namespace Hordebreak.Gameplay
         public Camera View => view != null ? view : view = GetComponent<Camera>();
 
         /// <summary>Degrees the view is turned about the vertical: a rig turned this way faces the camera.</summary>
-        public float Yaw => yaw;
+        public float Yaw => Settings.Yaw;
+
+        /// <summary>The shared camera settings. Never null: a scene without a config uses the defaults, with a warning.</summary>
+        public CameraConfig Settings
+        {
+            get
+            {
+                if (config != null) return config;
+                Debug.LogWarning("[Hordebreak] CameraFollow has no CameraConfig: using the defaults. Run Tools > Hordebreak > Build Survivor Content.");
+                config = ScriptableObject.CreateInstance<CameraConfig>();
+                return config;
+            }
+        }
 
         /// <summary>Screen-relative input (x right, y up the screen) as a direction on the ground.</summary>
-        public Vector2 ScreenToGround(Vector2 input) => CameraRig.ScreenToGround(input, yaw);
+        public Vector2 ScreenToGround(Vector2 input) => CameraRig.ScreenToGround(input, Settings.Yaw);
 
         public void Initialize(ServiceRegistry services)
         {
             player = services.Get<PlayerService>();
-            Camera camera = View;
-            camera.orthographic = true;
-            camera.orthographicSize = visibleHeight * 0.5f;
-            camera.nearClipPlane = 0.3f;
-            camera.farClipPlane = distance + drawDistance;
-            transform.rotation = CameraRig.Rotation(pitch, yaw);
+            settings = Settings;
+            Frame(View, settings);
+            transform.rotation = CameraRig.Rotation(settings.Pitch, settings.Yaw);
             smoothed = player.Position;
             shakeLeft = 0f;
             Place(smoothed, Vector3.zero);
@@ -85,32 +76,42 @@ namespace Hordebreak.Gameplay
         public void Shake(float artPixels)
         {
             if (artPixels <= 0f) return;
-            if (shakeLeft > 0f && shakeStrength * (shakeLeft / shakeSeconds) > artPixels) return;
+            float seconds = Settings.ShakeSeconds;
+            if (shakeLeft > 0f && shakeStrength * (shakeLeft / seconds) > artPixels) return;
             shakeStrength = artPixels;
-            shakeLeft = shakeSeconds;
+            shakeLeft = seconds;
         }
 
         public void LateTick(float deltaTime)
         {
-            float t = 1f - Mathf.Exp(-sharpness * Time.unscaledDeltaTime);
+            float t = 1f - Mathf.Exp(-settings.Sharpness * Time.unscaledDeltaTime);
             smoothed = Vector2.Lerp(smoothed, player.Position, t);
 
             Vector3 offset = Vector3.zero;
             if (shakeLeft > 0f)
             {
                 shakeLeft -= Time.unscaledDeltaTime;
-                float strength = shakeStrength * Mathf.Clamp01(shakeLeft / shakeSeconds) / PixelGrid.PixelsPerUnit;
+                float strength = shakeStrength * Mathf.Clamp01(shakeLeft / settings.ShakeSeconds) / PixelGrid.PixelsPerUnit;
                 offset = (transform.right * NextSigned() + transform.up * NextSigned()) * strength;
             }
             Place(smoothed, offset);
 
             Vector2 p = player.Position;
-            Shader.SetGlobalVector(FocusId, new Vector4(p.x, focusHeight, p.y, seeThroughRadius));
+            Shader.SetGlobalVector(FocusId, new Vector4(p.x, settings.FocusHeight, p.y, settings.SeeThroughRadius));
+        }
+
+        /// <summary>Sets <paramref name="camera"/>'s lens from <paramref name="settings"/>: orthographic, its view height and clip range. The builder uses it too, so the scene matches the run.</summary>
+        public static void Frame(Camera camera, CameraConfig settings)
+        {
+            camera.orthographic = true;
+            camera.orthographicSize = settings.VisibleHeight * 0.5f;
+            camera.nearClipPlane = 0.3f;
+            camera.farClipPlane = settings.Distance + settings.DrawDistance;
         }
 
         private void Place(Vector2 ground, Vector3 shake)
         {
-            transform.position = GroundPlane.ToWorld(ground, 0f) + CameraRig.Offset(pitch, yaw, distance) + shake;
+            transform.position = GroundPlane.ToWorld(ground, 0f) + CameraRig.Offset(settings.Pitch, settings.Yaw, settings.Distance) + shake;
         }
 
         // A tiny xorshift: shake needs jitter, not quality, and must not touch UnityEngine.Random's shared state.

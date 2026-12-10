@@ -48,8 +48,9 @@ namespace Hordebreak.Gameplay
             session = services.Get<GameSession>();
             leaving = false;
             if (stage == null) return;
-            Camera view = services.TryGet(out CameraFollow follow) ? follow.View : Camera.main;
-            ApplyMood(stage.Mood, moon, view);
+            bool hasCamera = services.TryGet(out CameraFollow follow);
+            Camera view = hasCamera ? follow.View : Camera.main;
+            ApplyMood(stage.Mood, hasCamera ? follow.Settings : null, moon, view);
         }
 
         public void Tick(float deltaTime)
@@ -71,15 +72,21 @@ namespace Hordebreak.Gameplay
             if (catalog != null) Enter(catalog.Lobby);
         }
 
-        /// <summary>Sets the sky colour, the linear fog and the moon from <paramref name="mood"/>. Null light or camera are skipped.</summary>
-        public static void ApplyMood(StageMood mood, Light moon, Camera view)
+        /// <summary>
+        /// Sets the sky colour, the fog's colour and the moon from <paramref name="mood"/>, and the linear fog's distances
+        /// from the shared <paramref name="camera"/> settings (left as they are when it is null). Null light or view are skipped.
+        /// </summary>
+        public static void ApplyMood(StageMood mood, CameraConfig camera, Light moon, Camera view)
         {
             if (mood == null) return;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = mood.Fog;
-            RenderSettings.fogStartDistance = mood.FogStart;
-            RenderSettings.fogEndDistance = mood.FogEnd;
+            if (camera != null)
+            {
+                RenderSettings.fogStartDistance = camera.FogStart;
+                RenderSettings.fogEndDistance = camera.FogEnd;
+            }
             if (view != null)
             {
                 view.clearFlags = CameraClearFlags.SolidColor;

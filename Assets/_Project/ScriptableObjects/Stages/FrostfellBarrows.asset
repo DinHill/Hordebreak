@@ -20,8 +20,6 @@ MonoBehaviour:
   mood:
     sky: {r: 0.043137256, g: 0.0627451, b: 0.09411765, a: 1}
     fog: {r: 0.16470589, g: 0.20392157, b: 0.25882354, a: 1}
-    fogStart: 26
-    fogEnd: 60
     moonColor: {r: 0.78431374, g: 0.8784314, b: 1, a: 1}
     moonAngles: {x: 56, y: 32, z: 0}
     moonIntensity: 1.25
