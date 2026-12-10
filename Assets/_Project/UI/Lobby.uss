@@ -75,3 +75,43 @@
 .stage-enter {
     margin: 0;
 }
+
+/* Best time and cleared mark of an open stage. */
+.stage-record {
+    font-size: 17px;
+    color: rgb(166, 242, 226);
+    margin-bottom: 12px;
+    -unity-text-align: middle-center;
+}
+
+/* A locked stage: the card dims, and a lock and what opens it replace the Enter button. */
+.stage-card--locked {
+    background-color: rgba(10, 12, 16, 0.92);
+}
+
+.stage-lock-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.stage-lock-icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 12px;
+    background-image: url("../Art/Pixel/Icons/Icon_Lock.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.stage-locked {
+    font-size: 20px;
+    color: rgb(200, 196, 186);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 10, 18);
+}
+
+/* Flashes for a moment when the hero tries the locked gate (LobbyView). */
+.stage-locked--flash {
+    color: rgb(255, 120, 96);
+    scale: 1.1 1.1;
+}

@@ -11,6 +11,11 @@
             <ui:Label name="stage-name" text="Graveyard Forest" class="stage-name" picking-mode="Ignore" />
             <ui:Label name="stage-tagline" text="" class="stage-tagline" picking-mode="Ignore" />
             <ui:Label name="stage-hazard" text="" class="stage-hazard" picking-mode="Ignore" />
+            <ui:Label name="stage-record" text="" class="stage-record hidden" picking-mode="Ignore" />
+            <ui:VisualElement name="stage-lock-row" class="stage-lock-row hidden" picking-mode="Ignore">
+                <ui:VisualElement class="stage-lock-icon" picking-mode="Ignore" />
+                <ui:Label name="stage-locked" text="Clear the previous stage first" class="stage-locked" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:Button name="enter-button" text="Enter (Enter / Space / A)" class="choice choice--restart stage-enter" />
         </ui:VisualElement>
     </ui:VisualElement>

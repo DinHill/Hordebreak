@@ -112,7 +112,8 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised when the hero tries a locked gate, with its index.</summary>
         public event Action<int> OnGateLocked;
 
-        private void TryEnter(int index)
+        /// <summary>Goes through gate <paramref name="index"/> if its stage is open; otherwise raises <see cref="OnGateLocked"/>.</summary>
+        public void TryEnter(int index)
         {
             if (index < 0 || index >= gates.Count) return;
             if (IsOpen(index)) stages.Enter(gates[index].Stage);
