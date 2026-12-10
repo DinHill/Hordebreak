@@ -30,25 +30,57 @@ MonoBehaviour:
   areaRadius: 0
   zoneDuration: 3
   zoneTickInterval: 0.5
-  projectileModel: {fileID: 11400000, guid: 7b03a1625a46faf4db1deb1e9e5f217d, type: 2}
+  projectileSprite: {fileID: 11400000, guid: fc09a7411317ce9409e4e4fa5e613ec4, type: 2}
+  projectileSpriteScale: 1
+  projectileModel: {fileID: 0}
   projectileScale: 1
-  projectileHeight: 0.45
+  projectileHeight: 0.55
   projectileSpin: 0
+  projectileRoll: 0
+  projectileFrames: []
+  projectileFrameRate: 12
+  projectilePulse: 0
+  projectilePulseRate: 6
+  trail:
+  - model: {fileID: 11400000, guid: 3640dce62250b3f41b3498062d58d600, type: 2}
+    motion:
+      Spacing: 0.05
+      Life: 0.3
+      StartSize: 0.5
+      EndSize: 0
+      Scatter: 0.3
+      Rise: -0.6
+      Spin: 540
+      Height: 0.55
+  zoneSprite: {fileID: 0}
   zoneModel: {fileID: 0}
   zoneSpin: 30
   zonePulse: 0.06
   zonePulseRate: 1.2
   castVfx:
-    effect: {fileID: 0}
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: eca5a543ca6e7564b91e075dd16183df, type: 2}
     scale: 1
     followPlayer: 0
-    alignToDirection: 0
-    minInterval: 0
+    alignToDirection: 1
+    minInterval: 0.05
     unscaledTime: 0
   impactVfx:
+    sheet: {fileID: 11400000, guid: e6ef1b08121224a4585ae69b407a71e2, type: 2}
+    sheetScale: 1
     effect: {fileID: 11400000, guid: 4d6265e923b95de449eea261aa2c733b, type: 2}
     scale: 1
     followPlayer: 0
     alignToDirection: 1
+    minInterval: 0.03
+    unscaledTime: 0
+  expireVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 5db50174320d0804b99f608b2422bf9a, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
     minInterval: 0.03
     unscaledTime: 0

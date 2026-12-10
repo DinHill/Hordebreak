@@ -16,18 +16,18 @@ MonoBehaviour:
   - model: {fileID: 11400000, guid: b78281fe74b9dbc4d9cd89c85f6af7a4, type: 2}
     motion:
       Kind: 0
-      Count: 5
+      Count: 4
       Delay: 0
-      Duration: 0.25
+      Duration: 0.3
       SpeedMin: 2.5
-      SpeedMax: 5
+      SpeedMax: 5.5
       Lift: 1.5
       Gravity: 8
       Drag: 0
-      Spread: 110
+      Spread: 120
       Spin: 360
       Height: 0.4
-      StartSize: 1
+      StartSize: 0.8
       EndSize: 0
       StartReach: 0
       EndReach: 0

@@ -41,6 +41,9 @@ namespace Hordebreak.Data
         [SerializeField] private SpriteRenderMode renderMode = SpriteRenderMode.Cutout;
         [Tooltip("Plays by itself from the clock (map props). Otherwise the game picks each frame.")]
         [SerializeField] private bool animateByTime;
+        [Tooltip("Flat sheets only: the art already draws the ground in perspective (a circle as an ellipse), so it lies on " +
+                 "the ground turned to the screen and stretched along the view, to look exactly as drawn.")]
+        [SerializeField] private bool drawnInPerspective;
         [Tooltip("Where the art came from, e.g. pixelfx:critters/slime.")]
         [SerializeField] private string source = "";
 
@@ -57,6 +60,7 @@ namespace Hordebreak.Data
         public Vector2 Pivot => pivot;
         public SpriteRenderMode RenderMode => renderMode;
         public bool AnimateByTime => animateByTime;
+        public bool DrawnInPerspective => drawnInPerspective;
         public string Source => source;
 
         /// <summary>Seconds to play once.</summary>

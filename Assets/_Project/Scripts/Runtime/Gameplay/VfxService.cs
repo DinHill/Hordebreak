@@ -8,11 +8,13 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// Every one-shot effect in the run: hit sparks, death puffs, casts, gem pickups, level-ups, the hurt burst and boss
-    /// entrances, all made of voxels (<see cref="VoxelEffect"/>). It only listens: gameplay raises events (a kill, a hit, a
-    /// shot) and this plays the <see cref="VfxCue"/> the data attaches to them, so no gameplay code knows effects exist.
-    /// Effects live in a fixed array filled before play; each frame every piece is placed by <see cref="EffectMath"/> from
-    /// its effect's seed and drawn instanced, one batch per voxel model. Past the budgets, new effects or pieces are
-    /// skipped. Design: design/game-brief.md, "Look and references".
+    /// entrances. Each is a pixel art sheet for the energy (a flash, a blast, a bolt from the sky), standing up to the
+    /// camera or lying on the ground, plus voxel pieces for the solid bits flying in 3D (<see cref="VoxelEffect"/>): the
+    /// 0.0.4 hybrid look. It only listens: gameplay raises events (a kill, a hit, a shot) and this plays the
+    /// <see cref="VfxCue"/> the data attaches to them, so no gameplay code knows effects exist. Effects live in a fixed
+    /// array filled before play; each frame the sheet shows its frame and every piece is placed by <see cref="EffectMath"/>
+    /// from its effect's seed, drawn instanced, one batch per sheet and per voxel model. Past the budgets, new effects or
+    /// pieces are skipped. Design: design/game-brief.md, "Look and references".
     /// </summary>
     public sealed class VfxService : MonoBehaviour, IGameService, ITickService
     {
@@ -45,7 +47,14 @@ namespace Hordebreak.Gameplay
 
         private readonly Dictionary<VoxelModel, InstancedBatch> batches = new Dictionary<VoxelModel, InstancedBatch>();
         private readonly List<InstancedBatch> batchList = new List<InstancedBatch>(32);
-        private readonly Dictionary<VoxelEffect, float> durations = new Dictionary<VoxelEffect, float>();
+        private readonly Dictionary<SpriteSheet, SpriteBatch> spriteBatches = new Dictionary<SpriteSheet, SpriteBatch>();
+        private readonly List<SpriteBatch> spriteList = new List<SpriteBatch>(32);
+        private readonly Dictionary<VfxCue, float> durations = new Dictionary<VfxCue, float>();
+        // The camera's axes this frame: an upright sheet aligned to a direction rolls to it on screen.
+        private Vector3 cameraRight = Vector3.right;
+        private Vector3 cameraUp = Vector3.forward;
+        private float groundYaw;
+        private float viewStretch = 1f;
         private readonly Dictionary<VfxCue, float> lastPlayed = new Dictionary<VfxCue, float>();
 
         public int StartPriority => startPriority;
@@ -65,6 +74,8 @@ namespace Hordebreak.Gameplay
             unscaledClock = 0f;
             batches.Clear();
             batchList.Clear();
+            spriteBatches.Clear();
+            spriteList.Clear();
             durations.Clear();
             lastPlayed.Clear();
             if (config == null)
@@ -97,7 +108,9 @@ namespace Hordebreak.Gameplay
             var enemies = services.Get<EnemyService>();
             enemies.OnEnemyKilled += OnEnemyKilled;
             enemies.OnEnemySpawned += OnEnemySpawned;
-            services.Get<ProjectileService>().OnHit += OnProjectileHit;
+            var projectiles = services.Get<ProjectileService>();
+            projectiles.OnHit += OnProjectileHit;
+            projectiles.OnExpired += OnProjectileExpired;
             var weapons = services.Get<WeaponService>();
             weapons.OnFired += OnWeaponFired;
             weapons.OnStrike += OnStrike;
@@ -113,7 +126,7 @@ namespace Hordebreak.Gameplay
         public bool Play(VfxCue cue, Vector2 position, float angleDegrees)
         {
             if (cue == null || cue.IsEmpty || count >= effects.Length) return false;
-            if (!durations.TryGetValue(cue.Effect, out float duration)) return false; // not registered: would allocate
+            if (!durations.TryGetValue(cue, out float duration)) return false; // not registered: would allocate
             float now = cue.UnscaledTime ? unscaledClock : clock;
             if (cue.MinInterval > 0f)
             {
@@ -142,16 +155,52 @@ namespace Hordebreak.Gameplay
                 if (e.Age > e.Duration) effects[i] = effects[--count];
             }
 
+            if (cameraFollow != null && cameraFollow.View != null)
+            {
+                Transform eye = cameraFollow.View.transform;
+                cameraRight = eye.right;
+                cameraUp = eye.up;
+                groundYaw = CameraRig.GroundYaw(eye.right);
+                viewStretch = CameraRig.ViewStretch(eye.forward);
+            }
             for (int i = 0; i < batchList.Count; i++) batchList[i].Clear();
+            for (int i = 0; i < spriteList.Count; i++) spriteList[i].Clear();
             Vector2 playerAt = player.Position;
-            for (int i = 0; i < count; i++) AddPieces(in effects[i], playerAt);
+            for (int i = 0; i < count; i++)
+            {
+                AddSheet(in effects[i], playerAt);
+                AddPieces(in effects[i], playerAt);
+            }
             for (int i = 0; i < batchList.Count; i++) batchList[i].Draw();
+            for (int i = 0; i < spriteList.Count; i++) spriteList[i].Draw();
+        }
+
+        // The effect's sheet on its current frame, until it has played once. Upright sheets stand a little above the
+        // ground and roll on screen to the effect's direction; flat ones lie on the ground and turn there.
+        private void AddSheet(in Effect e, Vector2 playerAt)
+        {
+            VfxCue cue = e.Cue;
+            SpriteSheet sheet = cue.Sheet;
+            if (sheet == null || sheet.IsFinished(e.Age) || !spriteBatches.TryGetValue(sheet, out SpriteBatch sprites)) return;
+            Vector2 at = cue.FollowPlayer ? playerAt : e.Position;
+            float angle = 0f;
+            if (cue.AlignToDirection)
+                angle = sprites.Upright ? CameraRig.ScreenAngle(GroundPlane.Direction(e.Angle), cameraRight, cameraUp) : e.Angle;
+            float height = sprites.Upright ? PixelGrid.VfxLayer : PixelGrid.LightLayer;
+            float stretch = 1f;
+            if (!sprites.Upright && sheet.DrawnInPerspective)
+            {
+                angle = groundYaw;   // drawn for the screen: turned to it, and stretched along the view to look as drawn
+                stretch = viewStretch;
+            }
+            sprites.Add(at, height, sheet.FrameAt(e.Age), false, false, angle, cue.SheetScale, stretch);
         }
 
         // Every visible piece of one effect into its model's batch. Indexed loops: no enumerators in the frame loop.
         private void AddPieces(in Effect e, Vector2 playerAt)
         {
             VfxCue cue = e.Cue;
+            if (cue.Effect == null) return;
             Vector3 centre = GroundPlane.ToWorld(cue.FollowPlayer ? playerAt : e.Position, 0f);
             float angle = cue.AlignToDirection ? e.Angle : 0f;
             float scale = cue.Scale;
@@ -172,14 +221,24 @@ namespace Hordebreak.Gameplay
         private void Register(VfxCue cue)
         {
             if (cue == null || cue.IsEmpty) return;
-            if (!durations.ContainsKey(cue.Effect)) durations.Add(cue.Effect, cue.Effect.Duration);
-            foreach (VoxelEffectLayer layer in cue.Effect.Layers)
+            if (!durations.ContainsKey(cue)) durations.Add(cue, cue.Duration);
+            SpriteSheet sheet = cue.Sheet;
+            if (sheet != null && !spriteBatches.ContainsKey(sheet))
             {
-                VoxelModel model = layer.Model;
-                if (model == null || batches.ContainsKey(model)) continue;
-                var batch = new InstancedBatch(model.Mesh, model.Material, config.MaxPiecesPerModel, model.CastsShadow);
-                batches.Add(model, batch);
-                batchList.Add(batch);
+                var sprites = new SpriteBatch(sheet, effects.Length);
+                spriteBatches.Add(sheet, sprites);
+                spriteList.Add(sprites);
+            }
+            if (cue.Effect != null)
+            {
+                foreach (VoxelEffectLayer layer in cue.Effect.Layers)
+                {
+                    VoxelModel model = layer.Model;
+                    if (model == null || batches.ContainsKey(model)) continue;
+                    var batch = new InstancedBatch(model.Mesh, model.Material, config.MaxPiecesPerModel, model.CastsShadow);
+                    batches.Add(model, batch);
+                    batchList.Add(batch);
+                }
             }
             if (cue.MinInterval > 0f && !lastPlayed.ContainsKey(cue)) lastPlayed.Add(cue, float.NegativeInfinity);
         }
@@ -189,6 +248,7 @@ namespace Hordebreak.Gameplay
             if (weapon == null) return;
             Register(weapon.CastVfx);
             Register(weapon.ImpactVfx);
+            Register(weapon.ExpireVfx);
         }
 
         private void OnEnemyKilled(Enemy enemy)
@@ -208,6 +268,9 @@ namespace Hordebreak.Gameplay
 
         private void OnProjectileHit(Projectile projectile, Enemy enemy) =>
             Play(projectile.Weapon.ImpactVfx, enemy.Position, GroundPlane.Angle(projectile.Velocity));
+
+        private void OnProjectileExpired(Projectile projectile) =>
+            Play(projectile.Weapon.ExpireVfx, projectile.Position, GroundPlane.Angle(projectile.Velocity));
 
         private void OnWeaponFired(WeaponDefinition weapon, Vector2 origin, float angle) => Play(weapon.CastVfx, origin, angle);
 

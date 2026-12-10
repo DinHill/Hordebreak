@@ -38,6 +38,7 @@ Material:
     - _Cutoff: 0.5
     - _DepthPull: 0.35
     - _DstBlend: 0
+    - _Glow: 0
     - _ReceiveShadows: 0
     - _SrcBlend: 1
     - _ZWrite: 1
@@ -252,4 +253,5 @@ MonoBehaviour:
   pivot: {x: 20, y: 19}
   renderMode: 0
   animateByTime: 0
+  drawnInPerspective: 0
   source: pixelfx:critters/flying-skull

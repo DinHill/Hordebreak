@@ -13,28 +13,10 @@ MonoBehaviour:
   m_Name: Poof
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
   layers:
-  - model: {fileID: 11400000, guid: 88cdfea707a1de44da39993a70e79c1c, type: 2}
-    motion:
-      Kind: 0
-      Count: 6
-      Delay: 0
-      Duration: 0.45
-      SpeedMin: 1.2
-      SpeedMax: 2.2
-      Lift: 1
-      Gravity: 0
-      Drag: 3
-      Spread: 360
-      Spin: 90
-      Height: 0.3
-      StartSize: 1.2
-      EndSize: 0
-      StartReach: 0
-      EndReach: 0
   - model: {fileID: 11400000, guid: ebdb702dcf1dbd94d839577f0c8c3820, type: 2}
     motion:
       Kind: 0
-      Count: 6
+      Count: 5
       Delay: 0
       Duration: 0.35
       SpeedMin: 3
@@ -45,7 +27,7 @@ MonoBehaviour:
       Spread: 360
       Spin: 540
       Height: 0.4
-      StartSize: 1
+      StartSize: 0.8
       EndSize: 0.2
       StartReach: 0
       EndReach: 0

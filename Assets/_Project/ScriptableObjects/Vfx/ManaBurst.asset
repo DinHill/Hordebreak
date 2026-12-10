@@ -13,39 +13,21 @@ MonoBehaviour:
   m_Name: ManaBurst
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
   layers:
-  - model: {fileID: 11400000, guid: e3c2ce1c40cc0e84fba14b9f5fb5012a, type: 2}
-    motion:
-      Kind: 1
-      Count: 1
-      Delay: 0
-      Duration: 0.35
-      SpeedMin: 0
-      SpeedMax: 0
-      Lift: 0
-      Gravity: 0
-      Drag: 0
-      Spread: 0
-      Spin: 0
-      Height: 0.1
-      StartSize: 1.5
-      EndSize: 0
-      StartReach: 0.3
-      EndReach: 2.6
   - model: {fileID: 11400000, guid: b78281fe74b9dbc4d9cd89c85f6af7a4, type: 2}
     motion:
       Kind: 0
       Count: 10
       Delay: 0
-      Duration: 0.4
+      Duration: 0.45
       SpeedMin: 4
-      SpeedMax: 6
+      SpeedMax: 7
       Lift: 0.5
       Gravity: 0
       Drag: 2
       Spread: 360
       Spin: 360
       Height: 0.5
-      StartSize: 1.2
+      StartSize: 1
       EndSize: 0
       StartReach: 0
       EndReach: 0

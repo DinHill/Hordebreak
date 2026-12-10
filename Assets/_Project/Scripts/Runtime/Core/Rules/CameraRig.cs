@@ -47,6 +47,38 @@ namespace Hordebreak.Core
         }
 
         /// <summary>
+        /// Degrees counter-clockwise from the screen's right at which a ground direction (x, z) appears on screen, for a
+        /// camera with these right and up axes. The isometric tilt squashes the up-screen part, so a heading of 45 degrees
+        /// on the ground is not 45 on screen. Rolls camera-facing sprites (bolts, hits) to point where they fly.
+        /// A zero direction gives 0.
+        /// <code>float roll = CameraRig.ScreenAngle(velocity, camera.transform.right, camera.transform.up);</code>
+        /// </summary>
+        public static float ScreenAngle(Vector2 groundDirection, Vector3 cameraRight, Vector3 cameraUp)
+        {
+            float x = groundDirection.x * cameraRight.x + groundDirection.y * cameraRight.z;
+            float y = groundDirection.x * cameraUp.x + groundDirection.y * cameraUp.z;
+            return x == 0f && y == 0f ? 0f : Mathf.Atan2(y, x) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// The ground angle (degrees counter-clockwise from +x, seen from above) of the camera's right axis: turning a flat
+        /// sprite by it lines the sprite's right up with the screen's.
+        /// <code>float yaw = CameraRig.GroundYaw(camera.transform.right);</code>
+        /// </summary>
+        public static float GroundYaw(Vector3 cameraRight) => Mathf.Atan2(cameraRight.z, cameraRight.x) * Mathf.Rad2Deg;
+
+        /// <summary>
+        /// How much a flat sprite must stretch along the view to look as drawn: the tilt shows a ground length along the
+        /// view at sin(pitch) of its size, so art already drawn in perspective (a rune circle drawn as an ellipse) lies on
+        /// the ground at 1 / sin(pitch) of its height. 1 from straight above; capped for a camera near the horizon.
+        /// <code>float stretch = CameraRig.ViewStretch(camera.transform.forward); // 2 at the 30 degree isometric pitch</code>
+        /// </summary>
+        public static float ViewStretch(Vector3 cameraForward) => 1f / Mathf.Max(MinViewSine, -cameraForward.y);
+
+        /// <summary>The flattest view <see cref="ViewStretch"/> allows for: about 3 degrees above the horizon.</summary>
+        private const float MinViewSine = 0.05f;
+
+        /// <summary>
         /// The furthest ground point the orthographic view's corners reach, measured on the ground from the focus. The
         /// yaw doesn't change it. Enemies spawning further out than this are never seen appearing.
         /// </summary>

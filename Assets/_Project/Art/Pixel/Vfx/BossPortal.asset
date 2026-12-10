@@ -36,6 +36,7 @@ Material:
     - _Cutoff: 0.5
     - _DepthPull: 0
     - _DstBlend: 10
+    - _Glow: 0.7
     - _ReceiveShadows: 0
     - _SrcBlend: 5
     - _ZWrite: 0
@@ -71,6 +72,7 @@ MonoBehaviour:
   pivot: {x: 94, y: 27}
   renderMode: 1
   animateByTime: 0
+  drawnInPerspective: 0
   source: pixelfx:spawn/spawn-portal
 --- !u!43 &6488651107588089520
 Mesh:

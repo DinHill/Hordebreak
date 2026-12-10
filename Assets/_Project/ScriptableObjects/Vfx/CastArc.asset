@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5a3fa683090434685781934e1d0a00, type: 3}
+  m_Name: CastArc
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
+  layers:
+  - model: {fileID: 11400000, guid: 4fcdbc28ad6fc1b418b3c51d1ea07634, type: 2}
+    motion:
+      Kind: 0
+      Count: 1
+      Delay: 0
+      Duration: 0.1
+      SpeedMin: 12
+      SpeedMax: 12
+      Lift: 0
+      Gravity: 0
+      Drag: 20
+      Spread: 1
+      Spin: 0
+      Height: 0.5
+      StartSize: 1.04
+      EndSize: 0.20799999
+      StartReach: 0
+      EndReach: 0
+  - model: {fileID: 11400000, guid: 5277cdc6e3f2dc64eae8fba7241cda70, type: 2}
+    motion:
+      Kind: 0
+      Count: 3
+      Delay: 0
+      Duration: 0.14
+      SpeedMin: 4
+      SpeedMax: 7
+      Lift: 0
+      Gravity: 0
+      Drag: 6
+      Spread: 70
+      Spin: 900
+      Height: 0.5
+      StartSize: 0.9
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0
+  - model: {fileID: 11400000, guid: aaea2277bc714804cb653e02a465b3f6, type: 2}
+    motion:
+      Kind: 0
+      Count: 4
+      Delay: 0
+      Duration: 0.2
+      SpeedMin: 3
+      SpeedMax: 6
+      Lift: 1
+      Gravity: 6
+      Drag: 0
+      Spread: 60
+      Spin: 360
+      Height: 0.5
+      StartSize: 0.7
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0

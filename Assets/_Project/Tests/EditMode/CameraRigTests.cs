@@ -72,5 +72,86 @@ namespace Hordebreak.Tests
 
             Assert.AreEqual(Mathf.Sqrt(10f * 10f + 5f * 5f), reach, 1e-3f);
         }
+
+        [Test]
+        public void ScreenAngle_StraightDown_MatchesTheGroundAngle()
+        {
+            Quaternion down = CameraRig.Rotation(90f, 0f);
+
+            float angle = CameraRig.ScreenAngle(new Vector2(0f, 1f), down * Vector3.right, down * Vector3.up);
+
+            Assert.AreEqual(90f, angle, 1e-3f, "Up the ground (+z) is up the screen from straight above.");
+        }
+
+        [Test]
+        public void ScreenAngle_Isometric_GroundRightOfTheCameraIsScreenRight()
+        {
+            Quaternion view = CameraRig.Rotation(CameraRig.DefaultPitch, CameraRig.DefaultYaw);
+            Vector3 right = view * Vector3.right;
+
+            float angle = CameraRig.ScreenAngle(new Vector2(right.x, right.z), right, view * Vector3.up);
+
+            Assert.AreEqual(0f, angle, 1e-3f);
+        }
+
+        [Test]
+        public void ScreenAngle_Isometric_AwayFromTheCameraIsStraightUp()
+        {
+            Quaternion view = CameraRig.Rotation(CameraRig.DefaultPitch, CameraRig.DefaultYaw);
+            Vector2 away = CameraRig.ScreenToGround(Vector2.up, CameraRig.DefaultYaw);
+
+            float angle = CameraRig.ScreenAngle(away, view * Vector3.right, view * Vector3.up);
+
+            Assert.AreEqual(90f, angle, 1e-3f);
+        }
+
+        [Test]
+        public void ScreenAngle_Isometric_SquashesTheDiagonal()
+        {
+            Quaternion view = CameraRig.Rotation(CameraRig.DefaultPitch, CameraRig.DefaultYaw);
+            Vector2 diagonal = CameraRig.ScreenToGround(new Vector2(1f, 1f).normalized, CameraRig.DefaultYaw);
+
+            float angle = CameraRig.ScreenAngle(diagonal, view * Vector3.right, view * Vector3.up);
+
+            // Up the screen is foreshortened by sin(pitch) = 0.5: atan(0.5) = 26.57 degrees, not 45.
+            Assert.AreEqual(26.565f, angle, 1e-2f);
+        }
+
+        [Test]
+        public void GroundYaw_Isometric_IsMinus45()
+        {
+            Quaternion view = CameraRig.Rotation(CameraRig.DefaultPitch, CameraRig.DefaultYaw);
+
+            Assert.AreEqual(-45f, CameraRig.GroundYaw(view * Vector3.right), 1e-3f);
+        }
+
+        [Test]
+        public void ViewStretch_Isometric_IsTwo()
+        {
+            Quaternion view = CameraRig.Rotation(CameraRig.DefaultPitch, CameraRig.DefaultYaw);
+
+            Assert.AreEqual(2f, CameraRig.ViewStretch(view * Vector3.forward), 1e-3f, "1 / sin(30 degrees).");
+        }
+
+        [Test]
+        public void ViewStretch_StraightDown_IsOne()
+        {
+            Assert.AreEqual(1f, CameraRig.ViewStretch(Vector3.down), 1e-5f);
+        }
+
+        [Test]
+        public void ViewStretch_LevelCamera_IsCapped()
+        {
+            float stretch = CameraRig.ViewStretch(Vector3.forward);
+
+            Assert.IsFalse(float.IsInfinity(stretch));
+            Assert.AreEqual(20f, stretch, 1e-3f);
+        }
+
+        [Test]
+        public void ScreenAngle_ZeroDirection_IsZero()
+        {
+            Assert.AreEqual(0f, CameraRig.ScreenAngle(Vector2.zero, Vector3.right, Vector3.up));
+        }
     }
 }

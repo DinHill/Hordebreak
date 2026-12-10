@@ -25,6 +25,7 @@ MonoBehaviour:
   pivot: {x: 13, y: 5}
   renderMode: 1
   animateByTime: 0
+  drawnInPerspective: 0
   source: hordebreak:graveyard
 --- !u!21 &3316466667766530881
 Material:
@@ -62,6 +63,7 @@ Material:
     - _Cutoff: 0.5
     - _DepthPull: 0
     - _DstBlend: 10
+    - _Glow: 0.7
     - _ReceiveShadows: 0
     - _SrcBlend: 5
     - _ZWrite: 0

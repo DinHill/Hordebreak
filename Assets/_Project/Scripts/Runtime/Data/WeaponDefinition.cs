@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hordebreak.Data
@@ -61,7 +62,13 @@ namespace Hordebreak.Data
         [SerializeField, Min(0.05f)] private float zoneTickInterval = 0.5f;
 
         [Header("Look")]
-        [Tooltip("The projectile: a voxel model whose nose points forward (+z); it turns to the flight direction.")]
+        [Tooltip("The projectile's energy: a looping pixel art sheet facing right, standing up to the camera and rolled to " +
+                 "the flight direction on screen (bolts, flame, orbs). Drawn with the voxel model when both are set.")]
+        [SerializeField] private SpriteSheet projectileSprite;
+        [Tooltip("The projectile sprite's art pixel scale: 1 = the sheet's own size.")]
+        [SerializeField, Min(0.25f)] private float projectileSpriteScale = 1f;
+        [Tooltip("The projectile's solid body: a voxel model whose nose points forward (+z); it turns to the flight direction. " +
+                 "Leave empty for a projectile that is all energy (its sprite).")]
         [SerializeField] private VoxelModel projectileModel;
         [Tooltip("The projectile model's size.")]
         [SerializeField, Min(0.1f)] private float projectileScale = 1f;
@@ -69,7 +76,22 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float projectileHeight = 0.45f;
         [Tooltip("Degrees per second the projectile turns about its own up axis as it flies (discs and orbs spin).")]
         [SerializeField] private float projectileSpin;
-        [Tooltip("Aura and cloud patterns: the voxel model, built one unit across the radius and sized to the area radius.")]
+        [Tooltip("Degrees per second the projectile rolls about its flight direction (shards and rockets turn as they fly).")]
+        [SerializeField] private float projectileRoll;
+        [Tooltip("More frames after the projectile model, cycled in order with it: a bolt that crackles, fire that roils.")]
+        [SerializeField] private VoxelModel[] projectileFrames = new VoxelModel[0];
+        [Tooltip("Frames per second through the projectile model and its frames.")]
+        [SerializeField, Min(0f)] private float projectileFrameRate = 12f;
+        [Tooltip("How much the projectile swells and shrinks as it flies, as a share of its size.")]
+        [SerializeField, Range(0f, 0.5f)] private float projectilePulse;
+        [Tooltip("Swells per second.")]
+        [SerializeField, Min(0f)] private float projectilePulseRate = 6f;
+        [Tooltip("What the projectile leaves behind as it flies: sparks, embers, frost, smoke. Layers draw together.")]
+        [SerializeField] private List<TrailLayer> trail = new List<TrailLayer>();
+        [Tooltip("Aura and cloud patterns: the looping pixel art sheet, sized to the area radius (flat or upright is the sheet's call).")]
+        [SerializeField] private SpriteSheet zoneSprite;
+        [Tooltip("Aura and cloud patterns: the voxel model, built one unit across the radius and sized to the area radius. " +
+                 "Drawn with the sprite when both are set.")]
         [SerializeField] private VoxelModel zoneModel;
         [Tooltip("Aura and cloud patterns: degrees per second the zone turns.")]
         [SerializeField] private float zoneSpin = 30f;
@@ -81,6 +103,8 @@ namespace Hordebreak.Data
         [SerializeField] private VfxCue castVfx = new VfxCue();
         [Tooltip("Plays where a projectile hits an enemy, or where a strike lands.")]
         [SerializeField] private VfxCue impactVfx = new VfxCue();
+        [Tooltip("Plays where a projectile runs out of time without being used up, so it fizzles instead of vanishing.")]
+        [SerializeField] private VfxCue expireVfx = new VfxCue();
 
         public string DisplayName => displayName;
         public string Description => description;
@@ -100,6 +124,9 @@ namespace Hordebreak.Data
         public float AreaRadius => areaRadius;
         public float ZoneDuration => zoneDuration;
         public float ZoneTickInterval => zoneTickInterval;
+        public SpriteSheet ProjectileSprite => projectileSprite;
+        public float ProjectileSpriteScale => projectileSpriteScale;
+        public SpriteSheet ZoneSprite => zoneSprite;
         public VoxelModel ProjectileModel => projectileModel;
         public float ProjectileHeight => projectileHeight;
         public float ProjectileSpin => projectileSpin;
@@ -116,5 +143,26 @@ namespace Hordebreak.Data
         public float ProjectileScale => projectileScale;
         public VfxCue CastVfx => castVfx;
         public VfxCue ImpactVfx => impactVfx;
+        public VfxCue ExpireVfx => expireVfx;
+        public float ProjectileRoll => projectileRoll;
+        public float ProjectileFrameRate => projectileFrameRate;
+        public float ProjectilePulse => projectilePulse;
+        public float ProjectilePulseRate => projectilePulseRate;
+        public IReadOnlyList<TrailLayer> Trail => trail;
+
+        /// <summary>The projectile model plus its extra frames: 1 when it has none.</summary>
+        public int ProjectileFrameCount => 1 + (projectileFrames?.Length ?? 0);
+
+        /// <summary>
+        /// Frame <paramref name="index"/> of the projectile (0 = the projectile model), wrapping round. A missing extra
+        /// frame falls back to the projectile model.
+        /// <code>VoxelModel model = weapon.ProjectileFrame((int)(age * weapon.ProjectileFrameRate));</code>
+        /// </summary>
+        public VoxelModel ProjectileFrame(int index)
+        {
+            int count = ProjectileFrameCount;
+            int i = ((index % count) + count) % count;
+            return i == 0 || projectileFrames[i - 1] == null ? projectileModel : projectileFrames[i - 1];
+        }
     }
 }

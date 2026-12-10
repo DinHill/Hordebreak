@@ -29,7 +29,26 @@ namespace Hordebreak.EditorTools
         /// <summary>Sheets that lie flat on the ground; every other sheet stands up facing the camera.</summary>
         private static readonly HashSet<string> FlatSheets = new HashSet<string>
         {
-            "GroundTile", "Clearing", "LightPool", "Shadow", "BossPortal"
+            "GroundTile", "Clearing", "LightPool", "Shadow", "BossPortal",
+            "HolyAura", "ManaBurst" // rings of light on the ground
+        };
+
+        /// <summary>
+        /// Flat sheets whose art already draws the ground in perspective (the rune circle is an ellipse): turned to the
+        /// screen and stretched along the view when drawn, so they look as drawn instead of squashed twice.
+        /// </summary>
+        private static readonly HashSet<string> PerspectiveSheets = new HashSet<string> { "HolyAura" };
+
+        /// <summary>Smoke and shadowy effects: pale greys and dark purples that should never bloom.</summary>
+        private static readonly HashSet<string> NoGlowSheets = new HashSet<string> { "Poof", "PoisonCloud", "BossDeath" };
+
+        /// <summary>
+        /// Sheets tinted to sit in the moonlit night: pixelfx's death poof is near-white smoke, which glares in a crowd of
+        /// kills, so it is cooled to the night's grey-blue and made a little see-through.
+        /// </summary>
+        private static readonly Dictionary<string, Color> SheetTints = new Dictionary<string, Color>
+        {
+            { "Poof", new Color(0.72f, 0.76f, 0.9f, 0.8f) }
         };
 
         /// <summary>The ground and the low cover on it: darkened where the voxel props' moon shadows fall.</summary>
@@ -45,6 +64,11 @@ namespace Hordebreak.EditorTools
         private const float BodyDepthPull = 0.35f;
         /// <summary>Effects and projectiles are centred above the ground and soft: pulled further so the ground never cuts them.</summary>
         private const float EffectDepthPull = 1.5f;
+        /// <summary>
+        /// How far an effect's near-white core rises above white (the shader's _Glow), so bloom haloes it like the glowing
+        /// voxels. Bodies, props and the ground get none.
+        /// </summary>
+        private const float EffectGlow = 0.7f;
 
         [Serializable]
         private sealed class SheetJson
@@ -110,6 +134,8 @@ namespace Hordebreak.EditorTools
             bool effect = blend || assetPath.Contains("/Vfx/") || assetPath.Contains("/Weapons/") || assetPath.Contains("/Zones/");
             ConfigureFacing(material, !FlatSheets.Contains(BaseLook(data.name)), ShadowReceivers.Contains(BaseLook(data.name)),
                 effect ? EffectDepthPull : BodyDepthPull);
+            material.SetFloat("_Glow", effect && blend && !NoGlowSheets.Contains(data.name) ? EffectGlow : 0f);
+            material.SetColor("_Tint", SheetTints.TryGetValue(data.name, out Color tint) ? tint : Color.white);
 
             SurvivorContentBuilder.Set(sheet,
                 ("texture", texture), ("material", material), ("mesh", mesh),
@@ -117,7 +143,8 @@ namespace Hordebreak.EditorTools
                 ("rows", data.rows), ("frameCount", data.frameCount), ("fps", data.fps), ("loop", data.loop),
                 ("pivot", new Vector2(data.pivotX, data.pivotY)),
                 ("renderMode", blend ? SpriteRenderMode.Blend : SpriteRenderMode.Cutout),
-                ("animateByTime", data.animate), ("source", data.source ?? ""));
+                ("animateByTime", data.animate), ("drawnInPerspective", PerspectiveSheets.Contains(data.name)),
+                ("source", data.source ?? ""));
             EditorUtility.SetDirty(mesh);
             EditorUtility.SetDirty(material);
             EditorUtility.SetDirty(sheet);

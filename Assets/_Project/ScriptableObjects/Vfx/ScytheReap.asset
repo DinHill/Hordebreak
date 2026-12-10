@@ -13,28 +13,10 @@ MonoBehaviour:
   m_Name: ScytheReap
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
   layers:
-  - model: {fileID: 11400000, guid: f7226bccb0952744d98dca7ecf722521, type: 2}
-    motion:
-      Kind: 3
-      Count: 3
-      Delay: 0
-      Duration: 0.28
-      SpeedMin: 0
-      SpeedMax: 0
-      Lift: 0
-      Gravity: 0
-      Drag: 0
-      Spread: 140
-      Spin: 0
-      Height: 0.45
-      StartSize: 1.6
-      EndSize: 0.8
-      StartReach: 1.6
-      EndReach: 1.9
   - model: {fileID: 11400000, guid: c74e99c7a1906e4489106d79bb957969, type: 2}
     motion:
       Kind: 0
-      Count: 8
+      Count: 6
       Delay: 0.05
       Duration: 0.35
       SpeedMin: 3
@@ -45,7 +27,7 @@ MonoBehaviour:
       Spread: 140
       Spin: 360
       Height: 0.4
-      StartSize: 1
+      StartSize: 0.8
       EndSize: 0
       StartReach: 0
       EndReach: 0

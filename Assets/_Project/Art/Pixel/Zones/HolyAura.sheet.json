@@ -1,0 +1,15 @@
+{
+  "name": "HolyAura",
+  "source": "pixelfx:arcane/rune-circle",
+  "frameWidth": 114,
+  "frameHeight": 43,
+  "columns": 7,
+  "rows": 18,
+  "frameCount": 120,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 57,
+  "pivotY": 20,
+  "render": "blend",
+  "animate": false
+}

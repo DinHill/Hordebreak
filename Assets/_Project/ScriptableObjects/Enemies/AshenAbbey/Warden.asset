@@ -23,6 +23,8 @@ MonoBehaviour:
   rig: {fileID: 11400000, guid: 5984177334e7a1340af3b03fb7840f0c, type: 2}
   isBoss: 1
   spawnVfx:
+    sheet: {fileID: 11400000, guid: 2e179b98b5347b547bfba5a5476332ca, type: 2}
+    sheetScale: 1
     effect: {fileID: 11400000, guid: 73ea3869518efca43b9f4190b0441943, type: 2}
     scale: 1
     followPlayer: 0
@@ -30,6 +32,8 @@ MonoBehaviour:
     minInterval: 0
     unscaledTime: 0
   deathVfx:
+    sheet: {fileID: 11400000, guid: 44b7133dfb881c9469ae710bcf955983, type: 2}
+    sheetScale: 1
     effect: {fileID: 11400000, guid: dec9e90f4aef6ea4386689d13d7a0e7a, type: 2}
     scale: 1
     followPlayer: 0

@@ -13,57 +13,39 @@ MonoBehaviour:
   m_Name: FireBlast
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
   layers:
-  - model: {fileID: 11400000, guid: 0dcbd6fe11d0a5c4b8ae023d20f878f2, type: 2}
-    motion:
-      Kind: 1
-      Count: 1
-      Delay: 0
-      Duration: 0.35
-      SpeedMin: 0
-      SpeedMax: 0
-      Lift: 0
-      Gravity: 0
-      Drag: 0
-      Spread: 0
-      Spin: 0
-      Height: 0.05
-      StartSize: 1.5
-      EndSize: 0
-      StartReach: 0.2
-      EndReach: 1.6
   - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
     motion:
       Kind: 0
-      Count: 14
+      Count: 10
       Delay: 0
       Duration: 0.55
       SpeedMin: 2
-      SpeedMax: 5
+      SpeedMax: 6
       Lift: 3
       Gravity: 9
       Drag: 0
       Spread: 360
       Spin: 540
       Height: 0.4
-      StartSize: 1.4
+      StartSize: 1.2
       EndSize: 0.2
       StartReach: 0
       EndReach: 0
-  - model: {fileID: 11400000, guid: 88cdfea707a1de44da39993a70e79c1c, type: 2}
+  - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
     motion:
       Kind: 0
-      Count: 6
+      Count: 5
       Delay: 0.1
-      Duration: 0.6
-      SpeedMin: 0.8
-      SpeedMax: 1.6
-      Lift: 1.2
-      Gravity: 0
-      Drag: 2
+      Duration: 0.9
+      SpeedMin: 0.4
+      SpeedMax: 1.2
+      Lift: 1.5
+      Gravity: -0.8
+      Drag: 1.5
       Spread: 360
-      Spin: 60
+      Spin: 360
       Height: 0.4
-      StartSize: 1.4
+      StartSize: 0.7
       EndSize: 0
       StartReach: 0
       EndReach: 0

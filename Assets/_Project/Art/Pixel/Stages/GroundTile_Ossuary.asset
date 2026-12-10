@@ -204,6 +204,7 @@ MonoBehaviour:
   pivot: {x: 0, y: 0}
   renderMode: 0
   animateByTime: 0
+  drawnInPerspective: 0
   source: hordebreak:stages
 --- !u!21 &1090059976927390628
 Material:
@@ -243,6 +244,7 @@ Material:
     - _Cutoff: 0.5
     - _DepthPull: 0
     - _DstBlend: 0
+    - _Glow: 0
     - _ReceiveShadows: 1
     - _SrcBlend: 1
     - _ZWrite: 1

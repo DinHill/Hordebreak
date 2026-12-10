@@ -1,0 +1,15 @@
+{
+  "name": "SpiritOrb",
+  "source": "pixelfx:arcane/arcane-orb",
+  "frameWidth": 75,
+  "frameHeight": 69,
+  "columns": 9,
+  "rows": 8,
+  "frameCount": 72,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 38,
+  "pivotY": 33,
+  "render": "blend",
+  "animate": false
+}

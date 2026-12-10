@@ -13,24 +13,6 @@ MonoBehaviour:
   m_Name: BossPortal
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
   layers:
-  - model: {fileID: 11400000, guid: 42a1ec7e96094a54f80ccb2cf7d67a6e, type: 2}
-    motion:
-      Kind: 1
-      Count: 2
-      Delay: 0
-      Duration: 1
-      SpeedMin: 0
-      SpeedMax: 0
-      Lift: 0
-      Gravity: 0
-      Drag: 0
-      Spread: 0
-      Spin: 90
-      Height: 0.05
-      StartSize: 1
-      EndSize: 2.5
-      StartReach: 4
-      EndReach: 0.5
   - model: {fileID: 11400000, guid: 8d49624b26960c742a1b560b72f83171, type: 2}
     motion:
       Kind: 2

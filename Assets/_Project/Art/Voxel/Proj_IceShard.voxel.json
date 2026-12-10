@@ -1,10 +1,10 @@
 {
   "name": "Proj_IceShard",
-  "slices": 7,
-  "width": 7,
-  "depth": 18,
+  "slices": 13,
+  "width": 15,
+  "depth": 44,
   "pixelsPerVoxel": 1,
-  "voxels": 126,
+  "voxels": 295,
   "source": "tools/voxelart/build.py (sprite-stacking skill)",
   "motion": "",
   "shadow": false

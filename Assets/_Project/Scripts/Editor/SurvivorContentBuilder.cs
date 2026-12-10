@@ -101,11 +101,14 @@ namespace Hordebreak.EditorTools
                 ("radius", 1.4f), ("xpDrop", 60)));
 
             // Looks: a slime shambles, a bat runs, an eyeball brutes, a green-flame skull is the warden.
-            var poof = new VfxCue(Fx("Poof"));
+            // Deaths: pixelfx's poof (and the boss's dark explosion and portal) with voxel bits flying out.
+            // Small monsters die in crowds: their poof is drawn smaller so a mass of kills doesn't blanket the screen.
+            var poof = new VfxCue(Fx("Poof"), minInterval: 0.04f, sheet: Sheet("Poof"), sheetScale: 0.75f);
             EnemyLook(shambler, "Slime", 1f, false, poof, null);
             EnemyLook(runner, "Bat", 1f, false, poof, null);
-            EnemyLook(brute, "Eyeball", 2f, false, new VfxCue(Fx("Poof"), 2f), null);
-            EnemyLook(warden, "FlameSkull", 3f, true, new VfxCue(Fx("BossDeath"), 1f), new VfxCue(Fx("BossPortal"), 1f));
+            EnemyLook(brute, "Eyeball", 2f, false, new VfxCue(Fx("Poof"), 2f, sheet: Sheet("Poof"), sheetScale: 1.5f), null);
+            EnemyLook(warden, "FlameSkull", 3f, true, new VfxCue(Fx("BossDeath"), 1f, sheet: Sheet("BossDeath")),
+                new VfxCue(Fx("BossPortal"), 1f, sheet: Sheet("BossPortal")));
 
             // ---- Weapons ----
             WeaponDefinition bolt = Asset<WeaponDefinition>("Weapons/ArcBolt", a => Set(a,
@@ -155,20 +158,47 @@ namespace Hordebreak.EditorTools
                 ("pattern", WeaponPattern.Cloud), ("damage", 3f), ("cooldown", 3f), ("projectiles", 1),
                 ("targetRange", 9f), ("areaRadius", 1.8f), ("zoneDuration", 4f), ("zoneTickInterval", 0.4f)));
 
-            // Looks (0.0.4: voxels): an electric bolt that zaps, spinning golden discs from a golden burst, ice lances that
-            // shatter into sparks, a fireball that bursts, spirit orbs, bolts from the sky, a holy ring, a scythe's blade of
-            // light, missiles, a poison cloud.
-            WeaponLook(bolt, "Proj_ArcBolt", 0f, null, new VfxCue(Fx("ZapHit"), 1f, alignToDirection: true, minInterval: 0.03f));
-            WeaponLook(nova, "Proj_NovaDisc", 720f, new VfxCue(Fx("ManaBurst"), 1f, followPlayer: true),
-                new VfxCue(Fx("SparkGold"), 1f, alignToDirection: true, minInterval: 0.03f));
-            WeaponLook(fan, "Proj_IceShard", 0f, null, new VfxCue(Fx("SparkIce"), 1f, alignToDirection: true, minInterval: 0.03f));
-            WeaponLook(fireball, "Proj_Fireball", 0f, null, new VfxCue(Fx("FireBlast"), 1f, minInterval: 0.05f));
-            WeaponLook(orbs, "Proj_SpiritOrb", 240f, null, new VfxCue(Fx("OrbHit"), 1f, alignToDirection: true, minInterval: 0.05f));
-            WeaponLook(strike, null, 0f, null, new VfxCue(Fx("LightningStrike"), 1f));
-            ZoneLook(aura, "Zone_HolyAura", 40f, 0.05f);
-            WeaponLook(scythe, null, 0f, new VfxCue(Fx("ScytheReap"), 1f, followPlayer: true, alignToDirection: true), null);
-            WeaponLook(missiles, "Proj_Missile", 0f, null, new VfxCue(Fx("MissileHit"), 1f, alignToDirection: true, minInterval: 0.03f));
-            ZoneLook(cloud, "Zone_PoisonCloud", 15f, 0.1f);
+            // Looks (0.0.4 hybrid): the energy is pixelfx art, standing up to the camera in the 3D world, glowing into the
+            // bloom and rolled to where it flies on screen: a forked plasma bolt, a spinning golden disc, an ice lance in
+            // speed rings, a roiling fireball trailing smoke, a swirling spirit orb, a rocket on a plume of flame. A few
+            // voxel sparks trail each one for depth. Hits play the pixelfx hit (the flash and the light) with voxel sparks,
+            // ice chunks and embers flying out in 3D; casts and fizzles stay voxel. Then pixelfx bolts from the sky, a holy
+            // rune circle on the ground, a scythe's sweep and a poison cloud.
+            ProjectileLook(bolt, null, sprite: "ArcBolt", height: 0.55f,
+                cast: new VfxCue(Fx("CastArc"), 1f, alignToDirection: true, minInterval: 0.05f),
+                impact: new VfxCue(Fx("ZapHit"), 1f, alignToDirection: true, minInterval: 0.03f, sheet: Sheet("ZapHit")),
+                expire: new VfxCue(Fx("FizzleArc"), 1f, minInterval: 0.05f),
+                trail: new[] { Trail("Fx_Shard_Arc", 0.045f, 0.18f, 0.55f, 0f, scatter: 0.3f, spin: 720f, height: 0.55f) });
+            ProjectileLook(nova, null, sprite: "NovaDisc", height: 0.55f,
+                cast: new VfxCue(Fx("ManaBurst"), 1f, followPlayer: true, sheet: Sheet("ManaBurst")),
+                impact: new VfxCue(Fx("SparkGold"), 1f, alignToDirection: true, minInterval: 0.03f, sheet: Sheet("SparkGold")),
+                expire: new VfxCue(Fx("FizzleGold"), 1f, minInterval: 0.02f),
+                trail: new[] { Trail("Fx_Shard_Gold", 0.06f, 0.2f, 0.5f, 0f, scatter: 0.25f, spin: 360f, height: 0.55f) });
+            ProjectileLook(fan, null, sprite: "IceShard", height: 0.55f,
+                cast: new VfxCue(Fx("CastIce"), 1f, alignToDirection: true, minInterval: 0.05f),
+                impact: new VfxCue(Fx("SparkIce"), 1f, alignToDirection: true, minInterval: 0.03f, sheet: Sheet("SparkIce")),
+                expire: new VfxCue(Fx("FizzleIce"), 1f, minInterval: 0.03f),
+                trail: new[] { Trail("Fx_Shard_Ice", 0.05f, 0.3f, 0.5f, 0f, scatter: 0.3f, rise: -0.6f, spin: 540f, height: 0.55f) });
+            ProjectileLook(fireball, null, sprite: "Fireball", height: 0.55f,
+                cast: new VfxCue(Fx("CastFire"), 1f, alignToDirection: true, minInterval: 0.05f),
+                impact: new VfxCue(Fx("FireBlast"), 1f, minInterval: 0.05f, sheet: Sheet("FireBlast")),
+                expire: new VfxCue(Fx("FizzleFire"), 1f, minInterval: 0.05f),
+                trail: new[] { Trail("Fx_Shard_Fire", 0.04f, 0.32f, 0.6f, 0f, scatter: 0.4f, rise: 1f, spin: 540f, height: 0.55f) });
+            ProjectileLook(orbs, null, sprite: "SpiritOrb", height: 0.55f,
+                cast: new VfxCue(Fx("CastOrb"), 1f, followPlayer: true, minInterval: 0.2f),
+                impact: new VfxCue(Fx("OrbHit"), 1f, alignToDirection: true, minInterval: 0.05f, sheet: Sheet("OrbHit")),
+                expire: new VfxCue(Fx("FizzleTeal"), 1f, minInterval: 0.03f),
+                trail: new[] { Trail("Fx_Shard_Teal", 0.06f, 0.35f, 0.5f, 0f, scatter: 0.25f, rise: 0.6f, spin: 360f, height: 0.55f) });
+            ProjectileLook(strike, null, impact: new VfxCue(Fx("LightningStrike"), 1f, sheet: Sheet("LightningStrike")));
+            ZoneLook(aura, "HolyAura");
+            ProjectileLook(scythe, null,
+                cast: new VfxCue(Fx("ScytheReap"), 1f, followPlayer: true, alignToDirection: true, sheet: Sheet("ScytheReap")));
+            ProjectileLook(missiles, null, sprite: "Missile", height: 0.55f,
+                cast: new VfxCue(Fx("CastMissile"), 1f, minInterval: 0.1f),
+                impact: new VfxCue(Fx("MissileHit"), 1f, alignToDirection: true, minInterval: 0.03f, sheet: Sheet("MissileHit")),
+                expire: new VfxCue(Fx("MissileHit"), 0.7f, minInterval: 0.03f, sheet: Sheet("MissileHit")),
+                trail: new[] { Trail("Fx_Shard_Fire", 0.05f, 0.14f, 0.5f, 0f, scatter: 0.12f, spin: 540f, height: 0.55f) });
+            ZoneLook(cloud, "PoisonCloud");
 
             // ---- Upgrades ----
             var upgrades = new List<Object>
@@ -228,9 +258,10 @@ namespace Hordebreak.EditorTools
             });
 
             VfxConfig vfx = Asset<VfxConfig>("Run/VfxConfig", a => Set(a, ("maxEffects", 256), ("hurtShake", 3f), ("bossShake", 6f)));
-            SetCue(vfx, "levelUp", new VfxCue(Fx("LevelUp"), 1f, followPlayer: true, unscaledTime: true));
-            SetCue(vfx, "playerHurt", new VfxCue(Fx("HurtFlash"), 1f, followPlayer: true));
-            SetCue(vfx, "gemCollected", new VfxCue(Fx("CollectBurst"), 1f, followPlayer: true, minInterval: 0.12f));
+            SetCue(vfx, "levelUp", new VfxCue(Fx("LevelUp"), 1f, followPlayer: true, unscaledTime: true, sheet: Sheet("LevelUp")));
+            SetCue(vfx, "playerHurt", new VfxCue(Fx("HurtFlash"), 1f, followPlayer: true, sheet: Sheet("HurtFlash")));
+            SetCue(vfx, "gemCollected", new VfxCue(Fx("CollectBurst"), 1f, followPlayer: true, minInterval: 0.12f,
+                sheet: Sheet("CollectBurst")));
 
             MapConfig map = Asset<MapConfig>("Run/MapConfig", a => Set(a, ("seed", 7), ("spawnClearing", 5f), ("landmarkClearance", 2.5f)));
             // 0.0.3: the decor is the 3D map's look (voxel props and which sprites stand), so it is refreshed on every build.
@@ -290,21 +321,58 @@ namespace Hordebreak.EditorTools
             SetCue(enemy, "spawnVfx", spawn);
         }
 
-        /// <summary>A weapon's projectile model (null for none), how fast it spins in flight, and its cast and impact cues.</summary>
-        private static void WeaponLook(WeaponDefinition weapon, string model, float spin, VfxCue cast, VfxCue impact)
+        /// <summary>
+        /// Everything a projectile weapon looks like: its energy (a pixelfx sheet, rolled on screen to the flight
+        /// direction) and its solid body (a voxel model with extra frames), flight height, spin, roll and swell, its
+        /// trail layers, and its cast, impact and fizzle cues. Either look may be null. Unset parts are cleared, so a
+        /// rebuild matches this call.
+        /// </summary>
+        private static void ProjectileLook(WeaponDefinition weapon, string model, string sprite = null, float spriteScale = 1f,
+            float height = 0.45f, float spin = 0f, float roll = 0f, string[] frames = null, float frameRate = 12f, float pulse = 0f,
+            float pulseRate = 6f, VfxCue cast = null, VfxCue impact = null, VfxCue expire = null,
+            (string model, TrailMotion motion)[] trail = null)
         {
-            Set(weapon, ("projectileModel", model != null ? Model(model) : null), ("projectileScale", 1f), ("projectileSpin", spin),
-                ("zoneModel", null));
+            Set(weapon, ("projectileSprite", sprite != null ? Sheet(sprite) : null), ("projectileSpriteScale", spriteScale),
+                ("projectileModel", model != null ? Model(model) : null), ("projectileScale", 1f), ("projectileSpin", spin),
+                ("projectileHeight", height), ("projectileRoll", roll), ("projectileFrameRate", frameRate),
+                ("projectilePulse", pulse), ("projectilePulseRate", pulseRate), ("zoneModel", null), ("zoneSprite", null));
+            var so = new SerializedObject(weapon);
+            SerializedProperty frameList = so.FindProperty("projectileFrames");
+            frames ??= new string[0];
+            frameList.arraySize = frames.Length;
+            for (int i = 0; i < frames.Length; i++) frameList.GetArrayElementAtIndex(i).objectReferenceValue = Model(frames[i]);
+            SerializedProperty trailList = so.FindProperty("trail");
+            trail ??= new (string, TrailMotion)[0];
+            trailList.arraySize = trail.Length;
+            for (int i = 0; i < trail.Length; i++)
+            {
+                SerializedProperty element = trailList.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("model").objectReferenceValue = Model(trail[i].model);
+                WriteFields(element.FindPropertyRelative("motion"), trail[i].motion);
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
             SetCue(weapon, "castVfx", cast);
             SetCue(weapon, "impactVfx", impact);
+            SetCue(weapon, "expireVfx", expire);
         }
 
-        /// <summary>A zone weapon's model (one unit across the radius), how fast it turns and how much it swells.</summary>
-        private static void ZoneLook(WeaponDefinition weapon, string model, float spin, float pulse)
+        /// <summary>A trail layer: a piece every <paramref name="spacing"/> s of flight, lasting <paramref name="life"/> s.</summary>
+        private static (string model, TrailMotion motion) Trail(string model, float spacing, float life, float startSize, float endSize,
+            float scatter = 0f, float rise = 0f, float spin = 0f, float height = 0.45f) => (model, new TrailMotion
         {
-            Set(weapon, ("zoneModel", Model(model)), ("zoneSpin", spin), ("zonePulse", pulse), ("projectileModel", null));
-            SetCue(weapon, "castVfx", null);
-            SetCue(weapon, "impactVfx", null);
+            Spacing = spacing, Life = life, StartSize = startSize, EndSize = endSize, Scatter = scatter, Rise = rise, Spin = spin,
+            Height = height
+        });
+
+        /// <summary>
+        /// A zone weapon's looping pixelfx sheet, sized to the area, and optionally a voxel model with it (one unit across
+        /// the radius) and how fast that turns and how much it swells.
+        /// </summary>
+        private static void ZoneLook(WeaponDefinition weapon, string sprite, string model = null, float spin = 0f, float pulse = 0f)
+        {
+            ProjectileLook(weapon, null);
+            Set(weapon, ("zoneSprite", Sheet(sprite)), ("zoneModel", model != null ? Model(model) : null), ("zoneSpin", spin),
+                ("zonePulse", pulse));
         }
 
         /// <summary>The graveyard forest in 3D: plots of voxel graves, groves of voxel pines, ruins, rocks and bushes, swaying
@@ -709,6 +777,8 @@ namespace Hordebreak.EditorTools
             SerializedProperty p = so.FindProperty(field);
             if (p == null) throw new InvalidOperationException($"{target.GetType().Name} has no serialized field '{field}'.");
             cue ??= new VfxCue();
+            p.FindPropertyRelative("sheet").objectReferenceValue = cue.Sheet;
+            p.FindPropertyRelative("sheetScale").floatValue = cue.SheetScale;
             p.FindPropertyRelative("effect").objectReferenceValue = cue.Effect;
             p.FindPropertyRelative("scale").floatValue = cue.Scale;
             p.FindPropertyRelative("followPlayer").boolValue = cue.FollowPlayer;

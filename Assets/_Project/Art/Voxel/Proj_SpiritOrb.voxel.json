@@ -1,10 +1,10 @@
 {
   "name": "Proj_SpiritOrb",
-  "slices": 10,
-  "width": 11,
-  "depth": 11,
+  "slices": 15,
+  "width": 17,
+  "depth": 39,
   "pixelsPerVoxel": 1,
-  "voxels": 308,
+  "voxels": 591,
   "source": "tools/voxelart/build.py (sprite-stacking skill)",
   "motion": "",
   "shadow": false

@@ -13,21 +13,39 @@ MonoBehaviour:
   m_Name: SparkIce
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
   layers:
+  - model: {fileID: 11400000, guid: 30fe589fcc138fb408df28e73043262e, type: 2}
+    motion:
+      Kind: 0
+      Count: 4
+      Delay: 0
+      Duration: 0.6
+      SpeedMin: 1.5
+      SpeedMax: 3.5
+      Lift: 3
+      Gravity: 16
+      Drag: 0
+      Spread: 360
+      Spin: 540
+      Height: 0.5
+      StartSize: 1.1
+      EndSize: 0.6
+      StartReach: 0
+      EndReach: 0
   - model: {fileID: 11400000, guid: 3640dce62250b3f41b3498062d58d600, type: 2}
     motion:
       Kind: 0
-      Count: 6
+      Count: 3
       Delay: 0
       Duration: 0.35
       SpeedMin: 2
-      SpeedMax: 4.5
+      SpeedMax: 5
       Lift: 2
       Gravity: 10
       Drag: 0
-      Spread: 120
+      Spread: 140
       Spin: 720
       Height: 0.4
-      StartSize: 1.2
+      StartSize: 0.8
       EndSize: 0.2
       StartReach: 0
       EndReach: 0

@@ -420,6 +420,16 @@ def trimmed(v: VoxelVolume) -> np.ndarray:
     return vol[0:zs.max() + 1, ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
+def pinned(v: VoxelVolume) -> np.ndarray:
+    """Like trimmed, but nothing cropped: the canvas centre stays the model's centre in Unity (VoxelMesher centres the
+    strip's width and depth)."""
+    t = trimmed(v)
+    zs, ys, xs = np.nonzero(v.occ)
+    vol = np.zeros((v.H, v.L, v.W, 4), np.uint8)
+    vol[:t.shape[0], ys.min():ys.max() + 1, xs.min():xs.max() + 1] = t
+    return vol
+
+
 # name: (builder, art pixels per voxel)
 MODELS = {
     "Pine1": (lambda: pine(44, 11, 5, 11), 2),
@@ -1869,92 +1879,349 @@ def fx_crescent() -> VoxelVolume:
     return v
 
 
-def proj_arc_bolt() -> VoxelVolume:
-    """A crackling bolt: a white-blue core zigzagging down a blue sheath that thins toward the tail."""
-    v = VoxelVolume(7, 20, 7)
-    core, sheath = hexc("#9ad8ff"), hexc(FX["Arc"][0])
-    for y in range(20):
-        zig = (0, 1, 1, 0, -1, -1)[y % 6]
-        zag = (0, 0, 1, 1, 0, -1)[(y + 2) % 6] if y > 2 else 0
-        x, z = 3 + zig, 3 + zag
-        r = 1.6 if y < 4 else max(0.5, 1.6 - (y - 4) * 0.08)
-        v.cyl_y(x + 0.5, z + 0.5, r, y, y, sheath, emissive=True)
-        v.set(x, y, z, core, emissive=True)
-    return v
+# ---------------------------------------------------------------- 0.0.4 projectile art pass
+#
+# The projectiles as hand-made effects, after pixelfx's craft (tools/pixelart/.pixelfx/skills/pixelfx/SKILL.md): a hot
+# core under darker edge steps, the bright end at the front, a clear silhouette, life in the detail (forks, tongues,
+# embers). Each is built with its head on the canvas centre and exported uncropped (PINNED), so the head sits on the
+# projectile's hit point and animation frames of the same weapon line up. Unity cycles the frames (WeaponDefinition
+# projectileFrames), adds the trails, flashes and fizzles (SurvivorContentBuilder).
+
+ARC_RAMP = ["#e8f8ff", "#8ad0ff", "#3a90e8", "#1d4fb0"]                 # core .. outer sheath
+GOLD_RAMP = ["#fff2b8", "#f0c040", "#d8901c", "#8a5410"]
+ICE_LIT = ["#f2faff", "#c4e4fa", "#8ec0e6", "#5a8cbc", "#3a6090"]       # moonlit facets, light to dark
+ICE_GLOW = "#b8e8ff"
+ICE_HOT = ["#a8dcfa", "#78bce8", "#5a9ed8", "#3f7cc0", "#24406a"]       # glowing facets (deep: the glow lifts them), dark rim
+FIRE_RAMP = ["#fff4c8", "#ffd27a", "#ffa040", "#f06a28", "#c03a1c", "#7a2414"]
+SPIRIT = ["#e8fff8", "#9af4e0", "#3ed0c0", "#1a9aa0", "#0e6470"]
+STEEL = ["#9a9eac", "#727684", "#545866", "#3a3e4a", "#262934"]
+ROCKET_RED = ["#ff8a7a", "#e04a3a", "#a02a24"]
+
+PINNED: set[str] = set()   # exported uncropped (see pinned()): projectiles, whose head is the canvas centre
+
+
+def mask_set(v: VoxelVolume, mask: np.ndarray, col, emissive: bool, flick=None) -> None:
+    """Fills every voxel in mask with one colour, glowing or not, with a flicker weight (one value or a per-voxel array)."""
+    v.occ |= mask
+    v.rgb[mask] = col
+    if emissive:
+        v.emi |= mask
+    else:
+        v.emi &= ~mask
+    if flick is not None:
+        if getattr(v, "flick", None) is None:
+            v.flick = np.full(v.occ.shape, -1.0, np.float32)
+        v.flick[mask] = flick if np.isscalar(flick) else flick[mask]
+
+
+def centres(v: VoxelVolume):
+    """Voxel centres as x, y, z arrays shaped like the volume."""
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    return xx + 0.5, yy + 0.5, zz + 0.5
+
+
+def seg_dist(px, py, pz, a, b):
+    """Distance from each voxel centre to the segment a-b, and how far along it (0..1) the nearest point is."""
+    ax, ay, az = a
+    dx, dy, dz = b[0] - ax, b[1] - ay, b[2] - az
+    ll = dx * dx + dy * dy + dz * dz or 1.0
+    t = np.clip(((px - ax) * dx + (py - ay) * dy + (pz - az) * dz) / ll, 0, 1)
+    return np.sqrt((px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2 + (pz - az - t * dz) ** 2), t
+
+
+def tube_field(px, py, pz, pts, radius: float, power: float, floor: float):
+    """A tapering tube along the points: (distance / local radius, share along). Inside where the first is <= 1."""
+    best = np.full(px.shape, 99.0)
+    along = np.zeros(px.shape)
+    n = len(pts) - 1
+    for j in range(n):
+        dd, t = seg_dist(px, py, pz, pts[j], pts[j + 1])
+        s = (j + t) / n
+        dd = dd / np.maximum(floor, radius * (1 - s) ** power)
+        better = dd < best
+        best = np.where(better, dd, best)
+        along = np.where(better, s, along)
+    return best, along
+
+
+def head_centred(v: VoxelVolume, head_y: float) -> VoxelVolume:
+    """The same voxels in a canvas padded at the front so head_y is the centre of its length (Unity centres a model)."""
+    tail = v.L - head_y
+    pad = max(0, int(math.ceil(tail - head_y)))
+    out = VoxelVolume(v.W, v.L + pad, v.H)
+    out.occ[:, pad:] = v.occ
+    out.rgb[:, pad:] = v.rgb
+    out.emi[:, pad:] = v.emi
+    out.mat[:, pad:] = v.mat
+    if getattr(v, "flick", None) is not None:
+        out.flick = np.full(out.occ.shape, -1.0, np.float32)
+        out.flick[:, pad:] = v.flick
+    return out
+
+
+def proj_arc_bolt(seed: int = 11) -> VoxelVolume:
+    """A forked lightning javelin: a white-hot ball at the nose, a zigzag of light trailing from it with a white core and
+    a crackling blue sheath, two or three forks off it. Each seed is one crackle frame."""
+    rng = np.random.default_rng(seed)
+    W, L, H = 13, 32, 13
+    v = VoxelVolume(W, L, H)
+    px, py, pz = centres(v)
+    c = (W / 2, H / 2)
+    knots = [(c[0], 4.0, c[1])]                                          # the zigzag, wandering more toward the tail
+    y = 4.0
+    while y < L - 2:
+        y += rng.uniform(3.0, 4.5)
+        amp = min(2.6, 0.8 + (y - 4) * 0.12)
+        knots.append((c[0] + rng.uniform(-amp, amp), min(y, L - 1.5), c[1] + rng.uniform(-amp, amp) * 0.8))
+    core = np.full(v.occ.shape, 99.0)
+    along = np.zeros(v.occ.shape)
+    for i in range(len(knots) - 1):
+        d, t = seg_dist(px, py, pz, knots[i], knots[i + 1])
+        better = d < core
+        core = np.where(better, d, core)
+        along = np.where(better, (knots[i][1] + t * (knots[i + 1][1] - knots[i][1])) / L, along)
+    forks = np.full(v.occ.shape, 99.0)
+    for k in rng.choice(range(2, len(knots) - 1), size=min(3, len(knots) - 3), replace=False):
+        a = knots[k]
+        side = rng.choice([-1, 1])
+        b = (a[0] + side * rng.uniform(2.5, 4.0), a[1] + rng.uniform(2.0, 4.0), a[2] + rng.uniform(-2, 2))
+        tip = (b[0] + side * rng.uniform(0.5, 1.5), b[1] + rng.uniform(1.5, 2.5), b[2])
+        forks = np.minimum(forks, seg_dist(px, py, pz, a, b)[0])
+        forks = np.minimum(forks, seg_dist(px, py, pz, b, tip)[0])
+    thin = 1 - along * 0.55
+    crackle = noise(v.occ.shape, seed + 7, 1) < 0.3
+    mask_set(v, (core <= 2.4 * thin) & (core > 1.3) & crackle, hexc(ARC_RAMP[3]), True)
+    mask_set(v, forks <= 0.75, hexc(ARC_RAMP[2]), True)
+    mask_set(v, forks <= 0.45, hexc(ARC_RAMP[1]), True)
+    mask_set(v, core <= 1.3 * thin, hexc(ARC_RAMP[1]), True)
+    mask_set(v, (core <= 0.9) & (along < 0.75), hexc(ARC_RAMP[0]), True)
+    d = np.sqrt((px - c[0]) ** 2 + (py - 4) ** 2 + (pz - c[1]) ** 2)
+    mask_set(v, d <= 3.2, hexc(ARC_RAMP[2]), True)
+    mask_set(v, d <= 2.3, hexc(ARC_RAMP[1]), True)
+    mask_set(v, d <= 1.4, hexc(ARC_RAMP[0]), True)
+    return head_centred(v, 4.5)
 
 
 def proj_nova_disc() -> VoxelVolume:
-    """A spinning golden disc with a bright cross in it, so its turn shows."""
-    deep, light = (hexc(c) for c in FX["Gold"])
-    v = VoxelVolume(11, 11, 2)
-    v.cyl_z(5.5, 5.5, 5.3, 0, 1, deep, emissive=True)
-    v.box(5, 5, 1, 9, 0, 1, light, emissive=True)
-    v.box(1, 9, 5, 5, 0, 1, light, emissive=True)
+    """A golden chakram: three hooked crescent blades round a white-hot hub, each blade's trailing edge dark bronze so
+    the shape survives the glow and the spin reads."""
+    S, H = 23, 3
+    v = VoxelVolume(S, S, H)
+    px, py, pz = centres(v)
+    r = np.sqrt((px - S / 2) ** 2 + (py - S / 2) ** 2)
+    a = np.arctan2(py - S / 2, px - S / 2)
+    mid = np.abs(pz - H / 2) < 0.6
+    blade = np.zeros_like(r, bool)
+    edge = np.zeros_like(r, bool)
+    for k in range(3):
+        phase = (a - k * math.tau / 3 + (r - 3) * 0.28) % math.tau
+        width = 1.25 * np.clip(1 - (r - 3) / 9.2, 0, 1) ** 0.8
+        inside = (r >= 3) & (r <= 11.3) & (phase < width) & (mid | (r < 9.5))
+        blade |= inside
+        edge |= inside & ((phase > width - 0.32) | (r > 10.4))
+    mask_set(v, blade, hexc(GOLD_RAMP[2]), True)
+    mask_set(v, blade & mid & ~edge, hexc(GOLD_RAMP[1]), True)
+    mask_set(v, edge, hexc("#5a3a14"), False)
+    mask_set(v, r <= 3.6, hexc(GOLD_RAMP[2]), True)
+    mask_set(v, r <= 2.4, hexc(GOLD_RAMP[1]), True)
+    mask_set(v, r <= 1.3, hexc(GOLD_RAMP[0]), True)
     return v
+
+
+def ice_crystal(v: VoxelVolume, base, tip, radius: float, glow_core: bool, lit: bool = False) -> None:
+    """One diamond-section crystal from base to tip: lit facets up-left, dark down-right, a white glint on the lit edge
+    and the darkest step on the shadowed one; a glowing core if asked. lit: all four facets glow in stepped
+    blues (a projectile has to read at night, and it rolls, so any facet can face up); only the shadowed edge stays dark."""
+    px, py, pz = centres(v)
+    ax = np.array(tip, float) - np.array(base, float)
+    length = np.linalg.norm(ax)
+    ax /= length
+    u = np.cross(ax, [0, 0, 1.0])
+    u /= np.linalg.norm(u) or 1
+    w = np.cross(u, ax)
+    rel = np.stack([px - base[0], py - base[1], pz - base[2]], -1)
+    du, dw, s = rel @ u, rel @ w, (rel @ ax) / length
+    rad = radius * np.where(s < 0.15, 0.55 + s / 0.15 * 0.45, np.clip(1 - (s - 0.15) / 0.85, 0, 1) ** 0.9)
+    ring = np.abs(du) + np.abs(dw)
+    inside = (ring <= rad) & (s >= 0) & (s <= 1)
+    facet = np.where(dw >= 0, np.where(du <= 0, 0, 1), np.where(du <= 0, 2, 3))
+    edge = ring > rad - 0.9
+    ramp_ = ICE_HOT if lit else ICE_LIT
+    for f in range(4):
+        mask_set(v, inside & (facet == f), hexc(ramp_[f]), lit)
+    mask_set(v, inside & edge & (facet == 3), hexc(ramp_[4]), False)
+    mask_set(v, inside & edge & (facet == 0), hexc("#d8f4ff" if lit else "#ffffff"), lit)
+    if glow_core:
+        mask_set(v, inside & (ring <= rad * 0.38) & (s > 0.08) & (s < 0.85), hexc(ICE_GLOW), True)
 
 
 def proj_ice_shard() -> VoxelVolume:
-    """An ice lance: a diamond-section spike, sharp at the nose, tapering long to the tail, with a pale core."""
-    v = VoxelVolume(7, 18, 7)
-    for y in range(18):
-        w = 3.0 * (y / 4) if y < 4 else 3.0 * (1 - (y - 4) / 14)
-        for x in range(7):
-            for z in range(7):
-                dx, dz = abs(x - 3), abs(z - 3)
-                if dx + dz <= w:
-                    core = dx + dz <= w * 0.4
-                    v.set(x, y, z, hexc("#e4f6ff") if core else ICE[1 + (dx + dz) % 2], emissive=core)
-    return v
+    """A faceted ice lance with two crystals sweeping back off its sides and frost motes behind."""
+    W, L, H = 15, 30, 13
+    v = VoxelVolume(W, L, H)
+    c = W / 2
+    ice_crystal(v, (c, 22, 6.5), (c, 0.5, 6.5), 3.6, True, lit=True)
+    ice_crystal(v, (c - 0.5, 23, 6.5), (c - 5.5, 12, 7.5), 1.9, True, lit=True)
+    ice_crystal(v, (c + 0.5, 22, 6), (c + 5.0, 13.5, 5.0), 1.7, False, lit=True)
+    ice_crystal(v, (c, 24, 6.5), (c, 29, 6.5), 2.2, False, lit=True)
+    for (x, y, z) in ((c - 2, 27, 9), (c + 3, 28, 4), (c - 4, 29, 6), (c + 1, 29, 10)):
+        v.set(x, y, z, hexc(ICE_GLOW), emissive=True)
+    return head_centred(v, 8)
 
 
-def proj_fireball() -> VoxelVolume:
-    """A ball of fire with a licking tail behind it (it flickers in the game)."""
-    v = VoxelVolume(10, 18, 10)
+def proj_fireball(seed: int = 5) -> VoxelVolume:
+    """A comet of fire: a lumpy head, white-yellow at the front and orange to red behind, three tongues curling back
+    into smoke, embers flung off. Each seed is one roiling frame; the shader flickers the tongues."""
+    W, L, H = 16, 30, 16
+    v = VoxelVolume(W, L, H)
     v.flick = np.full(v.occ.shape, -1.0, np.float32)
-    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
-    d = np.sqrt((xx + 0.5 - 5) ** 2 + (yy + 0.5 - 5) ** 2 + (zz + 0.5 - 5) ** 2)
-    tail_t = np.clip((yy + 0.5 - 5) / 12, 0, 1)
-    tail = (yy >= 5) & (np.sqrt((xx + 0.5 - 5) ** 2 + (zz + 0.5 - 5 - tail_t * 1.5) ** 2) <= 4 * (1 - tail_t) ** 0.8)
-    mask = (d <= 4.2) | tail
-    heat = np.clip(1 - d / 4.2, 0, 1) * 0.7 + (1 - tail_t) * 0.3
-    idx = np.clip(((1 - heat) * len(FIRE)).astype(int), 0, len(FIRE) - 1)
-    v.occ |= mask
-    v.emi |= mask
-    v.rgb[mask] = np.array(FIRE, np.uint8)[idx[mask]]
-    v.flick[mask] = np.round(tail_t[mask] * 8) / 8
-    return v
+    px, py, pz = centres(v)
+    c, hy = W / 2, 7.5
+    d = np.sqrt((px - c) ** 2 + (py - hy) ** 2 + (pz - c) ** 2) + (noise(v.occ.shape, seed, 2) - 0.5) * 1.6
+    rng = np.random.default_rng(seed)
+    tongue = np.full(v.occ.shape, 99.0)
+    tt = np.zeros(v.occ.shape)
+    for k in range(3):
+        ang = k * math.tau / 3 + rng.uniform(-0.4, 0.4)
+        pts = []
+        for j in range(6):
+            s = j / 5
+            swirl, rr = ang + s * 1.6, 2.4 + s * 1.2
+            pts.append((c + math.cos(swirl) * rr * (1 - s * 0.3), hy + 2 + s * (19 + k * 1.5), c + math.sin(swirl) * rr * 0.8 + s * 1.2))
+        f, s = tube_field(px, py, pz, pts, 3.3, 0.9, 0.15)
+        better = f < tongue
+        tongue = np.where(better, f, tongue)
+        tt = np.where(better, s, tt)
+    head = d <= 6.0
+    tail = (tongue <= 1.0) & ~head
+    front = np.clip((py - (hy - 6)) / 12.0, 0, 1)
+    heat = np.where(head, 1 - np.clip(front * 0.55 + (d / 6.0) ** 3 * 0.35, 0, 1), (1 - tt) * 0.6 * (1 - tongue * 0.4))
+    idx = np.clip(((1 - heat) * (len(FIRE_RAMP) - 0.01)).astype(int), 0, len(FIRE_RAMP) - 1)
+    m = head | tail
+    v.occ |= m
+    v.emi |= m
+    v.rgb[m] = np.array([hexc(h) for h in FIRE_RAMP], np.uint8)[idx[m]]
+    v.flick[m] = np.round(np.clip(np.where(head, d / 6.0 * 0.5, 0.4 + tt * 0.6), 0, 1)[m] * 8) / 8
+    smoke = tail & (tt > 0.78)                                           # the tongues end in smoke, lit by the moon
+    v.rgb[smoke] = SMOKE[2]
+    v.emi &= ~smoke
+    v.flick[smoke] = -1
+    for _ in range(7):
+        v.set(c + rng.uniform(-5, 5), rng.uniform(12, 29), c + rng.uniform(-4, 5), hexc(FIRE_RAMP[2]), emissive=True)
+    return head_centred(v, hy)
 
 
 def proj_spirit_orb() -> VoxelVolume:
-    """A teal spirit orb with a pale heart and three sparks circling it."""
-    v = VoxelVolume(13, 13, 11)
-    ellipsoid(v, 6.5, 6.5, 5.5, 4.2, 4.2, 4.2, SPORE[2])
-    ellipsoid(v, 6.5, 6.0, 6.0, 2.6, 2.6, 2.6, SPORE[1])
-    ellipsoid(v, 6.5, 5.6, 6.4, 1.2, 1.2, 1.2, SPORE[0])
-    for a in (0.2, 2.3, 4.4):
-        v.set(6.5 + math.cos(a) * 5.8, 6.5 + math.sin(a) * 5.8, 5 + (a > 2) * 2, SPORE[0])
-    v.emi |= v.occ
-    return v
+    """A ghost-flame comet: a teal orb with a pale heart and two dark eyes, a tail spiralling back and thinning, three
+    motes about it."""
+    W, L, H = 17, 26, 15
+    v = VoxelVolume(W, L, H)
+    px, py, pz = centres(v)
+    c, hy, hz = W / 2, 6.5, 7.0
+    pts = [(c + math.sin(s * 5.0) * 2.6 * s, hy + s * 18.5, hz + math.cos(s * 5.0) * 2.2 * s + s * 1.5) for s in np.linspace(0, 1, 10)]
+    tail, tt = tube_field(px, py, pz, pts, 3.6, 1.2, 0.2)
+    for lim, col in ((1.0, SPIRIT[4]), (0.66, SPIRIT[3]), (0.4, SPIRIT[2])):
+        mask_set(v, (tail <= lim) & (tt < 0.98), hexc(col), True)
+    mask_set(v, (tail <= 1.0) & (tt > 0.7), hexc(SPIRIT[4]), True)
+    d = np.sqrt((px - c) ** 2 + (py - hy) ** 2 + (pz - hz) ** 2)
+    mask_set(v, d <= 5.0, hexc(SPIRIT[3]), True)
+    mask_set(v, (d <= 5.0) & (py < hy + 1.5), hexc(SPIRIT[2]), True)
+    mask_set(v, (d <= 5.0) & (py < hy - 2.0), hexc(SPIRIT[1]), True)
+    mask_set(v, d <= 4.0, hexc(SPIRIT[2]), True)
+    mask_set(v, d <= 2.8, hexc(SPIRIT[1]), True)
+    mask_set(v, np.sqrt((px - c + 0.8) ** 2 + (py - hy + 0.8) ** 2 + (pz - hz - 0.8) ** 2) <= 1.6, hexc(SPIRIT[0]), True)
+    for ex in (c - 1.7, c + 1.7):
+        v.set(ex, hy - 4.6, hz + 0.6, hexc("#0a3036"))
+        v.set(ex, hy - 4.2, hz + 0.6, hexc("#0a3036"))
+    for a in (0.6, 2.7, 4.6):
+        v.set(c + math.cos(a) * 7, hy + math.sin(a) * 4 + 3, hz + 2.5 * math.sin(a * 2), hexc(SPIRIT[1]), emissive=True)
+    return head_centred(v, hy)
 
 
 def proj_missile() -> VoxelVolume:
-    """A small iron rocket: a red nose, fins at the back and a licking exhaust flame (it flickers in the game)."""
-    v = VoxelVolume(9, 20, 9)
-    v.box(3, 5, 2, 11, 3, 5, IRON[1])                                    # the body
-    v.box(3, 5, 3, 11, 5, 5, IRON[0])                                    # lit top
-    v.box(3, 5, 0, 1, 3, 5, hexc("#c83a3a"))                             # the nose
-    v.box(4, 4, 0, 0, 4, 4, hexc("#ff7a6a"))
-    for dx, dz in ((-1, 0), (1, 0), (0, 1), (0, -1)):                    # fins
-        v.box(4 + dx * 2, 4 + dx * 3, 10, 12, 4 + dz * 2, 4 + dz * 3, IRON[2])
+    """A banded rocket lit from the top-left: a red nose with a pale tip, a cream band, four swept fins with red tips, a
+    dark nozzle and a long jet from white-hot to red (the shader flickers it)."""
+    W, L, H = 13, 32, 13
+    v = VoxelVolume(W, L, H)
     v.flick = np.full(v.occ.shape, -1.0, np.float32)
-    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
-    t = np.clip((yy + 0.5 - 12) / 7, 0, 1)
-    jet = (yy >= 12) & (np.sqrt((xx + 0.5 - 4.5) ** 2 + (zz + 0.5 - 4.5) ** 2) <= 1.8 * (1 - t) + 0.4)
-    v.occ |= jet
-    v.emi |= jet
-    idx = np.clip((t * len(FIRE)).astype(int), 0, len(FIRE) - 1)
-    v.rgb[jet] = np.array(FIRE, np.uint8)[idx[jet]]
-    v.flick[jet] = np.round(t[jet] * 8) / 8
+    px, py, pz = centres(v)
+    c = W / 2
+    rr = np.sqrt((px - c) ** 2 + (pz - c) ** 2)
+    shade = np.clip(((pz - c) - (px - c)) / 5.0, -1, 1)
+    body = (py >= 4) & (py <= 15) & (rr <= 2.6)
+    nose = (py < 4) & (rr <= 2.6 * (py / 4) ** 0.6 + 0.3)
+    v.occ |= body
+    v.rgb[body] = np.array([hexc(h) for h in STEEL], np.uint8)[np.clip((1.5 - shade * 1.5).astype(int), 0, 3)[body]]
+    v.rgb[body & (py >= 6) & (py <= 7)] = hexc("#e8dcc0")
+    v.occ |= nose
+    v.rgb[nose] = np.array([hexc(h) for h in ROCKET_RED], np.uint8)[np.clip((1 - shade).astype(int), 0, 2)[nose]]
+    v.set(c, 0, c, hexc("#ffd8c8"))
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for y in range(11, 17):
+            out = 2 + (y - 11) * 0.55
+            for k in range(int(out) + 1):
+                if 2 + k <= out + 0.4:
+                    v.set(c - 0.5 + dx * (2 + k), y, c - 0.5 + dz * (2 + k), hexc(STEEL[3] if dz < 0 or dx > 0 else STEEL[1]))
+        v.set(c - 0.5 + dx * 5.5, 16, c - 0.5 + dz * 5.5, hexc(ROCKET_RED[1]))
+    mask_set(v, (py >= 15) & (py <= 16) & (rr <= 2.0) & (rr >= 1.0), hexc(STEEL[4]), False)
+    t = np.clip((py - 16) / 15, 0, 1)
+    jet = (py >= 16) & (rr + (noise(v.occ.shape, 77, 1) - 0.5) * 0.8 <= 1.9 * (1 - t) ** 0.7 + 0.2)
+    mask_set(v, jet, (0, 0, 0), True, flick=np.round(t * 8) / 8)
+    v.rgb[jet] = np.array([hexc(h) for h in FIRE_RAMP], np.uint8)[np.clip((t * 1.15 * 5.99).astype(int), 0, 5)[jet]]
+    return head_centred(v, 9)
+
+
+# ---- small effect pieces for the projectiles' casts, hits and fizzles
+
+def fx_flash(colour: str) -> VoxelVolume:
+    """A star of light, eleven voxels across: a white heart, six spikes along the axes and four on the diagonals in the
+    ground plane, deep colour at their tips. Played big and very short: the one bright frame that sells a hit."""
+    deep, light = (hexc(c) for c in FX[colour])
+    v = VoxelVolume(11, 11, 11)
+    c = 5
+    for k in range(1, 6):
+        col = light if k <= 2 else deep
+        for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            v.set(c + dx * k, c + dy * k, c + dz * k, col, emissive=True)
+        if k <= 3:
+            for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                v.set(c + dx * k, c + dy * k, c, light if k == 1 else deep, emissive=True)
+    v.box(c - 1, c + 1, c - 1, c + 1, c - 1, c + 1, light, emissive=True)
+    v.set(c, c, c, hexc("#ffffff"), emissive=True)
+    return v
+
+
+def fx_ice_chunk() -> VoxelVolume:
+    """A broken lump of ice (no glow): it falls and lands when a shard shatters."""
+    v = VoxelVolume(6, 6, 6)
+    ice_crystal(v, (3, 5.6, 3), (3, 0.2, 3), 2.8, False)
+    return v
+
+
+def fx_wisp_smoke() -> VoxelVolume:
+    """A small pale wisp of smoke for trails (no glow): paler and lighter-built than Fx_Puff, so a row of them reads as
+    smoke drifting off a flame, not a line of stones."""
+    v = VoxelVolume(7, 7, 6)
+    pale = ramp("#dcd4e0", "#bdb4c6", "#9c94a8")
+    ellipsoid(v, 3.5, 3.5, 2.8, 3.0, 3.0, 2.5, pale[1])
+    ellipsoid(v, 4.3, 2.8, 3.8, 1.8, 1.8, 1.6, pale[0])
+    zz = np.arange(v.H)[:, None, None]
+    v.rgb[v.occ & (zz <= 1)] = pale[2]
+    for x, y, z in ((0, 0, 0), (6, 0, 0), (0, 6, 0), (6, 6, 0), (0, 0, 5), (6, 6, 5)):
+        v.clear(x, y, z)
+    return v
+
+
+def fx_zap() -> VoxelVolume:
+    """A short zigzag of lightning, a dozen voxels long: the arcs that jump off a bolt's hit."""
+    v = VoxelVolume(5, 13, 5)
+    pts = [(2.5, 0.5, 2.5), (1.0, 3.5, 3.5), (3.8, 6.5, 1.8), (1.5, 9.5, 2.8), (2.8, 12.5, 2.5)]
+    px, py, pz = centres(v)
+    best = np.full(v.occ.shape, 99.0)
+    for j in range(len(pts) - 1):
+        best = np.minimum(best, seg_dist(px, py, pz, pts[j], pts[j + 1])[0])
+    mask_set(v, best <= 0.9, hexc(ARC_RAMP[2]), True)
+    mask_set(v, best <= 0.5, hexc(ARC_RAMP[0]), True)
     return v
 
 
@@ -2003,18 +2270,27 @@ def weapon_models() -> dict:
 
     for colour in FX:
         add("Fx_Shard_" + colour, lambda c=colour: fx_shard(c))
-    for colour in ("Gold", "Arc", "Fire", "Teal", "Violet", "Red"):
+    for colour in ("Gold", "Arc", "Fire", "Teal", "Violet", "Red", "Ice"):
         add("Fx_Ring_" + colour, lambda c=colour: fx_ring(c))
     for colour in ("Gold", "Arc", "Violet"):
         add("Fx_Column_" + colour, lambda c=colour: fx_column(c))
     add("Fx_Puff", fx_puff)
     add("Fx_Crescent", fx_crescent)
-    add("Proj_ArcBolt", proj_arc_bolt)
-    add("Proj_NovaDisc", proj_nova_disc)
-    add("Proj_IceShard", proj_ice_shard)
-    add("Proj_Fireball", proj_fireball, motion="flicker")
-    add("Proj_SpiritOrb", proj_spirit_orb)
-    add("Proj_Missile", proj_missile, motion="flicker")
+    for colour in FX:
+        add("Fx_Flash_" + colour, lambda c=colour: fx_flash(c))
+    add("Fx_IceChunk", fx_ice_chunk)
+    add("Fx_Zap", fx_zap)
+    add("Fx_WispSmoke", fx_wisp_smoke)
+    # Projectiles: head on the hit point, uncropped so a weapon's frames line up (PINNED). Frames _2, _3 cycle in Unity.
+    for name, builder, motion in (
+            ("Proj_ArcBolt", lambda: proj_arc_bolt(11), ""), ("Proj_ArcBolt_2", lambda: proj_arc_bolt(12), ""),
+            ("Proj_ArcBolt_3", lambda: proj_arc_bolt(13), ""),
+            ("Proj_NovaDisc", proj_nova_disc, ""), ("Proj_IceShard", proj_ice_shard, ""),
+            ("Proj_Fireball", lambda: proj_fireball(5), "flicker"), ("Proj_Fireball_2", lambda: proj_fireball(6), "flicker"),
+            ("Proj_Fireball_3", lambda: proj_fireball(7), "flicker"),
+            ("Proj_SpiritOrb", proj_spirit_orb, ""), ("Proj_Missile", proj_missile, "flicker")):
+        add(name, builder, motion=motion)
+        PINNED.add(name)
     add("Zone_HolyAura", zone_holy_aura)
     add("Zone_PoisonCloud", zone_poison_cloud, motion="sway")
     return models
@@ -2180,7 +2456,7 @@ def main() -> None:
     renders = []
     for name in names:
         builder, ppv = MODELS[name]
-        vol = trimmed(builder())
+        vol = pinned(builder()) if name in PINNED else trimmed(builder())
         meta = export(name, vol, ppv)
         thin = thin_runs(vol)
         warn = f"  thin parts in slices {thin} (may flicker)" if thin and ppv > 1 else ""

@@ -15,6 +15,8 @@ MonoBehaviour:
   maxEffects: 256
   maxPiecesPerModel: 2048
   levelUp:
+    sheet: {fileID: 11400000, guid: 1f0f3fae34c567148bf158148c70752f, type: 2}
+    sheetScale: 1
     effect: {fileID: 11400000, guid: e68188676fec5e340b62ff909d05396b, type: 2}
     scale: 1
     followPlayer: 1
@@ -22,6 +24,8 @@ MonoBehaviour:
     minInterval: 0
     unscaledTime: 1
   playerHurt:
+    sheet: {fileID: 11400000, guid: c24bc2590e34d2d4da7d4a5d00149f0d, type: 2}
+    sheetScale: 1
     effect: {fileID: 11400000, guid: 087f9d934c612c345b6ac2a328e711dd, type: 2}
     scale: 1
     followPlayer: 1
@@ -29,6 +33,8 @@ MonoBehaviour:
     minInterval: 0
     unscaledTime: 0
   gemCollected:
+    sheet: {fileID: 11400000, guid: d52ce3d6fca437d42b208517b41065dd, type: 2}
+    sheetScale: 1
     effect: {fileID: 11400000, guid: 8fb53b6fe6b083748b1161d23dcb713f, type: 2}
     scale: 1
     followPlayer: 1

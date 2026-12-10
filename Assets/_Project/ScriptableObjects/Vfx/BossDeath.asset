@@ -13,42 +13,6 @@ MonoBehaviour:
   m_Name: BossDeath
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
   layers:
-  - model: {fileID: 11400000, guid: e3c2ce1c40cc0e84fba14b9f5fb5012a, type: 2}
-    motion:
-      Kind: 1
-      Count: 1
-      Delay: 0
-      Duration: 0.6
-      SpeedMin: 0
-      SpeedMax: 0
-      Lift: 0
-      Gravity: 0
-      Drag: 0
-      Spread: 0
-      Spin: 0
-      Height: 0.05
-      StartSize: 2
-      EndSize: 0
-      StartReach: 0.5
-      EndReach: 5
-  - model: {fileID: 11400000, guid: c7fba859011884c4a8a80406f06d7adf, type: 2}
-    motion:
-      Kind: 2
-      Count: 1
-      Delay: 0
-      Duration: 0.7
-      SpeedMin: 0
-      SpeedMax: 0
-      Lift: 0
-      Gravity: 0
-      Drag: 0
-      Spread: 0
-      Spin: 0
-      Height: 0
-      StartSize: 3
-      EndSize: 0
-      StartReach: 0
-      EndReach: 8
   - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
     motion:
       Kind: 0
@@ -70,7 +34,7 @@ MonoBehaviour:
   - model: {fileID: 11400000, guid: 88cdfea707a1de44da39993a70e79c1c, type: 2}
     motion:
       Kind: 0
-      Count: 12
+      Count: 10
       Delay: 0
       Duration: 1.1
       SpeedMin: 2
@@ -81,25 +45,7 @@ MonoBehaviour:
       Spread: 360
       Spin: 60
       Height: 0.4
-      StartSize: 2.5
+      StartSize: 2.2
       EndSize: 0
       StartReach: 0
       EndReach: 0
-  - model: {fileID: 11400000, guid: 0dcbd6fe11d0a5c4b8ae023d20f878f2, type: 2}
-    motion:
-      Kind: 1
-      Count: 1
-      Delay: 0.2
-      Duration: 0.6
-      SpeedMin: 0
-      SpeedMax: 0
-      Lift: 0
-      Gravity: 0
-      Drag: 0
-      Spread: 0
-      Spin: 0
-      Height: 0.05
-      StartSize: 1.5
-      EndSize: 0
-      StartReach: 0.5
-      EndReach: 3.5

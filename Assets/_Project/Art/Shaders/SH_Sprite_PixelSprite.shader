@@ -19,6 +19,9 @@
 //
 // Cutout materials: hard alpha, depth write, AlphaTest queue (bodies, props). Blend materials: soft alpha over the
 // solid layer, no depth write, Transparent queue (glow, smoke, shadows, light pools). The builder sets both up.
+//
+// _Glow (0.0.4 hybrid look) lifts only the hottest pixels above white, so URP bloom (threshold 1.2) haloes an effect's
+// core the way it haloes the glowing voxels, while its dark rims keep their colour: pixelfx's hot core under dark rims.
 Shader "Hordebreak/PixelSprite"
 {
     Properties
@@ -34,6 +37,7 @@ Shader "Hordebreak/PixelSprite"
         [Header(Look)]
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.5
         _FlashColor ("Hit flash color (alpha = strength)", Color) = (1, 1, 1, 0.85)
+        _Glow ("Glow: how far the brightest pixels rise above white", Range(0, 4)) = 0
         [Toggle(_RECEIVE_SHADOWS)] _ReceiveShadows ("Receive moon shadows", Float) = 0
         _ShadowColor ("Shadow color (multiplies)", Color) = (0.45, 0.5, 0.68, 1)
         [Header(Blending)]
@@ -55,6 +59,8 @@ Shader "Hordebreak/PixelSprite"
         // A cheap per-position hash (the classic sin-dot one): only used to stagger looping props, so quality is moot.
         #define PHASE_HASH_DIR float2(12.9898, 78.233)
         #define PHASE_HASH_SCALE 43758.5453
+        // Brightness where _Glow starts to lift a pixel: mid tones and dark rims stay as drawn.
+        #define GLOW_KNEE 0.55
 
         TEXTURE2D(_MainTex);
         SAMPLER(sampler_MainTex);
@@ -68,6 +74,7 @@ Shader "Hordebreak/PixelSprite"
             half _Cutoff;
             half4 _FlashColor;
             half4 _ShadowColor;
+            half _Glow;
         CBUFFER_END
 
         struct Attributes
@@ -163,6 +170,9 @@ Shader "Hordebreak/PixelSprite"
                 color.a = 1.0;
                 #endif
                 color.rgb = lerp(color.rgb, _FlashColor.rgb, input.flash * _FlashColor.a);
+                // Only the near-white core rises: the brightest channel past GLOW_KNEE scales up to 1 + _Glow.
+                half peak = max(color.r, max(color.g, color.b));
+                color.rgb *= 1.0 + _Glow * smoothstep(GLOW_KNEE, 1.0, peak);
                 #if defined(_RECEIVE_SHADOWS)
                 half shadow = MainLightRealtimeShadow(TransformWorldToShadowCoord(input.positionWS));
                 color.rgb *= lerp(_ShadowColor.rgb, half3(1, 1, 1), shadow);

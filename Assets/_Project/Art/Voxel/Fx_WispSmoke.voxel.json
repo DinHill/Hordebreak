@@ -1,0 +1,11 @@
+{
+  "name": "Fx_WispSmoke",
+  "slices": 5,
+  "width": 5,
+  "depth": 5,
+  "pixelsPerVoxel": 1,
+  "voxels": 91,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

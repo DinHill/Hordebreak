@@ -1,10 +1,10 @@
 {
   "name": "Proj_Fireball",
-  "slices": 9,
-  "width": 8,
-  "depth": 15,
+  "slices": 16,
+  "width": 16,
+  "depth": 45,
   "pixelsPerVoxel": 1,
-  "voxels": 398,
+  "voxels": 1402,
   "source": "tools/voxelart/build.py (sprite-stacking skill)",
   "motion": "flicker",
   "shadow": false
