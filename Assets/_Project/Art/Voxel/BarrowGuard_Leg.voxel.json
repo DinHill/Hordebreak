@@ -1,0 +1,11 @@
+{
+  "name": "BarrowGuard_Leg",
+  "slices": 17,
+  "width": 4,
+  "depth": 7,
+  "pixelsPerVoxel": 1,
+  "voxels": 102,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

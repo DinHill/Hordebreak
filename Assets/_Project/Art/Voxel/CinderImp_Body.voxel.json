@@ -1,0 +1,11 @@
+{
+  "name": "CinderImp_Body",
+  "slices": 11,
+  "width": 12,
+  "depth": 8,
+  "pixelsPerVoxel": 1,
+  "voxels": 396,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

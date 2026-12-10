@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWight_Sword",
+  "slices": 47,
+  "width": 14,
+  "depth": 8,
+  "pixelsPerVoxel": 1,
+  "voxels": 764,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

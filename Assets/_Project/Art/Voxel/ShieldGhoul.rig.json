@@ -1,0 +1,230 @@
+{
+  "name": "ShieldGhoul",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 35,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "ShieldGhoul_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        13.8,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -3.0,
+        -2.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -6,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Lift",
+          "amplitude": 1.0,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 3,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.03,
+          "frequency": 0.45,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 0.3,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "ShieldGhoul_Leg",
+      "parent": 0,
+      "joint": [
+        -2.6,
+        0.2,
+        0.5
+      ],
+      "offset": [
+        -0.0,
+        -14.0,
+        -2.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 26,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "ShieldGhoul_Leg",
+      "parent": 0,
+      "joint": [
+        2.6,
+        0.2,
+        0.5
+      ],
+      "offset": [
+        -0.0,
+        -14.0,
+        -2.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 26,
+          "frequency": 1.1,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "ShieldGhoul_Head",
+      "parent": 0,
+      "joint": [
+        0.0,
+        12.6,
+        -8.2
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 10,
+          "frequency": 0.25,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 5,
+          "frequency": 2.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "ShieldGhoul_ArmL",
+      "parent": 0,
+      "joint": [
+        -6.8,
+        12.0,
+        -4.4
+      ],
+      "offset": [
+        2.5,
+        -9.0,
+        -4.0
+      ],
+      "motions": []
+    },
+    {
+      "name": "ArmR",
+      "model": "ShieldGhoul_ArmR",
+      "parent": 0,
+      "joint": [
+        6.8,
+        12.0,
+        -4.4
+      ],
+      "offset": [
+        0.5,
+        -18.0,
+        -1.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 22,
+          "frequency": 1.1,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 4,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Shield",
+      "model": "ShieldGhoul_Shield",
+      "parent": 0,
+      "joint": [
+        -1.0,
+        -1.5,
+        -13.0
+      ],
+      "offset": [
+        -0.0,
+        -12.0,
+        -2.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 1.1,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

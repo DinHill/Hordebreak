@@ -1,0 +1,11 @@
+{
+  "name": "FrostWraith_Tatters",
+  "slices": 11,
+  "width": 16,
+  "depth": 12,
+  "pixelsPerVoxel": 1,
+  "voxels": 362,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

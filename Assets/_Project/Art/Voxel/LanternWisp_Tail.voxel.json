@@ -1,0 +1,11 @@
+{
+  "name": "LanternWisp_Tail",
+  "slices": 10,
+  "width": 4,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 107,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

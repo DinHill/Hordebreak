@@ -20,7 +20,7 @@ MonoBehaviour:
   xpDrop: 110
   sprite: {fileID: 11400000, guid: 9d8654dd3bfaaac4cb4c1467fb4f885d, type: 2}
   spriteScale: 3.2
-  rig: {fileID: 0}
+  rig: {fileID: 11400000, guid: ddbfc77bfa763344c8404eeb1fe7ebe9, type: 2}
   isBoss: 1
   spawnVfx:
     sheet: {fileID: 0}

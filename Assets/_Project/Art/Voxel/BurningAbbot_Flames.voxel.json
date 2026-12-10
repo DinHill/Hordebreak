@@ -1,0 +1,11 @@
+{
+  "name": "BurningAbbot_Flames",
+  "slices": 32,
+  "width": 17,
+  "depth": 16,
+  "pixelsPerVoxel": 1,
+  "voxels": 2804,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

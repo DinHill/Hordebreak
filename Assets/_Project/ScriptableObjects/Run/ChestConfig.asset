@@ -22,10 +22,10 @@ MonoBehaviour:
   bossGold: 50
   emptyItemGold: 25
   emptyItemHeal: 20
-  eliteModel: {fileID: 0}
-  eliteOpenModel: {fileID: 0}
-  bossModel: {fileID: 0}
-  bossOpenModel: {fileID: 0}
+  eliteModel: {fileID: 11400000, guid: 12a7b47858479b74fbce54bd01f8c5c6, type: 2}
+  eliteOpenModel: {fileID: 11400000, guid: 671886d29b4f2624a961fb4669baff34, type: 2}
+  bossModel: {fileID: 11400000, guid: 53c8c19dfbed6b54f8764bce28f0e424, type: 2}
+  bossOpenModel: {fileID: 11400000, guid: de8d9203ab3a8e14891d1fb2ba5b0451, type: 2}
   beam: {fileID: 11400000, guid: 8e4afa13a1cfb3842bf0de6606964adf, type: 2}
   beamScale: 1
   openLinger: 2

@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWolf_LegHind",
+  "slices": 11,
+  "width": 4,
+  "depth": 6,
+  "pixelsPerVoxel": 1,
+  "voxels": 74,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

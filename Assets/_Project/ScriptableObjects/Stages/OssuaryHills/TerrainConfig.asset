@@ -59,7 +59,7 @@ MonoBehaviour:
         pitchMax: 1.05
         minInterval: 0.04
         maxVoices: 4
-    fallModel: {fileID: 0}
+    fallModel: {fileID: 11400000, guid: 28f5b1a222fe090419dec0aad669e673, type: 2}
     landVfx:
       sheet: {fileID: 11400000, guid: 10ff8ff5ac905274caf991ac46b7d51d, type: 2}
       sheetScale: 0.8

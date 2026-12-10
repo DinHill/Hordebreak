@@ -1,0 +1,90 @@
+{
+  "name": "BogCrawler",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 15,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "BogCrawler_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        0.5,
+        -0.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Squash",
+          "amplitude": 0.08,
+          "frequency": 1.4,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.03,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 0.7,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Hump",
+      "model": "BogCrawler_Hump",
+      "parent": 0,
+      "joint": [
+        0.0,
+        4.5,
+        3.5
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 6,
+          "frequency": 1.4,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.7,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.06,
+          "frequency": 0.9,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

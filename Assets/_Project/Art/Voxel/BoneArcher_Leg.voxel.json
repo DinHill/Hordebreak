@@ -1,0 +1,11 @@
+{
+  "name": "BoneArcher_Leg",
+  "slices": 15,
+  "width": 4,
+  "depth": 5,
+  "pixelsPerVoxel": 1,
+  "voxels": 68,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

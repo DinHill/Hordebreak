@@ -1,0 +1,11 @@
+{
+  "name": "FallingBone",
+  "slices": 10,
+  "width": 21,
+  "depth": 20,
+  "pixelsPerVoxel": 1,
+  "voxels": 579,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

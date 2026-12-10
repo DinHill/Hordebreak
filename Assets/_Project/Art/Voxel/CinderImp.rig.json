@@ -1,0 +1,263 @@
+{
+  "name": "CinderImp",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 27,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "CinderImp_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        7.2,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.2,
+          "frequency": 2.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 2.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Lift",
+          "amplitude": 0.6,
+          "frequency": 1.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": true
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.05,
+          "frequency": 1.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "CinderImp_Leg",
+      "parent": 0,
+      "joint": [
+        -2.2,
+        0.8,
+        0.2
+      ],
+      "offset": [
+        -0.0,
+        -8.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 35,
+          "frequency": 2.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "CinderImp_Leg",
+      "parent": 0,
+      "joint": [
+        2.2,
+        0.8,
+        0.2
+      ],
+      "offset": [
+        -0.0,
+        -8.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 35,
+          "frequency": 2.2,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "CinderImp_Arm",
+      "parent": 0,
+      "joint": [
+        -5.4,
+        8.2,
+        0.3
+      ],
+      "offset": [
+        -0.0,
+        -9.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -12,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 30,
+          "frequency": 2.2,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 1.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "CinderImp_Arm",
+      "parent": 0,
+      "joint": [
+        5.4,
+        8.2,
+        0.3
+      ],
+      "offset": [
+        -0.0,
+        -9.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 12,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 30,
+          "frequency": 2.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 1.2,
+          "phase": 0.5,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Tail",
+      "model": "CinderImp_Tail",
+      "parent": 0,
+      "joint": [
+        0.0,
+        1.8,
+        3.0
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        4.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 15,
+          "frequency": 1.3,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 2.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "CinderImp_Head",
+      "parent": 0,
+      "joint": [
+        0.0,
+        9.4,
+        -0.4
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 6,
+          "frequency": 0.7,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Yaw",
+          "amplitude": 12,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

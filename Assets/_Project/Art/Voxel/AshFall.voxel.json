@@ -1,0 +1,11 @@
+{
+  "name": "AshFall",
+  "slices": 70,
+  "width": 28,
+  "depth": 30,
+  "pixelsPerVoxel": 1,
+  "voxels": 28,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "drift",
+  "shadow": false
+}

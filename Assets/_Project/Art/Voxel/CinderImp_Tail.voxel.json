@@ -1,0 +1,11 @@
+{
+  "name": "CinderImp_Tail",
+  "slices": 10,
+  "width": 2,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 40,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

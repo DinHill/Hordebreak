@@ -1,0 +1,11 @@
+{
+  "name": "BoneArrow",
+  "slices": 6,
+  "width": 6,
+  "depth": 45,
+  "pixelsPerVoxel": 1,
+  "voxels": 128,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

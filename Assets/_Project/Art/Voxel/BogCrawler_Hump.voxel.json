@@ -1,0 +1,11 @@
+{
+  "name": "BogCrawler_Hump",
+  "slices": 12,
+  "width": 18,
+  "depth": 16,
+  "pixelsPerVoxel": 1,
+  "voxels": 1566,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

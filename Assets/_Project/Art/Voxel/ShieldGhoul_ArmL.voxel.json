@@ -1,0 +1,11 @@
+{
+  "name": "ShieldGhoul_ArmL",
+  "slices": 11,
+  "width": 9,
+  "depth": 12,
+  "pixelsPerVoxel": 1,
+  "voxels": 121,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

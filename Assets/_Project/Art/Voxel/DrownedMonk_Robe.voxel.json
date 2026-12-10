@@ -1,0 +1,11 @@
+{
+  "name": "DrownedMonk_Robe",
+  "slices": 31,
+  "width": 20,
+  "depth": 17,
+  "pixelsPerVoxel": 1,
+  "voxels": 4907,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

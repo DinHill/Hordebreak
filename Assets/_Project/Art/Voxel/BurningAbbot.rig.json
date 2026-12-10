@@ -1,0 +1,271 @@
+{
+  "name": "BurningAbbot",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 88,
+  "parts": [
+    {
+      "name": "Robe",
+      "model": "BurningAbbot_Robe",
+      "parent": -1,
+      "joint": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -0.0,
+        0.5
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 0.6,
+          "frequency": 0.8,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.015,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Torso",
+      "model": "BurningAbbot_Torso",
+      "parent": 0,
+      "joint": [
+        0.0,
+        41.0,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -3.0,
+        1.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -4,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 0.3,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.02,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "BurningAbbot_Head",
+      "parent": 1,
+      "joint": [
+        0.0,
+        20.5,
+        -0.5
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        0.5
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 8,
+          "frequency": 0.15,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.3,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Flames",
+      "model": "BurningAbbot_Flames",
+      "parent": 1,
+      "joint": [
+        0.0,
+        15.0,
+        5.0
+      ],
+      "offset": [
+        1.5,
+        -0.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.08,
+          "frequency": 3.0,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pulse",
+          "amplitude": 0.04,
+          "frequency": 5.5,
+          "phase": 0.3,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 1.9,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 1.5,
+          "phase": 0.4,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "BurningAbbot_ArmL",
+      "parent": 1,
+      "joint": [
+        -11.0,
+        16.0,
+        0.5
+      ],
+      "offset": [
+        -1.0,
+        -16.0,
+        -4.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 6,
+          "frequency": 0.7,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Censer",
+      "model": "BurningAbbot_Censer",
+      "parent": 4,
+      "joint": [
+        -1.4,
+        -10.6,
+        -10.0
+      ],
+      "offset": [
+        -0.0,
+        -24.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 32,
+          "frequency": 0.7,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 8,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "BurningAbbot_ArmR",
+      "parent": 1,
+      "joint": [
+        11.0,
+        16.0,
+        0.5
+      ],
+      "offset": [
+        1.0,
+        -16.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 10,
+          "frequency": 0.8,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

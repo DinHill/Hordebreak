@@ -1,0 +1,11 @@
+{
+  "name": "AshWraith_ArmR",
+  "slices": 19,
+  "width": 6,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 387,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

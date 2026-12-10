@@ -1,0 +1,11 @@
+{
+  "name": "BurningAbbot_Head",
+  "slices": 17,
+  "width": 12,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 1034,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

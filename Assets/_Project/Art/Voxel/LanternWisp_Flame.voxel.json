@@ -1,0 +1,11 @@
+{
+  "name": "LanternWisp_Flame",
+  "slices": 9,
+  "width": 6,
+  "depth": 6,
+  "pixelsPerVoxel": 1,
+  "voxels": 170,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

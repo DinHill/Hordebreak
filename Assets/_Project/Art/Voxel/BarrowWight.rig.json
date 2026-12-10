@@ -1,0 +1,296 @@
+{
+  "name": "BarrowWight",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 86,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "BarrowWight_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        35.0,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -15.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -4,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Lift",
+          "amplitude": 1.2,
+          "frequency": 0.75,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2.5,
+          "frequency": 0.75,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.02,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "BarrowWight_Leg",
+      "parent": 0,
+      "joint": [
+        -5.2,
+        -1.0,
+        0.3
+      ],
+      "offset": [
+        -0.0,
+        -34.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 22,
+          "frequency": 0.75,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "BarrowWight_Leg",
+      "parent": 0,
+      "joint": [
+        5.2,
+        -1.0,
+        0.3
+      ],
+      "offset": [
+        -0.0,
+        -34.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 22,
+          "frequency": 0.75,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Cape",
+      "model": "BarrowWight_Cape",
+      "parent": 0,
+      "joint": [
+        0.0,
+        27.0,
+        7.8
+      ],
+      "offset": [
+        -0.0,
+        -44.0,
+        5.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -18,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 5,
+          "frequency": 1.8,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 2,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "BarrowWight_Head",
+      "parent": 0,
+      "joint": [
+        0.0,
+        29.0,
+        0.5
+      ],
+      "offset": [
+        -0.0,
+        -8.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 8,
+          "frequency": 0.15,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 1.5,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "BarrowWight_ArmL",
+      "parent": 0,
+      "joint": [
+        -15.0,
+        22.5,
+        0.5
+      ],
+      "offset": [
+        -1.5,
+        -32.0,
+        -2.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -6,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 18,
+          "frequency": 0.75,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "BarrowWight_ArmR",
+      "parent": 0,
+      "joint": [
+        15.0,
+        22.5,
+        0.5
+      ],
+      "offset": [
+        1.0,
+        -32.0,
+        -4.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 6,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 6,
+          "frequency": 0.75,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.35,
+          "phase": 0.5,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Sword",
+      "model": "BarrowWight_Sword",
+      "parent": 6,
+      "joint": [
+        2.2,
+        -22.0,
+        -7.5
+      ],
+      "offset": [
+        -0.0,
+        -8.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -35,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 3,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

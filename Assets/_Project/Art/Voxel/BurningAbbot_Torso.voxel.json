@@ -1,0 +1,11 @@
+{
+  "name": "BurningAbbot_Torso",
+  "slices": 32,
+  "width": 24,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 4915,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

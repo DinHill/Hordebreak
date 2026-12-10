@@ -1,0 +1,11 @@
+{
+  "name": "BellMatron_Bell",
+  "slices": 42,
+  "width": 42,
+  "depth": 42,
+  "pixelsPerVoxel": 1,
+  "voxels": 30248,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

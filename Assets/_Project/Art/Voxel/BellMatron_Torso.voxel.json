@@ -1,0 +1,11 @@
+{
+  "name": "BellMatron_Torso",
+  "slices": 34,
+  "width": 22,
+  "depth": 16,
+  "pixelsPerVoxel": 1,
+  "voxels": 3374,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

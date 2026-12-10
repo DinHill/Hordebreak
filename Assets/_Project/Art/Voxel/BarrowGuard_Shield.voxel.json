@@ -1,0 +1,11 @@
+{
+  "name": "BarrowGuard_Shield",
+  "slices": 21,
+  "width": 20,
+  "depth": 5,
+  "pixelsPerVoxel": 1,
+  "voxels": 784,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

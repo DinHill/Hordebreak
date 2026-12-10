@@ -1,0 +1,11 @@
+{
+  "name": "DrownedMonk_ArmR",
+  "slices": 18,
+  "width": 6,
+  "depth": 7,
+  "pixelsPerVoxel": 1,
+  "voxels": 344,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

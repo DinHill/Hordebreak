@@ -1,0 +1,11 @@
+{
+  "name": "PyreGolem_Body",
+  "slices": 34,
+  "width": 40,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 12079,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

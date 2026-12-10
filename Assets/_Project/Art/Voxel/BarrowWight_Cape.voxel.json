@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWight_Cape",
+  "slices": 45,
+  "width": 30,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 1826,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

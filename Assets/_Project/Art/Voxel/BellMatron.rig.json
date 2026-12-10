@@ -1,0 +1,286 @@
+{
+  "name": "BellMatron",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 84,
+  "parts": [
+    {
+      "name": "Bell",
+      "model": "BellMatron_Bell",
+      "parent": -1,
+      "joint": [
+        0,
+        42,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -41.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.5,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.28,
+          "phase": 0.3,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -4,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Torso",
+      "model": "BellMatron_Torso",
+      "parent": -1,
+      "joint": [
+        0,
+        40,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -3.0,
+        1.0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.5,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 3,
+          "frequency": 0.35,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -6,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.02,
+          "frequency": 0.3,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "BellMatron_Head",
+      "parent": 1,
+      "joint": [
+        0.0,
+        29.5,
+        0.4
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        1.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 6,
+          "frequency": 0.25,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Yaw",
+          "amplitude": 10,
+          "frequency": 0.17,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 4,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Veil",
+      "model": "BellMatron_Veil",
+      "parent": 2,
+      "joint": [
+        0.0,
+        12.0,
+        4.5
+      ],
+      "offset": [
+        -0.5,
+        -26.0,
+        4.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -18,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 5,
+          "frequency": 1.5,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.9,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "BellMatron_ArmL",
+      "parent": 1,
+      "joint": [
+        -9.8,
+        24.2,
+        0.8
+      ],
+      "offset": [
+        -1.0,
+        -38.0,
+        -5.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 12,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.37,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "BellMatron_ArmR",
+      "parent": 1,
+      "joint": [
+        9.8,
+        24.2,
+        0.8
+      ],
+      "offset": [
+        1.0,
+        -38.0,
+        -5.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 12,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 0.5,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.37,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

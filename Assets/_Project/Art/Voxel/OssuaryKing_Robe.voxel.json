@@ -1,0 +1,11 @@
+{
+  "name": "OssuaryKing_Robe",
+  "slices": 46,
+  "width": 32,
+  "depth": 31,
+  "pixelsPerVoxel": 1,
+  "voxels": 18758,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

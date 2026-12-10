@@ -1,0 +1,188 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: BellMatron
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Bell
+    model: {fileID: 11400000, guid: 184eaa0d8dc68ff47b708555aa71f485, type: 2}
+    parent: -1
+    joint: {x: 0, y: 1.75, z: 0}
+    meshOffset: {x: -0, y: -1.7083334, z: 0}
+    motions:
+    - Channel: 0
+      Amplitude: 0.0625
+      Frequency: 0.4
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 4
+      Frequency: 0.35
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 0.28
+      Phase: 0.3
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: -4
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+  - name: Torso
+    model: {fileID: 11400000, guid: f8c60436e2120ca4a9b7fb4b1feae95e, type: 2}
+    parent: -1
+    joint: {x: 0, y: 1.6666667, z: 0}
+    meshOffset: {x: -0, y: -0.125, z: 0.041666668}
+    motions:
+    - Channel: 0
+      Amplitude: 0.0625
+      Frequency: 0.4
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 3
+      Frequency: 0.35
+      Phase: 0.5
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: -6
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 4
+      Amplitude: 0.02
+      Frequency: 0.3
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: Head
+    model: {fileID: 11400000, guid: fc5fc31c8b2a55c46882d44a8305afa3, type: 2}
+    parent: 1
+    joint: {x: 0, y: 1.2291667, z: 0.016666668}
+    meshOffset: {x: -0, y: -0.041666668, z: 0.041666668}
+    motions:
+    - Channel: 3
+      Amplitude: 6
+      Frequency: 0.25
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 2
+      Amplitude: 10
+      Frequency: 0.17
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 4
+      Frequency: 0.4
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: Veil
+    model: {fileID: 11400000, guid: 0f93932de36bd7a479c876f9adcd1f06, type: 2}
+    parent: 2
+    joint: {x: 0, y: 0.5, z: 0.1875}
+    meshOffset: {x: -0.020833334, y: -1.0833334, z: 0.16666667}
+    motions:
+    - Channel: 1
+      Amplitude: -18
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 5
+      Frequency: 1.5
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 4
+      Frequency: 0.9
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: ArmL
+    model: {fileID: 11400000, guid: 23b44c557851ee049b5a3646cc770e13, type: 2}
+    parent: 1
+    joint: {x: -0.40833336, y: 1.0083334, z: 0.033333335}
+    meshOffset: {x: -0.041666668, y: -1.5833334, z: -0.22916667}
+    motions:
+    - Channel: 3
+      Amplitude: -10
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 12
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 8
+      Frequency: 0.5
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 4
+      Frequency: 0.37
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: ArmR
+    model: {fileID: 11400000, guid: a1680f689ff2193489e0159f35c9e245, type: 2}
+    parent: 1
+    joint: {x: 0.40833336, y: 1.0083334, z: 0.033333335}
+    meshOffset: {x: 0.041666668, y: -1.5833334, z: -0.22916667}
+    motions:
+    - Channel: 3
+      Amplitude: 10
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 12
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 8
+      Frequency: 0.5
+      Phase: 0.5
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 4
+      Frequency: 0.37
+      Phase: 0.5
+      Gate: 0
+      Rectify: 0
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
+  height: 3.5
+  source: tools/voxelart/build.py (sprite-stacking skill)

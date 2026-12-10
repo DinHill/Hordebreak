@@ -1,0 +1,11 @@
+{
+  "name": "BoneArcher_ArmR",
+  "slices": 8,
+  "width": 10,
+  "depth": 9,
+  "pixelsPerVoxel": 1,
+  "voxels": 54,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

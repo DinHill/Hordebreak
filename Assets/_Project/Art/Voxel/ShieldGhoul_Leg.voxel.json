@@ -1,0 +1,11 @@
+{
+  "name": "ShieldGhoul_Leg",
+  "slices": 15,
+  "width": 4,
+  "depth": 8,
+  "pixelsPerVoxel": 1,
+  "voxels": 132,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

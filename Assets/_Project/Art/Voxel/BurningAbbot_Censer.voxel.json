@@ -1,0 +1,11 @@
+{
+  "name": "BurningAbbot_Censer",
+  "slices": 24,
+  "width": 10,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 432,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

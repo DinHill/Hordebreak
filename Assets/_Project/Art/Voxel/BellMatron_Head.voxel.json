@@ -1,0 +1,11 @@
+{
+  "name": "BellMatron_Head",
+  "slices": 16,
+  "width": 14,
+  "depth": 12,
+  "pixelsPerVoxel": 1,
+  "voxels": 1186,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

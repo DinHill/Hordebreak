@@ -73,3 +73,10 @@ pixelfx carries two notices of its own, both MIT License:
   timing (poses on 12 fps steps, hit-stops) adapts it.
 
 The Patch Pixel font in pixelfx's gallery is not used by Hordebreak.
+
+## Pixelify Sans
+
+The interface font, `Assets/_Project/UI/Fonts/PixelifySans.ttf`, is Pixelify Sans
+(https://github.com/eifetx/Pixelify-Sans), Copyright 2021 The Pixelify Sans Project Authors, taken unmodified from
+the Google Fonts repository and used under the SIL Open Font License, Version 1.1. The full license is beside the font,
+in `Assets/_Project/UI/Fonts/PixelifySans-OFL.txt`, and at https://openfontlicense.org.

@@ -20,7 +20,7 @@ MonoBehaviour:
   xpDrop: 2
   sprite: {fileID: 11400000, guid: c1fc8ab2ac08b9243a3927fdd2f79558, type: 2}
   spriteScale: 1
-  rig: {fileID: 0}
+  rig: {fileID: 11400000, guid: fe954426f59b8444f959ae68366a3f57, type: 2}
   isBoss: 0
   spawnVfx:
     sheet: {fileID: 0}
@@ -54,9 +54,9 @@ MonoBehaviour:
   preferredRange: 8
   fireInterval: 2.4
   shot:
-    sprite: {fileID: 11400000, guid: 6dbd20ab49f3fa74ba893911221eb454, type: 2}
+    sprite: {fileID: 0}
     spriteScale: 1
-    model: {fileID: 0}
+    model: {fileID: 11400000, guid: 0b8e3f5975c18a94f84162d5efda43c8, type: 2}
     speed: 9
     damage: 9
     radius: 0.3

@@ -54,7 +54,7 @@ LEAF = ramp("#5a9461", "#477e50", "#325e3f", "#214430")
 BONE = ramp("#f2ead8", "#c9bfa6", "#958a74")
 DIRT = ramp("#4a4049", "#3a3239", "#2f292f")
 VOID = hexc("#08060c")
-SPIRIT = hexc("#56c9c0")
+SPIRIT_TEAL = hexc("#56c9c0")   # the props' spirit light (SPIRIT, further down, is the orb's ramp)
 
 
 def noise(shape, seed: int, cell: int = 1) -> np.ndarray:
@@ -350,7 +350,7 @@ def mausoleum(seed: int) -> VoxelVolume:
     paint(v, roof, STONE_DARK, seed + 9)
     speckle(v, MOSS, 0.07, seed + 2)
     # Spirit light leaking under the door.
-    v.box(14, w - 15, l - 6, l - 6, 4, 4, SPIRIT)
+    v.box(14, w - 15, l - 6, l - 6, 4, 4, SPIRIT_TEAL)
     return v
 
 
@@ -503,7 +503,7 @@ def stage_gate(seed: int) -> VoxelVolume:
     joint = (zz % 5 == 0) & (zz > 5) & (zz < 33)
     v.rgb[zz[joint], yy[joint], xx[joint]] = STONE_DARK[1]
     speckle(v, MOSS, 0.06, seed + 1)
-    v.box(cx - 1, cx + 1, l - 1, l - 1, h - 5, h - 3, SPIRIT)     # a rune on the keystone
+    v.box(cx - 1, cx + 1, l - 1, l - 1, h - 5, h - 3, SPIRIT_TEAL)     # a rune on the keystone
     return v
 
 
@@ -2037,6 +2037,8 @@ def ice_crystal(v: VoxelVolume, base, tip, radius: float, glow_core: bool, lit: 
     length = np.linalg.norm(ax)
     ax /= length
     u = np.cross(ax, [0, 0, 1.0])
+    if np.linalg.norm(u) < 1e-6:                                        # an upright crystal: any side will do
+        u = np.cross(ax, [1.0, 0, 0])
     u /= np.linalg.norm(u) or 1
     w = np.cross(u, ax)
     rel = np.stack([px - base[0], py - base[1], pz - base[2]], -1)
@@ -2397,6 +2399,1941 @@ def terrain_models() -> dict:
 MODELS.update(terrain_models())
 
 
+# ---------------------------------------------------------------- 0.0.4 step 3: the stages' own monsters, chests, hazards
+#
+# Three monsters and a boss per stage, built at their final size (the game draws them at scale 1), 1 art px per voxel.
+# Their parts are drawn with Part, in the rig's own axes around the part's joint (voxels: x right, y up, z AWAY from the
+# camera, front -z), so each part's mesh offset (hang) and the sockets its children sit on come out exact instead of
+# being measured off the trimmed model. Glowing colours are deep (the glow lifts them); the darkest ramp steps sit low
+# and in the folds, which gives the ink outline. Motions follow the hero: strides gated Moving, breathing Idle, bobs,
+# flaps and flames Always.
+
+_BUILT: dict[str, VoxelVolume] = {}
+
+
+def built(name: str) -> VoxelVolume:
+    """Each model built once: the rigs below need their parts' sizes before main() exports them."""
+    if name not in _BUILT:
+        _BUILT[name] = MODELS[name][0]()
+    return _BUILT[name]
+
+
+class Part:
+    """A voxel canvas drawn in a rig part's own axes around its joint at the origin (voxels: x right, y up, z away from
+    the camera, so the front is -z). The bounds are the local box it covers. The shape helpers return masks over the
+    voxel centres; put() colours one. sock() names a point a child part's joint sits on (in the same axes, so it is
+    the child's joint as RigPart wants it)."""
+
+    def __init__(self, x0: int, x1: int, y0: int, y1: int, z0: int, z1: int):
+        self.x0, self.y0, self.z1 = x0, y0, z1
+        self.v = VoxelVolume(x1 - x0, z1 - z0, y1 - y0)
+        px, py, pz = centres(self.v)
+        self.x, self.y, self.z = px + x0, pz + y0, z1 - py
+        self.v.pivot = (float(-x0), float(z1), float(-y0))   # the joint, in canvas coordinates
+        self.v.sockets = {}
+
+    def cv(self, p):
+        """A local point in canvas coordinates (x right, y front, z up)."""
+        return (p[0] - self.x0, self.z1 - p[2], p[1] - self.y0)
+
+    def ball(self, c, r) -> np.ndarray:
+        rx, ry, rz = (r, r, r) if np.isscalar(r) else r
+        return ((self.x - c[0]) / rx) ** 2 + ((self.y - c[1]) / ry) ** 2 + ((self.z - c[2]) / rz) ** 2 <= 1.0
+
+    def boulder(self, c, r, power: float = 3.0) -> np.ndarray:
+        """A rounded box: a superellipsoid, blockier as power grows."""
+        return (np.abs((self.x - c[0]) / r[0]) ** power + np.abs((self.y - c[1]) / r[1]) ** power
+                + np.abs((self.z - c[2]) / r[2]) ** power) <= 1.0
+
+    def rod(self, a, b, r0: float, r1: float | None = None) -> np.ndarray:
+        d, t = seg_dist(self.x, self.y, self.z, a, b)
+        return d <= (r0 if r1 is None else r0 + (r1 - r0) * t)
+
+    def chain(self, pts, r0: float, r1: float | None = None) -> np.ndarray:
+        """A tube through the points, tapering from r0 to r1 along its whole length."""
+        r1 = r0 if r1 is None else r1
+        lens = np.cumsum([0.0] + [math.dist(a, b) for a, b in zip(pts, pts[1:])])
+        m = np.zeros(self.x.shape, bool)
+        for i in range(len(pts) - 1):
+            d, t = seg_dist(self.x, self.y, self.z, pts[i], pts[i + 1])
+            s = (lens[i] + t * (lens[i + 1] - lens[i])) / max(lens[-1], 1e-6)
+            m |= d <= r0 + (r1 - r0) * s
+        return m
+
+    def blk(self, x0, x1, y0, y1, z0, z1) -> np.ndarray:
+        return (self.x >= x0) & (self.x <= x1) & (self.y >= y0) & (self.y <= y1) & (self.z >= z0) & (self.z <= z1)
+
+    def put(self, m: np.ndarray, col, emissive: bool = False) -> np.ndarray:
+        mask_set(self.v, m, col, emissive)
+        return m
+
+    def tone(self, m: np.ndarray, colours, seed: int, bias: float = 0.0, cell: int = 2) -> None:
+        """Paints the occupied voxels under m from a light-to-dark ramp (see paint)."""
+        paint(self.v, m & self.v.occ, colours, seed, bias, cell)
+
+    def cut(self, m: np.ndarray) -> None:
+        self.v.occ &= ~m
+        self.v.emi &= ~m
+
+    def surface(self) -> np.ndarray:
+        occ = self.v.occ
+        pad = np.pad(occ, 1)
+        inner = (pad[2:, 1:-1, 1:-1] & pad[:-2, 1:-1, 1:-1] & pad[1:-1, 2:, 1:-1] & pad[1:-1, :-2, 1:-1]
+                 & pad[1:-1, 1:-1, 2:] & pad[1:-1, 1:-1, :-2])
+        return occ & ~inner
+
+    def face(self, x: float, y: float, col, emissive: bool = False) -> None:
+        """Colours the front-most voxel of the column at local (x, y): eyes, mouths, keyholes."""
+        xi, zi = int(math.floor(x - self.x0)), int(math.floor(y - self.y0))
+        if 0 <= xi < self.v.W and 0 <= zi < self.v.H:
+            ys = np.nonzero(self.v.occ[zi, :, xi])[0]
+            if len(ys):
+                self.v.rgb[zi, ys.max(), xi] = col
+                self.v.emi[zi, ys.max(), xi] = emissive
+
+    def flame(self, c, height: int, radius: float, seed: int, tongues: int) -> None:
+        """A licking flame standing on local point c (see flame())."""
+        x, y, z = self.cv(c)
+        flame(self.v, x, y, int(round(z)), height, radius, seed, tongues)
+
+    def sock(self, name: str, p) -> None:
+        self.v.sockets[name] = [round(float(c), 3) for c in p]
+
+
+def hang(model: str) -> list[float]:
+    """A Part model's mesh offset: puts its joint (the Part's origin) on the rig joint. Unity centres the trimmed model
+    on x and z and stands it on y = 0."""
+    v = built(model)
+    zs, ys, xs = np.nonzero(v.occ)
+    w, l = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
+    px, py, pz = v.pivot
+    return [round(float(-(px - xs.min() - w / 2)), 3), round(float(-pz), 3), round(float((py - ys.min()) - l / 2), 3)]
+
+
+def sock(model: str, key: str) -> list[float]:
+    return built(model).sockets[key]
+
+
+def rp(name: str, model: str, parent: int, joint, motions=()) -> dict:
+    """A rig part whose model is a Part: its mesh offset comes from the model."""
+    return part(name, model, parent, joint, hang(model), motions)
+
+
+def cracks(p: Part, seed: int, count: int, colours, steps: int = 6, step: float = 2.2) -> None:
+    """Glowing cracks wandering over the surface: ember seams in charred stone and coal."""
+    rng = np.random.default_rng(seed)
+    surf = p.surface()
+    pts = np.stack([p.x[surf], p.y[surf], p.z[surf]], 1)
+    if not len(pts):
+        return
+    for i in range(count):
+        a = pts[int(rng.integers(0, len(pts)))]
+        d = rng.normal(size=3)
+        d[1] *= 1.6
+        for _ in range(steps):
+            d = d / (np.linalg.norm(d) or 1) + rng.normal(size=3) * 0.5
+            b = a + d / (np.linalg.norm(d) or 1) * step
+            b = pts[np.argmin(((pts - b) ** 2).sum(1))]                   # stay on the surface
+            p.put(p.rod(tuple(a), tuple(b), 0.75) & surf, colours[i % len(colours)], True)
+            a = b
+
+
+GLOW_TEAL = ramp("#c8fff4", "#6ae8d4", "#2ab8b0", "#14808a")          # spirit light, deep: the glow lifts it
+WET_ROBE = ramp("#5c746e", "#465a56", "#34443f", "#1e2826")
+DROWNED = ramp("#b8c4aa", "#8e9e88", "#687868", "#44504a")             # waterlogged skin
+VEIL = ramp("#6e8480", "#52645f", "#3a4846", "#222c2c")
+BOG_MUD = ramp("#6e6a4a", "#545036", "#3c3a28", "#24221a")
+GHOUL = ramp("#9aa88a", "#76866c", "#566450", "#363e32")
+CROW = ramp("#5e4c74", "#40345a", "#2a2240", "#16121e")
+CROW_SHEEN = hexc("#7a6a9e")
+ROYAL = ramp("#7e5a80", "#604266", "#46304c", "#2a1c30")
+RAG = ramp("#6e5a46", "#54442f", "#3c3022", "#241c14")
+GILT = ramp("#f0c040", "#d8901c", "#8a5410")                          # gold that does not glow
+ABBOT = ramp("#6e3a32", "#52292a", "#3a1e20", "#201214")
+STOLE = ramp("#c0a060", "#9a7a44", "#6e5430")
+WOLF = ramp("#9ca8c0", "#76849e", "#56627c", "#363e54")
+RUST = ramp("#a0603a", "#7a4630", "#583224", "#36201a")
+COLD_BONE = ramp("#e4e8ee", "#bcc4d0", "#8e98a8", "#5e6676")
+GRAVE_CLOTH = ramp("#5a6478", "#424a5c", "#2e3444", "#1a1e2a")
+SILVER = ramp("#c4c8d4", "#9a9eac", "#727684")
+DARK = hexc("#140e14")                                                # the dark behind ribs and inside hoods
+EYE_TEAL = hexc("#2ab8b0")
+EYE_EMBER = hexc("#f06a28")
+EYE_ICE = hexc("#3f9ce0")
+EYE_BILE = hexc("#9ab42a")
+EYE_CROW = hexc("#d8401c")
+RUBY = hexc("#c82838")
+
+
+def mail(p: Part, m: np.ndarray, seed: int) -> None:
+    """Chain mail: a checker of iron with rust in it."""
+    p.put(m, IRON[1])
+    p.put(m & ((np.floor(p.x) + np.floor(p.y) + np.floor(p.z)) % 2 == 0), IRON[2])
+    p.put(m & (noise(m.shape, seed, 2) < 0.25), RUST[2])
+
+
+# ---- Drowned Chapel: LanternWisp, BogCrawler, DrownedMonk, BellMatron (boss)
+
+def lantern_cage(seed: int) -> VoxelVolume:
+    """An iron lantern hanging from its ring, open-sided so the spirit flame shows, green with verdigris."""
+    p = Part(-7, 7, -21, 1, -7, 7)
+    x, y, z = p.x, p.y, p.z
+    sq = np.maximum(np.abs(x), np.abs(z))
+    ring = np.hypot(np.hypot(x, y + 1.8) - 1.6, z) <= 0.75
+    roof = (y >= -7) & (y <= -3.5) & (sq <= 2.2 + (-3.5 - y) * 1.25)
+    rim = (sq <= 6.6) & (y >= -8.2) & (y <= -7)
+    posts = (np.abs(x) >= 4.6) & (np.abs(z) >= 4.6) & (sq <= 6.2) & (y >= -17) & (y <= -8)
+    bars = ((np.abs(x) <= 0.6) | (np.abs(z) <= 0.6)) & (sq >= 4.8) & (sq <= 6.0) & (y >= -17) & (y <= -8)
+    band = (sq >= 4.8) & (sq <= 6.2) & (y >= -13) & (y <= -12)
+    base = (sq <= 6.6) & (y >= -18.6) & (y <= -17)
+    foot = (sq <= 3.6 - (-18.6 - y) * 0.9) & (y < -18.6)
+    p.put(ring | roof | p.ball((0, -3.2, 0), 1.4) | rim | posts | bars | band | base | foot, IRON[1])
+    p.tone(p.v.occ, IRON, seed)
+    p.put(rim | (base & (y > -17.9)), IRON[0])
+    speckle(p.v, VERDIGRIS[1:], 0.14, seed + 1)
+    p.put((sq <= 4.4) & (y > -17.9) & (y < -17), GLOW_TEAL[3], True)   # spirit light pooled on the floor
+    p.sock("flame", (0, -17, 0))
+    p.sock("tail", (0, -19.5, 0))
+    return p.v
+
+
+def spirit_flame(seed: int, h: int = 10, r: float = 3.6) -> VoxelVolume:
+    """The lost soul in the lantern: a teal teardrop of light, white at the heart, with two dark eyes."""
+    p = Part(-5, 5, 0, h + 1, -5, 5)
+    rng = np.random.default_rng(seed)
+    t = p.y / h
+    prof = r * np.sin(np.pi * np.clip(t * 0.9 + 0.12, 0, 1)) ** 0.8 * np.clip(1 - t, 0, 1) ** 0.35
+    d = np.hypot(p.x, p.z)
+    m = (d <= prof) & (t >= 0) & (t <= 1)
+    for _ in range(3):                                                  # licks past the tip
+        a, off, top = rng.uniform(0, math.tau), rng.uniform(0.8, 1.6), rng.uniform(0.75, 1.05)
+        k = np.clip(t / top, 0, 1)
+        m |= (t <= top) & (np.hypot(p.x - math.cos(a) * off * (1 - k * 0.5), p.z - math.sin(a) * off * (1 - k * 0.5))
+                           <= 1.2 * (1 - k) ** 0.8 + 0.1)
+    heat = 1 - t * 0.8 - d / r * 0.6
+    idx = np.clip(((1 - heat) * 4).astype(int), 0, 3)
+    p.put(m, GLOW_TEAL[2], True)
+    p.v.rgb[m] = np.array(GLOW_TEAL, np.uint8)[idx[m]]
+    for ex in (-1.5, 1.5):
+        for ey in (3.5, 4.5):
+            p.face(ex, ey, hexc("#08282c"))
+    return p.v
+
+
+def wisp_tail(seed: int) -> VoxelVolume:
+    """A trail of spirit light curling down and back under the lantern: it floats."""
+    p = Part(-4, 4, -9, 1, -3, 9)
+    pts = [(0, 0, 0), (0.3, -3, 2), (-0.8, -5.5, 4.5), (0.6, -7.5, 7.5)]
+    p.put(p.chain(pts, 2.4, 0.6), GLOW_TEAL[2], True)
+    p.put(p.chain(pts, 1.3, 0.3), GLOW_TEAL[1], True)
+    p.put(p.v.occ & (p.z > 5), GLOW_TEAL[3], True)
+    return p.v
+
+
+def crawler_body(seed: int) -> VoxelVolume:
+    """A low, wide pancake of bog mud with pseudopods round its edge, algae on top, a dark grin and two bilious eyes."""
+    p = Part(-18, 18, 0, 10, -16, 16)
+    rng = np.random.default_rng(seed)
+    wob = (noise(p.v.occ.shape, seed, 4) - 0.5) * 0.12
+    r = np.hypot(p.x / 16.0, p.z / 14.0) + wob
+    m = (p.y <= 8.0 * np.clip(1 - np.clip(r, 0, None) ** 2.4, 0, 1) ** 0.55) & (r <= 1.0)
+    for k in range(7):                                                  # pseudopods reaching out
+        a = k / 7 * math.tau + rng.uniform(-0.25, 0.25)
+        m |= p.ball((math.cos(a) * 14.5, 1.0, math.sin(a) * 12.5), (3.4, 2.6, 3.4))
+    p.put(m, BOG_MUD[1])
+    p.tone(m, BOG_MUD, seed, bias=0.05)
+    speckle(p.v, ALGAE, 0.4, seed + 2, top_only=True)
+    for x in np.arange(-5.5, 6):                                       # the grin, with a few teeth
+        p.face(x, 2.5, DARK)
+        if int(x) % 2:
+            p.face(x, 3.5, BONE_DARK[1])
+    for ex in (-4.5, -3.5, 3.5, 4.5):
+        for ey in (5.5, 6.5):
+            p.face(ex, ey, EYE_BILE, True)
+    p.sock("hump", (0, 4.5, 3.5))
+    return p.v
+
+
+def crawler_hump(seed: int) -> VoxelVolume:
+    """The crawler's back: a mossy dome bristling with thorn spines and two glowing spore bubbles."""
+    p = Part(-11, 11, -1, 13, -10, 10)
+    m = p.ball((0, 0, 0), (9.5, 7.5, 8.5)) & (p.y >= -1)
+    p.put(m, BOG_MUD[1])
+    p.tone(m, BOG_MUD, seed, bias=-0.15)
+    speckle(p.v, ALGAE, 0.55, seed + 1, top_only=True)
+    rng = np.random.default_rng(seed + 2)
+    for k in range(9):
+        a, rr = k * 2.4 + rng.uniform(-0.3, 0.3), rng.uniform(1.5, 7.0)
+        bx, bz = math.cos(a) * rr, math.sin(a) * rr * 0.9
+        by = 7.5 * math.sqrt(max(0.0, 1 - (rr / 9.5) ** 2)) - 0.8
+        tip = (bx * 1.15, by + rng.uniform(3.2, 4.8), bz * 1.1 + 1.2)
+        p.put(p.rod((bx, by, bz), tip, 1.25, 0.35), THORN[1])
+        p.put(p.rod((bx, by, bz), tip, 1.25, 0.35) & p.ball(tip, 1.8), BONE_DARK[1])
+    for c in ((-3.5, 6.0, -3.0), (4.0, 5.0, 2.0)):
+        p.put(p.ball(c, 1.2) & p.surface(), hexc("#5a9a48"), True)
+    return p.v
+
+
+def monk_robe(seed: int) -> VoxelVolume:
+    """A drowned monk's habit: a stooped bell of sodden cloth, a rope belt, algae climbing the ragged hem."""
+    p = Part(-11, 11, 0, 31, -10, 10)
+    x, y, z = p.x, p.y, p.z
+    k = y / 30
+    rx = np.maximum((10 - 4 * k ** 1.2) * np.sqrt(np.clip(1 - np.clip(y - 25, 0, None) ** 2 / 49, 0, 1)), 0.01)
+    zc = -2.0 * k ** 2
+    ang = np.arctan2(z - zc, x)
+    m = ((x / rx) ** 2 + ((z - zc) / (rx * 0.8)) ** 2 <= 1) & (y >= 1.2 + 1.2 * np.sin(ang * 7 + 1.3) + 0.8 * np.sin(ang * 3))
+    p.put(m, WET_ROBE[1])
+    p.tone(m, WET_ROBE, seed, bias=0.05)
+    p.put(m & (np.sin(ang * 9) > 0.75) & (y < 24), WET_ROBE[2])           # folds
+    p.put(m & (np.abs(x) < 0.6) & (z < zc) & (y < 16), WET_ROBE[3])       # the habit's front seam
+    p.tone(m & (y < 9) & (noise(m.shape, seed + 2, 2) < 0.55 - y / 20), ALGAE[1:] + [WET_ROBE[3]], seed + 3)
+    rng = np.random.default_rng(seed + 4)
+    for _ in range(9):                                                   # algae trickling down
+        a = rng.uniform(-math.pi, math.pi)
+        p.put(m & (np.abs(np.angle(np.exp(1j * (ang - a)))) < 0.09) & (y < rng.uniform(8, 17)), ALGAE[2])
+    belt = ((x / (rx + 0.9)) ** 2 + ((z - zc) / (rx * 0.8 + 0.9)) ** 2 <= 1) & (y >= 16.5) & (y <= 18)
+    p.put(belt, THORN[0])
+    p.put(p.rod((0.5, 17, -7.6), (1.2, 10, -8.2), 0.8), THORN[0])          # the knotted end
+    p.put(p.ball((1.2, 10, -8.2), 1.1), THORN[1])
+    p.sock("head", (0, 29.5, -2.2))
+    p.sock("armL", (-6.0, 27.5, -1.6))
+    p.sock("armR", (6.0, 27.5, -1.6))
+    return p.v
+
+
+def cowl(seed: int, cloth, inner, eye, tip, mouth=None, chin=None) -> VoxelVolume:
+    """A deep hood with the face lost in shadow and two glowing eyes: the drowned monk's (its point drooping down the
+    back) and the burning abbot's (pointing up). mouth: a glowing slit; chin: a pale chin in the shadow."""
+    p = Part(-7, 7, -1, 16, -9, 9)
+    m = p.ball((0, 5.5, 0.5), (6, 6.2, 6.4)) | p.rod(tip[0], tip[1], 2.6, 0.9)
+    p.put(m, cloth[1])
+    p.tone(m, cloth[:3], seed, bias=-0.2, cell=3)
+    hole = m & (p.z < -2.5) & (np.abs(p.x) < 3.6) & (p.y > 0.4) & (p.y < 8.6)
+    p.put(m & ~hole & (p.z < -1.5) & (np.abs(p.x) < 5) & (p.y < 10), cloth[0])  # the lit rim round the face
+    p.put(hole, inner)
+    if chin:
+        for x in (-1.5, -0.5, 0.5, 1.5):
+            p.face(x, 1.5, chin)
+    if mouth:
+        for x in (-1.5, -0.5, 0.5, 1.5):
+            p.face(x, 2.5, mouth, True)
+    for x in (-2.5, -1.5, 1.5, 2.5):
+        p.face(x, 5.5, eye, True)
+    return p.v
+
+
+def monk_sleeve(seed: int, side: int) -> VoxelVolume:
+    """A sodden sleeve hanging from the shoulder, widening to the cuff, a pale drowned hand in it."""
+    s = side
+    p = Part(-5, 5, -16, 3, -6, 5)
+    pts = [(0, 0, 0), (0.4 * s, -6, -0.5), (0.6 * s, -11, -1.8)]
+    sl = p.chain(pts, 2.3, 3.1)
+    p.put(sl, WET_ROBE[1])
+    p.tone(sl, WET_ROBE, seed)
+    p.put(sl & (p.y < -9.5) & (noise(sl.shape, seed, 2) < 0.4), ALGAE[1])
+    hand = p.ball((0.6 * s, -12.8, -2.4), (1.5, 1.8, 1.5))
+    p.put(hand, DROWNED[1])
+    p.tone(hand, DROWNED, seed + 1)
+    return p.v
+
+
+def matron_bell(seed: int) -> VoxelVolume:
+    """The Bell Matron's skirt: a great chapel bell, bronze streaked with verdigris from its bands, cracked at the lip."""
+    p = Part(-23, 23, -41, 2, -23, 23)
+    d = -p.y
+    dc = np.clip(d, 0, 40)
+    rr = np.hypot(p.x, p.z)
+    r = np.where(dc < 4, 9 + 4 * np.sqrt(dc / 4),
+                 np.where(dc < 30, 13 + 3 * (np.clip(dc - 4, 0, 26) / 26) ** 1.5,
+                          np.where(dc < 37, 16 + 5 * (np.clip(dc - 30, 0, 7) / 7) ** 1.6, 21.5 - 0.5 * (dc - 37) / 3)))
+    bands = ((d >= 5) & (d <= 6.2)) | ((d >= 30.5) & (d <= 31.7)) | ((d >= 35.4) & (d <= 36.4))
+    m = (rr <= r + bands * 1.0) & (d >= -1.2) & (d <= 40)
+    m &= (d >= 0) | (rr <= 9)                                           # the crown's lid, where her waist comes out
+    p.put(m, BRONZE[1])
+    p.tone(m, BRONZE, seed, bias=0.05, cell=3)
+    p.put(m & bands & (rr > r - 0.4), BRONZE[0])
+    surf = p.surface()
+    ang = np.arctan2(p.z, p.x)
+    rng = np.random.default_rng(seed + 1)
+    for _ in range(26):                                                 # verdigris running down from the bands
+        a, d0 = rng.uniform(-math.pi, math.pi), float(rng.choice([1.0, 6.5, 6.5, 32.0, 37.0]))
+        d1, w = d0 + rng.uniform(4, 15), rng.uniform(0.05, 0.11)
+        run = (d >= d0) & (d <= d1)
+        p.put(surf & run & (np.abs(np.angle(np.exp(1j * (ang - a)))) < w * (1 - (d - d0) / (d1 - d0) * 0.6)),
+              VERDIGRIS[int(rng.integers(0, 3))])
+    speckle(p.v, VERDIGRIS, 0.16, seed + 3)
+    p.put(m & (d > 33) & (noise(m.shape, seed + 4, 2) < 0.25), ALGAE[1])
+    p.put(p.chain([(-4, -40, -21.5), (-2, -35, -19), (-3, -31, -16.5), (0.5, -26, -15.5)], 1.0) & surf, DARK)  # a crack
+    return p.v
+
+
+def matron_torso(seed: int) -> VoxelVolume:
+    """A gaunt drowned woman rising from the bell: shrivelled belly, ribs under grey skin, a sodden shawl, a bell pendant."""
+    p = Part(-13, 13, -3, 31, -9, 9)
+    x, y, z = p.x, p.y, p.z
+    cage = p.ball((0, 15.5, 0.5), (7.2, 7.5, 5.2))
+    body = (p.ball((0, 4, 0.5), (4.8, 8, 3.8)) & (y >= -3)) | cage | p.rod((-9, 24.2, 0.8), (9, 24.2, 0.8), 2.1) \
+        | p.rod((0, 23, 1.2), (0, 30, 0.4), 1.8) | p.rod((0, -2, 2.6), (0, 26, 3.2), 1.5)
+    p.put(body, DROWNED[1])
+    p.tone(body, DROWNED, seed, bias=-0.1)
+    shell = cage & ~p.ball((0, 15.5, 0.5), (5.8, 6.2, 3.9))
+    ribs = shell & (y > 9) & (y < 21.5) & (np.abs(x) > 1.2)
+    p.put(ribs & (np.floor(y) % 2 == 1), DROWNED[3])
+    p.put(ribs & (np.floor(y) % 2 == 0), DROWNED[0])
+    shawl = (p.ball((0, 19, 1.5), (10.6, 10, 7.6)) & (z > 1.0) & (y > 11 + 2.5 * np.abs(np.sin(x * 0.9)))) \
+        | p.ball((-8, 23.5, 0.6), (3.4, 3.2, 3.6)) | p.ball((8, 23.5, 0.6), (3.4, 3.2, 3.6))
+    p.put(shawl, VEIL[1])
+    p.tone(shawl, VEIL, seed + 1)
+    p.put(p.chain([(-4, 23, -3.6), (0, 18.6, -5.6), (4, 23, -3.6)], 0.6), VERDIGRIS[2])
+    p.put(p.ball((0, 17, -5.8), 1.5), VERDIGRIS[1])
+    p.put(p.ball((0, 16.2, -6.4), 0.8), GLOW_TEAL[2], True)
+    p.sock("head", (0, 29.5, 0.4))
+    p.sock("armL", (-9.8, 24.2, 0.8))
+    p.sock("armR", (9.8, 24.2, 0.8))
+    return p.v
+
+
+def matron_head(seed: int) -> VoxelVolume:
+    """A drowned woman's skull-thin face under a veil and a verdigris circlet, her eyes burning teal."""
+    p = Part(-8, 8, -1, 17, -8, 9)
+    head = p.ball((0, 6.5, 0), (5, 6.5, 5.4)) | p.ball((0, 2.5, -1.6), (3.4, 2.6, 3.4))
+    p.put(head, DROWNED[0])
+    p.tone(head, DROWNED[:3], seed, bias=-0.3)
+    for x in (-3.5, -2.5, -1.5, 1.5, 2.5, 3.5):
+        for yy in (5.5, 6.5, 7.5):
+            p.face(x, yy, DARK)
+    for x in (-2.5, -1.5, 1.5, 2.5):
+        p.face(x, 6.5, EYE_TEAL, True)
+    p.face(-0.5, 4.5, DARK)
+    p.face(0.5, 4.5, DARK)
+    for x in (-2.5, -1.5, -0.5, 0.5, 1.5, 2.5):
+        p.face(x, 2.5, DARK if x in (-0.5, 0.5) else DROWNED[0])
+        p.face(x, 1.5, DROWNED[2])
+    veil = p.ball((0, 7, 0.6), (6.6, 8, 6.8)) & ~p.ball((0, 7, 0.6), (5.4, 6.8, 5.6)) & (p.y > 1) \
+        & ~((p.z < -1.5) & (p.y < 11.5) & (np.abs(p.x) < 4.8))
+    p.put(veil, VEIL[1])
+    p.tone(veil, VEIL, seed + 1, bias=-0.1)
+    p.put(veil & (p.y >= 10.6) & (p.y <= 12) & (p.z < 1.5), VERDIGRIS[0])
+    p.put(p.ball((0, 11.5, -6.6), 1.0) & p.v.occ, GLOW_TEAL[2], True)
+    p.sock("veil", (0, 12, 4.5))
+    return p.v
+
+
+def matron_veil(seed: int) -> VoxelVolume:
+    """The long veil hanging down her back, torn at the hem: it streams behind her."""
+    p = Part(-9, 9, -26, 1, -2, 10)
+    x, y, z = p.x, p.y, p.z
+    t = np.clip(-y / 24, 0, 1)
+    zc = 1 + 3 * t ** 1.3 + 0.04 * x ** 2
+    bottom = 21 + 2.5 * np.sin(x * 1.3) + 1.5 * np.sin(x * 0.5 + 1)
+    m = (np.abs(x) <= 5.5 + 3.5 * t) & (np.abs(z - zc) <= 0.9) & (y <= 0.5) & (-y <= bottom)
+    m &= ~((noise(m.shape, seed, 2) < 0.1) & (t > 0.5))
+    p.put(m, VEIL[1])
+    p.tone(m, VEIL, seed)
+    return p.v
+
+
+def matron_arm(seed: int, side: int) -> VoxelVolume:
+    """A long, starved arm reaching forward, rags at the shoulder, black-nailed fingers."""
+    s = side
+    p = Part(-10, 10, -38, 3, -17, 5)
+    el, wr = (2.5 * s, -15, -1.5), (2 * s, -27, -8)
+    arm = p.rod((0, 0, 0), el, 1.9, 1.4) | p.rod(el, wr, 1.4, 1.1) | p.ball(el, 1.7) \
+        | p.ball((2 * s, -28.6, -9), (1.6, 1.9, 1.4))
+    p.put(arm, DROWNED[1])
+    p.tone(arm, DROWNED, seed)
+    for fx in (-1.5, -0.5, 0.5, 1.5):
+        tip = (2 * s + fx * 1.3, -35 + abs(fx) * 1.0, -12.5 - (1.5 - abs(fx)) * 0.8)
+        f = p.rod((2 * s + fx * 0.6, -29, -9.4), tip, 0.75, 0.55)
+        p.put(f, DROWNED[2])
+        p.put(f & p.ball(tip, 1.5), BONE_DARK[3])
+    rag = p.rod((0, 0, 0), (1 * s, -6, -0.6), 2.9, 2.6) & ~arm & (p.y > -6.5 + 2 * np.abs(np.sin(p.x * 1.7 + p.z)))
+    p.put(rag, VEIL[2])
+    p.tone(rag, VEIL[1:], seed + 1)
+    return p.v
+
+
+# ---- Ossuary Hills: BoneArcher, ShieldGhoul, CarrionCrow, OssuaryKing (boss)
+
+def skel_leg(bone, seed: int, s: float = 1.0) -> VoxelVolume:
+    """A skeleton's leg from the hip: thigh bone, knobbed knee, shin, a flat foot with its toes forward."""
+    L = 14 * s
+    p = Part(-3, 3, -int(math.ceil(L)), 2, -6, 4)
+    knee, ankle = (0, -0.5 * L, -0.6 * s), (0, -0.93 * L, 0.3)
+    m = p.rod((0, 0, 0), knee, 1.0 * s) | p.rod(knee, ankle, 0.95 * s) | p.ball(knee, 1.7 * s) \
+        | p.ball((0, -0.3, 0), 1.5 * s) | p.rod((0, -L + 0.6, 0.6), (0, -L + 0.6, -3.4 * s), 0.95 * s)
+    p.put(m, bone[1])
+    p.tone(m, bone, seed, bias=-0.15)
+    return p.v
+
+
+def skel_body(bone, seed: int, s: float = 1.0, kind: str = "archer") -> VoxelVolume:
+    """A skeleton from the hips up: pelvis, spine, a ribcage with the dark showing between its ribs, collarbones.
+    kind "archer": a ragged loincloth and a quiver of black-fletched arrows on the back. "guard": a mail skirt, a
+    rusted breastplate and a pauldron."""
+    p = Part(-11, 11, -3, int(16 * s) + 1, -8, 9)
+    cc, cr = (0, 8.6 * s, 0.2), (5.2 * s, 4.8 * s, 3.6 * s)
+    cage = p.ball(cc, cr)
+    hollow = p.ball(cc, tuple(r - 1.2 for r in cr))
+    m = p.ball((0, 1.2 * s, 0), (4.4 * s, 1.9 * s, 2.6 * s)) | p.rod((0, 1 * s, 1.6 * s), (0, 13.5 * s, 1.6 * s), 1.0 * s) \
+        | cage | p.rod((-6.4 * s, 13.2 * s, 0.3), (6.4 * s, 13.2 * s, 0.3), 1.0 * s)
+    p.put(m, bone[1])
+    p.tone(m, bone, seed, bias=-0.2)
+    p.put(hollow & cage, DARK)
+    p.put(cage & ~hollow & (np.floor(p.y / s) % 2 == 1) & (np.abs(p.x) > 1.1) & (p.y > 5.5 * s) & (p.y < 12.4 * s), DARK)
+    p.put(cage & (np.abs(p.x) <= 1.0) & (p.z < -2), bone[0])            # the breastbone
+    if kind == "archer":
+        for z0, z1 in ((-3.8, -2.4), (2.4, 3.8)):
+            flap = p.blk(-2.6, 2.6, -2.5, 2.4, z0, z1) & (p.y > -2.5 + np.abs(np.sin(p.x * 2.3)) * 1.6)
+            p.put(flap, RAG[1])
+            p.tone(flap, RAG, seed + 1)
+        q = p.rod((2.8, 3.5, 4.8), (-2.4, 13, 5.4), 1.7)
+        p.put(q, WOOD[1])
+        p.tone(q, WOOD, seed + 2)
+        p.put(p.rod((-5.4, 12.6, -2.6), (4.0, 3.6, -2.8), 0.6), RAG[2])  # the quiver's strap across the chest
+        for k in (-1, 0, 1):
+            base = (-2.4 + k * 1.0, 13.0, 5.4)
+            tip = (base[0] + k * 0.6 - 0.6, 16.4, 5.9)
+            p.put(p.rod(base, tip, 0.8), CROW[1 + (k == 0)])
+    else:
+        sk = p.ball((0, 1.4 * s, 0.2), (5.4 * s, 4.2 * s, 4.0 * s)) & ~p.ball((0, 1.4 * s, 0.2), (4.3 * s, 3.8 * s, 2.9 * s))
+        sk &= (p.y < 3.8 * s) & (p.y > -2.8 + np.abs(np.sin(p.x * 1.3 + p.z)) * 1.4)
+        mail(p, sk, seed + 3)
+        plate = p.ball((0, 9.8 * s, -0.4), (5.8 * s, 4.4 * s, 4.1 * s)) & (p.z < -0.6) & (p.y > 6.8 * s)
+        p.put(plate, IRON[1])
+        p.tone(plate, [IRON[0], IRON[1], RUST[1], IRON[2], RUST[2]], seed + 4)
+        pd = p.ball((6.8 * s, 13.8 * s, 0.3), (2.9 * s, 2.3 * s, 3.1 * s))
+        p.put(pd, IRON[1])
+        p.tone(pd, [IRON[0], RUST[1], IRON[2]], seed + 5)
+        speckle(p.v, SNOW, 0.12, seed + 6, top_only=True)
+    p.sock("legL", (-2.6 * s, 0.6 * s, 0))
+    p.sock("legR", (2.6 * s, 0.6 * s, 0))
+    p.sock("armL", (-6.8 * s, 13.2 * s, 0.3))
+    p.sock("armR", (6.8 * s, 13.2 * s, 0.3))
+    p.sock("head", (0, 14 * s, 0.6))
+    return p.v
+
+
+def skel_head(bone, seed: int, eye, s: float = 1.0, kind: str = "archer") -> VoxelVolume:
+    """A skull with glowing pinpoint eyes. kind "archer": a ragged cowl round the back; "guard": a rusted iron
+    spangenhelm with a nose guard, cheek plates and a spike."""
+    p = Part(-7, 7, -1, int(14 * s) + 1, -7, 8)
+    m = p.ball((0, 6 * s, 0.4), (4.4 * s, 4.5 * s, 4.6 * s)) | p.ball((0, 3.8 * s, -1.6 * s), (3.6 * s, 2.2 * s, 3.0 * s)) \
+        | p.ball((0, 1.6 * s, -1.8 * s), (2.8 * s, 1.6 * s, 2.6 * s))
+    p.put(m, bone[1])
+    p.tone(m, bone, seed, bias=-0.25, cell=3)
+    ey = math.floor(5.6 * s) + 0.5
+    for x in (-2.5, -1.5, 1.5, 2.5):
+        p.face(x, ey, DARK)
+        p.face(x, ey + 1, DARK)
+    p.face(-1.5, ey, eye, True)
+    p.face(1.5, ey, eye, True)
+    p.face(-0.5, ey - 1.5, DARK)
+    p.face(0.5, ey - 1.5, DARK)
+    for x in (-1.5, -0.5, 0.5, 1.5):
+        p.face(x, math.floor(2.4 * s) + 0.5, bone[0] if x in (-1.5, 0.5) else bone[3])
+    if kind == "archer":
+        hood = p.ball((0, 5.6 * s, 0.6), (5.4 * s, 5.4 * s, 5.6 * s)) & ~m & (p.z > -0.8) & (p.y > 0.5)
+        hood &= p.y < 9.6 * s - np.clip(p.z, 0, None) * 0.4
+        p.put(hood, RAG[1])
+        p.tone(hood, RAG, seed + 1)
+    else:
+        hc = (0, 6 * s + 0.3, 0.4)
+        helm = p.ball(hc, (5.4 * s, 5.4 * s, 5.6 * s)) & (p.y > 6.6 * s)
+        p.put(helm, IRON[1])
+        p.tone(helm, [IRON[0], IRON[1], RUST[1], IRON[2], RUST[2]], seed + 1)
+        p.put(helm & (p.y < 7.8 * s), IRON[2])                          # the brow band
+        p.put(p.rod((0, 7.8 * s, -5.6 * s), (0, 4.4 * s, -5.4 * s), 0.8), IRON[1])
+        cheeks = p.ball(hc, (5.4 * s, 5.4 * s, 5.6 * s)) & (np.abs(p.x) > 3.3 * s) & (p.y > 2.4 * s) & (p.z < 1.2)
+        p.put(cheeks, RUST[1])
+        p.tone(cheeks, RUST, seed + 2)
+        p.put(p.rod((0, 10.8 * s, 0.4), (0, 14 * s, 0.8), 1.2, 0.4), IRON[2])
+        speckle(p.v, SNOW, 0.3, seed + 3, top_only=True)
+    return p.v
+
+
+def archer_bow_arm(seed: int) -> VoxelVolume:
+    """The left arm thrust forward, a tall recurved bow in its fist, an arrow nocked and drawn. The bow is canted
+    outward, so it reads as a bow from the front, where it would otherwise be edge-on."""
+    p = Part(-11, 14, -14, 9, -17, 3)
+    el, hand = (0.8, -2.2, -5.4), (1.5, -3, -10.4)
+    arm = p.rod((0, 0, 0), el, 1.0) | p.rod(el, hand, 0.95) | p.ball(el, 1.4) | p.ball(hand, 1.5)
+    p.put(arm, SKULL_BONE[1])
+    p.tone(arm, SKULL_BONE, seed, bias=-0.2)
+    cant = math.radians(55)
+    pts = [(1.5 - math.sin(cant) * 12.5 * t, -3 + math.cos(cant) * 12.5 * t, -11.6 - 3.0 * (1 - t * t) + 1.4 * t ** 4)
+           for t in np.linspace(-1, 1, 11)]
+    bow = p.chain(pts, 1.1)
+    p.put(bow, WOOD[1])
+    p.tone(bow, WOOD, seed + 1)
+    p.put(bow & p.ball((1.5, -3, -14), (2, 2.2, 2.4)), RAG[2])          # the grip's wrap
+    p.put(bow & (p.ball(pts[0], 1.3) | p.ball(pts[-1], 1.3)), SKULL_BONE[0])
+    nock = (5.5, -2, -5.2)
+    p.put(p.rod(pts[0], nock, 0.5) | p.rod(pts[-1], nock, 0.5), SKULL_BONE[2])
+    d = np.array((1.5, -3, -14.6)) - np.array(nock)
+    head = tuple(np.array(nock) + d * 1.3)
+    p.put(p.rod(nock, head, 0.55), SKULL_BONE[0])
+    p.put(p.rod(head, tuple(np.array(nock) + d * 1.45), 1.0, 0.3), BONE_DARK[3])
+    p.put(p.rod(nock, tuple(np.array(nock) + d * 0.2), 0.9), CROW[1])
+    return p.v
+
+
+def archer_draw_arm(seed: int) -> VoxelVolume:
+    """The right arm, elbow down, its hand at the nock: drawing the string."""
+    p = Part(-10, 3, -7, 2, -8, 3)
+    el, hand = (-1.5, -4.5, 0.5), (-7.5, -2, -5.2)
+    arm = p.rod((0, 0, 0), el, 1.0) | p.rod(el, hand, 0.95) | p.ball(el, 1.4) | p.ball(hand, 1.5)
+    p.put(arm, SKULL_BONE[1])
+    p.tone(arm, SKULL_BONE, seed, bias=-0.2)
+    return p.v
+
+
+def ghoul_body(seed: int) -> VoxelVolume:
+    """A ghoul's hunched trunk: a barrel chest thrown forward, a humped back with its spine standing out, a loincloth."""
+    p = Part(-10, 10, -3, 17, -13, 8)
+    m = p.ball((0, 1, 0.5), (4.6, 2.4, 3.2)) | p.chain([(0, 2, 0.8), (0, 7.5, -0.6), (0, 12, -4.2)], 4.0, 5.2) \
+        | p.ball((0, 10.5, -1), (4.6, 4.2, 4.4)) | p.ball((-5.8, 11.8, -4.4), 3.2) | p.ball((5.8, 11.8, -4.4), 3.2)
+    p.put(m, GHOUL[1])
+    p.tone(m, GHOUL, seed, bias=-0.1)
+    p.put(m & (np.abs(p.x) > 3.4) & (p.y > 4) & (p.y < 10) & (np.floor(p.y) % 2 == 0), GHOUL[2])
+    for k in range(5):
+        p.put(p.ball((0, 4.5 + k * 2.0, 3.9 - k * 0.45), 1.1), BONE_DARK[2])
+    cloth = p.blk(-3, 3, -2.8, 2.2, -4.2, -2.6) & (p.y > -2.8 + np.abs(np.sin(p.x * 2.1)) * 1.5)
+    p.put(cloth, RAG[1])
+    p.tone(cloth, RAG, seed + 1)
+    p.put(m & (p.y >= 1.8) & (p.y <= 2.9), RAG[2])
+    p.sock("legL", (-2.6, 0.2, 0.5))
+    p.sock("legR", (2.6, 0.2, 0.5))
+    p.sock("head", (0, 12.6, -8.2))
+    p.sock("armL", (-6.8, 12, -4.4))
+    p.sock("armR", (6.8, 12, -4.4))
+    p.sock("shield", (-1.0, -1.5, -13))
+    return p.v
+
+
+def ghoul_head(seed: int) -> VoxelVolume:
+    """A bald, long-jawed head, heavy-browed, with pointed ears, jagged teeth and sickly glowing eyes."""
+    p = Part(-7, 7, -1, 11, -9, 6)
+    m = p.ball((0, 5, 0.5), (3.9, 4.4, 4.4)) | p.rod((-2.8, 6.2, -3.2), (2.8, 6.2, -3.2), 1.2) \
+        | p.ball((0, 2, -2.8), (3.2, 2.1, 3.3)) | p.rod((-3.4, 5.5, 0.5), (-5.8, 7.4, 1.6), 1.0, 0.4) \
+        | p.rod((3.4, 5.5, 0.5), (5.8, 7.4, 1.6), 1.0, 0.4)
+    p.put(m, GHOUL[1])
+    p.tone(m, GHOUL, seed, bias=-0.15)
+    for x in (-2.5, -1.5, 1.5, 2.5):
+        p.face(x, 4.5, DARK)
+    p.face(-1.5, 4.5, EYE_BILE, True)
+    p.face(1.5, 4.5, EYE_BILE, True)
+    for x in (-2.5, -1.5, -0.5, 0.5, 1.5, 2.5):
+        p.face(x, 1.5, DARK)
+        if x in (-2.5, -0.5, 1.5):
+            p.face(x, 2.5, BONE_DARK[0])
+    return p.v
+
+
+def ghoul_leg(seed: int) -> VoxelVolume:
+    p = Part(-3, 3, -14, 1, -7, 4)
+    m = p.rod((0, 0, 0), (0, -6.5, -2.6), 1.8, 1.4) | p.ball((0, -6.5, -2.6), 1.6) \
+        | p.rod((0, -6.5, -2.6), (0, -12.4, 0.4), 1.4, 1.1) | p.rod((0, -13.3, 0.6), (0, -13.3, -3.4), 1.2)
+    p.put(m, GHOUL[1])
+    p.tone(m, GHOUL, seed)
+    for fx in (-1.0, 0.0, 1.0):
+        p.put(p.rod((fx, -13.4, -3.4), (fx * 1.3, -13.6, -5.2), 0.6), BONE_DARK[2])
+    return p.v
+
+
+def ghoul_arm(seed: int, shield: bool) -> VoxelVolume:
+    """The right arm hangs to the knee with long claws; the left reaches forward to grip the shield."""
+    if shield:
+        p = Part(-3, 8, -9, 2, -10, 3)
+        el, hand = (0.4, -5.5, -1.5), (5.8, -8, -8.2)
+    else:
+        p = Part(-4, 5, -18, 2, -7, 4)
+        el, hand = (1, -7, 1), (1.2, -13.5, -1.2)
+    m = p.rod((0, 0, 0), el, 1.8, 1.4) | p.rod(el, hand, 1.4, 1.2) | p.ball(el, 1.5) | p.ball(hand, 1.5)
+    p.put(m, GHOUL[1])
+    p.tone(m, GHOUL, seed)
+    if not shield:
+        for fx in (-0.8, 0.4, 1.6):
+            p.put(p.rod((fx + 0.2, -14.2, -1.6), (fx + 0.4, -17, -3.4), 0.7, 0.4), BONE_DARK[1])
+    return p.v
+
+
+def ghoul_shield(seed: int) -> VoxelVolume:
+    """A tall shield of planks with long bones lashed across it, a skull for its boss and bone spikes on top. Held
+    square in front of the ghoul (-z): the game takes less damage from that side."""
+    p = Part(-12, 12, -12, 16, -5, 3)
+    x, y, z = p.x, p.y, p.z
+    rng = np.random.default_rng(seed)
+    plank = np.floor((x + 12) / 4.2).astype(int)
+    tops = 8.0 + 4.5 * np.cos(np.clip(x / 11.5, -1, 1) * math.pi / 2) + rng.uniform(-1.0, 1.0, 8)[np.clip(plank, 0, 7)]
+    panel = (np.abs(x) <= 11) & (y >= -11) & (y <= tops) & (z >= -0.9) & (z <= 1.0)
+    p.put(panel, WOOD[1])
+    p.tone(panel, WOOD, seed, cell=2)
+    p.put(panel & (((x + 12) % 4.2) < 0.9), WOOD[3])
+    p.put(panel & (z > 0) & (np.abs(y + 2) < 1.2), WOOD[2])              # the crossbar behind
+    bones = p.rod((-9.5, -8.5, -1.9), (9.5, 7.0, -1.9), 1.1) | p.rod((-9.5, 7.0, -1.9), (9.5, -8.5, -1.9), 1.1) \
+        | p.rod((-10.5, 5.6, -1.7), (10.5, 5.6, -1.7), 1.0) | p.rod((-10.5, -9, -1.7), (10.5, -9, -1.7), 1.0)
+    for e in ((-9.5, -8.5), (9.5, 7.0), (-9.5, 7.0), (9.5, -8.5)):
+        bones |= p.ball((e[0], e[1] + 0.9, -1.9), 1.6) | p.ball((e[0], e[1] - 0.9, -1.9), 1.6)
+    p.put(bones, BONE_DARK[1])
+    p.tone(bones, BONE_DARK[:3], seed + 2)
+    for c in ((-6.8, 5.6), (6.8, 5.6), (-8.2, -9), (8.2, -9)):
+        p.put(p.blk(c[0] - 1.2, c[0] + 1.2, c[1] - 1.6, c[1] + 1.6, -3.2, 1.2) & (np.floor(y) % 2 == 0), THORN[0])
+    sk = p.ball((0, -0.5, -3.0), (2.9, 3.1, 2.1))
+    p.put(sk, SKULL_BONE[1])
+    p.tone(sk, SKULL_BONE, seed + 3, bias=-0.2)
+    for ex in (-1.5, 1.5):
+        p.face(ex, 0.5, DARK)
+    p.face(-0.5, -1.5, DARK)
+    for tx in (-1.5, -0.5, 0.5, 1.5):
+        p.face(tx, -2.5, SKULL_BONE[0] if tx in (-1.5, 0.5) else DARK)
+    for sx in (-6.5, 0.5, 6.0):
+        top = 8.0 + 4.5 * math.cos(sx / 11.5 * math.pi / 2)
+        p.put(p.rod((sx, top - 1.5, 0), (sx * 1.15, top + 3.5, -0.4), 1.0, 0.35), BONE_DARK[0])
+    return p.v
+
+
+def crow_body(seed: int) -> VoxelVolume:
+    """A carrion crow: a glossy black-violet body, a grey beak, a fanned tail and red eyes."""
+    p = Part(-5, 5, -3, 8, -12, 10)
+    m = p.ball((0, 2, 0.8), (3.5, 3.1, 5.0)) | p.ball((0, 4.6, -4.2), (2.6, 2.5, 2.6)) \
+        | p.rod((0, 3.2, -2.2), (0, 4.2, -3.6), 2.2)
+    for tx in (-2.0, 0.0, 2.0):
+        m |= p.rod((0, 2.6, 4.6), (tx, 1.6, 9.4), 1.0, 0.9)
+    p.put(m, CROW[1])
+    p.tone(m, CROW, seed, bias=-0.1)
+    up = np.zeros_like(p.v.occ)
+    up[:-1] = ~p.v.occ[1:]
+    p.put(p.v.occ & up & (noise(m.shape, seed + 1, 2) < 0.35), CROW_SHEEN)
+    beak = p.rod((0, 4.4, -5.8), (0, 3.3, -11.0), 1.4, 0.5)
+    p.put(beak, hexc("#a49eae"))
+    p.put(beak & (p.y < 3.7), hexc("#5a5664"))
+    p.put(p.ball((-1.7, 5.2, -5.6), 0.75) & p.surface(), EYE_CROW, True)
+    p.put(p.ball((1.7, 5.2, -5.6), 0.75) & p.surface(), EYE_CROW, True)
+    for sx in (-1.3, 1.3):
+        p.put(p.rod((sx, -0.4, 1.0), (sx, -2.6, 0.4), 0.6) | p.rod((sx, -2.6, 0.4), (sx, -2.6, -1.4), 0.6), hexc("#4a4650"))
+    p.sock("wingL", (-3.0, 3.4, -0.2))
+    p.sock("wingR", (3.0, 3.4, -0.2))
+    return p.v
+
+
+def crow_wing(seed: int, right: bool) -> VoxelVolume:
+    """A crow's wing spread to the side: lighter coverts at the leading edge, dark flight feathers, the primaries
+    fingered apart at the tip. Built reaching to -x; the right wing is its mirror."""
+    p = Part(0, 16, -1, 1, -6, 9) if right else Part(-16, 0, -1, 1, -6, 9)
+    X = -p.x if right else p.x
+    reach = np.clip(-X / 14.5, 0, 1)
+    front = -3.2 + 2.2 * reach ** 1.5
+    back = 6.2 - 2.2 * reach
+    fingers = (reach > 0.55) & (np.floor(-X / 1.6) % 2 == 1) & (p.z > front + 2.2)
+    m = (p.z >= front) & (p.z <= back + 2.0 * (reach > 0.55)) & (X <= 0) & (X >= -14.8) & ~fingers
+    m &= (p.y <= 0.6) & (p.y >= np.where(reach < 0.35, -0.6, 0.0))
+    p.put(m, CROW[2])
+    p.tone(m, CROW[1:], seed, cell=2)
+    p.put(m & (p.z < front + 2.6), CROW[1])
+    p.put(m & (p.z > back + 0.4), CROW[3])
+    p.put(m & (p.y > 0) & (noise(m.shape, seed + 1, 2) < 0.2), CROW_SHEEN)
+    return p.v
+
+
+def king_robe(seed: int) -> VoxelVolume:
+    """The Ossuary King's robe from the waist down: dusty royal purple, gold trimmed, its hem in tatters, bony feet."""
+    p = Part(-18, 18, 0, 47, -17, 16)
+    x, y, z = p.x, p.y, p.z
+    rx = 16.5 - 7.5 * y / 46
+    ang = np.arctan2(z, x)
+    m = ((x / rx) ** 2 + (z / (rx * 0.85)) ** 2 <= 1) & (y <= 46)
+    m &= y >= np.maximum(0, 2.5 + 2.5 * np.sin(ang * 6 + 0.7) + 2 * np.sin(ang * 13 + 2.1))
+    p.put(m, ROYAL[1])
+    p.tone(m, ROYAL, seed, bias=0.05, cell=3)
+    p.put(m & (np.sin(ang * 10) > 0.7), ROYAL[2])
+    slit_w = 2.2 + (1 - y / 46) * 1.5
+    front = m & (z < 0)
+    p.put(front & (np.abs(x) < slit_w) & (y < 30), DARK)
+    p.put(front & (np.abs(x) >= slit_w) & (np.abs(x) < slit_w + 1.3) & (y < 30), GILT[1])
+    p.put(m & (y >= 41) & (y <= 43.5), GILT[1])
+    p.put(m & (y >= 41) & (y <= 43.5) & (z < -5) & (np.abs(x) < 1.6), SKULL_BONE[1])
+    p.put(m & (y < 14) & (noise(m.shape, seed + 1, 2) < 0.06), DARK)
+    for sx in (-3.2, 3.2):
+        p.put(p.rod((sx, 1.0, -11.5), (sx * 1.1, 1.0, -16), 1.2), SKULL_BONE[1])
+        p.tone(p.rod((sx, 1.0, -11.5), (sx * 1.1, 1.0, -16), 1.2), SKULL_BONE[:3], seed + 2)
+    p.sock("torso", (0, 46, 0))
+    return p.v
+
+
+def king_torso(seed: int) -> VoxelVolume:
+    """His chest: a great ribcage showing through the open mantle, shoulders padded in purple and gold, an ermine
+    collar and a gold medallion."""
+    p = Part(-18, 18, -3, 31, -13, 13)
+    x, y, z = p.x, p.y, p.z
+    cc, cr = (0, 10, -0.5), (8.4, 9.5, 6.6)
+    cage, hollow = p.ball(cc, cr), p.ball(cc, (7, 8.2, 5.2))
+    bones = cage | p.rod((0, 23, 0.5), (0, 30, 0), 2.6) | p.rod((0, -3, 2.5), (0, 24, 2.5), 1.8)
+    p.put(bones, SKULL_BONE[1])
+    p.tone(bones, SKULL_BONE, seed, bias=-0.2)
+    p.put(hollow & cage, DARK)
+    p.put(cage & ~hollow & (np.floor(y) % 3 == 0) & (np.abs(x) > 1.4) & (y > 2.5) & (y < 17), DARK)
+    mantle = (p.ball((0, 13, 1.2), (12, 15, 9.5)) & (y > 2) & ~((z < -1) & (np.abs(x) < 6.2))) \
+        | p.ball((-11.5, 20, 0.6), (6, 5.2, 6.5)) | p.ball((11.5, 20, 0.6), (6, 5.2, 6.5))
+    p.put(mantle, ROYAL[1])
+    p.tone(mantle, ROYAL, seed + 1)
+    p.put(mantle & (z < 0) & (np.abs(x) >= 6.2) & (np.abs(x) < 7.6), GILT[1])
+    p.put(mantle & (np.abs(x) > 7) & (y < 16.5) & (y > 14.8), GILT[1])
+    collar = np.zeros(x.shape, bool)
+    for a in np.linspace(0, math.tau, 18, endpoint=False):
+        collar |= p.ball((math.cos(a) * 7.4, 24.5, 0.5 + math.sin(a) * 6.4), 2.6)
+    collar &= ~bones | (y > 23)
+    p.put(collar, WAX[0])
+    p.tone(collar, WAX, seed + 2, bias=-0.3)
+    p.put(collar & (noise(collar.shape, seed + 3, 1) < 0.08), INK)
+    p.put(p.chain([(-5, 23.5, -6.2), (0, 17, -8.0), (5, 23.5, -6.2)], 0.7), GILT[1])
+    p.put(p.ball((0, 16.5, -8.0), 1.9), GILT[0])
+    p.put(p.ball((0, 16.5, -9.2), 0.8) & p.v.occ, GLOW_GOLD, True)
+    p.sock("head", (0, 29, 0))
+    p.sock("armL", (-13.5, 19.5, 0.8))
+    p.sock("armR", (13.5, 19.5, 0.8))
+    return p.v
+
+
+def king_head(seed: int) -> VoxelVolume:
+    """A giant's skull with amber fire in its sockets and a spiked gold crown set with a ruby."""
+    p = Part(-11, 11, -1, 25, -11, 11)
+    m = p.ball((0, 9.5, 0.6), (8, 8.6, 8.3)) | p.ball((0, 5.6, -3), (6.6, 3.6, 5.2)) | p.ball((0, 2.6, -3.4), (5.2, 2.8, 4.6))
+    p.put(m, SKULL_BONE[1])
+    p.tone(m, SKULL_BONE, seed, bias=-0.25, cell=3)
+    for sx in (-1, 1):
+        p.put(p.ball((sx * 3.4, 8.8, -7.0), (2.5, 2.2, 2.4)) & p.v.occ, DARK)
+        p.cut(p.ball((sx * 3.4, 8.8, -8.6), (2.0, 1.7, 1.4)))
+        p.put(p.ball((sx * 3.4, 8.6, -6.6), (1.3, 1.1, 1.0)), GLOW_GOLD, True)
+        p.put(p.ball((sx * 3.4, 8.6, -6.9), (0.6, 0.6, 0.6)), GILT[0], True)
+    p.put(p.ball((0, 6.0, -7.8), (1.2, 1.5, 1.6)) & p.v.occ, DARK)
+    for x in np.arange(-3.5, 4):
+        p.face(x, 4.5, SKULL_BONE[0] if int(x + 0.5) % 2 else SKULL_BONE[3])
+        p.face(x, 3.5, DARK)
+        p.face(x, 2.5, SKULL_BONE[0] if int(x + 0.5) % 2 == 0 else SKULL_BONE[3])
+    p.put(p.chain([(4, 16, -5), (5.5, 13, -6.3), (4.5, 11.5, -7)], 0.6) & p.surface(), SKULL_BONE[3])
+    rr = np.hypot(p.x, p.z - 0.6)
+    band = (rr <= 8.2) & (p.y >= 12.5) & (p.y <= 15.8) & ~((rr < 6.6) & (p.y > 15))
+    p.put(band, GILT[1])
+    p.tone(band, GILT, seed + 1, bias=-0.1)
+    for i in range(8):
+        a = -math.pi / 2 + i / 8 * math.tau
+        h = 6.5 if i == 0 else (5.0 if i % 2 == 0 else 3.4)
+        b = (math.cos(a) * 7.6, 15.4, 0.6 + math.sin(a) * 7.6)
+        p.put(p.rod(b, (b[0] * 0.92, 15.4 + h, b[2] * 0.92 + 0.05), 1.4, 0.45), GILT[0 if i % 2 == 0 else 1])
+    p.put(p.ball((0, 14.2, -8.0), (1.4, 1.4, 1.0)), RUBY, True)
+    for a in (-math.pi / 2 + 1.2, -math.pi / 2 - 1.2):
+        p.put(p.ball((math.cos(a) * 8.1, 14.2, 0.6 + math.sin(a) * 8.1), 0.8), GLOW_GOLD, True)
+    return p.v
+
+
+def king_arm(seed: int, side: int) -> VoxelVolume:
+    """A bell sleeve of purple and gold, a bone forearm, and a hand: the right grips the sceptre, the left claws."""
+    s = side
+    p = Part(-11, 11, -27, 6, -17, 9)
+    pts = [(0, 1, 0.5), (1.5 * s, -6, 0.5), (2.5 * s, -12, 0)]
+    sl = p.chain(pts, 4.0, 5.6) & (p.y > -12.6 + 1.2 * np.abs(np.sin(p.x * 1.3 + p.z * 0.7)))
+    p.put(sl, ROYAL[1])
+    p.tone(sl, ROYAL, seed)
+    p.put(sl & (p.y < -9.6), GILT[1])
+    p.put(sl & p.ball((2.5 * s, -12.4, 0), (4.4, 1.6, 4.4)), DARK)
+    hand = (3 * s, -16.5, -8) if s > 0 else (3.2 * s, -17.5, -7.5)
+    arm = p.rod((2.5 * s, -10, 0), hand, 1.7, 1.4) | p.ball(hand, (2.0, 2.2, 2.0))
+    if s > 0:
+        arm |= p.rod((hand[0] - 2.0, hand[1] + 0.4, hand[2] - 1.6), (hand[0] + 2.0, hand[1] + 0.4, hand[2] - 1.6), 0.95)
+        p.sock("sceptre", hand)
+    else:
+        for fx in (-1.5, -0.5, 0.5, 1.5):
+            arm |= p.rod((hand[0] + fx * 0.8, hand[1] - 1, hand[2] - 1), (hand[0] + fx * 1.5, hand[1] - 5, hand[2] - 4.5), 0.8, 0.5)
+    p.put(arm, SKULL_BONE[1])
+    p.tone(arm, SKULL_BONE, seed + 1, bias=-0.2)
+    return p.v
+
+
+def king_sceptre(seed: int) -> VoxelVolume:
+    """A long gilded sceptre (gold, so it reads against his bone arm) banded in dark iron, a bone knuckle at its foot
+    and a big crowned skull on top, its eyes amber."""
+    p = Part(-6, 6, -19, 29, -6, 6)
+    m = p.rod((0, -15, 0), (0, 15, 0), 1.5)
+    p.put(m, GILT[1])
+    p.tone(m, GILT, seed, bias=-0.1)
+    for y in (-8.0, 0.0, 8.0):
+        p.put(p.rod((0, y - 0.6, 0), (0, y + 0.6, 0), 1.9), IRON[2])
+    foot = p.ball((-0.9, -16.6, 0), 1.7) | p.ball((0.9, -16.6, 0), 1.7)
+    p.put(foot, SKULL_BONE[1])
+    p.put(p.rod((0, 13.6, 0), (0, 16.0, 0), 2.7), GILT[0])
+    sk = p.ball((0, 20.5, 0), (4.2, 4.0, 4.2)) | p.ball((0, 17.8, -1.4), (2.7, 1.7, 2.4))
+    p.put(sk, SKULL_BONE[0])
+    p.tone(sk, SKULL_BONE[:3], seed + 1, bias=-0.3)
+    for ex in (-1.7, 1.7):
+        p.face(ex, 20.5, GLOW_GOLD, True)
+    p.face(-0.6, 18.0, DARK)
+    p.face(0.6, 18.0, DARK)
+    for i, a in enumerate(np.linspace(0, math.tau, 5, endpoint=False)):
+        b = (math.cos(a) * 3.2, 23.2, math.sin(a) * 3.2)
+        p.put(p.rod(b, (b[0], 27.0, b[2]), 1.0, 0.45), GILT[0])
+    return p.v
+
+
+# ---- Ashen Abbey: CinderImp, AshWraith (and FrostWraith), PyreGolem, BurningAbbot (boss)
+
+def imp_body(seed: int) -> VoxelVolume:
+    """A charcoal imp's pot-bellied body, ember seams glowing through it and a lava belly, little spines down the back."""
+    p = Part(-6, 6, -1, 11, -5, 7)
+    m = p.ball((0, 3.8, -0.6), (4.0, 4.0, 3.7)) | p.ball((0, 7.2, 0.2), (4.5, 2.9, 3.3)) \
+        | p.rod((-4.2, 8.2, 0.3), (4.2, 8.2, 0.3), 1.6)
+    p.put(m, CHAR[1])
+    p.tone(m, CHAR, seed, bias=-0.1)
+    for k in range(3):
+        p.put(p.rod((0, 3.5 + k * 2.2, 3.2), (0, 4.6 + k * 2.2, 5.2), 0.8, 0.3), ASH[2])
+    cracks(p, seed + 1, 4, [EMBER[2], EMBER[1]], steps=3, step=1.8)
+    p.put(p.ball((0, 3.6, -4.3), (2.4, 2.5, 1.2)) & p.v.occ, EMBER[2], True)
+    p.put(p.ball((0, 3.6, -4.6), (1.4, 1.5, 1.0)) & p.v.occ, EMBER[1], True)
+    p.sock("head", (0, 9.4, -0.4))
+    p.sock("legL", (-2.2, 0.8, 0.2))
+    p.sock("legR", (2.2, 0.8, 0.2))
+    p.sock("armL", (-5.4, 8.2, 0.3))
+    p.sock("armR", (5.4, 8.2, 0.3))
+    p.sock("tail", (0, 1.8, 3.0))
+    return p.v
+
+
+def imp_head(seed: int) -> VoxelVolume:
+    """A big horned head: bat ears, a snout, ember eyes and a glowing grin."""
+    p = Part(-7, 7, -1, 14, -6, 6)
+    m = p.ball((0, 3.6, 0), (3.9, 3.6, 3.6)) | p.ball((0, 2.4, -3.0), (2.5, 1.7, 1.6)) \
+        | p.rod((-3.4, 4.2, 0.4), (-5.8, 5.4, 1.4), 0.9, 0.35) | p.rod((3.4, 4.2, 0.4), (5.8, 5.4, 1.4), 0.9, 0.35)
+    p.put(m, CHAR[1])
+    p.tone(m, CHAR, seed, bias=-0.15)
+    for sx in (-1, 1):
+        horn = p.chain([(sx * 2.2, 6.0, -0.2), (sx * 4.0, 8.4, 0.2), (sx * 4.6, 10.8, 1.2), (sx * 4.0, 12.6, 2.4)], 1.3, 0.45)
+        p.put(horn, BONE_DARK[1])
+        p.tone(horn, BONE_DARK, seed + 1, bias=-0.1)
+    for x in (-2.5, -1.5, 1.5, 2.5):
+        p.face(x, 4.5, EMBER[1], True)
+    for x in (-1.5, -0.5, 0.5, 1.5):
+        p.face(x, 1.5, EMBER[2], True)
+    return p.v
+
+
+def imp_leg(seed: int) -> VoxelVolume:
+    p = Part(-2, 2, -8, 1, -5, 3)
+    m = p.chain([(0, 0, 0), (0, -3.4, -1.6), (0, -6, 1.0)], 1.3, 0.9) | p.rod((0, -7.4, 1.0), (0, -7.4, -2.6), 0.95)
+    p.put(m, CHAR[1])
+    p.tone(m, CHAR, seed)
+    p.put(p.ball((0, -7.4, -2.6), 0.9) & p.v.occ, EMBER[2], True)
+    return p.v
+
+
+def imp_arm(seed: int) -> VoxelVolume:
+    p = Part(-2, 2, -9, 1, -5, 2)
+    m = p.chain([(0, 0, 0), (0, -3.4, 0.4), (0, -6, -1.6)], 1.1, 0.9)
+    p.put(m, CHAR[1])
+    p.tone(m, CHAR, seed)
+    for fx in (-0.6, 0.6):
+        p.put(p.rod((fx, -6.2, -2.0), (fx * 1.6, -7.8, -3.6), 0.6, 0.45), EMBER[2], True)
+    return p.v
+
+
+def imp_tail(seed: int) -> VoxelVolume:
+    p = Part(-2, 2, -1, 10, -1, 10)
+    m = p.chain([(0, 0, 0), (0, 0.8, 3), (0, 2.6, 5.8), (0, 5.6, 7.4)], 1.0, 0.6)
+    p.put(m, CHAR[1])
+    p.tone(m, CHAR, seed)
+    p.put(p.ball((0, 7.0, 8.0), (1.7, 1.9, 1.0)), EMBER[2], True)
+    p.put(p.ball((0, 7.0, 8.0), (0.8, 0.9, 1.0)), EMBER[1], True)
+    return p.v
+
+
+WRAITH = {
+    "AshWraith": {"cloth": ramp("#a29ca0", "#7e787e", "#5e585e", "#3e3a40"), "inner": hexc("#120e12"),
+                  "eye": EYE_EMBER, "claw": CHAR, "accent": EMBER, "glow": True},
+    "FrostWraith": {"cloth": ramp("#c4d2e8", "#93a6c6", "#687ca0", "#445676"), "inner": hexc("#08101e"),
+                    "eye": EYE_ICE, "claw": ICE, "accent": ICE, "glow": False},
+}
+
+
+def wraith_body(pal: dict, seed: int) -> VoxelVolume:
+    """A floating wraith's robe, waist to shoulders, hunched toward its prey, folds running down it."""
+    p = Part(-10, 10, -1, 26, -11, 9)
+    y = p.y
+    rx = np.maximum((8 - 2 * y / 24) * np.sqrt(np.clip(1 - np.clip(y - 17, 0, None) ** 2 / 64, 0, 1)), 0.01)
+    zc = -3 * (y / 24) ** 2
+    m = ((p.x / rx) ** 2 + ((p.z - zc) / (rx * 0.8)) ** 2 <= 1) & (y >= 0) & (y <= 24.5)
+    c = pal["cloth"]
+    p.put(m, c[1])
+    p.tone(m, c, seed, bias=0.1)
+    ang = np.arctan2(p.z - zc, p.x)
+    p.put(m & (np.sin(ang * 7 + y * 0.15) > 0.7), c[2])
+    p.put(m & (y < 2.2), c[3])
+    if pal["glow"]:
+        p.put(p.surface() & (y < 10) & (noise(m.shape, seed + 1, 1) < 0.035), pal["accent"][2], True)
+    else:
+        speckle(p.v, SNOW, 0.35, seed + 1, top_only=True)
+    p.sock("tatters", (0, 0.5, 0))
+    p.sock("hood", (0, 23.5, -2.6))
+    p.sock("armL", (-5.6, 21, -1.6))
+    p.sock("armR", (5.6, 21, -1.6))
+    return p.v
+
+
+def wraith_tatters(pal: dict, seed: int) -> VoxelVolume:
+    """The robe's hem torn into long pointed strips that trail and flutter: no legs under it."""
+    p = Part(-10, 10, -10, 1, -9, 9)
+    rng = np.random.default_rng(seed)
+    n = 9
+    ang = np.arctan2(p.z, p.x)
+    k = (ang + math.pi) / math.tau * n
+    b, f = np.floor(k).astype(int) % n, k - np.floor(k)
+    length = rng.uniform(5.5, 9.0, n)[b] * (1 - np.abs(f - 0.5) * 1.6)
+    depth = -p.y
+    rr = np.hypot(p.x, p.z / 0.8)
+    r_out = 7.9 * (1 - depth / 30)
+    m = (rr <= r_out) & (rr >= r_out - 2.2) & (p.y <= 0.5) & (depth <= length)
+    c = pal["cloth"]
+    p.put(m, c[2])
+    p.tone(m, c[1:], seed + 1, bias=0.1)
+    tips = m & (depth > length - 1.6)
+    if pal["glow"]:
+        p.put(tips & (noise(m.shape, seed + 2, 1) < 0.5), pal["accent"][2], True)
+    else:
+        p.put(tips, ICE[1])
+    return p.v
+
+
+def wraith_hood(pal: dict, seed: int) -> VoxelVolume:
+    """A tall hood with a deep overhanging cowl, nothing in it but two eyes."""
+    p = Part(-7, 7, -2, 14, -10, 6)
+    c = pal["cloth"]
+    m = p.ball((0, 4.5, 0), (5.2, 5.8, 5.5)) | p.chain([(0, 7, 1), (0, 10.5, -0.5), (0, 12.5, -3.5)], 2.6, 0.8) \
+        | p.ball((0, 6.5, -4.6), (4.4, 2.6, 2.8))
+    p.put(m, c[1])
+    p.tone(m, c[:3], seed, bias=-0.2)
+    hole = m & (p.z < -2) & (np.abs(p.x) < 3.4) & (p.y > 0) & (p.y < 5.6)
+    p.put(hole, pal["inner"])
+    for x in (-1.5, 1.5):
+        p.face(x, 3.5, pal["eye"], True)
+    for x in (-2.5, 2.5):
+        p.face(x, 3.5, pal["eye"], True)
+    return p.v
+
+
+def wraith_arm(pal: dict, seed: int, side: int) -> VoxelVolume:
+    """A long sleeve reaching forward, ragged at the cuff, long thin claws out of it."""
+    s = side
+    p = Part(-7, 7, -17, 3, -17, 5)
+    c = pal["cloth"]
+    pts = [(0, 0, 0), (-1 * s, -7, -6), (-1.5 * s, -10, -11)]
+    sl = p.chain(pts, 2.2, 3.0) & ~((p.z < -10.2) & (noise(p.v.occ.shape, seed, 1) < 0.4))
+    p.put(sl, c[1])
+    p.tone(sl, c, seed)
+    for fx in (-1.5, -0.5, 0.5, 1.5):
+        p.put(p.rod((-1.5 * s + fx * 0.6, -10.5, -12), (-1.5 * s + fx * 1.4, -14.5 + abs(fx) * 0.6, -15.5), 0.7, 0.45),
+              pal["claw"][2] if pal["glow"] else pal["claw"][1])
+    return p.v
+
+
+def golem_body(seed: int) -> VoxelVolume:
+    """The pyre golem's trunk: charred masonry heaped into a hulk, huge shoulder boulders, a furnace in its chest and
+    lava glowing in the cracks."""
+    p = Part(-20, 20, -3, 33, -12, 12)
+    m = p.boulder((0, 14, -0.5), (12.5, 12, 9), 3.2) | p.boulder((0, 20, 0), (14, 8.5, 9.5), 3) \
+        | p.boulder((0, 2, 0.5), (8.5, 4.5, 6.5), 3) | p.boulder((-14, 24.5, 0.5), (5.8, 5.4, 6.2), 2.6) \
+        | p.boulder((14, 24.5, 0.5), (5.8, 5.4, 6.2), 2.6) | p.boulder((-4.5, 28, 3.5), (3.6, 2.6, 3.4), 2.4) \
+        | p.boulder((3.8, 28.4, 4.0), (3.4, 2.8, 3.2), 2.4)
+    p.put(m, SOOT_STONE[1])
+    p.tone(m, SOOT_STONE, seed, cell=3)
+    p.put(m & ((np.floor(p.y) % 6 == 0) | ((np.floor(p.x + 3 * (np.floor(p.y / 6) % 2)) % 7) == 0)), CHAR[2])
+    speckle(p.v, CHAR, 0.2, seed + 1)
+    speckle(p.v, ASH, 0.2, seed + 2, top_only=True)
+    p.put(p.ball((0, 15, -9.2), (5.0, 5.2, 2.6)) & p.v.occ, CHAR[3])
+    p.put(p.ball((0, 15, -9.6), (3.6, 3.8, 2.4)) & p.v.occ, EMBER[2], True)
+    p.put(p.ball((0, 15, -9.6), (2.2, 2.4, 2.4)) & p.v.occ, EMBER[1], True)
+    cracks(p, seed + 3, 10, [EMBER[2], EMBER[1], EMBER[2]])
+    p.sock("head", (0, 25.5, -5.5))
+    p.sock("armL", (-16, 24, 0.5))
+    p.sock("armR", (16, 24, 0.5))
+    p.sock("legL", (-5.5, 0, 0.5))
+    p.sock("legR", (5.5, 0, 0.5))
+    return p.v
+
+
+def golem_head(seed: int) -> VoxelVolume:
+    p = Part(-6, 6, -1, 10, -7, 5)
+    m = p.boulder((0, 4.2, -0.5), (4.8, 4.2, 4.6), 3) | p.boulder((0, 6, -4.2), (4.6, 1.4, 1.4), 3) \
+        | p.boulder((0, 1.4, -2.2), (3.8, 1.8, 3.4), 3)
+    p.put(m, SOOT_STONE[1])
+    p.tone(m, SOOT_STONE, seed)
+    speckle(p.v, CHAR, 0.25, seed + 1)
+    for x in (-2.5, -1.5, 1.5, 2.5):
+        p.face(x, 4.5, EMBER[1], True)
+    for x in (-1.5, -0.5, 0.5, 1.5):
+        p.face(x, 1.5, EMBER[2], True)
+    return p.v
+
+
+def golem_leg(seed: int) -> VoxelVolume:
+    p = Part(-6, 6, -16, 2, -8, 7)
+    m = p.boulder((0, -6.5, 0.5), (4.2, 7.5, 4.4), 3) | p.boulder((0, -14, -0.8), (5.2, 2.2, 6.0), 3) \
+        | p.boulder((0, -7, -3.6), (3, 2.6, 1.8), 2.5)
+    p.put(m, SOOT_STONE[1])
+    p.tone(m, SOOT_STONE, seed)
+    speckle(p.v, CHAR, 0.3, seed + 1)
+    cracks(p, seed + 2, 2, [EMBER[2]])
+    return p.v
+
+
+def golem_arm(seed: int, side: int) -> VoxelVolume:
+    """An arm like a rockfall, hanging nearly to the ground, its knuckles glowing."""
+    s = side
+    p = Part(-7, 7, -31, 5, -9, 8)
+    m = p.boulder((0.5 * s, -6, 0.3), (4.2, 7.5, 4.4), 2.8) | p.boulder((1.2 * s, -17.5, -1.2), (5, 7, 5.2), 2.8) \
+        | p.boulder((1.2 * s, -26.5, -2.0), (5.6, 4.0, 5.6), 3)
+    p.put(m, SOOT_STONE[1])
+    p.tone(m, SOOT_STONE, seed)
+    speckle(p.v, CHAR, 0.25, seed + 1)
+    cracks(p, seed + 2, 3, [EMBER[2], EMBER[1]])
+    p.put(p.surface() & (p.y < -27) & (p.z < -5) & (noise(m.shape, seed + 3, 1) < 0.5), EMBER[2], True)
+    return p.v
+
+
+def abbot_robe(seed: int) -> VoxelVolume:
+    """The burning abbot's habit, waist down: tall, charred red-black, an ochre stole down the front, the hem burnt
+    ragged and still glowing."""
+    p = Part(-15, 15, 0, 43, -13, 13)
+    x, y, z = p.x, p.y, p.z
+    rx = 13 - 5.5 * y / 42
+    ang = np.arctan2(z, x)
+    hem = 1.5 + 1.5 * np.sin(ang * 7 + 0.3) + 1.0 * np.sin(ang * 17)
+    m = ((x / rx) ** 2 + (z / (rx * 0.82)) ** 2 <= 1) & (y <= 42) & (y >= hem)
+    p.put(m, ABBOT[1])
+    p.tone(m, ABBOT, seed, bias=0.05, cell=3)
+    p.put(m & (np.sin(ang * 9) > 0.75), ABBOT[2])
+    p.tone(m & (y < 12) & (noise(m.shape, seed + 1, 2) < 0.6 - y / 20), CHAR, seed + 2)
+    p.put(m & (y < hem + 1.3) & (noise(m.shape, seed + 3, 1) < 0.5), EMBER[2], True)
+    stole = m & (np.abs(x) < 2.6) & (z < -(rx * 0.82) + 1.6) & (y < 41)
+    p.put(stole, STOLE[1])
+    p.tone(stole, STOLE, seed + 4)
+    p.put(stole & ((np.abs(x) < 0.6) | (np.floor(y) % 9 == 0)), STOLE[2])
+    p.put(((x / (rx + 0.8)) ** 2 + (z / (rx * 0.82 + 0.8)) ** 2 <= 1) & (y >= 38) & (y <= 39.5), THORN[0])
+    speckle(p.v, EMBER[1:], 0.015, seed + 5)
+    p.sock("torso", (0, 41, 0))
+    return p.v
+
+
+def abbot_torso(seed: int) -> VoxelVolume:
+    """His chest and shoulder cape, the stole over it, fire licking up from both shoulders."""
+    p = Part(-15, 15, -3, 29, -11, 11)
+    m = (p.ball((0, 8, 0), (8.5, 11, 6.8)) & (p.y >= -3)) | (p.ball((0, 14.5, 0.8), (12, 7.5, 9)) & (p.y > 9))
+    p.put(m, ABBOT[1])
+    p.tone(m, ABBOT, seed)
+    stole = m & (np.abs(p.x) >= 2.4) & (np.abs(p.x) <= 5) & (p.z < -1)
+    p.put(stole, STOLE[1])
+    p.tone(stole, STOLE, seed + 1)
+    for i, sx in enumerate((-8.5, 8.5)):
+        p.flame((sx, 18.5, 1.5), 9, 2.6, seed + 2 + i, 2)
+    p.sock("head", (0, 20.5, -0.5))
+    p.sock("armL", (-11, 16, 0.5))
+    p.sock("armR", (11, 16, 0.5))
+    p.sock("flames", (0, 15, 5))
+    return p.v
+
+
+def abbot_flames(seed: int) -> VoxelVolume:
+    """The fire wreathing the abbot: a great flame rising behind his head."""
+    p = Part(-10, 10, 0, 32, -9, 9)
+    p.flame((0, 0, 0), 30, 7.0, seed, 6)
+    return p.v
+
+
+def abbot_arm(seed: int, side: int, censer: bool) -> VoxelVolume:
+    """A wide sleeve and a charred hand: the left holds the censer's chain out in front, the right burns."""
+    s = side
+    p = Part(-8, 8, -16, 4, -15, 6)
+    if censer:
+        pts, hand = [(0, 0, 0), (0.8 * s, -6, -3), (1.2 * s, -8.5, -7.5)], (1.4 * s, -9.8, -10)
+    else:
+        pts, hand = [(0, 0, 0), (1 * s, -7, 0.5), (1.4 * s, -10.5, -1.5)], (1.6 * s, -12.3, -2.8)
+    sl = p.chain(pts, 2.6, 3.8)
+    p.put(sl, ABBOT[1])
+    p.tone(sl, ABBOT, seed)
+    hd = p.ball(hand, 1.7)
+    p.put(hd, CHAR[1])
+    p.put(hd & (noise(hd.shape, seed + 1, 1) < 0.3), EMBER[2], True)
+    if censer:
+        p.sock("censer", (hand[0], hand[1] - 0.8, hand[2]))
+    else:
+        p.flame((hand[0], hand[1] + 0.8, hand[2] - 0.6), 7, 1.9, seed + 2, 1)
+    return p.v
+
+
+def censer(seed: int) -> VoxelVolume:
+    """A bronze censer on a chain, its pierced lid and bowl glowing with the embers inside."""
+    p = Part(-6, 6, -24, 1, -6, 6)
+    for k in range(10):
+        y1 = -1.3 * k
+        link = p.blk(-1, 1, y1 - 1.3, y1, -0.5, 0.5) if k % 2 else p.blk(-0.5, 0.5, y1 - 1.3, y1, -1, 1)
+        p.put(link, IRON[1 + k % 2])
+    body = (p.ball((0, -15, 0), (3.8, 2.8, 3.8)) & (p.y >= -15.5)) | p.ball((0, -12.8, 0), 1.3) \
+        | (p.ball((0, -17.2, 0), (4.6, 3.6, 4.6)) & (p.y < -15.5)) | p.ball((0, -21.2, 0), (2.4, 1.1, 2.4))
+    p.put(body, BRONZE[1])
+    p.tone(body, BRONZE[1:], seed)
+    speckle(p.v, VERDIGRIS[1:], 0.08, seed + 1)
+    ang = np.arctan2(p.z, p.x)
+    holes = body & p.surface() & (np.round(ang * 8 / math.pi) % 2 == 0) \
+        & (((p.y > -15) & (p.y < -13.4)) | ((p.y > -17.8) & (p.y < -16.2)))
+    p.put(holes, EMBER[1], True)
+    p.put(body & (np.abs(p.y + 15.6) < 0.6), EMBER[2], True)                # the seam between lid and bowl
+    return p.v
+
+
+# ---- Frostfell Barrows: BarrowWolf, FrostWraith (above), BarrowGuard, BarrowWight (boss)
+
+def wolf_body(seed: int) -> VoxelVolume:
+    """A gaunt frost wolf's body: deep chest, tucked waist, ribs showing, a mane of ice crystals over the shoulders."""
+    p = Part(-7, 7, -5, 13, -16, 13)
+    m = p.ball((0, 1.2, -7.2), (4.4, 5.0, 5.4)) | p.rod((0, 2.4, -3), (0, 2.8, 4), 3.0, 2.8) \
+        | p.ball((0, 2.2, 6.6), (4.0, 4.3, 4.4)) | p.rod((0, 3.5, -9), (0, 6, -11.5), 3.0)
+    p.put(m, WOLF[1])
+    p.tone(m, WOLF, seed, bias=-0.1)
+    p.put(m & (np.abs(p.x) > 3.0) & (p.z > -9) & (p.z < -2.5) & (np.floor(p.z) % 2 == 0) & (p.y < 3.5), WOLF[3])
+    rng = np.random.default_rng(seed + 1)
+    occ = p.v.occ.copy()
+    for k in range(16):
+        z0, x0 = rng.uniform(-13.5, -2.0), rng.uniform(-2.8, 2.8)
+        xi, yi = int(math.floor(x0 - p.x0)), int(math.floor(p.z1 - z0))
+        zs = np.nonzero(occ[:, yi, xi])[0]
+        if not len(zs):
+            continue
+        top = zs.max() + p.y0 + 0.5
+        tip = (x0 * 1.5, top + rng.uniform(3.0, 6.0) * (1.2 if z0 < -6 else 0.8), z0 + rng.uniform(1.5, 3.0))
+        spike = p.rod((x0, top - 0.5, z0), tip, 1.15, 0.3)
+        p.put(spike, ICE[1 + k % 2])
+        p.put(spike & p.ball(tip, 1.3), SNOW[0])
+    speckle(p.v, SNOW, 0.25, seed + 5, top_only=True)
+    p.sock("head", (0, 5.5, -11.8))
+    p.sock("tail", (0, 3.6, 10.6))
+    for name, sx, z in (("legFL", -2.6, -7.2), ("legFR", 2.6, -7.2), ("legBL", -2.6, 6.4), ("legBR", 2.6, 6.4)):
+        p.sock(name, (sx, -1.0, z))
+    return p.v
+
+
+def wolf_head(seed: int) -> VoxelVolume:
+    """A long wolf's head held low: a narrow muzzle, a black nose, fangs, tall ears and ice-blue eyes."""
+    p = Part(-5, 5, -5, 9, -15, 4)
+    m = p.ball((0, 1.0, -1.6), (3.6, 3.4, 3.8)) | p.rod((0, 0.0, -3.5), (0, -0.6, -10), 2.2, 1.5) \
+        | p.rod((0, -1.8, -3.5), (0, -2.4, -9), 1.4, 1.0) | p.rod((-2.0, 3.2, -0.6), (-2.7, 7.6, 0.6), 1.2, 0.4) \
+        | p.rod((2.0, 3.2, -0.6), (2.7, 7.6, 0.6), 1.2, 0.4)
+    p.put(m, WOLF[1])
+    p.tone(m, WOLF, seed, bias=-0.2)
+    p.put(p.ball((0, -0.3, -10.4), 1.1) & p.v.occ, INK)
+    p.put((p.rod((-1.6, -1.2, -4.5), (-1.2, -1.6, -9.5), 0.55) | p.rod((1.6, -1.2, -4.5), (1.2, -1.6, -9.5), 0.55)) & p.v.occ, DARK)
+    p.put(p.ball((-1.0, -2.3, -8.8), 0.6), SNOW[0])
+    p.put(p.ball((1.0, -2.3, -8.8), 0.6), SNOW[0])
+    surf = p.surface()
+    p.put(p.ball((-2.2, 1.8, -4.0), 1.1) & surf, EYE_ICE, True)
+    p.put(p.ball((2.2, 1.8, -4.0), 1.1) & surf, EYE_ICE, True)
+    for i, (x0, z0) in enumerate(((-1.2, 0.8), (1.2, 1.2), (0, 2.4))):
+        spike = p.rod((x0, 3.0, z0), (x0 * 1.4, 6.5, z0 + 2.2), 1.0, 0.3)
+        p.put(spike, ICE[1 + i % 2])
+    return p.v
+
+
+def wolf_leg(seed: int, hind: bool) -> VoxelVolume:
+    p = Part(-3, 3, -10, 1, -4, 5)
+    if hind:
+        m = p.chain([(0, 0, 0), (0, -3.6, 1.8), (0, -6.6, 2.6), (0, -9.0, 1.4)], 1.8, 0.9) \
+            | p.ball((0, -9.3, 0.4), (1.3, 0.8, 1.8))
+    else:
+        m = p.chain([(0, 0, 0), (0, -4.6, 0.5), (0, -9.0, -0.2)], 1.5, 0.9) | p.ball((0, -9.3, -0.9), (1.3, 0.8, 1.8))
+    p.put(m, WOLF[1])
+    p.tone(m, WOLF, seed, bias=0.1)
+    p.put(m & (p.y < -8.4), WOLF[3])
+    return p.v
+
+
+def wolf_tail(seed: int) -> VoxelVolume:
+    p = Part(-3, 3, -10, 2, -2, 11)
+    m = p.chain([(0, 0, 0), (0, -1.5, 3), (0, -4.5, 6), (0, -8, 7.6)], 1.6, 1.4) | p.ball((0, -4.5, 5.6), (2.4, 3, 2.4))
+    p.put(m, WOLF[1])
+    p.tone(m, WOLF, seed)
+    p.tone(m & (p.y < -6), SNOW, seed + 1)
+    return p.v
+
+
+def round_shield(seed: int) -> VoxelVolume:
+    """A round iron shield, rusted and frosted, a rim, a ring of rivets and a boss: held square in front of the guard
+    (-z), where the game takes less damage. Wooden backing and a strap behind."""
+    p = Part(-11, 11, -11, 11, -4, 4)
+    r = np.hypot(p.x, p.y)
+    disc = (r <= 9.6) & (p.z >= -0.9) & (p.z <= 0.9)
+    p.put(disc, IRON[1])
+    p.tone(disc, IRON, seed, cell=3)
+    p.put(disc & (noise(disc.shape, seed + 1, 3) < 0.3), RUST[1])
+    p.tone(disc & (noise(disc.shape, seed + 1, 3) < 0.3), RUST, seed + 2)
+    p.put(disc & (p.z > 0.2), WOOD[2])
+    rim = (r >= 8.4) & (r <= 9.9) & (p.z >= -1.8) & (p.z <= 1.2)
+    p.put(rim, IRON[2])
+    p.tone(rim, IRON[1:], seed + 3)
+    boss = p.ball((0, 0, -1.2), (2.8, 2.8, 2.0))
+    p.put(boss, IRON[0])
+    p.tone(boss, IRON[:2], seed + 4, bias=-0.3)
+    for a in np.arange(0, math.tau, math.tau / 10):
+        p.put(p.ball((math.cos(a) * 6.2, math.sin(a) * 6.2, -1.1), 0.75), SILVER[0])
+    speckle(p.v, SNOW, 0.1, seed + 5, top_only=True)
+    p.put(p.rod((-4, 0, 1.6), (4, 0, 1.6), 0.8), RAG[2])
+    return p.v
+
+
+def guard_arm(seed: int, sword: bool) -> VoxelVolume:
+    """The right arm holds a notched, rusty sword out front; the left reaches to the back of the shield."""
+    if sword:
+        p = Part(-4, 6, -16, 2, -20, 4)
+        el, hand = (0.6, -6.5, 0.6), (0.8, -12.6, -3.0)
+    else:
+        p = Part(-3, 8, -10, 2, -11, 3)
+        el, hand = (0.4, -6.0, -1.2), (5.0, -8.0, -8.6)
+    m = p.rod((0, 0, 0), el, 1.0) | p.rod(el, hand, 0.95) | p.ball(el, 1.4) | p.ball(hand, 1.5)
+    p.put(m, COLD_BONE[1])
+    p.tone(m, COLD_BONE, seed, bias=-0.2)
+    if sword:
+        blade = p.rod((0.8, -12.4, -4.4), (0.8, -9.4, -18.0), 1.1, 0.7)
+        p.put(blade, IRON[1])
+        p.tone(blade, [IRON[0], IRON[1], RUST[1], IRON[2], RUST[2]], seed + 1)
+        p.put(blade & (p.y > -10.6) & (noise(blade.shape, seed + 2, 1) < 0.3), DARK)     # notches
+        p.put(p.rod((-1.8, -12.4, -4.2), (3.4, -12.4, -4.2), 0.8), IRON[2])
+        p.put(p.ball((0.8, -12.9, -1.5), 1.0), IRON[2])
+    return p.v
+
+
+def wight_body(seed: int) -> VoxelVolume:
+    """The barrow wight's armour: a frosted cuirass torn open on a cold blue light, layered spiked pauldrons, a mail
+    skirt and a ragged tabard."""
+    p = Part(-21, 21, -15, 36, -14, 14)
+    x, y, z = p.x, p.y, p.z
+    cuirass = (p.ball((0, 14, 0), (11, 13.5, 8.2)) & (y >= 2)) | p.ball((0, 2, 0.5), (8.6, 4.5, 6.6))
+    p.put(cuirass, IRON[1])
+    p.tone(cuirass, IRON, seed, cell=3)
+    p.put(cuirass & (np.floor(y) % 5 == 0) & (y > 3), IRON[3])
+    sk = p.ball((0, -2, 0.4), (10.2, 11, 8.2)) & ~p.ball((0, -2, 0.4), (8.8, 11, 6.8)) & (y <= 3)
+    sk &= y >= -11 + 2.5 * np.abs(np.sin(x * 0.7 + z * 0.4))
+    mail(p, sk, seed + 1)
+    for z0, z1 in ((-10.2, -8.2), (8.2, 10.2)):
+        tab = p.blk(-5.5, 5.5, -14, 5, z0, z1) & (y > -14 + 3 * np.abs(np.sin(x * 1.1)))
+        p.put(tab, GRAVE_CLOTH[1])
+        p.tone(tab, GRAVE_CLOTH, seed + 2)
+    for sx in (-1, 1):
+        pd = (p.ball((sx * 13, 25, 0.4), (6.8, 5, 7.2)) & (y > 21)) | (p.ball((sx * 13.6, 21.5, 0.4), (6.4, 3.6, 6.8)) & (y > 18.5))
+        p.put(pd, IRON[1])
+        p.tone(pd, IRON, seed + 3 + sx)
+        p.put(pd & (np.abs(y - 21.2) < 0.6), IRON[3])
+        for dz in (-2.5, 2.5):
+            p.put(p.rod((sx * 13, 28.5, dz), (sx * 15.8, 34.0, dz * 1.2), 1.3, 0.3), IRON[2])
+    p.put(p.rod((0, 25.5, 0.5), (0, 29.5, 0.5), 4.5), IRON[2])
+    gash = p.ball((-2.5, 15, -8.2), (3.0, 4.2, 2.2)) & cuirass
+    p.put(gash, DARK)
+    p.put(gash & (np.floor(y) % 2 == 0) & (p.z > -8.0), COLD_BONE[2])
+    p.put(p.ball((-2.5, 14.5, -6.8), (1.5, 1.7, 1.0)), EYE_ICE, True)
+    speckle(p.v, SNOW, 0.2, seed + 4, top_only=True)
+    speckle(p.v, RUST, 0.06, seed + 5)
+    p.sock("head", (0, 29, 0.5))
+    p.sock("armL", (-15, 22.5, 0.5))
+    p.sock("armR", (15, 22.5, 0.5))
+    p.sock("cape", (0, 27, 7.8))
+    p.sock("legL", (-5.2, -1, 0.3))
+    p.sock("legR", (5.2, -1, 0.3))
+    return p.v
+
+
+def wight_leg(seed: int) -> VoxelVolume:
+    p = Part(-6, 6, -34, 2, -9, 7)
+    thigh = p.rod((0, 0, 0), (0, -15, -1), 3.6, 3.0)
+    p.put(thigh, GRAVE_CLOTH[1])
+    p.tone(thigh, GRAVE_CLOTH, seed)
+    greave = p.rod((0, -16, -0.8), (0, -29.5, 0.5), 3.0, 2.5) | p.rod((0, -31.8, 0.8), (0, -31.8, -5.2), 2.2, 1.8)
+    p.put(greave, IRON[1])
+    p.tone(greave, IRON, seed + 1)
+    p.put(p.ball((0, -15.5, -1.2), (3.4, 3.2, 3.6)), IRON[0])
+    speckle(p.v, SNOW, 0.15, seed + 2, top_only=True)
+    return p.v
+
+
+def wight_head(seed: int) -> VoxelVolume:
+    """An old king's skull in a mail coif under an iron crown of icicles, a frost-white beard, eyes like cold stars."""
+    p = Part(-11, 11, -8, 28, -11, 11)
+    sk = p.ball((0, 8.5, 0.4), (6.4, 7.6, 6.8)) | p.ball((0, 3, -2.2), (4.6, 3.0, 4.2))
+    p.put(sk, COLD_BONE[1])
+    p.tone(sk, COLD_BONE, seed, bias=-0.1)
+    coif = p.ball((0, 6.5, 0.8), (7.4, 8.6, 7.6)) & ~sk & (p.z > -1.4) & (p.y > -1)
+    mail(p, coif, seed + 1)
+    helm = p.ball((0, 8.8, 0.4), (7.4, 8.4, 7.8)) & (p.y > 10.4)
+    p.put(helm, IRON[1])
+    p.tone(helm, IRON, seed + 2)
+    for sx in (-1, 1):
+        p.put(p.ball((sx * 2.7, 8, -5.8), (2.0, 1.7, 1.8)) & p.v.occ, DARK)
+        p.cut(p.ball((sx * 2.7, 8, -7.0), (1.6, 1.3, 1.0)))
+        p.put(p.ball((sx * 2.7, 7.9, -5.6), (1.1, 1.0, 0.9)), EYE_ICE, True)
+    p.put(p.ball((0, 5.5, -6.4), (1.0, 1.2, 1.4)) & p.v.occ, DARK)
+    for k, bx in enumerate((-3.0, -1.5, 0.0, 1.5, 3.0)):
+        hair = p.chain([(bx, 1.5, -4.4), (bx * 1.1, -2.5, -5.8), (bx * 0.9, -7, -6.0 + (k % 2))], 1.0, 0.6)
+        p.put(hair, SNOW[1])
+        p.tone(hair, SNOW, seed + 3 + k)
+    rr = np.hypot(p.x, p.z - 0.4)
+    band = (rr <= 8.6) & (rr >= 6.2) & (p.y >= 13.5) & (p.y <= 16.5)
+    p.put(band, SILVER[1])
+    p.tone(band, SILVER, seed + 8)
+    for i in range(7):
+        a = -math.pi / 2 + i / 7 * math.tau
+        h = 9.0 if i == 0 else (6.5 if i % 2 else 5.0)
+        b = (math.cos(a) * 7.6, 16.2, 0.4 + math.sin(a) * 7.6)
+        tip = (b[0] * 0.95, 16.2 + h, b[2] * 0.95)
+        p.put(p.rod(b, tip, 1.4, 0.4), SILVER[2])
+        p.put(p.rod(b, tip, 1.4, 0.4) & (p.y > 16.2 + h * 0.5), hexc(ICE_HOT[1]), True)
+    p.put(p.ball((0, 15, -8.4), (1.4, 1.4, 1.0)), EYE_ICE, True)
+    return p.v
+
+
+def wight_cape(seed: int) -> VoxelVolume:
+    p = Part(-17, 17, -44, 2, -2, 11)
+    x, y, z = p.x, p.y, p.z
+    t = np.clip(-y / 42, 0, 1)
+    zc = 1 + 3.5 * t + 0.035 * x ** 2
+    bottom = 40 + 2.5 * np.sin(x * 0.9) + 1.5 * np.sin(x * 2.3 + 1)
+    m = (np.abs(x) <= 11 + 4.5 * t) & (np.abs(z - zc) <= 0.9) & (y <= 1) & (-y <= bottom)
+    m &= ~((noise(m.shape, seed, 2) < 0.07) & (t > 0.45))
+    p.put(m, GRAVE_CLOTH[1])
+    p.tone(m, GRAVE_CLOTH, seed + 1)
+    speckle(p.v, SNOW, 0.4, seed + 2, top_only=True)
+    return p.v
+
+
+def wight_arm(seed: int, side: int, sword: bool) -> VoxelVolume:
+    s = side
+    p = Part(-8, 8, -32, 4, -14, 7)
+    el = (1.6 * s, -13.5, 0.4)
+    hand = (2.2 * s, -22, -7.5) if sword else (2.4 * s, -25.5, -4.6)
+    upper = p.rod((0, 0, 0), el, 3.0, 2.6)
+    mail(p, upper, seed)
+    fore = p.rod(el, hand, 2.6, 2.9)
+    p.put(fore, IRON[1])
+    p.tone(fore, IRON, seed + 1)
+    p.put(p.ball(el, 3.0), IRON[0])
+    g = p.ball(hand, 3.3)
+    p.put(g, IRON[2])
+    p.tone(g, IRON[1:], seed + 2)
+    speckle(p.v, SNOW, 0.15, seed + 3, top_only=True)
+    if sword:
+        p.sock("sword", hand)
+    return p.v
+
+
+def ice_sword(seed: int) -> VoxelVolume:
+    """The wight's greatsword: a blade of glowing faceted ice, an iron guard tipped with ice, a dark grip."""
+    p = Part(-7, 7, -8, 47, -5, 5)
+    p.put(p.rod((0, -5, 0), (0, 2.5, 0), 1.1), RAG[3])
+    p.put(p.ball((0, -6, 0), 1.7), IRON[1])
+    p.put(p.rod((-5.5, 3.4, 0), (5.5, 3.4, 0), 1.3), IRON[2])
+    p.put(p.ball((-5.8, 3.4, 0), 1.0) | p.ball((5.8, 3.4, 0), 1.0), hexc(ICE_HOT[1]), True)
+    ice_crystal(p.v, p.cv((0, 4.5, 0)), p.cv((0, 46, 0)), 4.4, True, lit=True)
+    return p.v
+
+
+def stage_monster_models() -> dict:
+    m = {}
+
+    def add(name, fn):
+        m[name] = (fn, 1)
+
+    add("LanternWisp_Lantern", lambda: lantern_cage(601))
+    add("LanternWisp_Flame", lambda: spirit_flame(602))
+    add("LanternWisp_Tail", lambda: wisp_tail(603))
+    add("BogCrawler_Body", lambda: crawler_body(611))
+    add("BogCrawler_Hump", lambda: crawler_hump(612))
+    add("DrownedMonk_Robe", lambda: monk_robe(621))
+    add("DrownedMonk_Head", lambda: cowl(622, WET_ROBE, DARK, EYE_TEAL, ((0, 8, 2.5), (0, 10.5, 6.5)), chin=DROWNED[2]))
+    add("DrownedMonk_ArmL", lambda: monk_sleeve(623, -1))
+    add("DrownedMonk_ArmR", lambda: monk_sleeve(624, 1))
+    add("BellMatron_Bell", lambda: matron_bell(631))
+    add("BellMatron_Torso", lambda: matron_torso(632))
+    add("BellMatron_Head", lambda: matron_head(633))
+    add("BellMatron_Veil", lambda: matron_veil(634))
+    add("BellMatron_ArmL", lambda: matron_arm(635, -1))
+    add("BellMatron_ArmR", lambda: matron_arm(636, 1))
+    add("BoneArcher_Body", lambda: skel_body(SKULL_BONE, 641))
+    add("BoneArcher_Head", lambda: skel_head(SKULL_BONE, 642, GLOW_GOLD))
+    add("BoneArcher_Leg", lambda: skel_leg(SKULL_BONE, 643))
+    add("BoneArcher_ArmL", lambda: archer_bow_arm(644))
+    add("BoneArcher_ArmR", lambda: archer_draw_arm(645))
+    add("ShieldGhoul_Body", lambda: ghoul_body(651))
+    add("ShieldGhoul_Head", lambda: ghoul_head(652))
+    add("ShieldGhoul_Leg", lambda: ghoul_leg(653))
+    add("ShieldGhoul_ArmL", lambda: ghoul_arm(654, True))
+    add("ShieldGhoul_ArmR", lambda: ghoul_arm(655, False))
+    add("ShieldGhoul_Shield", lambda: ghoul_shield(656))
+    add("CarrionCrow_Body", lambda: crow_body(661))
+    add("CarrionCrow_WingL", lambda: crow_wing(662, False))
+    add("CarrionCrow_WingR", lambda: crow_wing(662, True))
+    add("OssuaryKing_Robe", lambda: king_robe(671))
+    add("OssuaryKing_Torso", lambda: king_torso(672))
+    add("OssuaryKing_Head", lambda: king_head(673))
+    add("OssuaryKing_ArmL", lambda: king_arm(674, -1))
+    add("OssuaryKing_ArmR", lambda: king_arm(675, 1))
+    add("OssuaryKing_Sceptre", lambda: king_sceptre(676))
+    add("CinderImp_Body", lambda: imp_body(681))
+    add("CinderImp_Head", lambda: imp_head(682))
+    add("CinderImp_Leg", lambda: imp_leg(683))
+    add("CinderImp_Arm", lambda: imp_arm(684))
+    add("CinderImp_Tail", lambda: imp_tail(685))
+    for i, (name, pal) in enumerate(WRAITH.items()):
+        add(f"{name}_Body", lambda p=pal, s=691 + i * 10: wraith_body(p, s))
+        add(f"{name}_Tatters", lambda p=pal, s=692 + i * 10: wraith_tatters(p, s))
+        add(f"{name}_Hood", lambda p=pal, s=693 + i * 10: wraith_hood(p, s))
+        add(f"{name}_ArmL", lambda p=pal, s=694 + i * 10: wraith_arm(p, s, -1))
+        add(f"{name}_ArmR", lambda p=pal, s=695 + i * 10: wraith_arm(p, s, 1))
+    add("PyreGolem_Body", lambda: golem_body(711))
+    add("PyreGolem_Head", lambda: golem_head(712))
+    add("PyreGolem_Leg", lambda: golem_leg(713))
+    add("PyreGolem_ArmL", lambda: golem_arm(714, -1))
+    add("PyreGolem_ArmR", lambda: golem_arm(715, 1))
+    add("BurningAbbot_Robe", lambda: abbot_robe(721))
+    add("BurningAbbot_Torso", lambda: abbot_torso(722))
+    add("BurningAbbot_Head", lambda: cowl(723, ABBOT, CHAR[3], hexc(FIRE_RAMP[1]), ((0, 9, 1.5), (0, 15, 2.5)),
+                                         mouth=EMBER[1]))
+    add("BurningAbbot_Flames", lambda: abbot_flames(724))
+    add("BurningAbbot_ArmL", lambda: abbot_arm(725, -1, True))
+    add("BurningAbbot_ArmR", lambda: abbot_arm(726, 1, False))
+    add("BurningAbbot_Censer", lambda: censer(727))
+    add("BarrowWolf_Body", lambda: wolf_body(731))
+    add("BarrowWolf_Head", lambda: wolf_head(732))
+    add("BarrowWolf_LegFront", lambda: wolf_leg(733, False))
+    add("BarrowWolf_LegHind", lambda: wolf_leg(734, True))
+    add("BarrowWolf_Tail", lambda: wolf_tail(735))
+    add("BarrowGuard_Body", lambda: skel_body(COLD_BONE, 741, 1.1, "guard"))
+    add("BarrowGuard_Head", lambda: skel_head(COLD_BONE, 742, EYE_ICE, 1.1, "guard"))
+    add("BarrowGuard_Leg", lambda: skel_leg(COLD_BONE, 743, 1.1))
+    add("BarrowGuard_ArmL", lambda: guard_arm(744, False))
+    add("BarrowGuard_ArmR", lambda: guard_arm(745, True))
+    add("BarrowGuard_Shield", lambda: round_shield(746))
+    add("BarrowWight_Body", lambda: wight_body(751))
+    add("BarrowWight_Leg", lambda: wight_leg(752))
+    add("BarrowWight_Head", lambda: wight_head(753))
+    add("BarrowWight_Cape", lambda: wight_cape(754))
+    add("BarrowWight_ArmL", lambda: wight_arm(755, -1, False))
+    add("BarrowWight_ArmR", lambda: wight_arm(756, 1, True))
+    add("BarrowWight_Sword", lambda: ice_sword(757))
+    return m
+
+
+MODELS.update(stage_monster_models())
+
+
+def stand(leg: str, body: str, key: str = "legL") -> float:
+    """How high a body's joint sits so the feet of the leg hung from its socket touch the ground."""
+    return round(-(hang(leg)[1] + sock(body, key)[1]), 3)
+
+
+def stage_monster_rigs() -> dict:
+    """The sixteen stage monsters' rigs. Heights are the rest pose's top, in voxels (24 to a unit)."""
+    R = {}
+    # Drowned Chapel
+    # A lantern swinging from its ring as if carried by no one, a soul flickering inside, a trail of light under it.
+    lw = "LanternWisp_Lantern"
+    R["LanternWisp"] = {"height": 29, "parts": [
+        rp("Lantern", lw, -1, (0, 29, 0), [
+            wave("Lift", 1.5, 0.55), wave("Roll", 7, 0.45), wave("Pitch", 4, 0.35, 0.3), held("Pitch", -12, "Moving")]),
+        rp("Flame", "LanternWisp_Flame", 0, sock(lw, "flame"), [
+            wave("Squash", 0.12, 3.5), wave("Pulse", 0.06, 5.0, 0.3), wave("Roll", 6, 2.1)]),
+        rp("Tail", "LanternWisp_Tail", 0, sock(lw, "tail"), [
+            held("Pitch", -15, "Moving"), wave("Roll", 12, 1.3), wave("Pitch", 10, 0.9, 0.2)]),
+    ]}
+    # Oozes along in ripples, its spiny back rolling a beat behind; at rest it heaves.
+    R["BogCrawler"] = {"height": 15, "parts": [
+        rp("Body", "BogCrawler_Body", -1, (0, 0, 0), [
+            wave("Squash", 0.08, 1.4, 0.0, "Moving"), wave("Squash", 0.03, 0.5, 0.0, "Idle"), wave("Roll", 2, 0.7)]),
+        rp("Hump", "BogCrawler_Hump", 0, sock("BogCrawler_Body", "hump"), [
+            wave("Pitch", 6, 1.4, 0.25, "Moving"), wave("Roll", 4, 0.7, 0.5), wave("Squash", 0.06, 0.9)]),
+    ]}
+    # Shuffles, stooped, swaying slowly; the head nods as if chanting.
+    mr = "DrownedMonk_Robe"
+    R["DrownedMonk"] = {"height": 41, "parts": [
+        rp("Robe", mr, -1, (0, 0, 0), [
+            wave("Roll", 3, 0.3), held("Pitch", -6, "Moving"), wave("Lift", 0.7, 1.6, 0.0, "Moving", rectify=True),
+            wave("Roll", 3, 0.8, 0.0, "Moving"), wave("Squash", 0.02, 0.4, 0.0, "Idle")]),
+        rp("Head", "DrownedMonk_Head", 0, sock(mr, "head"), [
+            wave("Yaw", 10, 0.15, 0.0, "Idle"), wave("Pitch", 5, 0.35, 0.3)]),
+        rp("ArmL", "DrownedMonk_ArmL", 0, sock(mr, "armL"), [
+            held("Roll", -8), wave("Pitch", 10, 0.8, 0.0, "Moving"), wave("Pitch", 3, 0.35, 0.0, "Idle")]),
+        rp("ArmR", "DrownedMonk_ArmR", 0, sock(mr, "armR"), [
+            held("Roll", 8), wave("Pitch", 10, 0.8, 0.5, "Moving"), wave("Pitch", 3, 0.35, 0.5, "Idle")]),
+    ]}
+    # The boss hovers: the bell swings under her a beat apart from her torso; her veil streams, her arms reach.
+    mt = "BellMatron_Torso"
+    R["BellMatron"] = {"height": 84, "parts": [
+        rp("Bell", "BellMatron_Bell", -1, (0, 42, 0), [
+            wave("Lift", 1.5, 0.4), wave("Roll", 4, 0.35), wave("Pitch", 3, 0.28, 0.3), held("Pitch", -4, "Moving")]),
+        rp("Torso", mt, -1, (0, 40, 0), [
+            wave("Lift", 1.5, 0.4), wave("Roll", 3, 0.35, 0.5), held("Pitch", -6, "Moving"),
+            wave("Squash", 0.02, 0.3, 0.0, "Idle")]),
+        rp("Head", "BellMatron_Head", 1, sock(mt, "head"), [
+            wave("Roll", 6, 0.25), wave("Yaw", 10, 0.17, 0.0, "Idle"), wave("Pitch", 4, 0.4)]),
+        rp("Veil", "BellMatron_Veil", 2, sock("BellMatron_Head", "veil"), [
+            held("Pitch", -18, "Moving"), wave("Pitch", 5, 1.5), wave("Roll", 4, 0.9)]),
+        rp("ArmL", "BellMatron_ArmL", 1, sock(mt, "armL"), [
+            held("Roll", -10), held("Pitch", 12), wave("Pitch", 8, 0.5), wave("Roll", 4, 0.37)]),
+        rp("ArmR", "BellMatron_ArmR", 1, sock(mt, "armR"), [
+            held("Roll", 10), held("Pitch", 12), wave("Pitch", 8, 0.5, 0.5), wave("Roll", 4, 0.37, 0.5)]),
+    ]}
+
+    # Ossuary Hills
+    # Walks with its bow drawn and levelled, the string arm trembling.
+    ab = "BoneArcher_Body"
+    R["BoneArcher"] = {"height": 37, "parts": [
+        rp("Body", ab, -1, (0, stand("BoneArcher_Leg", ab), 0), [
+            wave("Lift", 1.0, 1.2, 0.0, "Moving", rectify=True), wave("Roll", 2, 1.2, 0.0, "Moving"),
+            held("Pitch", -5, "Moving"), wave("Squash", 0.025, 0.5, 0.0, "Idle")]),
+        rp("LegL", "BoneArcher_Leg", 0, sock(ab, "legL"), [wave("Pitch", 28, 1.2, 0.0, "Moving")]),
+        rp("LegR", "BoneArcher_Leg", 0, sock(ab, "legR"), [wave("Pitch", 28, 1.2, 0.5, "Moving")]),
+        rp("ArmL", "BoneArcher_ArmL", 0, sock(ab, "armL"), [wave("Pitch", 3, 0.5, 0.0, "Idle")]),
+        rp("ArmR", "BoneArcher_ArmR", 0, sock(ab, "armR"), [wave("Pitch", 3, 0.6)]),
+        rp("Head", "BoneArcher_Head", 0, sock(ab, "head"), [
+            wave("Yaw", 8, 0.2, 0.0, "Idle"), wave("Pitch", 3, 2.4, 0.25, "Moving")]),
+    ]}
+    # Lurches behind its shield, which stays square in front (-z); the free arm swings low.
+    gb = "ShieldGhoul_Body"
+    R["ShieldGhoul"] = {"height": 35, "parts": [
+        rp("Body", gb, -1, (0, stand("ShieldGhoul_Leg", gb), 0), [
+            held("Pitch", -6, "Moving"), wave("Lift", 1.0, 1.1, 0.0, "Moving", rectify=True),
+            wave("Roll", 3, 1.1, 0.0, "Moving"), wave("Squash", 0.03, 0.45, 0.0, "Idle"), wave("Roll", 2, 0.3, 0.0, "Idle")]),
+        rp("LegL", "ShieldGhoul_Leg", 0, sock(gb, "legL"), [wave("Pitch", 26, 1.1, 0.0, "Moving")]),
+        rp("LegR", "ShieldGhoul_Leg", 0, sock(gb, "legR"), [wave("Pitch", 26, 1.1, 0.5, "Moving")]),
+        rp("Head", "ShieldGhoul_Head", 0, sock(gb, "head"), [
+            wave("Yaw", 10, 0.25, 0.0, "Idle"), wave("Pitch", 5, 2.2, 0.0, "Moving"), wave("Roll", 4, 0.4)]),
+        rp("ArmL", "ShieldGhoul_ArmL", 0, sock(gb, "armL")),
+        rp("ArmR", "ShieldGhoul_ArmR", 0, sock(gb, "armR"), [
+            wave("Pitch", 22, 1.1, 0.5, "Moving"), wave("Pitch", 4, 0.5, 0.0, "Idle")]),
+        rp("Shield", "ShieldGhoul_Shield", 0, sock(gb, "shield"), [wave("Roll", 2, 1.1, 0.25, "Moving")]),
+    ]}
+    # Flaps low over the ground, bobbing with each wingbeat (the bat's rig, a heavier beat).
+    cb = "CarrionCrow_Body"
+    R["CarrionCrow"] = {"height": 15, "parts": [
+        rp("Body", cb, -1, (0, 7, 0), [
+            wave("Lift", 1.2, 4.0, 0.25), held("Pitch", -8), wave("Roll", 4, 0.6)]),
+        rp("WingL", "CarrionCrow_WingL", 0, sock(cb, "wingL"), [held("Roll", -10), wave("Roll", -32, 4.0)]),
+        rp("WingR", "CarrionCrow_WingR", 0, sock(cb, "wingR"), [held("Roll", 10), wave("Roll", 32, 4.0)]),
+    ]}
+    # The boss strides slowly, robe swaying, sceptre arm swinging out; standing, he looks about.
+    kr, kt, ka = "OssuaryKing_Robe", "OssuaryKing_Torso", "OssuaryKing_ArmR"
+    R["OssuaryKing"] = {"height": 96, "parts": [
+        rp("Robe", kr, -1, (0, 0, 0), [
+            wave("Lift", 0.8, 0.9, 0.0, "Moving", rectify=True), wave("Roll", 2, 0.45, 0.0, "Moving"),
+            wave("Squash", 0.015, 0.35, 0.0, "Idle")]),
+        rp("Torso", kt, 0, sock(kr, "torso"), [
+            held("Pitch", -4, "Moving"), wave("Roll", 2, 0.3), wave("Squash", 0.02, 0.35, 0.0, "Idle")]),
+        rp("Head", "OssuaryKing_Head", 1, sock(kt, "head"), [
+            wave("Yaw", 8, 0.15, 0.0, "Idle"), wave("Roll", 3, 0.27), wave("Pitch", 3, 0.9, 0.25, "Moving")]),
+        rp("ArmL", "OssuaryKing_ArmL", 1, sock(kt, "armL"), [
+            held("Roll", -8), wave("Pitch", 10, 0.45, 0.0, "Moving"), wave("Pitch", 4, 0.35, 0.5, "Idle")]),
+        rp("ArmR", ka, 1, sock(kt, "armR"), [
+            held("Roll", 8), wave("Pitch", 8, 0.45, 0.5, "Moving"), wave("Pitch", 3, 0.35, 0.0, "Idle")]),
+        rp("Sceptre", "OssuaryKing_Sceptre", 4, sock(ka, "sceptre"), [wave("Roll", 3, 0.45, 0.25)]),
+    ]}
+
+    # Ashen Abbey
+    # Scampers fast, bouncing; standing, it hops from foot to foot, clawing the air, its tail lashing.
+    ib = "CinderImp_Body"
+    R["CinderImp"] = {"height": 27, "parts": [
+        rp("Body", ib, -1, (0, stand("CinderImp_Leg", ib), 0), [
+            wave("Lift", 1.2, 2.2, 0.0, "Moving", rectify=True), held("Pitch", -10, "Moving"),
+            wave("Roll", 4, 2.2, 0.0, "Moving"), wave("Lift", 0.6, 1.2, 0.0, "Idle", rectify=True),
+            wave("Squash", 0.05, 1.2, 0.0, "Idle")]),
+        rp("LegL", "CinderImp_Leg", 0, sock(ib, "legL"), [wave("Pitch", 35, 2.2, 0.0, "Moving")]),
+        rp("LegR", "CinderImp_Leg", 0, sock(ib, "legR"), [wave("Pitch", 35, 2.2, 0.5, "Moving")]),
+        rp("ArmL", "CinderImp_Arm", 0, sock(ib, "armL"), [
+            held("Roll", -12), wave("Pitch", 30, 2.2, 0.5, "Moving"), wave("Pitch", 8, 1.2, 0.0, "Idle")]),
+        rp("ArmR", "CinderImp_Arm", 0, sock(ib, "armR"), [
+            held("Roll", 12), wave("Pitch", 30, 2.2, 0.0, "Moving"), wave("Pitch", 8, 1.2, 0.5, "Idle")]),
+        rp("Tail", "CinderImp_Tail", 0, sock(ib, "tail"), [wave("Roll", 15, 1.3), wave("Pitch", 8, 2.2, 0.0, "Moving")]),
+        rp("Head", "CinderImp_Head", 0, sock(ib, "head"), [wave("Roll", 6, 0.7), wave("Yaw", 12, 0.4, 0.0, "Idle")]),
+    ]}
+    # Floats and drifts, hunched, its tatters trailing; the claws reach and curl. FrostWraith is the same rig in ice.
+    for name in WRAITH:
+        wb = f"{name}_Body"
+        R[name] = {"height": 46, "parts": [
+            rp("Body", wb, -1, (0, 10, 0), [
+                wave("Lift", 2.0, 0.5), wave("Roll", 4, 0.33), held("Pitch", -10, "Moving"), wave("Pitch", 3, 0.4, 0.0, "Idle")]),
+            rp("Tatters", f"{name}_Tatters", 0, sock(wb, "tatters"), [
+                held("Pitch", -20, "Moving"), wave("Pitch", 8, 1.6), wave("Roll", 6, 1.1)]),
+            rp("Hood", f"{name}_Hood", 0, sock(wb, "hood"), [
+                wave("Pitch", 5, 0.5, 0.3), wave("Yaw", 10, 0.2, 0.0, "Idle"), wave("Roll", 4, 0.27)]),
+            rp("ArmL", f"{name}_ArmL", 0, sock(wb, "armL"), [held("Roll", -5), wave("Pitch", 10, 0.6)]),
+            rp("ArmR", f"{name}_ArmR", 0, sock(wb, "armR"), [held("Roll", 5), wave("Pitch", 10, 0.6, 0.5)]),
+        ]}
+    # Plods heavily, rocking side to side, the great arms swinging against the legs.
+    pb = "PyreGolem_Body"
+    R["PyreGolem"] = {"height": 49, "parts": [
+        rp("Body", pb, -1, (0, stand("PyreGolem_Leg", pb), 0), [
+            wave("Lift", 1.2, 0.8, 0.0, "Moving", rectify=True), wave("Roll", 4, 0.8, 0.0, "Moving"),
+            held("Pitch", -6, "Moving"), wave("Squash", 0.02, 0.4, 0.0, "Idle")]),
+        rp("LegL", "PyreGolem_Leg", 0, sock(pb, "legL"), [wave("Pitch", 22, 0.8, 0.0, "Moving")]),
+        rp("LegR", "PyreGolem_Leg", 0, sock(pb, "legR"), [wave("Pitch", 22, 0.8, 0.5, "Moving")]),
+        rp("ArmL", "PyreGolem_ArmL", 0, sock(pb, "armL"), [
+            held("Roll", -4), wave("Pitch", 18, 0.8, 0.5, "Moving"), wave("Pitch", 3, 0.4, 0.0, "Idle")]),
+        rp("ArmR", "PyreGolem_ArmR", 0, sock(pb, "armR"), [
+            held("Roll", 4), wave("Pitch", 18, 0.8, 0.0, "Moving"), wave("Pitch", 3, 0.4, 0.5, "Idle")]),
+        rp("Head", "PyreGolem_Head", 0, sock(pb, "head"), [
+            wave("Yaw", 6, 0.2, 0.0, "Idle"), wave("Pitch", 3, 1.6, 0.0, "Moving")]),
+    ]}
+    # The boss paces in a crown of fire, swinging his censer like a pendulum.
+    br, bt, bl = "BurningAbbot_Robe", "BurningAbbot_Torso", "BurningAbbot_ArmL"
+    R["BurningAbbot"] = {"height": 88, "parts": [
+        rp("Robe", br, -1, (0, 0, 0), [
+            wave("Lift", 0.6, 0.8, 0.0, "Moving", rectify=True), wave("Roll", 2, 0.4, 0.0, "Moving"),
+            wave("Squash", 0.015, 0.35, 0.0, "Idle")]),
+        rp("Torso", bt, 0, sock(br, "torso"), [
+            held("Pitch", -4, "Moving"), wave("Roll", 2, 0.3), wave("Squash", 0.02, 0.35, 0.0, "Idle")]),
+        rp("Head", "BurningAbbot_Head", 1, sock(bt, "head"), [wave("Yaw", 8, 0.15, 0.0, "Idle"), wave("Pitch", 3, 0.3)]),
+        rp("Flames", "BurningAbbot_Flames", 1, sock(bt, "flames"), [
+            held("Pitch", 10, "Moving"), wave("Squash", 0.08, 3.0), wave("Pulse", 0.04, 5.5, 0.3),
+            wave("Roll", 4, 1.9), wave("Pitch", 3, 1.5, 0.4)]),
+        rp("ArmL", bl, 1, sock(bt, "armL"), [wave("Pitch", 6, 0.7, 0.5)]),
+        rp("Censer", "BurningAbbot_Censer", 4, sock(bl, "censer"), [wave("Pitch", 32, 0.7), wave("Roll", 8, 0.35)]),
+        rp("ArmR", "BurningAbbot_ArmR", 1, sock(bt, "armR"), [
+            wave("Pitch", 10, 0.8, 0.5, "Moving"), wave("Pitch", 3, 0.35, 0.0, "Idle")]),
+    ]}
+
+    # Frostfell Barrows
+    # Trots on diagonal pairs (front left with back right), head low, tail streaming; standing, it sniffs about.
+    wb = "BarrowWolf_Body"
+    trot = 2.0
+    R["BarrowWolf"] = {"height": 24, "parts": [
+        rp("Body", wb, -1, (0, stand("BarrowWolf_LegFront", wb, "legFL"), 0), [
+            wave("Lift", 0.8, trot, 0.0, "Moving", rectify=True), wave("Pitch", 3, trot, 0.0, "Moving"),
+            wave("Squash", 0.025, 0.6, 0.0, "Idle")]),
+        rp("Head", "BarrowWolf_Head", 0, sock(wb, "head"), [
+            held("Pitch", -6), wave("Pitch", 5, trot, 0.25, "Moving"), wave("Yaw", 12, 0.22, 0.0, "Idle"),
+            wave("Roll", 3, 0.5, 0.0, "Idle")]),
+        rp("Tail", "BarrowWolf_Tail", 0, sock(wb, "tail"), [
+            held("Pitch", -15, "Moving"), wave("Roll", 14, 0.8), wave("Pitch", 6, trot, 0.0, "Moving")]),
+        rp("LegFL", "BarrowWolf_LegFront", 0, sock(wb, "legFL"), [wave("Pitch", 32, trot, 0.0, "Moving")]),
+        rp("LegFR", "BarrowWolf_LegFront", 0, sock(wb, "legFR"), [wave("Pitch", 32, trot, 0.5, "Moving")]),
+        rp("LegBL", "BarrowWolf_LegHind", 0, sock(wb, "legBL"), [wave("Pitch", 32, trot, 0.5, "Moving")]),
+        rp("LegBR", "BarrowWolf_LegHind", 0, sock(wb, "legBR"), [wave("Pitch", 32, trot, 0.0, "Moving")]),
+    ]}
+    # Marches with its round shield square in front (-z), sword levelled.
+    gb = "BarrowGuard_Body"
+    R["BarrowGuard"] = {"height": 45, "parts": [
+        rp("Body", gb, -1, (0, stand("BarrowGuard_Leg", gb), 0), [
+            held("Pitch", -5, "Moving"), wave("Lift", 0.9, 1.1, 0.0, "Moving", rectify=True),
+            wave("Roll", 2, 1.1, 0.0, "Moving"), wave("Squash", 0.025, 0.45, 0.0, "Idle")]),
+        rp("LegL", "BarrowGuard_Leg", 0, sock(gb, "legL"), [wave("Pitch", 26, 1.1, 0.0, "Moving")]),
+        rp("LegR", "BarrowGuard_Leg", 0, sock(gb, "legR"), [wave("Pitch", 26, 1.1, 0.5, "Moving")]),
+        rp("ArmL", "BarrowGuard_ArmL", 0, sock(gb, "armL")),
+        rp("ArmR", "BarrowGuard_ArmR", 0, sock(gb, "armR"), [
+            wave("Pitch", 20, 1.1, 0.5, "Moving"), wave("Pitch", 4, 0.45, 0.0, "Idle")]),
+        rp("Shield", "BarrowGuard_Shield", 0, (-2.5, 6.5, -10), [wave("Roll", 2, 1.1, 0.25, "Moving")]),
+        rp("Head", "BarrowGuard_Head", 0, sock(gb, "head"), [
+            wave("Yaw", 8, 0.2, 0.0, "Idle"), wave("Pitch", 3, 2.2, 0.25, "Moving")]),
+    ]}
+    # The boss strides in ringing armour, the ice sword raised before him, his cloak streaming.
+    xb, xa = "BarrowWight_Body", "BarrowWight_ArmR"
+    R["BarrowWight"] = {"height": 86, "parts": [
+        rp("Body", xb, -1, (0, stand("BarrowWight_Leg", xb), 0), [
+            held("Pitch", -4, "Moving"), wave("Lift", 1.2, 0.75, 0.0, "Moving", rectify=True),
+            wave("Roll", 2.5, 0.75, 0.0, "Moving"), wave("Squash", 0.02, 0.35, 0.0, "Idle")]),
+        rp("LegL", "BarrowWight_Leg", 0, sock(xb, "legL"), [wave("Pitch", 22, 0.75, 0.0, "Moving")]),
+        rp("LegR", "BarrowWight_Leg", 0, sock(xb, "legR"), [wave("Pitch", 22, 0.75, 0.5, "Moving")]),
+        rp("Cape", "BarrowWight_Cape", 0, sock(xb, "cape"), [
+            held("Pitch", -18, "Moving"), wave("Pitch", 5, 1.8, 0.0, "Moving"), wave("Pitch", 2, 0.4, 0.0, "Idle")]),
+        rp("Head", "BarrowWight_Head", 0, sock(xb, "head"), [
+            wave("Yaw", 8, 0.15, 0.0, "Idle"), wave("Pitch", 3, 1.5, 0.25, "Moving")]),
+        rp("ArmL", "BarrowWight_ArmL", 0, sock(xb, "armL"), [
+            held("Roll", -6), wave("Pitch", 18, 0.75, 0.5, "Moving"), wave("Pitch", 3, 0.35, 0.0, "Idle")]),
+        rp("ArmR", xa, 0, sock(xb, "armR"), [
+            held("Roll", 6), wave("Pitch", 6, 0.75, 0.0, "Moving"), wave("Pitch", 3, 0.35, 0.5, "Idle")]),
+        rp("Sword", "BarrowWight_Sword", 6, sock(xa, "sword"), [held("Pitch", -35), wave("Roll", 3, 0.5)]),
+    ]}
+    return R
+
+
+RIGS.update(stage_monster_rigs())
+
+
+# ---- chests, the enemy arrow, falling bones, drifting leaves, ash and snow
+
+AUTUMN = ramp("#c84a2a", "#d8902a", "#b86a2a", "#8a4a26", "#6e3a22")
+BOSS_WOOD = ramp("#5a3a2c", "#45291f", "#2e1c16", "#1c110c")
+
+
+def chest(seed: int, boss: bool, opened: bool) -> VoxelVolume:
+    """A treasure chest, its lock facing -z. Elite: oak with iron bands and gold corners, 0.9 units wide. Boss: dark
+    wood bound in gold on gold feet, a ruby on the lid, 1.3 units wide. Opened: the lid swung back past upright and a
+    heap of glowing gold inside, motes of light over it. Open and shut share one canvas (pinned), so swapping one for
+    the other does not shift the chest."""
+    hw, hd, hb, lh = (15.0, 10.0, 12.0, 8.0) if boss else (10.5, 7.0, 9.0, 5.4)
+    wood = BOSS_WOOD if boss else WOOD
+    trim = GILT if boss else IRON[:3]
+    p = Part(-int(hw) - 2, int(hw) + 2, 0, int(hb + 2 * hd + 4), -int(hd) - 12, int(hd) + 12)
+    X, Y, Z = p.x, p.y, p.z
+    if opened:
+        th = math.radians(105)
+        dy, dz = Y - hb, Z - hd
+        LY, LZ = hb + dy * math.cos(th) + dz * math.sin(th), hd - dy * math.sin(th) + dz * math.cos(th)
+    else:
+        LY, LZ = Y, Z
+
+    def lid_at(cy, cz, grow=0.0):
+        return (np.abs(X) <= hw) & (cy >= hb) & (((cy - hb) / (lh + grow)) ** 2 + (cz / (hd + grow)) ** 2 <= 1)
+
+    def bands(cx):
+        return (np.abs(np.abs(cx) - (hw * 0.62)) <= 1.0) | ((np.abs(cx) <= 1.0) & boss)
+
+    base = 1.5 if boss else 0.0
+    body = p.blk(-hw, hw, base, hb, -hd, hd)
+    body_band = p.blk(-hw, hw, base, hb, -hd - 0.8, hd + 0.8) & bands(X)
+    lid = lid_at(LY, LZ)
+    lid_band = lid_at(LY, LZ, 0.8) & bands(X)
+    p.put(body | lid, wood[1])
+    p.tone(body | lid, wood, seed, cell=2)
+    p.put(body & (np.floor(Y - base) % 3 == 0), wood[3])
+    p.put(lid & ((np.arctan2(LY - hb, LZ) * 7 / math.pi) % 1 < 0.18), wood[3])
+    p.put(body_band | lid_band, trim[1])
+    p.put((body_band | lid_band) & (noise(body.shape, seed + 1, 2) < 0.3), trim[0])
+    corner = (np.abs(X) >= hw - 1.4) & ((np.abs(Z) >= hd - 1.4) | (Y <= base + 1.2) | (np.abs(Y - hb) <= 0.8))
+    p.put(body & corner, GILT[1])
+    p.put(lid & (np.abs(X) >= hw - 1.4), GILT[1])
+    p.put(lid & (np.abs(LY - hb) <= 0.8), trim[2])
+    p.put(body & (np.abs(Y - hb) <= 0.8), trim[2])
+    plate = p.blk(-2.2, 2.2, hb - 4.0, hb - 0.2, -hd - 0.9, -hd)
+    p.put(plate, GILT[0])
+    p.put(plate & (np.abs(X) <= 0.5) & (Y > hb - 3.0) & (Y < hb - 1.2), DARK)
+    hasp = (np.abs(X) <= 1.2) & (LY >= hb) & (LY <= hb + 2.4) & (LZ >= -hd - 0.9) & (LZ <= -hd + 0.4)
+    p.put(hasp, GILT[1])
+    if boss:
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                p.put(p.ball((sx * (hw - 1.5), 0.9, sz * (hd - 1.5)), (2.0, 1.4, 2.0)), GILT[1])
+        gz = -hd * math.sqrt(1 - (3.0 / lh) ** 2) - 0.4
+        setting = (((X / 3.4) ** 2 + ((LY - hb - 3.0) / 3.4) ** 2 + ((LZ - gz) / 1.4) ** 2) <= 1)
+        gem = (((X / 2.2) ** 2 + ((LY - hb - 3.0) / 2.2) ** 2 + ((LZ - gz + 0.9) / 1.6) ** 2) <= 1)
+        p.put(setting, GILT[0])
+        p.put(gem, RUBY, True)
+        p.put(gem & ((X / 1.0) ** 2 + ((LY - hb - 3.4) / 1.0) ** 2 <= 1), hexc("#ff7a6a"), True)
+    if opened:
+        inner = p.blk(-hw + 1.5, hw - 1.5, base + 2.0, hb + 1, -hd + 1.5, hd - 1.5)
+        p.cut(inner)
+        heap = inner & (Y <= hb - 1.0 + 2.8 * (1 - (X / (hw - 1.5)) ** 2 - (Z / (hd - 1.5)) ** 2))
+        p.put(heap, GLOW_GOLD, True)
+        n = noise(heap.shape, seed + 2, 1)
+        p.put(heap & (n < 0.35), GILT[1], True)
+        p.put(heap & (n > 0.85), GILT[0], True)
+        p.put(heap & (n > 0.985), RUBY, True)
+        p.put(heap & (n < 0.012), EYE_TEAL, True)
+        rng = np.random.default_rng(seed + 3)
+        for _ in range(6 if boss else 4):
+            x, y, z = rng.uniform(-hw * 0.6, hw * 0.6), rng.uniform(hb + 3, hb + 10), rng.uniform(-hd * 0.5, hd * 0.5)
+            p.put(p.ball((x, y, z), 0.6) | p.ball((x, y, z), (1.2, 0.5, 0.5)), GILT[0], True)
+    return p.v
+
+
+def bone_arrow() -> VoxelVolume:
+    """The bone archers' arrow: a bone shaft knuckled in the middle, a pale bone head with a faint amber point (it
+    has to read at night), black fletching. Nose along +z, head on the canvas centre like the other projectiles."""
+    p = Part(-3, 3, -3, 3, -1, 24)
+    shaft = p.rod((0, 0, 1), (0, 0, 18), 0.75) | p.ball((0, 0, 10.5), 1.1)
+    p.put(shaft, SKULL_BONE[1])
+    p.put(shaft & (np.floor(p.z) % 4 == 0), SKULL_BONE[2])
+    head = p.rod((0, 0, 17.5), (0, 0, 23.0), 1.8, 0.3)
+    p.put(head, SKULL_BONE[0])
+    p.put(head & (p.z > 21.2), GLOW_GOLD, True)
+    w = 2.2 * np.clip((6.0 - p.z) / 2.5, 0, 1)
+    vanes = (p.z >= 0) & (p.z <= 6) & ((((np.abs(p.x) > 0.9) & (np.abs(p.x) < 0.9 + w) & (p.y > 0) & (p.y < 1))
+                                        | ((np.abs(p.y) > 0.9) & (np.abs(p.y) < 0.9 + w) & (p.x > -1) & (p.x < 0))))
+    p.put(vanes, CROW[1])
+    p.put(vanes & (p.z < 1.5), CROW[3])
+    p.put(p.ball((0, 0, 0.5), 0.9) & p.v.occ, SKULL_BONE[2])
+    return head_centred(p.v, p.cv((0, 0, 21.5))[1])
+
+
+def falling_bones(seed: int) -> VoxelVolume:
+    """A tumbling clump of big bones, a thigh bone's knobs at each end, and a skull: the Ossuary's falling hazard."""
+    p = Part(-11, 11, 0, 12, -11, 11)
+    m = np.zeros(p.x.shape, bool)
+    for a, b in (((-8.5, 2.2, -5), (8, 3.2, 5)), ((-7, 4.5, 6.5), (7.5, 2.5, -6)), ((-2, 6.5, -8.5), (1.5, 5.5, 8.5))):
+        m |= p.rod(a, b, 1.3)
+        dx, dz = b[0] - a[0], b[2] - a[2]
+        n = math.hypot(dx, dz)
+        nx, nz = -dz / n, dx / n
+        for e in (a, b):
+            m |= p.ball((e[0] + nx * 1.1, e[1], e[2] + nz * 1.1), 1.7) | p.ball((e[0] - nx * 1.1, e[1], e[2] - nz * 1.1), 1.7)
+    p.put(m, SKULL_BONE[1])
+    p.tone(m, SKULL_BONE, seed, bias=-0.1)
+    sk = p.ball((2.0, 7.6, -1.0), (3.0, 2.9, 3.2))
+    p.put(sk, SKULL_BONE[0])
+    p.tone(sk, SKULL_BONE[:3], seed + 1, bias=-0.3)
+    for ex in (0.5, 3.5):
+        p.face(ex, 7.5, DARK)
+    p.face(1.5, 5.5, DARK)
+    p.face(2.5, 5.5, DARK)
+    return p.v
+
+
+def falling_bits(kind: str, seed: int) -> VoxelVolume:
+    """A few things drifting down through 1.5 x 1.5 units, 1.2 to 3 units up: autumn leaves, ash with an ember or
+    two, or snowflakes. They drift in the game (the drift motion) and cast no shadow."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(36, 36, 73)
+    count = {"leaves": 9, "ash": 18, "snow": 18}[kind]
+    for i in range(count):
+        x, y, z = rng.uniform(2, 33), rng.uniform(2, 33), rng.uniform(29, 70)
+        if kind == "leaves":
+            col = AUTUMN[int(rng.integers(0, len(AUTUMN)))]
+            long_x = rng.random() < 0.5
+            v.box(x, x + (2 if long_x else 1), y, y + (1 if long_x else 2), z, z, col)
+            v.set(x + (3 if long_x else 0), y + (0 if long_x else 3), z + 1, col)        # the leaf curls up at its tip
+            v.set(x + 1, y + 1, z, AUTUMN[3])
+        elif kind == "ash":
+            if i < 2:
+                v.set(x, y, z, EMBER[1 + i], emissive=True)
+            else:
+                v.set(x, y, z, ASH[int(rng.integers(0, 3))])
+                if rng.random() < 0.5:
+                    v.set(x + 1, y, z, ASH[int(rng.integers(0, 3))])
+        else:
+            col = SNOW[int(rng.integers(0, 2))]
+            v.set(x, y, z, col)
+            if rng.random() < 0.6:
+                for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                    v.set(x + dx, y + dy, z + dz, SNOW[1])
+    return v
+
+
+def stage_prop_models() -> dict:
+    models = {}
+
+    def add(name, builder, motion="", shadow=True):
+        models[name] = (builder, 1)
+        if motion or not shadow:
+            LOOKS[name] = (motion, shadow)
+
+    for boss, name in ((False, "Chest_Elite"), (True, "Chest_Boss")):
+        add(name, lambda b=boss: chest(801 + b, b, False))
+        add(name + "_Open", lambda b=boss: chest(801 + b, b, True))
+        PINNED.update({name, name + "_Open"})
+    add("BoneArrow", bone_arrow, shadow=False)
+    PINNED.add("BoneArrow")
+    add("FallingBone", lambda: falling_bones(811))
+    add("LeafFall1", lambda: falling_bits("leaves", 821), "drift", False)
+    add("LeafFall2", lambda: falling_bits("leaves", 822), "drift", False)
+    add("AshFall", lambda: falling_bits("ash", 823), "drift", False)
+    add("SnowFall", lambda: falling_bits("snow", 824), "drift", False)
+    return models
+
+
+MODELS.update(stage_prop_models())
+
+
+
 def export_rig(name: str, rig: dict) -> None:
     for i, p in enumerate(rig["parts"]):
         if p["model"] not in MODELS:
@@ -2455,8 +4392,8 @@ def main() -> None:
 
     renders = []
     for name in names:
-        builder, ppv = MODELS[name]
-        vol = pinned(builder()) if name in PINNED else trimmed(builder())
+        ppv = MODELS[name][1]
+        vol = pinned(built(name)) if name in PINNED else trimmed(built(name))
         meta = export(name, vol, ppv)
         thin = thin_runs(vol)
         warn = f"  thin parts in slices {thin} (may flicker)" if thin and ppv > 1 else ""

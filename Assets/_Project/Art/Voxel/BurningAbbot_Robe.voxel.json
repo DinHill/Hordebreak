@@ -1,0 +1,11 @@
+{
+  "name": "BurningAbbot_Robe",
+  "slices": 42,
+  "width": 26,
+  "depth": 21,
+  "pixelsPerVoxel": 1,
+  "voxels": 11053,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

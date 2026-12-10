@@ -1,0 +1,222 @@
+{
+  "name": "PyreGolem",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 49,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "PyreGolem_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        16.0,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -3.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.2,
+          "frequency": 0.8,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.8,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -6,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.02,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "PyreGolem_Leg",
+      "parent": 0,
+      "joint": [
+        -5.5,
+        0.0,
+        0.5
+      ],
+      "offset": [
+        -0.0,
+        -16.0,
+        -1.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 22,
+          "frequency": 0.8,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "PyreGolem_Leg",
+      "parent": 0,
+      "joint": [
+        5.5,
+        0.0,
+        0.5
+      ],
+      "offset": [
+        -0.0,
+        -16.0,
+        -1.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 22,
+          "frequency": 0.8,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "PyreGolem_ArmL",
+      "parent": 0,
+      "joint": [
+        -16.0,
+        24.0,
+        0.5
+      ],
+      "offset": [
+        -1.5,
+        -31.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -4,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 18,
+          "frequency": 0.8,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "PyreGolem_ArmR",
+      "parent": 0,
+      "joint": [
+        16.0,
+        24.0,
+        0.5
+      ],
+      "offset": [
+        1.5,
+        -31.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 18,
+          "frequency": 0.8,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.4,
+          "phase": 0.5,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "PyreGolem_Head",
+      "parent": 0,
+      "joint": [
+        0.0,
+        25.5,
+        -5.5
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        -1.0
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 6,
+          "frequency": 0.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 1.6,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

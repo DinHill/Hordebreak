@@ -1,0 +1,11 @@
+{
+  "name": "SnowFall",
+  "slices": 69,
+  "width": 30,
+  "depth": 28,
+  "pixelsPerVoxel": 1,
+  "voxels": 72,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "drift",
+  "shadow": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWolf_Body",
+  "slices": 18,
+  "width": 8,
+  "depth": 25,
+  "pixelsPerVoxel": 1,
+  "voxels": 1158,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

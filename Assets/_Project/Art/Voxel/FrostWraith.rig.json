@@ -1,0 +1,205 @@
+{
+  "name": "FrostWraith",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 46,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "FrostWraith_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        10,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 2.0,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.33,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Tatters",
+      "model": "FrostWraith_Tatters",
+      "parent": 0,
+      "joint": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -10.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -20,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 1.6,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 6,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Hood",
+      "model": "FrostWraith_Hood",
+      "parent": 0,
+      "joint": [
+        0.0,
+        23.5,
+        -2.6
+      ],
+      "offset": [
+        -0.0,
+        -2.0,
+        -1.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 5,
+          "frequency": 0.5,
+          "phase": 0.3,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Yaw",
+          "amplitude": 10,
+          "frequency": 0.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.27,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "FrostWraith_ArmL",
+      "parent": 0,
+      "joint": [
+        -5.6,
+        21.0,
+        -1.6
+      ],
+      "offset": [
+        1.0,
+        -17.0,
+        -7.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -5,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 10,
+          "frequency": 0.6,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "FrostWraith_ArmR",
+      "parent": 0,
+      "joint": [
+        5.6,
+        21.0,
+        -1.6
+      ],
+      "offset": [
+        -1.0,
+        -17.0,
+        -7.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 5,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 10,
+          "frequency": 0.6,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}
