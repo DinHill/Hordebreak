@@ -17,9 +17,9 @@ MonoBehaviour:
   landmarkClearance: 2.5
   groups:
   - name: Mire grass
-    sprites:
-    - {fileID: 11400000, guid: 6ab94684826c01249833d04c57b1017f, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 7e401571d1b90834eb42fdaedaa890aa, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -33,9 +33,9 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Reeds
-    sprites:
-    - {fileID: 11400000, guid: 57f994f38714c5041995bb20faa9383c, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: ac98535994b413e4e98b31a5cab1da35, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -49,12 +49,12 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Pools
-    sprites:
-    - {fileID: 11400000, guid: 59e528c99d1cdee42adcf38e1bf1db0f, type: 2}
-    - {fileID: 11400000, guid: 29cd4f1c6a8fa0343b2dc4c08c67c55d, type: 2}
-    - {fileID: 11400000, guid: 59e528c99d1cdee42adcf38e1bf1db0f, type: 2}
-    models: []
-    flat: 1
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: d557cd6e49f0163488bf87583092dcd8, type: 2}
+    - {fileID: 11400000, guid: 92a442de959acee41b49f39a06d3e806, type: 2}
+    - {fileID: 11400000, guid: d557cd6e49f0163488bf87583092dcd8, type: 2}
+    flat: 0
     yaw: 1
     rule:
       Pattern: 0
@@ -174,16 +174,33 @@ MonoBehaviour:
       Spacing: 0
       Clearance: 8
       RandomFlip: 1
+  - name: Candles
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: c373d8b157e4d42489e8e9e86b12380a, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 70
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 3
+      RandomFlip: 1
   - name: Fireflies
-    sprites:
-    - {fileID: 11400000, guid: e95fcda8f0a9aac468868115b9d8e01a, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: e4a322422ce25ed4c94f496c720e0362, type: 2}
+    - {fileID: 11400000, guid: 1bee41dcf5fc1ec4f924252ec34e187f, type: 2}
     flat: 0
     yaw: 1
     rule:
       Pattern: 1
       Count: 220
-      Variants: 1
+      Variants: 2
       Radius: 4
       MinPerGroup: 3
       MaxPerGroup: 6
@@ -191,9 +208,9 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Wisps
-    sprites:
-    - {fileID: 11400000, guid: ee2749efb5ac1654cac90b4d185f2ab0, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: bab985008beed7c409f6ed230933a674, type: 2}
     flat: 0
     yaw: 1
     rule:

@@ -1,0 +1,11 @@
+{
+  "name": "Embers",
+  "slices": 33,
+  "width": 6,
+  "depth": 6,
+  "pixelsPerVoxel": 1,
+  "voxels": 5,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "drift",
+  "shadow": false
+}

@@ -17,10 +17,10 @@ MonoBehaviour:
   landmarkClearance: 2.5
   groups:
   - name: Grass
-    sprites:
-    - {fileID: 11400000, guid: 969a4449b12441e45b3b68cbcccd7d3e, type: 2}
-    - {fileID: 11400000, guid: 9256dd13feefb4146bbb570b2c8f59f0, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 5673ce936001afe4a929177fffbba48e, type: 2}
+    - {fileID: 11400000, guid: f9508e30e29b9394283bb15e0ef8ab8f, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -34,10 +34,10 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Flowers
-    sprites:
-    - {fileID: 11400000, guid: cf63313b4264b454a9926894c7ce925f, type: 2}
-    - {fileID: 11400000, guid: d48aec67163e092429b4c32c9af31db6, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 0139890b3e8effb4cb1333b4420e4d88, type: 2}
+    - {fileID: 11400000, guid: 2d1d3929dcd059a42be3cc0dca08b4fa, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -69,15 +69,16 @@ MonoBehaviour:
       Clearance: 1.5
       RandomFlip: 1
   - name: Fireflies
-    sprites:
-    - {fileID: 11400000, guid: e95fcda8f0a9aac468868115b9d8e01a, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: e4a322422ce25ed4c94f496c720e0362, type: 2}
+    - {fileID: 11400000, guid: 1bee41dcf5fc1ec4f924252ec34e187f, type: 2}
     flat: 0
     yaw: 1
     rule:
       Pattern: 1
       Count: 14
-      Variants: 1
+      Variants: 2
       Radius: 3
       MinPerGroup: 3
       MaxPerGroup: 6

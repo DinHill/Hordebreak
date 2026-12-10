@@ -1,0 +1,11 @@
+{
+  "name": "LilyPads",
+  "slices": 4,
+  "width": 32,
+  "depth": 24,
+  "pixelsPerVoxel": 1,
+  "voxels": 839,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

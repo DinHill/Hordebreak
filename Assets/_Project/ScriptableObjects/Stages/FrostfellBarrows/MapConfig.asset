@@ -17,9 +17,9 @@ MonoBehaviour:
   landmarkClearance: 2.5
   groups:
   - name: Frost grass
-    sprites:
-    - {fileID: 11400000, guid: 8eb36207479fc4a408fd47727e32942b, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 8eb2a92127cfddc4dbc82b671444e574, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -33,12 +33,12 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Snow and ice
-    sprites:
-    - {fileID: 11400000, guid: 4f37eaba20e77054b90afdc77d3e00c7, type: 2}
-    - {fileID: 11400000, guid: 14e33b037cca55a4091408921862d9ce, type: 2}
-    - {fileID: 11400000, guid: 4f37eaba20e77054b90afdc77d3e00c7, type: 2}
-    models: []
-    flat: 1
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 1c70c30146f942e4dbecdc83e433eeba, type: 2}
+    - {fileID: 11400000, guid: 264fd75ff1e0c8d4294243ad234ddb1f, type: 2}
+    - {fileID: 11400000, guid: 1c70c30146f942e4dbecdc83e433eeba, type: 2}
+    flat: 0
     yaw: 1
     rule:
       Pattern: 0
@@ -153,10 +153,26 @@ MonoBehaviour:
       Spacing: 1.6
       Clearance: 3
       RandomFlip: 0
+  - name: Torches
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 9ee69a04d2d86904697a941060b15349, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 50
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 6
+      RandomFlip: 1
   - name: Wisps
-    sprites:
-    - {fileID: 11400000, guid: ee2749efb5ac1654cac90b4d185f2ab0, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: bab985008beed7c409f6ed230933a674, type: 2}
     flat: 0
     yaw: 1
     rule:

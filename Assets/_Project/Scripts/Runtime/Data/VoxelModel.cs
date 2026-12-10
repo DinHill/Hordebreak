@@ -16,8 +16,10 @@ namespace Hordebreak.Data
     {
         [Tooltip("The meshed voxels (a sub-asset).")]
         [SerializeField] private Mesh mesh;
-        [Tooltip("The shared Hordebreak/Voxel material.")]
+        [Tooltip("A Hordebreak/Voxel material: the still one, or one that sways (grass), flickers (flames) or drifts (fireflies).")]
         [SerializeField] private Material material;
+        [Tooltip("Casts the moon's shadow. Off for ground cover, ground pieces and lights: too small to matter, or glowing.")]
+        [SerializeField] private bool castsShadow = true;
         [Tooltip("World units from the centre to the furthest corner of the footprint.")]
         [SerializeField, Min(0f)] private float footprintRadius = 0.5f;
         [Tooltip("World units from the ground to the top.")]
@@ -27,6 +29,7 @@ namespace Hordebreak.Data
 
         public Mesh Mesh => mesh;
         public Material Material => material;
+        public bool CastsShadow => castsShadow;
         public float FootprintRadius => footprintRadius;
         public float Height => height;
         public string Source => source;

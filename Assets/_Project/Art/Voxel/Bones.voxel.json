@@ -1,0 +1,11 @@
+{
+  "name": "Bones",
+  "slices": 4,
+  "width": 16,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 103,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Campfire",
+  "slices": 36,
+  "width": 22,
+  "depth": 22,
+  "pixelsPerVoxel": 1,
+  "voxels": 2310,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "flicker",
+  "shadow": false
+}

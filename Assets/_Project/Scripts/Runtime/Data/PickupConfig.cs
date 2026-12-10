@@ -12,15 +12,30 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float magnetSpeed = 14f;
         [Tooltip("Distance at which a flying gem is collected.")]
         [SerializeField, Min(0.05f)] private float collectRadius = 0.6f;
-        [Tooltip("A looping sheet for a gem on the ground.")]
-        [SerializeField] private SpriteSheet sprite;
-        [Tooltip("Gems worth at least this much XP are drawn at twice the size.")]
+        [Tooltip("The gem: a glowing voxel crystal (tools/voxelart/build.py, XpGem).")]
+        [SerializeField] private VoxelModel model;
+        [Tooltip("Gems worth at least this much XP are drawn bigger.")]
         [SerializeField, Min(1)] private int bigGemValue = 5;
+        [Tooltip("A big gem's size against a small one's.")]
+        [SerializeField, Min(1f)] private float bigGemScale = 1.6f;
+        [Tooltip("Degrees per second a gem turns.")]
+        [SerializeField] private float spinSpeed = 120f;
+        [Tooltip("Height (units) a gem hovers at, before its bob.")]
+        [SerializeField, Min(0f)] private float hoverHeight = 0.2f;
+        [Tooltip("How far (units) a gem bobs up and down.")]
+        [SerializeField, Min(0f)] private float bobHeight = 0.08f;
+        [Tooltip("Bobs per second.")]
+        [SerializeField, Min(0f)] private float bobRate = 0.6f;
 
         public int MaxGems => maxGems;
         public float MagnetSpeed => magnetSpeed;
         public float CollectRadius => collectRadius;
-        public SpriteSheet Sprite => sprite;
+        public VoxelModel Model => model;
         public int BigGemValue => bigGemValue;
+        public float BigGemScale => bigGemScale;
+        public float SpinSpeed => spinSpeed;
+        public float HoverHeight => hoverHeight;
+        public float BobHeight => bobHeight;
+        public float BobRate => bobRate;
     }
 }

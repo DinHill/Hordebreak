@@ -1,0 +1,11 @@
+{
+  "name": "Candles",
+  "slices": 14,
+  "width": 11,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 245,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "flicker",
+  "shadow": false
+}

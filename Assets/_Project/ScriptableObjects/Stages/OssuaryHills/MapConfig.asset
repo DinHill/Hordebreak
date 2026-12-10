@@ -17,9 +17,9 @@ MonoBehaviour:
   landmarkClearance: 2.5
   groups:
   - name: Dry grass
-    sprites:
-    - {fileID: 11400000, guid: e772552a8c07fb64588e8e65745dcad2, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 1e9abce5c0455024eb61ea20ec233565, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -33,12 +33,12 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Bone litter
-    sprites:
-    - {fileID: 11400000, guid: 4370151032efa1c44a8fa28321ffbb8f, type: 2}
-    - {fileID: 11400000, guid: f28fefbdf2ec12745a403a899af8766f, type: 2}
-    - {fileID: 11400000, guid: f28fefbdf2ec12745a403a899af8766f, type: 2}
-    models: []
-    flat: 1
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: b1cbce5018c425e47ba769f708af32bd, type: 2}
+    - {fileID: 11400000, guid: d194bf8ad8615f34eab9a3a326b90f14, type: 2}
+    - {fileID: 11400000, guid: d194bf8ad8615f34eab9a3a326b90f14, type: 2}
+    flat: 0
     yaw: 1
     rule:
       Pattern: 0
@@ -154,10 +154,26 @@ MonoBehaviour:
       Spacing: 1.6
       Clearance: 3
       RandomFlip: 0
+  - name: Torches
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 9ee69a04d2d86904697a941060b15349, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 70
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 6
+      RandomFlip: 1
   - name: Wisps
-    sprites:
-    - {fileID: 11400000, guid: ee2749efb5ac1654cac90b4d185f2ab0, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: bab985008beed7c409f6ed230933a674, type: 2}
     flat: 0
     yaw: 1
     rule:

@@ -9,13 +9,14 @@ namespace Hordebreak.Gameplay
     /// <summary>
     /// XP gems: dropped by dying enemies, pulled to the player once inside the pickup radius, and
     /// turned into XP on contact. Past the gem cap, new XP merges into an existing gem, so a huge
-    /// horde never runs out of room. Design: design/game-brief.md, "XP and level-ups".
+    /// horde never runs out of room. Each gem is a glowing voxel crystal that turns and bobs, all of
+    /// them drawn instanced. Design: design/game-brief.md, "XP and level-ups".
     /// </summary>
     public sealed class PickupService : MonoBehaviour, IGameService, ITickService
     {
-        /// <summary>Golden-ratio steps spread each new gem's sparkle over the loop.</summary>
+        /// <summary>Golden-ratio steps spread each new gem's turn and bob over the loop.</summary>
         private const float PhaseStep = 0.618034f;
-        private const float BigGemScale = 2f;
+        private const float FullTurn = 360f;
 
         private struct Gem
         {
@@ -36,7 +37,7 @@ namespace Hordebreak.Gameplay
         private Gem[] gems;
         private int count;
         private int mergeCursor;
-        private SpriteBatch batch;
+        private InstancedBatch batch;
         private float animClock;
         private float nextPhase;
 
@@ -56,7 +57,10 @@ namespace Hordebreak.Gameplay
             if (config == null) throw new InvalidOperationException("[Hordebreak] The RunConfig has no PickupConfig.");
             gems = new Gem[config.MaxGems];
             count = 0;
-            batch = new SpriteBatch(config.Sprite, config.MaxGems);
+            VoxelModel model = config.Model;
+            if (model == null) Debug.LogWarning("[Hordebreak] The PickupConfig has no gem model. Run Tools > Hordebreak > Build Survivor Content.");
+            batch = new InstancedBatch(model != null ? model.Mesh : null, model != null ? model.Material : null, config.MaxGems,
+                model != null && model.CastsShadow);
             animClock = 0f;
         }
 
@@ -116,17 +120,22 @@ namespace Hordebreak.Gameplay
         private void Render()
         {
             batch.Clear();
-            SpriteSheet sheet = batch.Sheet;
-            if (sheet == null) return;
-            float loop = Mathf.Max(0.01f, sheet.Duration);
             for (int i = 0; i < count; i++)
             {
                 ref Gem gem = ref gems[i];
-                int frame = sheet.FrameAt(animClock + gem.Phase * loop);
-                float scale = gem.Value >= config.BigGemValue ? BigGemScale : 1f;
-                batch.Add(gem.Position, PixelGrid.ActorLayer, frame, false, false, 0f, scale);
+                batch.Add(GemMatrix(gem.Position, gem.Value, gem.Phase, animClock));
             }
             batch.Draw();
+        }
+
+        /// <summary>Where a gem draws: hovering and bobbing over its spot, turned by the clock, bigger past the big-gem value.</summary>
+        private Matrix4x4 GemMatrix(Vector2 position, int value, float phase, float clock)
+        {
+            float bob = Mathf.Sin((clock * config.BobRate + phase) * Mathf.PI * 2f) * config.BobHeight;
+            float yaw = clock * config.SpinSpeed + phase * FullTurn;
+            float scale = value >= config.BigGemValue ? config.BigGemScale : 1f;
+            return Matrix4x4.TRS(GroundPlane.ToWorld(position, config.HoverHeight + bob), Quaternion.Euler(0f, yaw, 0f),
+                new Vector3(scale, scale, scale));
         }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "Puddle",
+  "slices": 2,
+  "width": 26,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 488,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

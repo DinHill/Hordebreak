@@ -123,6 +123,43 @@ namespace Hordebreak.Tests
         }
 
         [Test]
+        public void GlowVoxels_CarryTheirFlickerWeightInUvY()
+        {
+            var grid = new VoxelGrid(1, 2, 1);
+            grid.Set(0, 0, 0, new Color32(Stone.r, Stone.g, Stone.b, 1));   // a flame's base: still
+            grid.Set(0, 1, 0, new Color32(Stone.r, Stone.g, Stone.b, 254)); // its tip: licks the furthest
+
+            VoxelMeshData data = VoxelMesher.Build(grid, 1f);
+
+            for (int i = 0; i < data.Vertices.Count; i++)
+            {
+                if (data.Normals[i] == Vector3.down) Assert.AreEqual(0f, data.Uvs[i].y, 1e-4f, "The base does not move.");
+                if (data.Normals[i] == Vector3.up) Assert.AreEqual(1f, data.Uvs[i].y, 1e-4f, "The tip moves the most.");
+            }
+        }
+
+        [Test]
+        public void GlowVoxels_WithDifferentFlickerWeights_DoNotMerge()
+        {
+            var grid = new VoxelGrid(1, 2, 1);
+            grid.Set(0, 0, 0, new Color32(Stone.r, Stone.g, Stone.b, 60));
+            grid.Set(0, 1, 0, new Color32(Stone.r, Stone.g, Stone.b, 200));
+
+            VoxelMeshData data = VoxelMesher.Build(grid, 1f);
+
+            // One weight would make a 1x2x1 bar of 6 quads; two weights split the four sides: 10.
+            Assert.AreEqual(10, data.QuadCount);
+        }
+
+        [Test]
+        public void FlickerWeight_RunsFromZeroAtOneToOneAt254()
+        {
+            Assert.AreEqual(0f, VoxelMesher.FlickerWeight(1));
+            Assert.AreEqual(1f, VoxelMesher.FlickerWeight(254));
+            Assert.AreEqual(0.5f, VoxelMesher.FlickerWeight(VoxelGrid.GlowAlpha), 0.01f, "A plain glow sits in the middle.");
+        }
+
+        [Test]
         public void PlainVoxels_HaveNoGlow()
         {
             VoxelMeshData data = VoxelMesher.Build(Filled(2, 2, 2, Moss), 1f);

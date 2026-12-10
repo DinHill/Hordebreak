@@ -5,5 +5,7 @@
   "depth": 28,
   "pixelsPerVoxel": 1,
   "voxels": 7040,
-  "source": "tools/voxelart/build.py (sprite-stacking skill)"
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
 }

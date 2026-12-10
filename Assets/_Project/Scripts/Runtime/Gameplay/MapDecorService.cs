@@ -160,7 +160,7 @@ namespace Hordebreak.Gameplay
                 Debug.LogWarning($"[Hordebreak] Decor group {group.Name} has a missing voxel model. Run Tools > Hordebreak > Build Survivor Content.");
                 return null;
             }
-            return new ChunkedInstances(model.Mesh, model.Material, chunks.Count, castShadows: true);
+            return new ChunkedInstances(model.Mesh, model.Material, chunks.Count, model.CastsShadow);
         }
 
         private static float MaxBorderDepth(MapConfig map)

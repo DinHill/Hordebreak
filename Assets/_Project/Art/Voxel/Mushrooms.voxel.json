@@ -1,0 +1,11 @@
+{
+  "name": "Mushrooms",
+  "slices": 7,
+  "width": 10,
+  "depth": 9,
+  "pixelsPerVoxel": 1,
+  "voxels": 159,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

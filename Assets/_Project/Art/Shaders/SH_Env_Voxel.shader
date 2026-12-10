@@ -8,7 +8,12 @@
 // flash material (M_Voxel_Flash) is this shader with _Flash = 1.
 // See-through: a dithered hole is cut in anything standing between the camera and the player, so a tree in front never
 // hides the hero. CameraFollow sets _HordebreakFocus (xyz = point to keep visible, w = hole radius; 0 turns it off).
-// Keywords: URP's main-light shadow and fog variants, plus instancing.
+// Motion (Version_0.0.4, Phase C): three vertex motions, all off (0) by default, so one shader serves still props too.
+// Each copy gets its own phase from where it stands, so a field of grass never moves in step. Sway bends a model by its
+// height (grass, flowers, reeds); flicker moves only glowing voxels, each by its weight in uv0.y (the flame's tip moves,
+// its base stays on the logs); drift floats the whole model on a slow loop (fireflies, wisps, embers). The shadow and
+// depth passes move the same way, so shadows follow.
+// Keywords: URP's main-light shadow and fog variants, plus instancing. Motion adds none.
 Shader "Hordebreak/Voxel"
 {
     Properties
@@ -25,6 +30,15 @@ Shader "Hordebreak/Voxel"
         _GlowIntensity ("Glow intensity (HDR)", Range(1, 8)) = 1.6
         _Flash ("Hit flash", Range(0, 1)) = 0
         _FlashColor ("Hit flash colour (HDR)", Color) = (1.4, 1.4, 1.4, 1)
+        [Header(Motion)]
+        _SwayAmount ("Sway (units of lean per unit of height)", Range(0, 1)) = 0
+        _SwaySpeed ("Sway speed (radians per second)", Range(0, 10)) = 0
+        _FlickerAmount ("Flicker (units a flame tip wanders)", Range(0, 0.5)) = 0
+        _FlickerStretch ("Flicker stretch (units a flame tip rises)", Range(0, 0.5)) = 0
+        _FlickerSpeed ("Flicker speed (radians per second)", Range(0, 40)) = 0
+        _DriftRadius ("Drift radius (units)", Range(0, 2)) = 0
+        _DriftBob ("Drift bob (units up and down)", Range(0, 1)) = 0
+        _DriftSpeed ("Drift speed (radians per second)", Range(0, 5)) = 0
     }
 
     SubShader
@@ -44,6 +58,14 @@ Shader "Hordebreak/Voxel"
             half _GlowIntensity;
             half _Flash;
             half4 _FlashColor;
+            float _SwayAmount;
+            float _SwaySpeed;
+            float _FlickerAmount;
+            float _FlickerStretch;
+            float _FlickerSpeed;
+            float _DriftRadius;
+            float _DriftBob;
+            float _DriftSpeed;
         CBUFFER_END
 
         // The see-through hole: it starts this far (world units) in front of the focus, so the player's own ground stays
@@ -53,6 +75,40 @@ Shader "Hordebreak/Voxel"
 
         // Set every frame by Hordebreak.Gameplay.CameraFollow: the player's chest and the see-through radius.
         float4 _HordebreakFocus;
+
+        // Odd ratios between the two axes of each motion, so a loop never visibly repeats.
+        #define MOTION_SECOND_AXIS 0.73
+        #define MOTION_VERTICAL 1.37
+        // Waves per world unit of height up a flame: neighbouring voxels lick out of step.
+        #define FLICKER_WAVES_PER_UNIT 40.0
+
+        // 0..2pi from where the copy stands: its own phase in every motion.
+        float MotionPhase()
+        {
+            float4x4 m = GetObjectToWorldMatrix();
+            float2 origin = float2(m._m03, m._m23);
+            return frac(sin(dot(origin, float2(12.9898, 78.233))) * 43758.5453) * TWO_PI;
+        }
+
+        // Moves an object-space vertex by the material's motions. weight (uv0.y) is how far a glowing voxel flickers.
+        float3 Animate(float3 positionOS, float glow, float weight)
+        {
+            float t = _Time.y;
+            float phase = MotionPhase();
+            // Sway: a lean that grows with height, so the root stays planted.
+            float lean = _SwayAmount * max(positionOS.y, 0.0);
+            positionOS.xz += float2(sin(t * _SwaySpeed + phase), sin(t * _SwaySpeed * MOTION_SECOND_AXIS + phase * 1.7)) * lean;
+            // Flicker: each glowing vertex wanders by its weight; its height in the wave makes a flame lick, not slide.
+            float lick = glow * weight;
+            float wave = t * _FlickerSpeed + phase + positionOS.y * FLICKER_WAVES_PER_UNIT;
+            positionOS.xz += float2(sin(wave), cos(wave * MOTION_SECOND_AXIS)) * _FlickerAmount * lick;
+            positionOS.y += (0.5 + 0.5 * sin(t * _FlickerSpeed * MOTION_VERTICAL + phase)) * _FlickerStretch * lick;
+            // Drift: the whole model circles and bobs.
+            float drift = t * _DriftSpeed + phase;
+            positionOS += float3(cos(drift) * _DriftRadius, sin(drift * MOTION_VERTICAL) * _DriftBob,
+                                 sin(drift * MOTION_SECOND_AXIS) * _DriftRadius);
+            return positionOS;
+        }
 
         // 4x4 ordered dither, 0..1: a stable screen-space pattern for the see-through hole.
         half BayerDither(float2 pixel)
@@ -101,7 +157,7 @@ Shader "Hordebreak/Voxel"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
-                float2 uv0 : TEXCOORD0; // x: 1 on glowing faces
+                float2 uv0 : TEXCOORD0; // x: 1 on glowing faces; y: how far a glowing face flickers (0..1)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -119,7 +175,7 @@ Shader "Hordebreak/Voxel"
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(Animate(input.positionOS.xyz, input.uv0.x, input.uv0.y));
                 output.normalWS = (half3)TransformObjectToWorldNormal(input.normalOS);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.color = input.color;
@@ -174,13 +230,14 @@ Shader "Hordebreak/Voxel"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv0 : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             float4 ShadowVert(Attributes input) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(Animate(input.positionOS.xyz, input.uv0.x, input.uv0.y));
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
                 #if UNITY_REVERSED_Z
@@ -211,6 +268,7 @@ Shader "Hordebreak/Voxel"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float2 uv0 : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -224,7 +282,7 @@ Shader "Hordebreak/Voxel"
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(Animate(input.positionOS.xyz, input.uv0.x, input.uv0.y));
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 return output;
             }

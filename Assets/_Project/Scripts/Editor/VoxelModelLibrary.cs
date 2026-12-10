@@ -26,6 +26,9 @@ namespace Hordebreak.EditorTools
         private const string MaterialPath = Folder + "/M_Env_Voxel.mat";
         private const string FlashMaterialPath = Folder + "/M_Voxel_Flash.mat";
         private const string ActorMaterialPath = Folder + "/M_Actor_Voxel.mat";
+        private const string SwayMaterialPath = Folder + "/M_Env_Voxel_Sway.mat";
+        private const string FlickerMaterialPath = Folder + "/M_Env_Voxel_Flicker.mat";
+        private const string DriftMaterialPath = Folder + "/M_Env_Voxel_Drift.mat";
 
         /// <summary>How bright glowing voxels shine (the shader's _GlowIntensity): just past white, so they bloom but keep their colour.</summary>
         private const float GlowIntensity = 1.6f;
@@ -37,7 +40,24 @@ namespace Hordebreak.EditorTools
             public string name;
             public int slices, width, depth, pixelsPerVoxel;
             public string source;
+            public string motion = "";  // "", "sway", "flicker" or "drift": picks the material
+            public bool shadow = true;
         }
+
+        /// <summary>
+        /// How each motion looks: the shader's motion values on its material. Grass leans a little in a slow breeze; flames
+        /// lick fast at the tip; fireflies and wisps circle slowly and bob. Tune here, then rebuild.
+        /// </summary>
+        private static readonly (string motion, string path, string name, (string property, float value)[] values)[] Motions =
+        {
+            ("sway", SwayMaterialPath, "M_Env_Voxel_Sway", new[] { ("_SwayAmount", 0.12f), ("_SwaySpeed", 1.6f) }),
+            ("flicker", FlickerMaterialPath, "M_Env_Voxel_Flicker",
+                new[] { ("_FlickerAmount", 0.035f), ("_FlickerStretch", 0.07f), ("_FlickerSpeed", 11f) }),
+            ("drift", DriftMaterialPath, "M_Env_Voxel_Drift", new[] { ("_DriftRadius", 0.45f), ("_DriftBob", 0.18f), ("_DriftSpeed", 0.9f) }),
+        };
+
+        private static readonly string[] MotionProperties =
+            { "_SwayAmount", "_SwaySpeed", "_FlickerAmount", "_FlickerStretch", "_FlickerSpeed", "_DriftRadius", "_DriftBob", "_DriftSpeed" };
 
         /// <summary>Imports or updates every model under Art/Voxel. Returns them by name; empty if the folder is missing.</summary>
         public static Dictionary<string, VoxelModel> ImportAll()
@@ -48,7 +68,8 @@ namespace Hordebreak.EditorTools
                 Debug.LogWarning("[Hordebreak] " + Folder + " is missing, so the map has no 3D props. Run: python tools/voxelart/build.py");
                 return result;
             }
-            Material material = SharedMaterial();
+            var materials = new Dictionary<string, Material> { { "", SharedMaterial() } };
+            foreach (var m in Motions) materials.Add(m.motion, MotionMaterial(m.path, m.name, m.values));
             foreach (string file in Directory.GetFiles(Folder, "*" + MetaSuffix))
             {
                 string jsonPath = file.Replace('\\', '/');
@@ -61,6 +82,8 @@ namespace Hordebreak.EditorTools
                     continue;
                 }
                 if (result.ContainsKey(data.name)) throw new InvalidOperationException("[Hordebreak] Two voxel models are called " + data.name);
+                if (!materials.TryGetValue(data.motion ?? "", out Material material))
+                    throw new InvalidOperationException($"[Hordebreak] Voxel model {data.name} has an unknown motion '{data.motion}'.");
                 result.Add(data.name, Import(baseName + ".asset", pngPath, data, material));
             }
             AssetDatabase.SaveAssets();
@@ -117,7 +140,7 @@ namespace Hordebreak.EditorTools
 
                 float halfW = data.width * voxelSize * 0.5f, halfD = data.depth * voxelSize * 0.5f;
                 SurvivorContentBuilder.Set(model,
-                    ("mesh", mesh), ("material", material),
+                    ("mesh", mesh), ("material", material), ("castsShadow", data.shadow),
                     ("footprintRadius", Mathf.Sqrt(halfW * halfW + halfD * halfD)),
                     ("height", data.slices * voxelSize),
                     ("source", data.source ?? ""));
@@ -155,6 +178,17 @@ namespace Hordebreak.EditorTools
             flash.SetFloat("_Flash", 1f);
             EditorUtility.SetDirty(flash);
             return flash;
+        }
+
+        /// <summary>The still material with one motion's values set: what a swaying, flickering or drifting model draws with.</summary>
+        private static Material MotionMaterial(string path, string name, (string property, float value)[] values)
+        {
+            Material material = Variant(path, name);
+            material.CopyPropertiesFromMaterial(SharedMaterial());
+            foreach (string property in MotionProperties) material.SetFloat(property, 0f);
+            foreach ((string property, float value) in values) material.SetFloat(property, value);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         /// <summary>A material on the voxel shader at <paramref name="path"/>, made from the shared one if missing.</summary>

@@ -101,8 +101,8 @@ namespace Hordebreak.EditorTools
                     PlaceModel(root, "BurntBeam", 5f, 6f);
                     PlaceSprite(root, "LightPool", -2.5f, 5f, PixelGrid.LightLayer);
                     PlaceSprite(root, "LightPool", 2.5f, 5f, PixelGrid.LightLayer);
-                    PlaceSprite(root, "Brazier", -2.5f, 5f, PixelGrid.ActorLayer);
-                    PlaceSprite(root, "Brazier", 2.5f, 5f, PixelGrid.ActorLayer);
+                    PlaceModel(root, "Brazier", -2.5f, 5f);
+                    PlaceModel(root, "Brazier", 2.5f, 5f);
                 },
             },
             new StageRecipe
@@ -257,13 +257,6 @@ namespace Hordebreak.EditorTools
 
         // ---------------- Decor ----------------
 
-        private static DecorGroup SpriteGroup(string name, bool flat, DecorRule rule, params string[] sprites)
-        {
-            var list = new List<SpriteSheet>();
-            foreach (string s in sprites) list.Add(Sheet(s));
-            return new DecorGroup(name, list, flat, rule);
-        }
-
         private static DecorGroup ModelGroup(string name, DecorYaw yaw, DecorRule rule, params string[] voxelModels)
         {
             var list = new List<VoxelModel>();
@@ -286,72 +279,75 @@ namespace Hordebreak.EditorTools
         /// <summary>A flooded chapel yard: reeds and lily pads in the mire, willows, sunken graves, broken arches and pews.</summary>
         private static List<DecorGroup> DrownedDecor() => new List<DecorGroup>
         {
-            SpriteGroup("Mire grass", false, Scatter(6000, 0f), "Tuft_Drowned"),
-            SpriteGroup("Reeds", false, Clusters(600, 2.5f, 3, 8, 0f), "Reeds"),
-            SpriteGroup("Pools", true, Scatter(1800, 0f), "Puddle", "LilyPads", "Puddle"),
+            ModelGroup("Mire grass", DecorYaw.Random, Scatter(6000, 0f), "Tuft_Drowned"),
+            ModelGroup("Reeds", DecorYaw.Random, Clusters(600, 2.5f, 3, 8, 0f), "Reeds"),
+            ModelGroup("Pools", DecorYaw.Random, Scatter(1800, 0f), "Puddle", "LilyPads", "Puddle"),
             ModelGroup("Sunken graves", DecorYaw.FaceCamera, Plots(60, 3, 6), "Headstone1", "Headstone3", "CrossGrave1", "BrokenSlab"),
             ModelGroup("Chapel ruins", DecorYaw.Random, Clusters(70, 4f, 2, 5, 4f), "ChapelArch", "Pew", "FallenBell", "Pew", "PillarBroken"),
             ModelGroup("Willow groves", DecorYaw.Random, Clusters(110, 5f, 3, 7, 3f), "Willow", "DeadTree2", "Willow"),
             ModelGroup("Lone trees", DecorYaw.Random, Scatter(260, 3f), "Willow", "DeadTree1"),
             ModelGroup("Bog rocks", DecorYaw.Random, Scatter(1000, 1.5f), "BogRock", "Rock1", "Bush2"),
             ModelGroup("Lanterns", DecorYaw.FaceCamera, Scatter(60, 8f), "LampPost"),
-            SpriteGroup("Fireflies", false, Clusters(220, 4f, 3, 6, 0f), "Firefly"),
-            SpriteGroup("Wisps", false, Scatter(80, 6f), "Wisp"),
+            ModelGroup("Candles", DecorYaw.Random, Scatter(70, 3f), "Candles"),
+            ModelGroup("Fireflies", DecorYaw.Random, Clusters(220, 4f, 3, 6, 0f), "Firefly1", "Firefly2"),
+            ModelGroup("Wisps", DecorYaw.Random, Scatter(80, 6f), "Wisp"),
             ModelGroup("Forest wall", DecorYaw.Random, Border(), "Willow", "DeadTree2", "Pine2", "Willow"),
         };
 
         /// <summary>Bone-dry hills: dry grass, bone chips, cliff rocks, bone piles, skull cairns and a giant's ribs.</summary>
         private static List<DecorGroup> OssuaryDecor() => new List<DecorGroup>
         {
-            SpriteGroup("Dry grass", false, Scatter(4500, 0f), "Tuft_Ossuary"),
-            SpriteGroup("Bone litter", true, Scatter(2200, 0f), "Bones", "Pebbles", "Pebbles"),
+            ModelGroup("Dry grass", DecorYaw.Random, Scatter(4500, 0f), "Tuft_Ossuary"),
+            ModelGroup("Bone litter", DecorYaw.Random, Scatter(2200, 0f), "Bones", "Pebbles", "Pebbles"),
             ModelGroup("Cliffs", DecorYaw.Random, Clusters(90, 6f, 2, 5, 4f), "CliffRock1", "CliffRock2"),
             ModelGroup("Bone heaps", DecorYaw.Random, Clusters(120, 4f, 2, 4, 2f), "BonePile", "SkullCairn", "BonePile"),
             ModelGroup("Giant ribs", DecorYaw.Random, Scatter(40, 10f), "RibArch"),
             ModelGroup("Thorns and rocks", DecorYaw.Random, Scatter(900, 1.5f), "ThornBush", "Rock2", "ThornBush"),
             ModelGroup("Dead trees", DecorYaw.Random, Scatter(160, 3f), "DeadTree1", "DeadTree2"),
             ModelGroup("Old graves", DecorYaw.FaceCamera, Plots(50, 3, 5), "CrossGrave1", "CrossGrave2", "BrokenSlab"),
-            SpriteGroup("Wisps", false, Scatter(50, 6f), "Wisp"),
+            ModelGroup("Torches", DecorYaw.Random, Scatter(70, 6f), "Torch"),
+            ModelGroup("Wisps", DecorYaw.Random, Scatter(50, 6f), "Wisp"),
             ModelGroup("Cliff wall", DecorYaw.Random, Border(2.4f), "CliffRock1", "CliffRock2"),
         };
 
         /// <summary>A burnt abbey: ash-grey grass, scorch marks, drifting embers, soot-black ruins, charred trees, braziers.</summary>
         private static List<DecorGroup> AshenDecor() => new List<DecorGroup>
         {
-            SpriteGroup("Ash grass", false, Scatter(4000, 0f), "Tuft_Ashen"),
-            SpriteGroup("Scorch", true, Scatter(900, 0f), "Scorch", "Scorch", "Bones"),
-            SpriteGroup("Embers", false, Clusters(300, 3f, 2, 5, 0f), "Embers"),
+            ModelGroup("Ash grass", DecorYaw.Random, Scatter(4000, 0f), "Tuft_Ashen"),
+            ModelGroup("Scorch", DecorYaw.Random, Scatter(900, 0f), "Scorch", "Scorch", "Bones"),
+            ModelGroup("Embers", DecorYaw.Random, Clusters(300, 3f, 2, 5, 0f), "Embers"),
             ModelGroup("Abbey ruins", DecorYaw.Random, Clusters(90, 4f, 2, 5, 4f), "AbbeyWall", "PillarBroken", "BurntBeam", "Sarcophagus"),
             ModelGroup("Bell towers", DecorYaw.Random, Scatter(25, 12f), "BellTower"),
             ModelGroup("Charred groves", DecorYaw.Random, Clusters(140, 5f, 3, 8, 3f), "CharredTree1", "CharredTree2"),
             ModelGroup("Ash rocks", DecorYaw.Random, Scatter(900, 1.5f), "AshRock", "Rock1"),
             ModelGroup("Monks' graves", DecorYaw.FaceCamera, Plots(70, 3, 6), "Headstone2", "CrossGrave2", "BrokenSlab"),
-            SpriteGroup("Braziers", false, Scatter(80, 8f), "Brazier"),
+            ModelGroup("Braziers", DecorYaw.Random, Scatter(80, 8f), "Brazier"),
             ModelGroup("Forest wall", DecorYaw.Random, Border(), "CharredTree1", "CharredTree2", "DeadTree2"),
         };
 
         /// <summary>A frozen moor: frosted grass, drifts and ice, snowy pines, standing stones and barrows.</summary>
         private static List<DecorGroup> FrostDecor() => new List<DecorGroup>
         {
-            SpriteGroup("Frost grass", false, Scatter(4000, 0f), "Tuft_Frost"),
-            SpriteGroup("Snow and ice", true, Scatter(1200, 0f), "SnowDrift", "IcePatch", "SnowDrift"),
+            ModelGroup("Frost grass", DecorYaw.Random, Scatter(4000, 0f), "Tuft_Frost"),
+            ModelGroup("Snow and ice", DecorYaw.Random, Scatter(1200, 0f), "SnowDrift", "IcePatch", "SnowDrift"),
             ModelGroup("Pine groves", DecorYaw.Random, Clusters(150, 5f, 4, 9, 3f), "SnowPine1", "SnowPine2", "SnowPine1"),
             ModelGroup("Lone trees", DecorYaw.Random, Scatter(300, 3f), "SnowPine2", "DeadTree2"),
             ModelGroup("Stone rings", DecorYaw.Random, Clusters(90, 4f, 3, 7, 3f), "StandingStone1", "StandingStone2"),
             ModelGroup("Barrows", DecorYaw.Random, Scatter(45, 10f), "BarrowMound"),
             ModelGroup("Ice rocks", DecorYaw.Random, Scatter(1000, 1.5f), "IceRock", "Rock2"),
             ModelGroup("Frozen graves", DecorYaw.FaceCamera, Plots(60, 3, 6), "CrossGrave1", "CrossGrave2", "Headstone2"),
-            SpriteGroup("Wisps", false, Scatter(90, 6f), "Wisp"),
+            ModelGroup("Torches", DecorYaw.Random, Scatter(50, 6f), "Torch"),
+            ModelGroup("Wisps", DecorYaw.Random, Scatter(90, 6f), "Wisp"),
             ModelGroup("Forest wall", DecorYaw.Random, Border(), "SnowPine1", "SnowPine2", "SnowPine1"),
         };
 
         /// <summary>The lobby's grass, flowers and bushes round the plaza, and a ring of trees at its edge.</summary>
         private static List<DecorGroup> LobbyDecor() => new List<DecorGroup>
         {
-            SpriteGroup("Grass", false, Scatter(500, 0f), "Tuft1", "Tuft2"),
-            SpriteGroup("Flowers", false, Clusters(30, 2f, 3, 6, 0f), "FlowersViolet", "FlowersPale"),
+            ModelGroup("Grass", DecorYaw.Random, Scatter(500, 0f), "Tuft1", "Tuft2"),
+            ModelGroup("Flowers", DecorYaw.Random, Clusters(30, 2f, 3, 6, 0f), "FlowersViolet", "FlowersPale"),
             ModelGroup("Rocks and bushes", DecorYaw.Random, Scatter(25, 1.5f), "Rock1", "Bush1", "Bush2"),
-            SpriteGroup("Fireflies", false, Clusters(14, 3f, 3, 6, 0f), "Firefly"),
+            ModelGroup("Fireflies", DecorYaw.Random, Clusters(14, 3f, 3, 6, 0f), "Firefly1", "Firefly2"),
             ModelGroup("Forest wall", DecorYaw.Random, Border(), "Pine1", "Pine2", "Pine1", "DeadTree2"),
         };
 
@@ -360,10 +356,10 @@ namespace Hordebreak.EditorTools
         /// <summary>The lobby's set pieces, placed once: the plaza, the campfire, benches and lamps.</summary>
         private static void SeedLobby(Transform root)
         {
-            PlaceSprite(root, "Plaza", 0f, 0f, PixelGrid.DecalLayer);
+            PlaceModel(root, "Plaza", 0f, 0f);
             PlaceModel(root, "FireRing", 0f, 1.5f);
             PlaceSprite(root, "LightPool", 0f, 1.5f, PixelGrid.LightLayer);
-            PlaceSprite(root, "Campfire", 0f, 1.5f, PixelGrid.ActorLayer);
+            PlaceModel(root, "Campfire", 0f, 1.5f);
             PlaceModel(root, "StoneBench", -3.2f, -0.6f);
             PlaceModel(root, "StoneBench", 3.2f, -0.6f);
             PlaceModel(root, "LampPost", -6f, -5f);
@@ -444,7 +440,7 @@ namespace Hordebreak.EditorTools
             var go = new GameObject(UniqueName(root, modelName));
             go.transform.SetParent(root, false);
             go.transform.SetPositionAndRotation(new Vector3(x, 0f, z), Quaternion.identity);
-            MeshVisual(go, model.Mesh, model.Material, receiveShadows: true, castShadows: true);
+            MeshVisual(go, model.Mesh, model.Material, receiveShadows: true, castShadows: model.CastsShadow);
             return go;
         }
 

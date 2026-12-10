@@ -17,9 +17,9 @@ MonoBehaviour:
   landmarkClearance: 2.5
   groups:
   - name: Ash grass
-    sprites:
-    - {fileID: 11400000, guid: 056aa797fdbcfa64dafc747ce8caff20, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 61e86d3c5d5a3924fbc066e8e5420f3e, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -33,12 +33,12 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Scorch
-    sprites:
-    - {fileID: 11400000, guid: afc7d40f9d2a95e42a52e69deeb34108, type: 2}
-    - {fileID: 11400000, guid: afc7d40f9d2a95e42a52e69deeb34108, type: 2}
-    - {fileID: 11400000, guid: 4370151032efa1c44a8fa28321ffbb8f, type: 2}
-    models: []
-    flat: 1
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: d84de2b62aa25d44bb1457a06784835f, type: 2}
+    - {fileID: 11400000, guid: d84de2b62aa25d44bb1457a06784835f, type: 2}
+    - {fileID: 11400000, guid: b1cbce5018c425e47ba769f708af32bd, type: 2}
+    flat: 0
     yaw: 1
     rule:
       Pattern: 0
@@ -51,9 +51,9 @@ MonoBehaviour:
       Clearance: 0
       RandomFlip: 1
   - name: Embers
-    sprites:
-    - {fileID: 11400000, guid: 6621fc162fc031a4394a82e9ae995f18, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 587edebf18863a34a93b5c4d953445c0, type: 2}
     flat: 0
     yaw: 1
     rule:
@@ -154,9 +154,9 @@ MonoBehaviour:
       Clearance: 3
       RandomFlip: 0
   - name: Braziers
-    sprites:
-    - {fileID: 11400000, guid: 7e69f731bae53c144ad0a84625cf39b2, type: 2}
-    models: []
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: e924bc65c43d27f40820cf10a958c89b, type: 2}
     flat: 0
     yaw: 1
     rule:

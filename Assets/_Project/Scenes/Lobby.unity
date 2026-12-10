@@ -235,7 +235,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 171267930}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: -0, y: -0.046547655, z: -0, w: 0.9989161}
   m_LocalPosition: {x: 0, y: 0, z: 1.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -267,7 +267,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8967940125842319591, guid: dba0690541f396543b9121b1a1244dd1, type: 2}
+  - {fileID: 2100000, guid: baad43832833dc64bbb8ddcd794e34da, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -298,7 +298,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 171267930}
-  m_Mesh: {fileID: -9156049488449256016, guid: dba0690541f396543b9121b1a1244dd1, type: 2}
+  m_Mesh: {fileID: 408064695075548842, guid: caa4cd2762539a74296ecf86b513ed09, type: 2}
 --- !u!1 &247506382
 GameObject:
   m_ObjectHideFlags: 0
@@ -396,8 +396,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 277701595}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.02, z: 0}
+  m_LocalRotation: {x: -0, y: -0.06975647, z: -0, w: 0.9975641}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -428,7 +428,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1530110664944088011, guid: 5710ef8ca2b9639458b87703669c9482, type: 2}
+  - {fileID: 2100000, guid: 7bcf0695a17dce44992ce2f8361a4b9e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -459,7 +459,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 277701595}
-  m_Mesh: {fileID: -4134971422539502748, guid: 5710ef8ca2b9639458b87703669c9482, type: 2}
+  m_Mesh: {fileID: -2584150336204915539, guid: ab3a7d1ef942290458e149def575299b, type: 2}
 --- !u!1 &309034418
 GameObject:
   m_ObjectHideFlags: 0

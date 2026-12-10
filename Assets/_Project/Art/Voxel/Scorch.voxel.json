@@ -1,0 +1,11 @@
+{
+  "name": "Scorch",
+  "slices": 2,
+  "width": 38,
+  "depth": 26,
+  "pixelsPerVoxel": 1,
+  "voxels": 678,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

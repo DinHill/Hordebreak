@@ -193,6 +193,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelModel
   mesh: {fileID: -1170655459320758577}
   material: {fileID: 2100000, guid: 7bcf0695a17dce44992ce2f8361a4b9e, type: 2}
+  castsShadow: 1
   footprintRadius: 0.73833525
   height: 0.6666667
   source: tools/voxelart/build.py (sprite-stacking skill)

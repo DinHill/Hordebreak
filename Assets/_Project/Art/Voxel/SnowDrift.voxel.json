@@ -1,0 +1,11 @@
+{
+  "name": "SnowDrift",
+  "slices": 6,
+  "width": 36,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 1495,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

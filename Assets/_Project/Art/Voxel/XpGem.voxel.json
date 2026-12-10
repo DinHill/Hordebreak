@@ -1,0 +1,11 @@
+{
+  "name": "XpGem",
+  "slices": 15,
+  "width": 11,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 275,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

@@ -75,8 +75,8 @@ namespace Hordebreak.Core
     /// <summary>
     /// Turns a <see cref="VoxelGrid"/> into a small mesh: only faces between a solid voxel and air, merged into the largest
     /// rectangles that share a colour and corner shading (greedy meshing), with per-corner ambient occlusion in the
-    /// vertex colour's alpha. Glowing voxels (<see cref="VoxelGrid.IsGlow"/>) get no occlusion and a glow flag in UV x,
-    /// and never merge with plain ones. The model stands on y = 0, centred on x and z. Pure, so EditMode tests cover it.
+    /// vertex colour's alpha. Glowing voxels (<see cref="VoxelGrid.IsGlow"/>) get no occlusion, a glow flag in UV x and
+    /// their flicker weight in UV y (<see cref="FlickerWeight"/>), and never merge with plain ones. The model stands on y = 0, centred on x and z. Pure, so EditMode tests cover it.
     /// <code>
     /// VoxelMeshData data = VoxelMesher.Build(grid, voxelSize: 1f / 12f);
     /// mesh.SetVertices(data.Vertices); mesh.SetNormals(data.Normals); mesh.SetColors(data.Colors); mesh.SetUVs(0, data.Uvs);
@@ -90,6 +90,15 @@ namespace Hordebreak.Core
 
         /// <summary>The face key's glow flag: a glowing face never merges with a plain one of the same colour.</summary>
         private const long GlowBit = 1L << 41;
+
+        /// <summary>Where a glowing face's alpha sits in the face key: faces that flicker by different amounts never merge.</summary>
+        private const int GlowAlphaShift = 42;
+
+        /// <summary>
+        /// How far a glowing voxel flickers (the shader's uv0.y), from its alpha: 1 gives 0, 254 gives 1. A flame's base is
+        /// written near 1 and its tip near 254 (tools/voxelart/build.py), so the tip licks and the base stays put.
+        /// </summary>
+        public static float FlickerWeight(byte alpha) => alpha <= 1 ? 0f : Mathf.Clamp01((alpha - 1) / 253f);
 
         public static VoxelMeshData Build(VoxelGrid grid, float voxelSize)
         {
@@ -137,7 +146,8 @@ namespace Hordebreak.Core
                         int ao = glow ? 0xFF : 0; // a light shows no corner shading
                         for (int corner = 0; corner < 4 && !glow; corner++)
                             ao |= CornerOcclusion(grid, p, d, u, v, nd, corner) << (corner * 2);
-                        key = (1L << 40) | (glow ? GlowBit : 0L) | ((long)c.r << 24) | ((long)c.g << 16) | ((long)c.b << 8) | (long)ao;
+                        long glowBits = glow ? GlowBit | ((long)c.a << GlowAlphaShift) : 0L;
+                        key = (1L << 40) | glowBits | ((long)c.r << 24) | ((long)c.g << 16) | ((long)c.b << 8) | (long)ao;
                     }
                     mask[j * dims[u] + i] = key;
                 }
@@ -217,7 +227,8 @@ namespace Hordebreak.Core
             long key, Vector3 origin, float size)
         {
             var colour = new Color32((byte)(key >> 24), (byte)(key >> 16), (byte)(key >> 8), 255);
-            var glow = new Vector2((key & GlowBit) != 0 ? 1f : 0f, 0f);
+            bool glowing = (key & GlowBit) != 0;
+            var glow = glowing ? new Vector2(1f, FlickerWeight((byte)(key >> GlowAlphaShift))) : Vector2.zero;
             var normal = Vector3.zero;
             normal[d] = sign;
 

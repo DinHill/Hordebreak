@@ -207,7 +207,7 @@ namespace Hordebreak.EditorTools
                 ("baseXp", 5), ("linearGrowth", 6), ("exponentialGrowth", 1.03f), ("choicesPerLevel", 3)));
             PickupConfig pickups = Asset<PickupConfig>("Run/PickupConfig", a => Set(a,
                 ("maxGems", 400), ("magnetSpeed", 14f), ("collectRadius", 0.6f), ("bigGemValue", 5)));
-            Set(pickups, ("sprite", Sheet("XpGem")));
+            Set(pickups, ("model", Model("XpGem")));
 
             WaveConfig waves = Asset<WaveConfig>("Run/WaveConfig", a =>
             {
@@ -302,17 +302,11 @@ namespace Hordebreak.EditorTools
             SetCue(weapon, "impactVfx", null);
         }
 
-        /// <summary>The graveyard forest in 3D: plots of voxel graves, groves of voxel pines, ruins, rocks and bushes, ground
-        /// cover sprites standing in the grass, a forest wall of trees at the edge. Counts are for the 300 x 300 arena;
-        /// 3D trees fill more of the view than sprites did, so the tree counts are a little lower than 0.0.2's.</summary>
+        /// <summary>The graveyard forest in 3D: plots of voxel graves, groves of voxel pines, ruins, rocks and bushes, swaying
+        /// grass and flowers, leaves, bones and puddles on the ground, candles, glowing mushrooms, drifting fireflies and
+        /// wisps, a forest wall of trees at the edge. Counts are for the 300 x 300 arena.</summary>
         private static List<DecorGroup> StarterDecor()
         {
-            DecorGroup G(string name, bool flat, DecorRule rule, params string[] sprites)
-            {
-                var list = new List<SpriteSheet>();
-                foreach (string s in sprites) list.Add(Sheet(s));
-                return new DecorGroup(name, list, flat, rule);
-            }
             DecorGroup M(string name, DecorYaw yaw, DecorRule rule, params string[] voxelModels)
             {
                 var list = new List<VoxelModel>();
@@ -326,18 +320,19 @@ namespace Hordebreak.EditorTools
 
             return new List<DecorGroup>
             {
-                G("Grass", false, Scatter(7000, 0f), "Tuft1", "Tuft2"),
-                G("Flowers", false, Clusters(500, 2.5f, 3, 7, 0f), "FlowersViolet", "FlowersPale"),
-                G("Ground litter", true, Scatter(2000, 0f), "LeafLitter", "Bones", "Puddle"),
+                M("Grass", DecorYaw.Random, Scatter(7000, 0f), "Tuft1", "Tuft2"),
+                M("Flowers", DecorYaw.Random, Clusters(500, 2.5f, 3, 7, 0f), "FlowersViolet", "FlowersPale"),
+                M("Ground litter", DecorYaw.Random, Scatter(2000, 0f), "LeafLitter", "Bones", "Puddle"),
                 M("Grave plots", DecorYaw.FaceCamera, new DecorRule { Pattern = DecorPattern.Plots, Count = 130, MinPerGroup = 3, MaxPerGroup = 7, Spacing = 1.6f, Clearance = 3f, RandomFlip = false },
                     "Headstone1", "Headstone2", "Headstone3", "CrossGrave1", "CrossGrave2", "BrokenSlab"),
                 M("Groves", DecorYaw.Random, Clusters(150, 5f, 4, 9, 3f), "Pine1", "Pine2", "Pine1", "DeadTree1"),
                 M("Lone trees", DecorYaw.Random, Scatter(380, 3f), "DeadTree1", "DeadTree2", "Pine2"),
                 M("Ruins", DecorYaw.Random, Clusters(70, 3.5f, 2, 5, 4f), "Pillar", "PillarBroken", "WallRuin1", "WallRuin2", "Sarcophagus"),
                 M("Rocks and bushes", DecorYaw.Random, Scatter(1400, 1.5f), "Rock1", "Rock2", "Bush1", "Bush2"),
-                G("Mushrooms", false, Clusters(260, 1.5f, 2, 4, 1f), "Mushrooms"),
-                G("Fireflies", false, Clusters(180, 4f, 3, 6, 0f), "Firefly"),
-                G("Wisps", false, Scatter(60, 6f), "Wisp"),
+                M("Mushrooms", DecorYaw.Random, Clusters(260, 1.5f, 2, 4, 1f), "Mushrooms"),
+                M("Candles", DecorYaw.Random, Scatter(90, 3f), "Candles"),
+                M("Fireflies", DecorYaw.Random, Clusters(180, 4f, 3, 6, 0f), "Firefly1", "Firefly2"),
+                M("Wisps", DecorYaw.Random, Scatter(60, 6f), "Wisp"),
                 M("Forest wall", DecorYaw.Random, new DecorRule { Pattern = DecorPattern.Border, Radius = 4f, MinPerGroup = 4, Spacing = 1.9f, RandomFlip = true },
                     "Pine1", "Pine2", "Pine1", "DeadTree2"),
             };
@@ -604,7 +599,7 @@ namespace Hordebreak.EditorTools
                 {
                     landmark.SetPositionAndRotation(new Vector3(at.x, 0f, at.z), Quaternion.Euler(0f, DecorLayout.YawFor(new Vector2(at.x, at.z), false, 8f), 0f));
                     landmark.localScale = Vector3.one;
-                    MeshVisual(landmark.gameObject, model.Mesh, model.Material, receiveShadows: true, castShadows: true);
+                    MeshVisual(landmark.gameObject, model.Mesh, model.Material, receiveShadows: true, castShadows: model.CastsShadow);
                     made3D++;
                     continue;
                 }

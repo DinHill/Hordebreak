@@ -406,12 +406,17 @@ GLOW_ALPHA = 128
 
 
 def trimmed(v: VoxelVolume) -> np.ndarray:
-    """RGBA [z, y, x] cropped to the occupied box, ground slice first. Emissive voxels get GLOW_ALPHA."""
+    """RGBA [z, y, x] cropped to the occupied box, ground slice first. Emissive voxels get GLOW_ALPHA, or 1..254 by their
+    flicker weight where the model has one (Unity: VoxelMesher.FlickerWeight)."""
     zs, ys, xs = np.nonzero(v.occ)
     vol = np.zeros((v.H, v.L, v.W, 4), np.uint8)
     vol[v.occ, :3] = v.rgb[v.occ]
     vol[v.occ, 3] = 255
     vol[v.occ & v.emi, 3] = GLOW_ALPHA
+    flick = getattr(v, "flick", None)                      # a flame's per-voxel flicker weight, 0..1 (see flame())
+    if flick is not None:
+        lit = v.occ & v.emi & (flick >= 0)
+        vol[lit, 3] = (1 + np.round(np.clip(flick[lit], 0, 1) * 253)).astype(np.uint8)
     return vol[0:zs.max() + 1, ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
@@ -1286,6 +1291,494 @@ for _sfx in MONSTER_PALETTES:
     RIGS.update(monster_rigs(_sfx))
 
 
+# ---------------------------------------------------------------- 0.0.4 Phase C: the world's small things
+#
+# Ground cover, lights and ground pieces, 1 art px per voxel (the plaza 2). LOOKS says how each one moves in the game and
+# whether it casts a shadow (Unity: VoxelModelLibrary picks the material): "sway" bends a model by its height (grass,
+# flowers, reeds), "flicker" licks its glowing voxels by their weight (see flame()), "drift" floats it on a slow loop.
+# Ground cover, ground pieces and lights cast no shadow: thousands of small pieces, or glowing ones.
+
+# Blades, dark root to light tip (tools/pixelart/lib/palette.mjs BLADE and STAGE_BLADES, plus a lit tip).
+BLADES = {
+    "": ["#2a4f40", "#36634c", "#4a7a58", "#62966a"],
+    "_Drowned": ["#2a4a36", "#355a42", "#44704e", "#5a8a60"],
+    "_Ossuary": ["#4a462e", "#6a6440", "#8a8456", "#a8a070"],
+    "_Ashen": ["#332e31", "#463f42", "#5a5256", "#706668"],
+    "_Frost": ["#7a8aa2", "#a6b6cc", "#d8e2f4", "#f4f8ff"],
+}
+STEM = ramp("#2a4f40", "#36634c", "#4a7a58")
+REED = ramp("#4a6a3e", "#5a7a4a", "#6f9a5a", "#86b06a")
+CATTAIL = ramp("#7a5636", "#5e4028", "#45301e")
+SPORE = ramp("#bafff0", "#4fe0c8", "#1fa8a8", "#14707e")       # the glowing mushrooms and the wisps (palette.mjs)
+FIREFLY = hexc("#b8e050")
+FIRE = ramp("#ffd27a", "#ffb050", "#ff8a30", "#e0602a", "#b83a1c")  # flame core to tip; deep, the glow brightens them
+COALS = ramp("#ff7a30", "#d8501e", "#982a16")
+WAX = ramp("#f2ead8", "#ddd2b8", "#b8ab90")
+GEM = {"upper": ["#9af4e4", "#5ae4cc", "#74ecd8", "#46d0bc"], "lower": ["#2ab8b0", "#1fa0a4", "#26acac", "#168890"]}
+LEAVES = ramp("#7a6040", "#6e5238", "#5e5a3a", "#5a4430", "#4a3a2c")
+WATER = ramp("#2a3c58", "#22324a", "#1a2638")
+WATER_GLINT = hexc("#5a7aa0")
+MIRE = ramp("#2c4a48", "#24403e", "#1c3434")
+MUD = ramp("#4a4049", "#3a3239", "#2f292f")
+LILY_PINK = ramp("#f4b0d0", "#d07aa4")
+
+LOOKS: dict[str, tuple[str, bool]] = {}  # name: (motion, casts a shadow); models not listed are still and cast one
+
+
+def blades(v: VoxelVolume, cx: float, cy: float, count: int, h_min: int, h_max: int, spread: float, colours, seed: int,
+           lean: float = 0.35) -> None:
+    """A tuft of one-voxel blades from round (cx, cy), each leaning out and coloured from root to tip."""
+    rng = np.random.default_rng(seed)
+    pal = [hexc(c) if isinstance(c, str) else c for c in colours]
+    for _ in range(count):
+        a = rng.uniform(0, math.tau)
+        r0 = rng.uniform(0, spread)
+        x0, y0 = cx + math.cos(a) * r0, cy + math.sin(a) * r0
+        h = int(rng.integers(h_min, h_max + 1))
+        la = a + rng.uniform(-0.7, 0.7)
+        reach = rng.uniform(0.5, 1.2) * lean * h * (0.5 + r0 / max(spread, 1e-3))
+        for z in range(h):
+            t = z / max(1, h - 1)
+            bend = reach * t ** 1.6
+            col = pal[min(len(pal) - 1, int(t * len(pal)))]
+            v.set(x0 + math.cos(la) * bend, y0 + math.sin(la) * bend, z, col)
+
+
+def grass_tuft(colours, seed: int, count: int = 13, h_min: int = 5, h_max: int = 12) -> VoxelVolume:
+    v = VoxelVolume(20, 20, h_max + 1)
+    blades(v, 10, 10, count, h_min, h_max, 4.5, colours, seed)
+    return v
+
+
+def flowers(petals: list[str], seed: int) -> VoxelVolume:
+    """Three to five flowers on thin stems among a few leaves: a plus of light petals, a ring of deep ones under it."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(18, 18, 15)
+    blades(v, 9, 9, 6, 3, 6, 4, STEM, seed + 1)
+    light, deep = hexc(petals[0]), hexc(petals[1])
+    for _ in range(int(rng.integers(3, 6))):
+        x, y, h = 9 + rng.uniform(-5, 5), 9 + rng.uniform(-5, 5), int(rng.integers(7, 13))
+        for z in range(h):
+            v.set(x, y, z, STEM[min(2, z * 3 // h)])
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            v.set(x + dx, y + dy, h, light)
+            v.set(x + dx, y + dy, h - 1, deep)
+        v.set(x, y, h, hexc("#ffe28a"))                                # the eye
+    return v
+
+
+def reeds(seed: int) -> VoxelVolume:
+    """Tall reeds, some with a brown cattail head (Drowned Chapel)."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(16, 16, 30)
+    blades(v, 8, 8, 6, 8, 16, 4, REED, seed + 1, lean=0.45)
+    for i in range(int(rng.integers(5, 8))):
+        x, y, h = 8 + rng.uniform(-4, 4), 8 + rng.uniform(-4, 4), int(rng.integers(18, 29))
+        lx, ly = rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12)
+        for z in range(h):
+            v.set(x + lx * z, y + ly * z, z, REED[min(3, z * 4 // h)])
+        if i % 3 != 2:                                                  # most carry a head
+            hx, hy = x + lx * (h - 4), y + ly * (h - 4)
+            v.box(hx, hx + 1, hy, hy + 1, h - 7, h - 3, CATTAIL[1])
+            v.box(hx + 1, hx + 1, hy, hy, h - 6, h - 4, CATTAIL[0])
+    return v
+
+
+def mushrooms(seed: int) -> VoxelVolume:
+    """A ring of pale-stemmed mushrooms with glowing spirit-teal caps (the graveyard)."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(18, 18, 9)
+    for _ in range(4):
+        x, y = 9 + rng.uniform(-5, 5), 9 + rng.uniform(-5, 5)
+        h, r = int(rng.integers(2, 5)), rng.uniform(1.6, 3.2)
+        v.box(x, x, y, y, 0, h, hexc("#cfd8c8"))
+        cap = ellipsoid(v, x + 0.5, y + 0.5, h + 1.2, r, r, 1.6, SPORE[2])
+        zz = np.arange(v.H)[:, None, None]
+        v.rgb[cap & (zz >= h + 2)] = SPORE[1]
+        v.emi |= cap
+        v.set(x + 1, y, h + 2, SPORE[0], emissive=True)               # a spot of light on top
+    return v
+
+
+def firefly(z: int) -> VoxelVolume:
+    """One glowing firefly: a plus of light high over the grass. It drifts in the game."""
+    v = VoxelVolume(3, 3, z + 3)
+    for dx, dy, dz in ((1, 1, 1), (0, 1, 1), (2, 1, 1), (1, 0, 1), (1, 2, 1), (1, 1, 0), (1, 1, 2)):
+        v.set(dx, dy, z + dz, FIREFLY, emissive=True)
+    return v
+
+
+def wisp(seed: int) -> VoxelVolume:
+    """A lost soul: a glowing teal ball with a pale heart and a tail thinning away below it. It drifts in the game."""
+    v = VoxelVolume(11, 11, 32)
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    for z in range(14, 25):                                             # the tail, leaning back and down
+        t = (24 - z) / 10
+        r = 2.6 * (1 - t) + 0.6
+        m = ((xx + 0.5 - 5.5) ** 2 + (yy + 0.5 - 5.5 - t * 2.5) ** 2 <= r * r) & (zz == z)
+        v.occ |= m
+        v.rgb[m] = SPORE[3] if t > 0.6 else SPORE[2]
+    ellipsoid(v, 5.5, 5.5, 26.5, 3.6, 3.6, 3.8, SPORE[2])
+    ellipsoid(v, 5.5, 5.0, 27.0, 2.4, 2.4, 2.6, SPORE[1])
+    ellipsoid(v, 5.5, 4.6, 27.5, 1.2, 1.2, 1.3, SPORE[0])
+    v.emi[:] = v.occ
+    return v
+
+
+def embers(seed: int) -> VoxelVolume:
+    """A few sparks hanging over the ash (Ashen Abbey). They drift in the game."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(9, 9, 34)
+    for _ in range(5):
+        x, y, z = rng.uniform(0, 8), rng.uniform(0, 8), rng.uniform(6, 32)
+        v.set(x, y, z, EMBER[int(rng.integers(0, 3))], emissive=True)
+    return v
+
+
+def flame(v: VoxelVolume, cx: float, cy: float, z0: int, height: int, radius: float, seed: int, tongues: int) -> None:
+    """
+    A glowing flame from z0 up: a teardrop, widest a quarter of the way up, with leaning tongues licking past its tip.
+    Each voxel's flicker weight (v.flick: 0 at the base, 1 at the tips) says how far it licks in the game; trimmed()
+    writes it into the glow alpha. Hot yellow in the core, orange out to red at the tips.
+    """
+    rng = np.random.default_rng(seed)
+    if not hasattr(v, "flick"):
+        v.flick = np.full(v.occ.shape, -1.0, np.float32)
+    zz, yy, xx = np.mgrid[0:v.H, 0:v.L, 0:v.W]
+    t = (zz + 0.5 - z0) / height
+    profile = np.where(t < 0.25, 0.55 + 0.45 * np.sin(np.clip(t, 0, 1) / 0.25 * math.pi / 2),
+                       np.clip(1 - (t - 0.25) / 0.75, 0, 1) ** 0.8)
+    d = np.sqrt((xx + 0.5 - cx) ** 2 + (yy + 0.5 - cy) ** 2)
+    body = (t >= 0) & (t <= 1) & (d <= radius * profile)
+    tongue = np.zeros_like(body)
+    for _ in range(tongues):
+        a = rng.uniform(0, math.tau)
+        off, lean = rng.uniform(0.3, 0.8) * radius, rng.uniform(0.15, 0.4)
+        tz0, th = z0 + height * rng.uniform(0.25, 0.45), height * rng.uniform(0.45, 0.75)
+        tt = (zz + 0.5 - tz0) / th
+        tx = cx + math.cos(a) * (off + lean * np.clip(tt, 0, 1) * th)
+        ty = cy + math.sin(a) * (off + lean * np.clip(tt, 0, 1) * th)
+        r = radius * 0.4 * np.clip(1 - tt, 0, 1) ** 0.7
+        tongue |= (tt >= 0) & (tt <= 1) & (np.sqrt((xx + 0.5 - tx) ** 2 + (yy + 0.5 - ty) ** 2) <= np.maximum(r, 0.5))
+    mask = body | tongue
+    heat = np.clip(1 - t, 0, 1) * 0.6 + np.clip(1 - d / max(radius, 1e-3), 0, 1) * 0.4  # 1 = hottest
+    idx = np.clip(((1 - heat) * len(FIRE)).astype(int), 0, len(FIRE) - 1)
+    v.occ |= mask
+    v.emi |= mask
+    v.rgb[mask] = np.array(FIRE, np.uint8)[idx[mask]]
+    v.flick[mask] = np.round(np.clip(t[mask], 0, 1) ** 1.2 * 8) / 8   # 8 steps, so faces still merge
+
+
+def coals(v: VoxelVolume, cx: float, cy: float, z: int, r: float, seed: int) -> None:
+    """Glowing coals under a flame. They glow but stay put (weight 0)."""
+    if not hasattr(v, "flick"):
+        v.flick = np.full(v.occ.shape, -1.0, np.float32)
+    rng = np.random.default_rng(seed)
+    for _ in range(int(r * r * 2)):
+        a, rr = rng.uniform(0, math.tau), r * math.sqrt(rng.uniform(0, 1))
+        x, y = int(round(cx + math.cos(a) * rr)), int(round(cy + math.sin(a) * rr))
+        if 0 <= x < v.W and 0 <= y < v.L:
+            v.set(x, y, z, COALS[int(rng.integers(0, 3))], emissive=True)
+            v.flick[z, y, x] = 0.0
+
+
+def campfire(seed: int) -> VoxelVolume:
+    """The lobby's campfire: crossed logs charred at the ends, coals, and a big licking flame (inside the FireRing)."""
+    v = VoxelVolume(22, 22, 36)
+    for a in (0.3, 1.9, 3.3, 4.8):                                       # four logs leaning in
+        x0, y0 = 11 + math.cos(a) * 9, 11 + math.sin(a) * 9
+        v.tube((x0, y0, 1), (11 + math.cos(a) * 2, 11 + math.sin(a) * 2, 6), 1.3, WOOD[2])
+    paint(v, v.occ, WOOD, seed)
+    speckle(v, CHAR, 0.35, seed + 1)
+    coals(v, 11, 11, 1, 3.5, seed + 2)
+    flame(v, 11, 11, 2, 32, 4.8, seed + 3, tongues=5)
+    return v
+
+
+def brazier(seed: int) -> VoxelVolume:
+    """An iron brazier on three legs, its bowl full of coals and fire (Ashen Abbey)."""
+    v = VoxelVolume(18, 18, 38)
+    for a in (0.5, 2.6, 4.7):
+        v.tube((9 + math.cos(a) * 6.5, 9 + math.sin(a) * 6.5, 0), (9 + math.cos(a) * 4, 9 + math.sin(a) * 4, 12), 0.7, IRON[2])
+    v.cyl_z(9, 9, 4.5, 11, 12, IRON[2])
+    v.cyl_z(9, 9, 7.5, 13, 16, IRON[1])
+    v.cyl_z(9, 9, 6.3, 14, 16, IRON[2], fill=False)                     # hollow the bowl
+    v.cyl_z(9, 9, 8.2, 16, 16, IRON[0], r_in=7.0)                       # the rim
+    paint(v, v.occ, IRON, seed)
+    coals(v, 9, 9, 14, 6.0, seed + 1)
+    flame(v, 9, 9, 15, 22, 4.6, seed + 2, tongues=4)
+    return v
+
+
+def torch(seed: int) -> VoxelVolume:
+    """A torch on a wooden post: a cloth-wrapped head and a small licking flame (Ossuary Hills, Frostfell Barrows)."""
+    v = VoxelVolume(9, 9, 40)
+    v.box(3, 4, 3, 4, 0, 25, WOOD[1])
+    paint(v, v.occ, WOOD, seed, cell=2)
+    v.box(2, 5, 2, 5, 23, 27, hexc("#4a3a2c"))
+    v.box(2, 5, 2, 5, 25, 25, hexc("#6e5238"))
+    coals(v, 4.0, 4.0, 28, 1.2, seed + 1)
+    flame(v, 4.5, 4.5, 28, 12, 2.6, seed + 2, tongues=2)
+    return v
+
+
+def candles(seed: int) -> VoxelVolume:
+    """Graveside candles of different heights in a pool of old wax, each with a small flame."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(14, 14, 16)
+    v.cyl_z(7, 7, 5.2, 0, 0, WAX[2])
+    for i in range(int(rng.integers(3, 6))):
+        a, rr = rng.uniform(0, math.tau), rng.uniform(0.5, 3.8)
+        x, y, h = 7 + math.cos(a) * rr, 7 + math.sin(a) * rr, int(rng.integers(3, 10))
+        v.box(x, x + 1, y, y + 1, 0, h, WAX[0] if i % 2 else WAX[1])
+        v.set(x, y, h + 1, INK)
+        flame(v, int(x) + 0.5, int(y) + 0.5, h + 1, 4, 1.1, seed + 10 + i, tongues=0)
+    return v
+
+
+def tall_candle(seed: int) -> VoxelVolume:
+    """A tall church candle on an iron pricket stand, dripping wax, with a licking flame (graveyard landmarks)."""
+    v = VoxelVolume(10, 10, 34)
+    v.cyl_z(5, 5, 4.2, 0, 1, IRON[2])                                    # the foot
+    v.box(4, 5, 4, 5, 2, 9, IRON[1])                                      # the stem
+    v.cyl_z(5, 5, 3.6, 10, 10, IRON[0], r_in=2.6)                         # the drip pan
+    v.cyl_z(5, 5, 2.2, 10, 24, WAX[0])
+    paint(v, v.occ & (np.arange(v.H)[:, None, None] >= 10), WAX, seed, cell=2)
+    rng = np.random.default_rng(seed)
+    for _ in range(5):                                                    # drips down the side
+        a = rng.uniform(0, math.tau)
+        x, y = 5 + math.cos(a) * 2.6, 5 + math.sin(a) * 2.6
+        v.box(x, x, y, y, int(rng.integers(15, 22)), 24, WAX[1])
+    v.set(5, 5, 25, INK)
+    flame(v, 5.5, 5.5, 25, 8, 1.8, seed + 1, tongues=1)
+    return v
+
+
+def xp_gem() -> VoxelVolume:
+    """The XP gem: a glowing teal octahedron, its four upper facets lighter than the lower ones. It spins in the game."""
+    v = VoxelVolume(11, 11, 15)
+    widest, top, r = 5, 14, 5.0
+    for z in range(top + 1):
+        w = r * (z + 0.5) / widest if z < widest else r * (top + 0.5 - z) / (top + 0.5 - widest)
+        for y in range(11):
+            for x in range(11):
+                dx, dy = x - 5, y - 5
+                if abs(dx) + abs(dy) <= w:
+                    q = (1 if dx >= 0 else 0) + (2 if dy >= 0 else 0)
+                    v.set(x, y, z, hexc(GEM["upper" if z >= widest else "lower"][q]), emissive=True)
+    return v
+
+
+def blob_mask(w: int, l: int, seed: int, wobble: float = 0.22) -> np.ndarray:
+    """An irregular oval footprint [l, w]: True inside."""
+    yy, xx = np.mgrid[0:l, 0:w]
+    d = np.sqrt(((xx + 0.5 - w / 2) / (w / 2)) ** 2 + ((yy + 0.5 - l / 2) / (l / 2)) ** 2)
+    return d + (noise((l, w), seed, 3) - 0.5) * wobble * 2 <= 0.92
+
+
+def leaf_litter(seed: int) -> VoxelVolume:
+    """Fallen leaves and a twig, flat on the ground (the graveyard)."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(20, 16, 2)
+    for _ in range(14):
+        x, y = rng.uniform(1, 17), rng.uniform(1, 13)
+        long_x = rng.random() < 0.5
+        v.box(x, x + (2 if long_x else 1), y, y + (1 if long_x else 2), 0, 0 if rng.random() < 0.7 else 1,
+              LEAVES[int(rng.integers(0, len(LEAVES)))])
+    v.tube((2, 12, 0), (13, 4, 0), 0.5, BARK[2])
+    return v
+
+
+def bones(seed: int) -> VoxelVolume:
+    """An old thigh bone, two ribs and a small skull, half sunk in the grass."""
+    v = VoxelVolume(18, 12, 5)
+    v.box(2, 12, 3, 3, 0, 0, BONE[1])                                   # the thigh bone and its knobs
+    for x in (1, 13):
+        v.box(x, x + 1, 2, 4, 0, 1, BONE[0])
+    for i, x in enumerate((5, 8)):                                      # ribs
+        for k in range(6):
+            v.set(x + k * 0.4, 6 + k, 0, BONE[1 + i % 2])
+    ellipsoid(v, 14.5, 8.5, 1.5, 2.6, 2.4, 2.1, BONE[0])                # the skull
+    v.set(13.5, 10.5, 2, INK); v.set(15.5, 10.5, 2, INK)
+    return v
+
+
+def pebbles(seed: int) -> VoxelVolume:
+    """Bone-dry pebbles and bone chips (Ossuary Hills)."""
+    rng = np.random.default_rng(seed)
+    v = VoxelVolume(20, 14, 3)
+    for _ in range(9):
+        x, y, r = rng.uniform(2, 18), rng.uniform(2, 12), rng.uniform(0.8, 1.9)
+        ellipsoid(v, x, y, 0.5, r, r * rng.uniform(0.7, 1.0), 1.4, (CLIFF + BONE_DARK)[int(rng.integers(0, 9))])
+    return v
+
+
+def pool(w: int, l: int, seed: int, water, rim) -> VoxelVolume:
+    """A shallow pool: one voxel of water sunk inside a two-voxel rim of mud, with a few moonlit glints."""
+    v = VoxelVolume(w + 4, l + 4, 2)
+    inner = np.zeros((l + 4, w + 4), bool)
+    inner[2:-2, 2:-2] = blob_mask(w, l, seed)
+    ring = np.zeros_like(inner)
+    for dy in (-2, -1, 0, 1, 2):
+        for dx in (-2, -1, 0, 1, 2):
+            if abs(dx) + abs(dy) <= 3:
+                ring |= np.roll(np.roll(inner, dy, 0), dx, 1)
+    ring &= ~inner
+    tone = noise(inner.shape, seed + 1, 3)
+    for y, x in zip(*np.nonzero(inner)):
+        v.set(x, y, 0, water[min(len(water) - 1, int(tone[y, x] * len(water)))])
+    for y, x in zip(*np.nonzero(ring)):
+        v.set(x, y, 0, rim[1])
+        if tone[y, x] < 0.6:
+            v.set(x, y, 1, rim[0 if tone[y, x] < 0.3 else 2])
+    glints = np.nonzero(inner & (noise(inner.shape, seed + 2) < 0.04))
+    for y, x in zip(*glints):
+        v.set(x, y, 0, WATER_GLINT)
+    return v
+
+
+def lily_pads(seed: int) -> VoxelVolume:
+    """A mire pool with floating lily pads and one pale pink flower (Drowned Chapel)."""
+    rng = np.random.default_rng(seed)
+    v = pool(28, 20, seed, MIRE, [hexc("#3a4a3e"), hexc("#2c3a30"), hexc("#46584a")])
+    big = VoxelVolume(v.W, v.L, 4)
+    big.occ[:2], big.rgb[:2] = v.occ, v.rgb
+    for i in range(5):
+        x, y, r = rng.uniform(8, v.W - 8), rng.uniform(7, v.L - 7), rng.uniform(2.0, 3.3)
+        a = rng.uniform(0, math.tau)
+        for yy in range(int(y - r), int(y + r) + 2):
+            for xx in range(int(x - r), int(x + r) + 2):
+                dx, dy = xx + 0.5 - x, yy + 0.5 - y
+                if dx * dx + dy * dy <= r * r and not (abs(math.atan2(dy, dx) - a) < 0.35 and dx * dx + dy * dy > 1):
+                    big.set(xx, yy, 1, ALGAE[0] if (xx + yy) % 3 else ALGAE[1])
+        if i == 0:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                big.set(x + dx, y + dy, 2, LILY_PINK[1])
+            big.set(x, y, 2, LILY_PINK[0])
+            big.set(x, y, 3, hexc("#ffe28a"))
+    return big
+
+
+def ice_patch(seed: int) -> VoxelVolume:
+    """A slab of black ice, pale streaks on top and dark cracks through it (Frostfell Barrows)."""
+    v = VoxelVolume(44, 26, 2)
+    m = blob_mask(44, 26, seed, 0.18)
+    tone = noise(m.shape, seed + 1, 4)
+    for y, x in zip(*np.nonzero(m)):
+        v.set(x, y, 0, ICE[2] if tone[y, x] < 0.55 else ICE[1])
+        if tone[y, x] > 0.8:
+            v.set(x, y, 1, ICE[0])
+    rng = np.random.default_rng(seed + 2)
+    for _ in range(3):                                                  # cracks
+        x, y, a = rng.uniform(10, 34), rng.uniform(6, 20), rng.uniform(0, math.tau)
+        for k in range(14):
+            a += rng.uniform(-0.5, 0.5)
+            x, y = x + math.cos(a), y + math.sin(a)
+            if 0 <= int(x) < 44 and 0 <= int(y) < 26 and m[int(y), int(x)]:
+                v.set(x, y, 0, ICE[3])
+                v.clear(x, y, 1)
+    return v
+
+
+def snow_drift(seed: int) -> VoxelVolume:
+    """A long soft drift of snow, brightest on its crest (Frostfell Barrows)."""
+    v = VoxelVolume(36, 18, 7)
+    yy, xx = np.mgrid[0:18, 0:36]
+    d = np.sqrt(((xx + 0.5 - 18) / 18) ** 2 + ((yy + 0.5 - 9) / 9) ** 2) + (noise((18, 36), seed, 4) - 0.5) * 0.3
+    top = np.clip(1 - d, 0, 1) ** 0.8 * 7
+    zz = np.arange(7)[:, None, None]
+    v.occ = (zz + 0.5 <= top[None]) | ((zz == 0) & (d[None] <= 0.98))
+    shade = np.clip(zz / 6 + noise(v.occ.shape, seed + 1, 2) * 0.25, 0, 1)
+    idx = np.clip(((1 - shade) * 3).astype(int), 0, 2)
+    v.rgb[v.occ] = np.array(SNOW, np.uint8)[np.broadcast_to(idx, v.occ.shape)[v.occ]]
+    return v
+
+
+def scorch(seed: int) -> VoxelVolume:
+    """A burnt patch of ash, darkest in the middle, with a few embers still glowing in it (Ashen Abbey)."""
+    v = VoxelVolume(40, 26, 2)
+    m = blob_mask(40, 26, seed, 0.3)
+    yy, xx = np.mgrid[0:26, 0:40]
+    d = np.sqrt(((xx + 0.5 - 20) / 20) ** 2 + ((yy + 0.5 - 13) / 13) ** 2)
+    tone = noise(m.shape, seed + 1, 3) * 0.5 + d * 0.6
+    pal = [CHAR[3], CHAR[2], CHAR[1], ASH[2], ASH[1]]
+    for y, x in zip(*np.nonzero(m)):
+        v.set(x, y, 0, pal[min(4, int(tone[y, x] * 4))])
+        if tone[y, x] > 0.7 and noise(m.shape, seed + 2)[y, x] < 0.3:
+            v.set(x, y, 1, ASH[0])
+    rng = np.random.default_rng(seed + 3)
+    for _ in range(6):
+        x, y = rng.uniform(12, 28), rng.uniform(7, 19)
+        if m[int(y), int(x)]:
+            v.set(x, y, 0, EMBER[2], emissive=True)
+    return v
+
+
+def plaza(seed: int) -> VoxelVolume:
+    """The lobby's round plaza (2 art px per voxel, 9.5 units across the radius): flagstones in running bond, each its
+    own shade, mossy here and there, dark ground showing in the joints, the edge stones broken away."""
+    rad = round(9.5 * 24 / 2)
+    size, cell = rad * 2, 9
+    v = VoxelVolume(size, size, 1)
+    yy, xx = np.mgrid[0:size, 0:size]
+    d = np.sqrt(((xx + 0.5 - rad) / rad) ** 2 + ((yy + 0.5 - rad) / rad) ** 2) + (noise((size, size), seed, 6) - 0.5) * 0.08
+    row = yy // cell
+    off = (row % 2) * (cell // 2)
+    col = (xx + off) // cell
+    joint = ((xx + off) % cell == 0) | (yy % cell == 0)
+    stone_id = (col * 73 + row * 151) % 17
+    rng = np.random.default_rng(seed)
+    lost = rng.random(64 * 64) < 0.3                                      # stones gone at the ragged edge
+    edge_gone = (d > 0.9) & lost[(col % 64) * 64 + row % 64]
+    keep = (d <= 1) & ~joint & ~edge_gone
+    # Mostly mid and dark stone: lit by the moon, the light greys glared against the dark grass.
+    pal = np.array([STONE[1], STONE[2], STONE[2], STONE[3], STONE[3], STONE_DARK[1], STONE_DARK[2]], np.uint8)
+    v.occ[0] = keep
+    v.rgb[0] = pal[stone_id % len(pal)]
+    moss = keep & (noise((size, size), seed + 1, 3) < 0.12)
+    v.rgb[0][moss] = np.array(MOSS, np.uint8)[stone_id[moss] % 3]
+    return v
+
+
+def small_things() -> dict:
+    models = {}
+
+    def add(name, builder, ppv=1, motion="", shadow=False):
+        models[name] = (builder, ppv)
+        LOOKS[name] = (motion, shadow)
+
+    for i, (sfx, colours) in enumerate(BLADES.items()):             # Tuft1 (the graveyard), Tuft_Drowned, ...
+        add("Tuft" + (sfx or "1"), lambda c=colours, seed=301 + i: grass_tuft(c, seed), motion="sway")
+    add("Tuft2", lambda: grass_tuft(BLADES[""], 312, count=10, h_min=4, h_max=10), motion="sway")
+    add("FlowersViolet", lambda: flowers(["#e8c8ff", "#a070d8"], 321), motion="sway")
+    add("FlowersPale", lambda: flowers(["#ffffff", "#a8c8e8"], 322), motion="sway")
+    add("Reeds", lambda: reeds(323), motion="sway")
+    add("Mushrooms", lambda: mushrooms(324))
+    add("Firefly1", lambda: firefly(10), motion="drift")
+    add("Firefly2", lambda: firefly(22), motion="drift")
+    add("Wisp", lambda: wisp(331), motion="drift")
+    add("Embers", lambda: embers(332), motion="drift")
+    add("Campfire", lambda: campfire(341), motion="flicker")
+    add("Brazier", lambda: brazier(342), motion="flicker")
+    add("Torch", lambda: torch(343), motion="flicker")
+    add("Candles", lambda: candles(344), motion="flicker")
+    add("Candle", lambda: tall_candle(345), motion="flicker")
+    add("XpGem", xp_gem)
+    add("LeafLitter", lambda: leaf_litter(351))
+    add("Bones", lambda: bones(352))
+    add("Pebbles", lambda: pebbles(353))
+    add("Puddle", lambda: pool(24, 14, 354, WATER, MUD))
+    add("LilyPads", lambda: lily_pads(355))
+    add("IcePatch", lambda: ice_patch(356))
+    add("SnowDrift", lambda: snow_drift(357))
+    add("Scorch", lambda: scorch(358))
+    add("Plaza", lambda: plaza(359), ppv=2)
+    return models
+
+
+MODELS.update(small_things())
+
+
 def export_rig(name: str, rig: dict) -> None:
     for i, p in enumerate(rig["parts"]):
         if p["model"] not in MODELS:
@@ -1305,6 +1798,7 @@ def export(name: str, vol: np.ndarray, pixels_per_voxel: int) -> dict:
         "name": name, "slices": int(h), "width": int(w), "depth": int(l),
         "pixelsPerVoxel": int(pixels_per_voxel), "voxels": int((vol[..., 3] > 0).sum()),
         "source": "tools/voxelart/build.py (sprite-stacking skill)",
+        "motion": LOOKS.get(name, ("", True))[0], "shadow": LOOKS.get(name, ("", True))[1],
     }
     (OUT / f"{name}.voxel.json").write_text(json.dumps(meta, indent=2) + "\n")
     return meta
