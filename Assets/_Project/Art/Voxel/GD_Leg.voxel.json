@@ -1,0 +1,11 @@
+{
+  "name": "GD_Leg",
+  "slices": 12,
+  "width": 5,
+  "depth": 7,
+  "pixelsPerVoxel": 1,
+  "voxels": 320,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

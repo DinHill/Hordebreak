@@ -25,7 +25,15 @@ namespace Hordebreak.Data
         [Tooltip("Offer weight of a card that levels an owned weapon (new weapons and passives use their card's weight).")]
         [SerializeField, Min(0f)] private float weaponLevelWeight = 1.3f;
 
+        [Header("Reroll, skip and banish (GDD)")]
+        [Tooltip("Gold for skipping a level-up's cards.")]
+        [SerializeField, Min(0)] private int skipGold = 10;
+        [Tooltip("Seconds after a level-up opens before keys and buttons pick a card, so a key held while running cannot pick one by accident.")]
+        [SerializeField, Min(0f)] private float choiceInputDelay = 0.25f;
+
         public int BaseXp => baseXp;
+        public int SkipGold => skipGold;
+        public float ChoiceInputDelay => choiceInputDelay;
         public int LinearGrowth => linearGrowth;
         public float ExponentialGrowth => exponentialGrowth;
         public int ChoicesPerLevel => choicesPerLevel;

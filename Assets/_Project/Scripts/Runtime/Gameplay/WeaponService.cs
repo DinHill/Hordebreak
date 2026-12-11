@@ -72,7 +72,10 @@ namespace Hordebreak.Gameplay
 
             // Make every weapon's projectile batch now (evolutions too), so equipping one mid-run allocates no buffers.
             foreach (WeaponDefinition weapon in RunEnemies.Weapons(session.Config)) projectiles.Register(weapon);
-            AddWeapon(session.Config.StartingWeapon);
+            // The hero's own weapon, else the run's (GDD, "Characters").
+            WeaponDefinition start = player.Hero != null && player.Hero.StartingWeapon != null ? player.Hero.StartingWeapon : session.Config.StartingWeapon;
+            if (start != null) projectiles.Register(start);
+            AddWeapon(start);
         }
 
         public bool Has(WeaponDefinition weapon) => weapon != null && ownedDefinitions.Contains(weapon);

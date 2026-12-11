@@ -60,5 +60,28 @@ namespace Hordebreak.Tests
             Assert.IsFalse(stats.Apply(UpgradeKind.NewWeapon, 0f));
             Assert.AreEqual(MoveSpeed, stats.MoveSpeed);
         }
+
+        [Test]
+        public void Mitigate_Armour_TakesItOffEachHit()
+        {
+            var stats = new PlayerStats(5f, 2f);
+            stats.AddArmour(2f);
+            Assert.AreEqual(4f, stats.Mitigate(6f));
+        }
+
+        [Test]
+        public void Mitigate_ArmourAboveTheHit_LeavesOneDamage()
+        {
+            var stats = new PlayerStats(5f, 2f);
+            stats.AddArmour(3f);
+            Assert.AreEqual(1f, stats.Mitigate(2f));
+            Assert.AreEqual(0.5f, stats.Mitigate(0.5f), "a hit below 1 is never raised");
+        }
+
+        [Test]
+        public void Mitigate_NoArmour_ChangesNothing()
+        {
+            Assert.AreEqual(6f, new PlayerStats(5f, 2f).Mitigate(6f));
+        }
     }
 }

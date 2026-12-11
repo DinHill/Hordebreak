@@ -89,5 +89,43 @@ namespace Hordebreak.Tests.EditMode
             Assert.AreEqual(0f, back.settings.screenShake);
             Assert.IsNotNull(back.stages);
         }
+
+        [Test]
+        public void FromJson_VersionOneFile_LoadsWithAnEmptyShopAndTheFirstHero()
+        {
+            const string v1 = "{\"version\":1,\"gold\":120,\"totalKills\":50,\"totalRuns\":2,\"stages\":[],\"settings\":{}}";
+            SaveData save = SaveData.FromJson(v1);
+            Assert.IsNotNull(save);
+            Assert.AreEqual(120, save.gold);
+            Assert.AreEqual(SaveData.CurrentVersion, save.version);
+            Assert.IsNotNull(save.shop);
+            Assert.AreEqual(0, save.shop.Count);
+            Assert.AreEqual("", save.hero);
+        }
+
+        [Test]
+        public void ToJson_ShopAndHero_SurviveARoundTrip()
+        {
+            var save = new SaveData { gold = 500, hero = "Gravedigger", bossKills = 3 };
+            MetaShop.TryBuy(save, "Might", 100, 5);
+            SaveData loaded = SaveData.FromJson(save.ToJson());
+            Assert.AreEqual(1, loaded.ShopLevelOf("Might"));
+            Assert.AreEqual(400, loaded.gold);
+            Assert.AreEqual("Gravedigger", loaded.hero);
+            Assert.AreEqual(3, loaded.bossKills);
+        }
+
+        [Test]
+        public void Repair_DamagedShop_DropsBadRecordsAndNegativeValues()
+        {
+            var save = new SaveData();
+            save.shop.Add(null);
+            save.shop.Add(new ShopLevel { id = "", level = 2 });
+            save.shop.Add(new ShopLevel { id = "Might", level = -3, spent = -10 });
+            save.Repair();
+            Assert.AreEqual(1, save.shop.Count);
+            Assert.AreEqual(0, save.ShopLevelOf("Might"));
+            Assert.AreEqual(0, save.shop[0].spent);
+        }
     }
 }

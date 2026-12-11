@@ -12,8 +12,13 @@ namespace Hordebreak.Gameplay
     /// level-up (time frozen) offering cards from the build (<see cref="RunBuild"/>): new weapons while a weapon slot is
     /// free, levels for owned weapons, new passives while a passive slot is free, stacks for owned passives; Mend and Gold
     /// only when nothing else can appear. The player picks one with the number keys or a click; several levels gained at
-    /// once open one after another. Chests apply their items through <see cref="ApplyEffect"/> too.
-    /// Design: GDD, "Upgrades and level-up", "XP and levelling" and "Weapon levels, slots and evolutions".
+    /// once open one after another. Chests apply their items through <see cref="ApplyEffect"/> too. The draw can be steered
+    /// with charges (<see cref="Charges"/>, from the shop, the hero and boss chests): <see cref="Reroll"/> draws three new
+    /// cards, <see cref="Skip"/> takes none for gold, and banish mode (<see cref="ToggleBanish"/>) makes the next card picked
+    /// leave the run instead (<see cref="RunBuild.Banish"/>) and draws a replacement. Keys and gamepad buttons wait
+    /// <see cref="ProgressionConfig.ChoiceInputDelay"/> after a level-up opens.
+    /// Design: GDD, "Upgrades and level-up", "XP and levelling", "Weapon levels, slots and evolutions" and "Reroll, skip
+    /// and banish".
     /// </summary>
     public sealed class ProgressionService : MonoBehaviour, IGameService, ITickService
     {
@@ -31,6 +36,9 @@ namespace Hordebreak.Gameplay
         private readonly List<UpgradeOffer> choices = new List<UpgradeOffer>(4);
         private readonly List<UpgradeOffer> candidates = new List<UpgradeOffer>(48);
         private Func<UpgradeOffer, float> offerWeight;
+        private readonly List<UpgradeOffer> replacements = new List<UpgradeOffer>(48);
+        private readonly List<UpgradeOffer> picked = new List<UpgradeOffer>(1);
+        private float openedAt;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -55,6 +63,15 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised whenever the build changes (a card, a chest item, an evolution): the HUD's slots.</summary>
         public event Action OnBuildChanged;
 
+        /// <summary>Reroll, skip and banish charges left this run.</summary>
+        public RunCharges Charges { get; private set; } = new RunCharges();
+
+        /// <summary>True while the next card picked is banished instead of taken.</summary>
+        public bool BanishMode { get; private set; }
+
+        /// <summary>Raised when the cards on offer change without closing the level-up (a reroll, a banish) or banish mode toggles.</summary>
+        public event Action OnChoicesChanged;
+
         public void Initialize(ServiceRegistry services)
         {
             session = services.Get<GameSession>();
@@ -69,6 +86,12 @@ namespace Hordebreak.Gameplay
             offerWeight = o => o.Weight;
             Build = new RunBuild(config.WeaponSlots, config.PassiveSlots, config.PassiveMaxLevel, config.WeaponLevelWeight);
             foreach (WeaponDefinition owned in weapons.Owned) Build.AddWeapon(owned); // the starting weapon
+
+            services.TryGet(out SaveService save);
+            MetaBonuses shop = save != null ? save.Bonuses : null;
+            int heroRerolls = player.Hero != null ? player.Hero.Rerolls : 0;
+            Charges = new RunCharges((shop?.Rerolls ?? 0) + heroRerolls, shop?.Skips ?? 0, shop?.Banishes ?? 0);
+            BanishMode = false;
         }
 
         /// <summary>Adds collected XP (the player's XP multiplier applies). Level-ups open on this service's next tick.</summary>
@@ -82,12 +105,19 @@ namespace Hordebreak.Gameplay
         {
             if (session.Phase == RunPhase.LevelUp)
             {
-                for (int i = 0; i < choices.Count; i++)
+                if (Time.unscaledTime - openedAt < config.ChoiceInputDelay) return;
+                if (GameInput.RerollPressed) Reroll();
+                else if (GameInput.SkipPressed) Skip();
+                else if (GameInput.BanishPressed) ToggleBanish();
+                else
                 {
-                    if (GameInput.ChoicePressed(i))
+                    for (int i = 0; i < choices.Count; i++)
                     {
-                        Choose(i);
-                        break;
+                        if (GameInput.ChoicePressed(i))
+                        {
+                            Choose(i);
+                            break;
+                        }
                     }
                 }
                 return;
@@ -96,17 +126,107 @@ namespace Hordebreak.Gameplay
             if (session.IsRunning && pendingLevels > 0) OfferChoices();
         }
 
-        /// <summary>Takes offer <paramref name="index"/>, applies it and resumes play. Ignored outside a level-up.</summary>
+        /// <summary>
+        /// Takes offer <paramref name="index"/>, applies it and resumes play; in banish mode, banishes it instead (see
+        /// <see cref="Banish"/>). Ignored outside a level-up.
+        /// </summary>
         public void Choose(int index)
         {
             if (session.Phase != RunPhase.LevelUp || index < 0 || index >= choices.Count) return;
+            if (BanishMode)
+            {
+                Banish(index);
+                return;
+            }
 
             UpgradeOffer offer = choices[index];
             if (Build.Apply(offer)) ApplyEffect(offer);
-            choices.Clear();
-            pendingLevels = Mathf.Max(0, pendingLevels - 1);
             OnUpgradeChosen?.Invoke(offer);
             OnBuildChanged?.Invoke();
+            CloseLevelUp();
+        }
+
+        /// <summary>Spends a reroll charge to draw new cards. False outside a level-up or with no charge left.</summary>
+        public bool Reroll()
+        {
+            if (session.Phase != RunPhase.LevelUp || !Charges.TryUse(ChargeKind.Reroll)) return false;
+            BanishMode = false;
+            Draw();
+            if (choices.Count == 0) CloseLevelUp();
+            else OnChoicesChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Spends a skip charge: no card, <see cref="ProgressionConfig.SkipGold"/> gold, and play resumes.</summary>
+        public bool Skip()
+        {
+            if (session.Phase != RunPhase.LevelUp || !Charges.TryUse(ChargeKind.Skip)) return false;
+            session.AddGold(config.SkipGold);
+            CloseLevelUp();
+            return true;
+        }
+
+        /// <summary>Turns banish mode on or off. It only turns on with a banish charge left.</summary>
+        public void ToggleBanish()
+        {
+            if (session.Phase != RunPhase.LevelUp) return;
+            bool next = !BanishMode && Charges.Count(ChargeKind.Banish) > 0;
+            if (next == BanishMode) return;
+            BanishMode = next;
+            OnChoicesChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Spends a banish charge on card <paramref name="index"/>: its weapon or passive leaves the run, and a card that is
+        /// not on offer yet takes its place (a fallback when nothing else can appear; the card goes if none is left).
+        /// False if the card cannot be banished (a fallback or an evolution) or no charge is left.
+        /// </summary>
+        public bool Banish(int index)
+        {
+            if (session.Phase != RunPhase.LevelUp || index < 0 || index >= choices.Count) return false;
+            UpgradeOffer offer = choices[index];
+            if (!RunBuild.CanBanish(offer) || Charges.Count(ChargeKind.Banish) <= 0) return false;
+            Charges.TryUse(ChargeKind.Banish);
+            Build.Banish(offer);
+            BanishMode = false;
+
+            choices.RemoveAt(index);
+            Build.Candidates(session.Config.Upgrades, replacements);
+            RemoveShown(replacements);
+            if (replacements.Count == 0)
+            {
+                Build.Fallbacks(session.Config.Upgrades, replacements);
+                RemoveShown(replacements);
+            }
+            WeightedPicker.PickDistinct(replacements, offerWeight, 1, session.Random, picked);
+            if (picked.Count > 0) choices.Insert(Mathf.Min(index, choices.Count), picked[0]);
+
+            if (choices.Count == 0) CloseLevelUp();
+            else OnChoicesChanged?.Invoke();
+            return true;
+        }
+
+        // Drops from the list every card already on offer (same kind and item), so a replacement is never a twin.
+        private void RemoveShown(List<UpgradeOffer> list)
+        {
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                for (int c = 0; c < choices.Count; c++)
+                {
+                    if (list[i].Kind == choices[c].Kind && list[i].Weapon == choices[c].Weapon && list[i].Upgrade == choices[c].Upgrade)
+                    {
+                        list.RemoveAt(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        private void CloseLevelUp()
+        {
+            choices.Clear();
+            BanishMode = false;
+            pendingLevels = Mathf.Max(0, pendingLevels - 1);
             session.SetPhase(RunPhase.Playing);
         }
 
@@ -150,11 +270,18 @@ namespace Hordebreak.Gameplay
         /// <summary>Times <paramref name="upgrade"/> is stacked in the build (a passive's level).</summary>
         public int StacksOf(UpgradeDefinition upgrade) => Build.StacksOf(upgrade);
 
-        private void OfferChoices()
+        // Picks this level-up's cards: the build's candidates, or the fallbacks when none can appear.
+        private void Draw()
         {
             Build.Candidates(session.Config.Upgrades, candidates);
             if (candidates.Count == 0) Build.Fallbacks(session.Config.Upgrades, candidates);
             WeightedPicker.PickDistinct(candidates, offerWeight, config.ChoicesPerLevel, session.Random, choices);
+        }
+
+        private void OfferChoices()
+        {
+            Draw();
+            BanishMode = false;
             if (choices.Count == 0)
             {
                 // Nothing at all to offer (no fallbacks in the pool): the levels pass silently.
@@ -167,6 +294,7 @@ namespace Hordebreak.Gameplay
                 choices.Clear();
                 return;
             }
+            openedAt = Time.unscaledTime;
             OnChoicesOffered?.Invoke(choices);
         }
     }

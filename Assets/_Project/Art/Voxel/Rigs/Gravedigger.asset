@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: Gravedigger
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Body
+    model: {fileID: 11400000, guid: 592b0653d9a764348a29aef5cd44083a, type: 2}
+    parent: -1
+    joint: {x: 0, y: 0.5, z: 0}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 0
+      Amplitude: 0.033333335
+      Frequency: 1.35
+      Phase: 0
+      Gate: 1
+      Rectify: 1
+    - Channel: 1
+      Amplitude: -10
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: -4
+      Frequency: 0
+      Phase: 0.25
+      Gate: 2
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 2.5
+      Frequency: 1.35
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+    - Channel: 4
+      Amplitude: 0.02
+      Frequency: 0.4
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: LegL
+    model: {fileID: 11400000, guid: 29c85bcb2b67e2549976b7e5e9891f5b, type: 2}
+    parent: 0
+    joint: {x: -0.125, y: 0, z: 0}
+    meshOffset: {x: 0, y: -0.5, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: 30
+      Frequency: 1.35
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+  - name: LegR
+    model: {fileID: 11400000, guid: 29c85bcb2b67e2549976b7e5e9891f5b, type: 2}
+    parent: 0
+    joint: {x: 0.125, y: 0, z: 0}
+    meshOffset: {x: 0, y: -0.5, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: 30
+      Frequency: 1.35
+      Phase: 0.5
+      Gate: 1
+      Rectify: 0
+  - name: ArmL
+    model: {fileID: 11400000, guid: 6cf392f5b7e29044e911dc019c6295f3, type: 2}
+    parent: 0
+    joint: {x: -0.375, y: 0.5416667, z: 0}
+    meshOffset: {x: 0, y: -0.5, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: 26
+      Frequency: 1.35
+      Phase: 0.5
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 0.4
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: ArmR
+    model: {fileID: 11400000, guid: 6cf392f5b7e29044e911dc019c6295f3, type: 2}
+    parent: 0
+    joint: {x: 0.375, y: 0.5416667, z: 0}
+    meshOffset: {x: 0, y: -0.5, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: 14
+      Frequency: 1.35
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 2
+      Frequency: 0.4
+      Phase: 0.5
+      Gate: 2
+      Rectify: 0
+  - name: Head
+    model: {fileID: 11400000, guid: f59b747e367db8845ab6565f89ec9613, type: 2}
+    parent: 0
+    joint: {x: 0, y: 0.5833334, z: 0.020833334}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 2
+      Amplitude: 10
+      Frequency: 0.15
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 2.7
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+  - name: Tail
+    model: {fileID: 11400000, guid: 7f4ad3bffd9fd264ab6bd3301b610be0, type: 2}
+    parent: 0
+    joint: {x: 0, y: 0.083333336, z: 0.20833334}
+    meshOffset: {x: 0, y: -0.4166667, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: -16
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 5
+      Frequency: 2.4
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 1.5
+      Frequency: 0.4
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: Spade
+    model: {fileID: 11400000, guid: bd79530583dc12f43a74bbaa9a7684a0, type: 2}
+    parent: 4
+    joint: {x: 0, y: -0.4375, z: -0.10416667}
+    meshOffset: {x: 0, y: -0.25, z: 0}
+    motions: []
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
+  height: 1.75
+  source: tools/voxelart/build.py (sprite-stacking skill)

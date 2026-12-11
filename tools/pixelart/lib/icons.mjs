@@ -648,6 +648,81 @@ function clock() {
   return img;
 }
 
+
+// ---- the shop and the level-up's charges (0.0.5)
+
+const shield = () => map("Shield", [
+  "................",
+  "................",
+  "...yyyyyyyyyy...",
+  "...yA111111 2O...".replace(" ", ""),
+  "...yA1111122O...",
+  "...yA1111222O...",
+  "...yA1112223O...",
+  "...yA1122233O...",
+  "....y122233O....",
+  "....yA22333O....",
+  ".....y2334O.....",
+  ".....yA344O.....",
+  "......y34O......",
+  ".......yO.......",
+  "................",
+  "................",
+]);
+
+/** A teal arrow running round a circle: draw new cards. */
+function reroll() {
+  const img = new Img(S, S), c = 7.5;
+  ring(img, c, c, 4.8, 2.2, (dx, dy) => {
+    const a = Math.atan2(dy, dx) * 180 / Math.PI;
+    return a > -75 && a < -5 ? null : lit(["T", "t", "s", "z"], dx / 5, dy / 5);
+  });
+  pts(img, [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [9, 1], [9, 2], [9, 3], [9, 4], [10, 2], [10, 3], [11, 3]], "t");
+  pts(img, [[9, 2], [10, 3]], "T");
+  return img;
+}
+
+/** Two gold chevrons pointing on: skip the cards. */
+function skipArrows() {
+  const img = new Img(S, S);
+  for (const x0 of [2, 8]) {
+    seg(img, x0, 3.5, x0 + 4.5, 7.5, 1.1, (u, v) => (v < 0 ? "Y" : "o"));
+    seg(img, x0 + 4.5, 7.5, x0, 11.5, 1.1, (u, v) => (v > 0 ? "o" : "O"));
+  }
+  return img;
+}
+
+/** A card struck through with a red cross: banish it. */
+function banishCard() {
+  const img = new Img(S, S);
+  img.rect(4, 2, 8, 12, K("q"));
+  img.rect(5, 3, 6, 10, K("w"));
+  img.rect(6, 5, 4, 3, K("p"));
+  seg(img, 2.5, 3.5, 13.5, 12.5, 0.9, (u, v) => (v < 0 ? "l" : "u"));
+  seg(img, 13.5, 3.5, 2.5, 12.5, 0.9, (u, v) => (v < 0 ? "l" : "u"));
+  return img;
+}
+
+/** A heart with pale wings: rise again once. */
+const secondWind = () => map("SecondWind", [
+  "................",
+  "................",
+  "................",
+  "Ww...........Ww.",
+  "wWw.LL..LL..wWw.",
+  "qwwLlllLlllLwwq.",
+  ".qwLlllllllLwq..",
+  "..qwulllllluwq..",
+  "...qullllluq....",
+  "....Duuuuu D....".replace(" ", "u"),
+  ".....DuuuD......",
+  "......DuD.......",
+  ".......D........",
+  "................",
+  "................",
+  "................",
+]);
+
 /** Every icon, as [name, Img], in the order the contact sheet shows them. */
 export function icons() {
   const list = [
@@ -663,6 +738,8 @@ export function icons() {
     ["Icon_Wisdom", wisdom()], ["Icon_Regeneration", regeneration()],
     ["Icon_Mend", mend()], ["Icon_Gold", goldCoins()], ["Icon_Chest", chest()], ["Icon_Skull", skull()], ["Icon_Lock", lock()],
     ["Icon_Clock", clock()],
+    ["Icon_Shield", shield()], ["Icon_Reroll", reroll()], ["Icon_Skip", skipArrows()], ["Icon_Banish", banishCard()],
+    ["Icon_SecondWind", secondWind()],
   ];
   return list.map(([name, img, glow]) => [name, finish(img, glow)]);
 }

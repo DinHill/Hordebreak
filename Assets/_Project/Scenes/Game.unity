@@ -1329,6 +1329,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.SaveService
   startPriority: 5
+  shop: {fileID: 11400000, guid: 688df576d49f03743ab00d8b9d9f261e, type: 2}
+  heroes: {fileID: 11400000, guid: d1b35548b3fd2dd44a56fdb8a415847f, type: 2}
 --- !u!114 &279588495
 MonoBehaviour:
   m_ObjectHideFlags: 0

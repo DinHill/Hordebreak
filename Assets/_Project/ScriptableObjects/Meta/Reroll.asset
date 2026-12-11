@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d17a1a95c2fab4784bbaf675b57a49, type: 3}
+  m_Name: Reroll
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.MetaUpgradeDefinition
+  title: Reroll
+  effect: +1 reroll each run
+  stat: 8
+  amountPerLevel: 1
+  levels: 3
+  firstPrice: 200
+  icon: {fileID: 2800000, guid: 11fb0b6ed2cc7114f85ca8540129543a, type: 3}

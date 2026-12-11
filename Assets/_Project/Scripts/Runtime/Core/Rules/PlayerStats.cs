@@ -21,6 +21,25 @@ namespace Hordebreak.Core
         public int ExtraPierce { get; private set; }
         public float Regeneration { get; private set; }
 
+        /// <summary>Damage taken off every hit (the shop's Armour). A hit never falls below 1 damage.</summary>
+        public float Armour { get; private set; }
+
+        /// <summary>Adds armour (negative amounts are ignored).</summary>
+        public void AddArmour(float amount)
+        {
+            if (amount > 0f) Armour += amount;
+        }
+
+        /// <summary>
+        /// Formula (GDD, "Meta-progression"): damage taken = max(1, hit - armour), and a hit below 1 is never raised.
+        /// Example: armour 2 turns a 6 damage hit into 4 and a 2 damage hit into 1.
+        /// </summary>
+        public float Mitigate(float amount)
+        {
+            if (amount <= 0f || Armour <= 0f) return amount;
+            return Math.Max(Math.Min(1f, amount), amount - Armour);
+        }
+
         public PlayerStats(float moveSpeed, float pickupRadius, float regeneration = 0f)
         {
             MoveSpeed = moveSpeed;

@@ -942,7 +942,108 @@ def hero_staff(seed: int) -> VoxelVolume:
     return v
 
 
+# The Gravedigger (0.0.5): a hunched keeper in a long moss-grey coat and a wide black hat, a grey beard, a lantern at
+# the hip and a spade in hand. Heavier than the Hunter: wider body, longer coat, slower stride.
+COAT = ramp("#8a9a86", "#5c6b5e", "#3e4a42", "#28302c")
+HAT = ramp("#4a4048", "#2e2830", "#1e1a20", "#141016")
+BEARD = ramp("#e6e2d6", "#b8b2a2", "#8a8474", "#5c5850")
+GD_SKIN = ramp("#f0c8a4", "#d0987a", "#a06a54", "#6a4438")
+GLOVE = ramp("#8a6a4c", "#634a34", "#443222", "#2c2016")
+IRON = ramp("#c8d0d8", "#8e98a4", "#5e6672", "#3a404a")
+BRASS = hexc("#e0b85a")
+LANTERN = hexc("#e08a1c")                                      # glowing amber: the bloom brightens it
+
+
+def gd_leg(seed: int) -> VoxelVolume:
+    """A dark trouser leg in a heavy boot."""
+    v = VoxelVolume(5, 7, 12)
+    v.box(0, 4, 0, 6, 0, 1, GLOVE[2])                              # sole and toe
+    v.box(0, 4, 0, 4, 2, 4, GLOVE[2])                              # boot shaft
+    v.box(0, 4, 0, 4, 5, 11, HAT[1])
+    paint(v, v.occ & (np.arange(12)[:, None, None] >= 5), HAT[0:3], seed)
+    paint(v, v.occ & (np.arange(12)[:, None, None] < 5), GLOVE[1:], seed + 1)
+    return v
+
+
+def gd_arm(seed: int) -> VoxelVolume:
+    """A coat sleeve with a turned-back cuff and a leather glove."""
+    v = VoxelVolume(5, 5, 12)
+    v.box(0, 4, 0, 4, 0, 2, GLOVE[1])
+    v.box(0, 4, 0, 4, 3, 4, COAT[2])
+    v.box(0, 4, 0, 4, 5, 11, COAT[1])
+    paint(v, v.occ & (np.arange(12)[:, None, None] >= 5), COAT[1:3], seed)
+    paint(v, v.occ & (np.arange(12)[:, None, None] <= 2), GLOVE, seed + 1)
+    return v
+
+
+def gd_body(seed: int) -> VoxelVolume:
+    """A long buttoned coat, a rope belt, a lantern on the left hip."""
+    v = VoxelVolume(16, 10, 16)
+    v.box(1, 14, 0, 8, 0, 15, COAT[1])
+    paint(v, v.occ.copy(), COAT[1:], seed)
+    v.box(7, 8, 9, 9, 1, 14, COAT[3])                              # the coat's front seam
+    for z in (4, 8, 12):
+        v.set(6, 9, z, BRASS)                                      # buttons
+    v.box(1, 14, 0, 9, 5, 5, GLOVE[1])                             # rope belt
+    v.box(0, 15, 1, 8, 13, 15, COAT[2])                            # shoulder cape
+    v.box(2, 3, 8, 9, 1, 4, IRON[2])                               # the lantern's cage
+    v.box(2, 3, 9, 9, 2, 3, LANTERN, emissive=True)
+    return v
+
+
+def gd_head(seed: int) -> VoxelVolume:
+    """A weathered face, a long grey beard and a wide-brimmed hat."""
+    v = VoxelVolume(16, 16, 16)
+    v.box(4, 11, 4, 11, 0, 8, GD_SKIN[1])                          # the head
+    paint(v, v.occ.copy(), GD_SKIN[1:3], seed, bias=-0.2, cell=4)
+    v.box(4, 11, 11, 12, 0, 4, BEARD[1])                           # the beard, over the chin and down the chest
+    v.box(5, 10, 12, 12, 0, 1, BEARD[2])
+    paint(v, v.occ & (np.arange(16)[None, :, None] >= 11) & (np.arange(16)[:, None, None] <= 4), BEARD, seed + 1)
+    v.set(6, 12, 6, INK)
+    v.set(9, 12, 6, INK)                                           # eyes, deep under the brim
+    v.box(5, 10, 12, 12, 7, 7, GD_SKIN[3])                         # the brow's shadow
+    v.box(0, 15, 0, 15, 8, 9, HAT[1])                              # the brim
+    v.box(4, 11, 4, 11, 10, 14, HAT[1])                            # the crown
+    paint(v, v.occ & (np.arange(16)[:, None, None] >= 8), HAT, seed + 2)
+    v.box(4, 11, 4, 11, 10, 10, GLOVE[2])                          # the hat band
+    for i in range(16):                                            # the brim's dark rim
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            v.set(x, y, 8, HAT[3])
+    return v
+
+
+def gd_coat_tail(seed: int) -> VoxelVolume:
+    """The coat's split tails behind the legs."""
+    v = VoxelVolume(14, 2, 11)
+    v.box(0, 13, 0, 1, 0, 10, COAT[2])
+    v.box(6, 7, 0, 1, 0, 4, (0, 0, 0), fill=False)
+    for x in (6, 7):
+        for z in range(5):
+            v.clear(x, 0, z)
+            v.clear(x, 1, z)
+    paint(v, v.occ.copy(), COAT[1:], seed, bias=0.1)
+    return v
+
+
+def gd_spade(seed: int) -> VoxelVolume:
+    """A long-handled grave spade: a wooden shaft and grip, an iron blade."""
+    v = VoxelVolume(7, 3, 32)
+    v.box(3, 3, 1, 1, 8, 31, GLOVE[1])                             # the shaft
+    v.box(2, 4, 1, 1, 30, 31, GLOVE[2])                            # the grip
+    v.box(1, 5, 1, 1, 0, 8, IRON[1])                               # the blade
+    v.box(1, 5, 1, 1, 0, 0, IRON[0])                               # the bright cutting edge
+    v.box(1, 1, 1, 1, 1, 8, IRON[2])
+    v.box(5, 5, 1, 1, 1, 8, IRON[2])
+    return v
+
+
 CHARACTER_MODELS = {
+    "GD_Body": (lambda: gd_body(311), 1),
+    "GD_Head": (lambda: gd_head(312), 1),
+    "GD_Arm": (lambda: gd_arm(313), 1),
+    "GD_Leg": (lambda: gd_leg(314), 1),
+    "GD_Tail": (lambda: gd_coat_tail(315), 1),
+    "GD_Spade": (lambda: gd_spade(316), 1),
     "Hero_Body": (lambda: hero_body(301), 1),
     "Hero_Head": (lambda: hero_head(302), 1),
     "Hero_Arm": (lambda: hero_arm(303), 1),
@@ -986,6 +1087,24 @@ RIGS = {
         part("Cape", "Hero_Cape", 0, (0, 13, 5), (0, -16, 0), [
             held("Pitch", -22, "Moving"), wave("Pitch", 6, 3.0, 0.0, "Moving"), wave("Pitch", 2, 0.5, 0.0, "Idle")]),
         part("Staff", "Hero_Staff", 4, (0, -10.5, -2.5), (0, -9, 0)),
+    ]},
+    # The Gravedigger: hips 12 up, a heavier, slower stride (0.9x), a stoop, the coat tails swinging behind; the spade
+    # rides in the right hand like the Hunter's staff, blade down.
+    "Gravedigger": {"height": 42, "parts": [
+        part("Body", "GD_Body", -1, (0, 12, 0), motions=[
+            wave("Lift", 0.8, STRIDE * 0.9, 0.0, "Moving", rectify=True), held("Pitch", -10, "Moving"), held("Pitch", -4, "Idle"),
+            wave("Roll", 2.5, STRIDE * 0.9, 0.0, "Moving"), wave("Squash", 0.02, 0.4, 0.0, "Idle")]),
+        part("LegL", "GD_Leg", 0, (-3, 0, 0), (0, -12, 0), [wave("Pitch", 30, STRIDE * 0.9, 0.0, "Moving")]),
+        part("LegR", "GD_Leg", 0, (3, 0, 0), (0, -12, 0), [wave("Pitch", 30, STRIDE * 0.9, 0.5, "Moving")]),
+        part("ArmL", "GD_Arm", 0, (-9, 13, 0), (0, -12, 0), [
+            wave("Pitch", 26, STRIDE * 0.9, 0.5, "Moving"), wave("Pitch", 3, 0.4, 0.0, "Idle")]),
+        part("ArmR", "GD_Arm", 0, (9, 13, 0), (0, -12, 0), [
+            wave("Pitch", 14, STRIDE * 0.9, 0.0, "Moving"), wave("Pitch", 2, 0.4, 0.5, "Idle")]),
+        part("Head", "GD_Head", 0, (0, 14, 0.5), motions=[
+            wave("Yaw", 10, 0.15, 0.0, "Idle"), wave("Pitch", 3, STRIDE * 1.8, 0.25, "Moving")]),
+        part("Tail", "GD_Tail", 0, (0, 2, 5), (0, -10, 0), [
+            held("Pitch", -16, "Moving"), wave("Pitch", 5, 2.4, 0.0, "Moving"), wave("Pitch", 1.5, 0.4, 0.0, "Idle")]),
+        part("Spade", "GD_Spade", 4, (0, -10.5, -2.5), (0, -6, 0)),
     ]},
 }
 

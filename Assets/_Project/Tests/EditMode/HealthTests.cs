@@ -58,5 +58,24 @@ namespace Hordebreak.Tests
         {
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new Health(0f));
         }
+
+        [Test]
+        public void Revive_Dead_ComesBackWithTheShare()
+        {
+            var health = new Health(100f);
+            health.TakeDamage(150f);
+            health.Revive(0.5f);
+            Assert.IsFalse(health.IsDead);
+            Assert.AreEqual(50f, health.Current);
+        }
+
+        [Test]
+        public void Revive_Alive_DoesNothing()
+        {
+            var health = new Health(100f);
+            health.TakeDamage(30f);
+            health.Revive(0.5f);
+            Assert.AreEqual(70f, health.Current);
+        }
     }
 }

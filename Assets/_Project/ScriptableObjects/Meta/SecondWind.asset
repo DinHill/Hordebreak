@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d17a1a95c2fab4784bbaf675b57a49, type: 3}
+  m_Name: SecondWind
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.MetaUpgradeDefinition
+  title: Second wind
+  effect: Rise once with half health
+  stat: 11
+  amountPerLevel: 1
+  levels: 1
+  firstPrice: 1000
+  icon: {fileID: 2800000, guid: 880779da57974b046a4b9987ec97c5e4, type: 3}

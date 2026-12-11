@@ -149,5 +149,36 @@ namespace Hordebreak.Tests.EditMode
             build.Upgradables(offers);
             Assert.AreEqual(1.3f, offers[0].Weight, 1e-6f);
         }
+
+        [Test]
+        public void Banish_NewWeaponCard_NeverOffersThatWeaponAgain()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            Assert.IsTrue(build.Banish(new UpgradeOffer(OfferKind.NewWeapon, novaCard, nova, 1, 5, 1f)));
+            build.Candidates(pool, offers);
+            Assert.AreEqual(0, CountOf(offers, OfferKind.NewWeapon), "Nova is banished, Bolt is owned");
+        }
+
+        [Test]
+        public void Banish_OwnedPassive_LeavesItsLevelsOutOfCardsAndChests()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            build.AddStack(power);
+            build.Banish(new UpgradeOffer(OfferKind.PassiveLevel, power, null, 2, 5, 1f));
+            build.Upgradables(offers);
+            Assert.AreEqual(0, CountOf(offers, OfferKind.PassiveLevel));
+            Assert.AreEqual(1, build.StacksOf(power), "it keeps its slot and level");
+        }
+
+        [Test]
+        public void Banish_FallbackOrEvolution_IsRefused()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            Assert.IsFalse(build.Banish(new UpgradeOffer(OfferKind.Fallback, mend, null, 1, 1, 1f)));
+            Assert.IsFalse(build.Banish(new UpgradeOffer(OfferKind.Evolution, null, lance, 1, 1, 1f, bolt)));
+            Assert.AreEqual(0, build.BanishedCount);
+        }
     }
 }
