@@ -1,6 +1,6 @@
 # Hordebreak 0.0.6: Break the horde
 
-Status: [ ] to do, [~] in progress, [x] done. Branch `Version_0.0.6` (from `main` after the 0.0.5 merge); each
+Status: [ ] to do, [~] in progress, [x] done, [>] moved to a later version. Branch `Version_0.0.6` (from `main` after the 0.0.5 merge); each
 finished group is committed and pushed, and the branch merges into `main` when the version closes.
 
 Decisions carried in (2026-12-11): web build first (desktop browsers); saves stay JSON; hooks in order Break the
@@ -14,7 +14,7 @@ snow, fog banks) is removed; the Weather system is where moving weather may come
 - [x] GDD 1.8 and CHANGELOG 0.0.6 section for both
 
 ## 2. Small things first
-- [ ] Put the web build online (itch.io or GitHub Pages) and test it on a real laptop GPU
+- [>] Put the web build online (itch.io or GitHub Pages) and test it on a real laptop GPU: moved to 0.1
 - [x] Cheat speed buttons stick: `GameSession.ApplyTimeScale` resets x2/x4 after every pause or level-up
       (the session now keeps a cheat speed that multiplies slow mode; 2 regression tests, 265 pass)
 - [x] Decide: does the Weather system (0.0.7) still bring moving rain, snow and fog, now the ambient layer is gone?
@@ -36,6 +36,6 @@ snow, fog banks) is removed; the Weather system is where moving weather may come
 ## 5. Check and close
 - [x] All EditMode tests pass (280); played in the Editor; screenshots `0.0.6-break-meter-full.png`,
       `0.0.6-break-burst.png` in `production/qa/evidence/`
-- [ ] Tune until a Break feels earned; recheck the ten-minute difficulty curve
-- [ ] GDD (status Built, roadmap), balance sheet Changelog, README, CHANGELOG
-- [ ] Merge into `main` and push
+- [>] Tune until a Break feels earned; recheck the ten-minute difficulty curve: moved to 0.1 (owner, 2026-12-11)
+- [x] GDD 1.10 (status Built, roadmap), balance sheet Changelog, README, CHANGELOG
+- [x] Merge into `main` and push

@@ -1,10 +1,11 @@
 # Hordebreak
 
-A survivor-like roguelite made in Unity 6.6. You only move; your weapons fire on their own. Kill the horde,
-collect XP gems, level up, pick upgrades, and survive ten minutes.
+A survivor-like roguelite made in Unity 6.6. You move; your weapons fire on their own. Kill the horde, collect XP
+gems, level up, pick upgrades, and survive ten minutes. When your kills fill the Break meter, press Space to break
+the horde.
 
-**Status:** v0.0.5: a lobby and five stages with the full survivor build, a meta shop, reroll, skip and banish,
-a second hero, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
+**Status:** v0.0.6: a lobby and five stages with the full survivor build, Break the horde, a meta shop, reroll,
+skip and banish, a second hero, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
 
@@ -21,6 +22,7 @@ short version.
 |---|---|---|
 | Move | WASD or arrow keys | Left stick |
 | Enter a stage (lobby) | Walk onto a gate, then Enter or Space; or 1 to 5 | Walk onto a gate, then South |
+| Break the horde (meter full) | Space | South |
 | Pick an upgrade | Click, or 1, 2, 3 | West, North, East |
 | Reroll, skip, banish the cards | R, X, B | LB, South, RB |
 | Shop, heroes, options (lobby) | Tab, H, O | Select, North, West |
@@ -39,7 +41,13 @@ with the Hordebreak page template. Serve the folder over HTTP to play it, for ex
 `python -m http.server 8077 --directory Builds/Web`, then open `http://127.0.0.1:8077`. In the browser the save
 goes to the browser's storage (IndexedDB), so it stays on that browser and device.
 
-## What is in it (0.0.5)
+## What is in it (0.0.6)
+
+- **Break the horde:** kills fill a Break meter above the health bar (it drains after 3 seconds without a
+  kill). When it is full, Space (South) fires a burst that kills every ordinary enemy within 20 units, wounds
+  elites and bosses, and slows the world to 30% for 1.5 seconds while the hero moves at full speed.
+
+From 0.0.5:
 
 - **Meta shop:** gold banked from every run (what you pick up, plus some for kills, time and a win) buys twelve
   permanent upgrades in the lobby: Might, Armour, Max health, Recovery, Speed, Magnet, Growth, Greed, Reroll,
@@ -62,7 +70,7 @@ Carried over from 0.0.4:
 - **Look:** voxel hero, monsters and props under an orthographic isometric camera, moonlight, bloom and fog;
   energy effects are pixel-art sprites standing in the 3D world.
 - **Screens:** framed HUD with slots and icons, illustrated cards, chest reveal, boss bar, damage numbers,
-  pause options and a game-over screen with best times. 59 generated sound effects; music hooks stay silent.
+  pause options and a game-over screen with best times. 62 generated sound effects; music hooks stay silent.
 - **Performance by design:** enemies, projectiles, gems and effects are plain objects in pools, moved in one loop
   each, found through a spatial hash grid and drawn with GPU instancing. Nothing is instantiated mid-run.
 

@@ -39,7 +39,7 @@ and the git log.
 - Web build: Tools > Hordebreak > Build Web, a Hordebreak page template, and the save kept in browser storage.
 - Save file version 2 (shop, hero, boss kills); version 1 files still load. 260 EditMode tests.
 
-## 0.0.6 (in progress)
+## 0.0.6: Break the horde (2026-12-11)
 
 - Cheat panel (F1, Editor and development builds) in every scene, the lobby included: banked gold, open every
   stage, unlock every hero, a full shop for free, and a fresh save that keeps the options; in a stage, also +3
@@ -56,3 +56,5 @@ and the git log.
   at full speed and takes no damage. The meter sits above the health bar and turns gold and pulses when full.
   Rules in `BreakMeter` (14 tests), tuning in `BreakConfig`, `BreakService` in every stage, a `BreakBurst` effect
   and three new sounds. The cheat panel can fill the meter.
+- Moved to 0.1 (Vertical slice): tuning Break the horde's balance and feel in real runs, rechecking the
+  ten-minute difficulty curve, and putting the web build online. They are done together once all three hooks are in.
