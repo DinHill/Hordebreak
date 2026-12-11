@@ -102,6 +102,7 @@ namespace Hordebreak.Gameplay
             if (sheet != null && !spriteBatches.ContainsKey(sheet))
             {
                 var sprites = new SpriteBatch(sheet, capacity);
+                sprites.MarkAsEffect(); // the player's shots: the effect opacity option fades them
                 spriteBatches.Add(sheet, sprites);
                 spriteList.Add(sprites);
             }
@@ -116,6 +117,7 @@ namespace Hordebreak.Gameplay
         {
             if (model == null || batches.ContainsKey(model)) return;
             var batch = new InstancedBatch(model.Mesh, model.Material, size, model.CastsShadow);
+            batch.MarkAsEffect();
             batches.Add(model, batch);
             batchList.Add(batch);
         }

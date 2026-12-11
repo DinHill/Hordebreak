@@ -37,6 +37,7 @@ namespace Hordebreak.Core
         private static InputAction[] actions;
         private static InputAction stick;
         private static InputActionRebindingExtensions.RebindingOperation rebinding;
+        private static int rebindEndFrame = -10;
 
         /// <summary>The action names the options screen shows.</summary>
         public static string Label(GameAction action)
@@ -174,8 +175,11 @@ namespace Hordebreak.Core
         /// <summary>The key an action's keyboard binding shows as ("R", "Space").</summary>
         public static string KeyName(GameAction action) => Actions[(int)action].GetBindingDisplayString(0);
 
-        /// <summary>True while a rebind waits for a key.</summary>
-        public static bool IsRebinding => rebinding != null;
+        /// <summary>
+        /// True while a rebind waits for a key, and for the frame after it ends, so the key that finished or cancelled it
+        /// (Esc) does not also close the screen.
+        /// </summary>
+        public static bool IsRebinding => rebinding != null || Time.frameCount - rebindEndFrame <= 1;
 
         /// <summary>
         /// Waits for the next key and makes it <paramref name="action"/>'s keyboard binding. Escape cancels. Calls
@@ -202,6 +206,7 @@ namespace Hordebreak.Core
         {
             rebinding?.Dispose();
             rebinding = null;
+            rebindEndFrame = Time.frameCount;
             action.Enable();
             done?.Invoke(changed);
         }

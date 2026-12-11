@@ -1,0 +1,34 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <!-- The options, shared by the lobby (Lobby.uxml) and the pause screen (Hud.uxml); OptionsPanel binds them to the
+         save file's settings. Three tabs keep it inside a 720-high screen. -->
+    <ui:VisualElement name="options" class="options">
+        <ui:VisualElement class="option-tabs">
+            <ui:Button name="tab-general" text="Sound and screen" class="choice choice--restart option-tab" />
+            <ui:Button name="tab-access" text="Accessibility" class="choice choice--restart option-tab" />
+            <ui:Button name="tab-keys" text="Keys" class="choice choice--restart option-tab" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="page-general" class="option-page">
+            <ui:Slider name="opt-master" label="Master volume" low-value="0" high-value="1" class="option" />
+            <ui:Slider name="opt-sfx" label="Sound effects" low-value="0" high-value="1" class="option" />
+            <ui:Slider name="opt-music" label="Music" low-value="0" high-value="1" class="option" />
+            <ui:Toggle name="opt-fullscreen" label="Fullscreen" class="option" />
+            <ui:Toggle name="opt-low" label="Low quality (faster)" class="option" />
+            <ui:Toggle name="opt-focus" label="Pause when the window loses focus" class="option" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="page-access" class="option-page hidden">
+            <ui:Slider name="opt-shake" label="Screen shake" low-value="0" high-value="1" class="option" />
+            <ui:Slider name="opt-flashes" label="Hit flashes" low-value="0" high-value="1" class="option" />
+            <ui:Slider name="opt-effects" label="Effect opacity" low-value="0.25" high-value="1" class="option" />
+            <ui:Toggle name="opt-damage" label="Damage numbers" class="option" />
+            <ui:Toggle name="opt-slow" label="Slow mode (75% speed)" class="option" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="page-keys" class="option-page hidden">
+            <ui:Label name="keys-hint" text="Click a key, then press the new one (Esc cancels). Gamepad buttons stay as they are." class="option-hint" />
+            <ui:VisualElement name="key-list" class="key-list" />
+            <ui:Button name="keys-reset" text="Reset keys" class="choice choice--restart option-reset" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

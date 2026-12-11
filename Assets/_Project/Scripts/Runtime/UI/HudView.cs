@@ -96,7 +96,8 @@ namespace Hordebreak.UI
         private int nextFloater;
         private readonly string[] numbers = new string[CachedNumbers];
         private readonly StringBuilder text = new StringBuilder(128);
-        private bool bound, settingsDirty, buildDirty = true, choicesDirty;
+        private bool bound, buildDirty = true, choicesDirty;
+        private OptionsPanel options;
         private float bannerTimer;
         private Enemy shownBoss;
         private float shownBossFraction = -1f;
@@ -419,11 +420,8 @@ namespace Hordebreak.UI
             // The options are written once, when the pause screen closes.
             bool wasPaused = shownPhase == RunPhase.Playing && shownPaused;
             bool isPaused = session.Phase == RunPhase.Playing && session.IsPaused;
-            if (wasPaused && !isPaused && settingsDirty && save != null)
-            {
-                settingsDirty = false;
-                save.SaveSettings();
-            }
+            if (wasPaused && !isPaused) options?.Commit();
+            if (!wasPaused && isPaused) options?.Open();
 
             shownPhase = session.Phase;
             shownPaused = session.IsPaused;
@@ -716,51 +714,13 @@ namespace Hordebreak.UI
                 lobbyButton.EnableInClassList("hidden", !hasLobby);
                 if (hasLobby) Wire(lobbyButton, () =>
                 {
-                    if (settingsDirty && save != null) save.SaveSettings();
-                    settingsDirty = false;
+                    options?.Commit();
                     stages.ReturnToLobby();
                 });
             }
 
-            VisualElement options = r.Q("options");
-            if (options == null) return;
-            options.EnableInClassList("hidden", save == null);
-            if (save == null) return;
-
-            GameSettings settings = save.Settings;
-            BindSlider(r, "opt-master", settings.masterVolume, v => settings.masterVolume = v);
-            BindSlider(r, "opt-sfx", settings.sfxVolume, v => settings.sfxVolume = v);
-            BindSlider(r, "opt-music", settings.musicVolume, v => settings.musicVolume = v);
-            BindSlider(r, "opt-shake", settings.screenShake, v => settings.screenShake = v);
-
-            Toggle damage = r.Q<Toggle>("opt-damage");
-            if (damage != null)
-            {
-                damage.SetValueWithoutNotify(settings.damageNumbers);
-                damage.RegisterValueChangedCallback(e =>
-                {
-                    settings.damageNumbers = e.newValue;
-                    OptionChanged();
-                });
-            }
-        }
-
-        private void BindSlider(VisualElement r, string name, float value, System.Action<float> write)
-        {
-            Slider slider = r.Q<Slider>(name);
-            if (slider == null) return;
-            slider.SetValueWithoutNotify(value);
-            slider.RegisterValueChangedCallback(e =>
-            {
-                write(e.newValue);
-                OptionChanged();
-            });
-        }
-
-        private void OptionChanged()
-        {
-            settingsDirty = true;
-            save.PreviewSettings();
+            VisualElement optionsRoot = r.Q("options");
+            options = optionsRoot != null ? new OptionsPanel(optionsRoot, save, Wire) : null;
         }
 
         // ---- Helpers ----

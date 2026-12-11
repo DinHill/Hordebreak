@@ -14,7 +14,7 @@ namespace Hordebreak.UI
     /// shows each hero's bonus and, for a locked one, the goal and how far along it is; picking a hero saves the choice and
     /// reloads the lobby so the new hero stands in it. A panel pauses the lobby while it is open. Mouse, keyboard and
     /// gamepad all work: the movement keys or the d-pad move a cursor, Confirm presses, Esc or Start (or the panel's own
-    /// key) closes.
+    /// key) closes. The Options panel is the shared <see cref="OptionsPanel"/>.
     /// </summary>
     public sealed partial class LobbyView
     {
@@ -48,9 +48,10 @@ namespace Hordebreak.UI
         }
 
         private Menu menu;
-        private VisualElement shopPanel, heroesPanel, shopGrid, heroRow;
+        private VisualElement shopPanel, heroesPanel, optionsPanel, shopGrid, heroRow;
         private Label goldLabel, heroLabel, shopGold, shopNote;
-        private Button shopButton, heroesButton, refundButton;
+        private Button shopButton, heroesButton, optionsButton, refundButton;
+        private OptionsPanel options;
         private readonly List<ShopCard> shopCards = new List<ShopCard>(12);
         private readonly List<HeroCard> heroCards = new List<HeroCard>(4);
         private readonly NavList shopNav = new NavList { Columns = ShopColumns };
@@ -75,13 +76,18 @@ namespace Hordebreak.UI
             shopGold = root.Q<Label>("shop-gold");
             shopNote = root.Q<Label>("shop-note");
             refundButton = root.Q<Button>("refund-button");
+            optionsButton = root.Q<Button>("options-button");
+            optionsPanel = root.Q("options-panel");
 
             Wire(shopButton, () => Open(Menu.Shop));
             Wire(heroesButton, () => Open(Menu.Heroes));
-            shopButton.text = $"Shop ({GameInput.KeyName(GameAction.Shop)})";
-            heroesButton.text = $"Heroes ({GameInput.KeyName(GameAction.Heroes)})";
+            Wire(optionsButton, () => Open(Menu.Options));
+            Wire(root.Q<Button>("options-close"), Close);
+            options = new OptionsPanel(optionsPanel, save, Wire);
+            LabelMenuButtons();
             shopButton.EnableInClassList("hidden", !HasShop);
             heroesButton.EnableInClassList("hidden", !HasHeroes);
+            optionsButton.EnableInClassList("hidden", save == null);
             root.Q("lobby-gold-box").EnableInClassList("hidden", save == null);
 
             BuildShop(root.Q<Button>("shop-close"));
@@ -105,10 +111,14 @@ namespace Hordebreak.UI
                 if (!session.IsRunning) return;
                 if (GameInput.ShopPressed && HasShop) Open(Menu.Shop);
                 else if (GameInput.HeroesPressed && HasHeroes) Open(Menu.Heroes);
+                else if (GameInput.OptionsPressed && save != null) Open(Menu.Options);
                 return;
             }
+            // A key wait in the options takes every key, Esc included.
+            if (GameInput.IsRebinding) return;
 
-            bool ownKey = (menu == Menu.Shop && GameInput.ShopPressed) || (menu == Menu.Heroes && GameInput.HeroesPressed);
+            bool ownKey = (menu == Menu.Shop && GameInput.ShopPressed) || (menu == Menu.Heroes && GameInput.HeroesPressed)
+                || (menu == Menu.Options && GameInput.OptionsPressed);
             if (GameInput.PausePressed || ownKey)
             {
                 Close();
@@ -129,17 +139,34 @@ namespace Hordebreak.UI
             RefreshMenus();
             shopPanel.EnableInClassList("hidden", menu != Menu.Shop);
             heroesPanel.EnableInClassList("hidden", menu != Menu.Heroes);
-            nav = menu == Menu.Shop ? shopNav : heroNav;
-            SetCursor(menu == Menu.Heroes ? Mathf.Max(0, ChosenHeroIndex()) : 0);
+            optionsPanel.EnableInClassList("hidden", menu != Menu.Options);
+            // The options use UI Toolkit's own focus (sliders and toggles take the arrow keys); the shop and heroes a cursor.
+            nav = menu == Menu.Shop ? shopNav : menu == Menu.Heroes ? heroNav : null;
+            if (menu == Menu.Options) options.Open();
+            else SetCursor(menu == Menu.Heroes ? Mathf.Max(0, ChosenHeroIndex()) : 0);
+        }
+
+        // The menu buttons show their keys, which the options can rebind.
+        private void LabelMenuButtons()
+        {
+            shopButton.text = $"Shop ({GameInput.KeyName(GameAction.Shop)})";
+            heroesButton.text = $"Heroes ({GameInput.KeyName(GameAction.Heroes)})";
+            optionsButton.text = $"Options ({GameInput.KeyName(GameAction.Options)})";
         }
 
         private void Close()
         {
             if (menu == Menu.None) return;
+            if (menu == Menu.Options)
+            {
+                options.Commit();
+                LabelMenuButtons();
+            }
             menu = Menu.None;
             nav = null;
             shopPanel.AddToClassList("hidden");
             heroesPanel.AddToClassList("hidden");
+            optionsPanel.AddToClassList("hidden");
             unpauseNext = true;
         }
 

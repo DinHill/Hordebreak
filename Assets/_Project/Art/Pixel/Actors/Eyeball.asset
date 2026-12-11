@@ -245,6 +245,7 @@ Material:
     - _DepthPull: 0.35
     - _DstBlend: 0
     - _Glow: 0
+    - _IsEffect: 0
     - _ReceiveShadows: 0
     - _SrcBlend: 1
     - _ZWrite: 1

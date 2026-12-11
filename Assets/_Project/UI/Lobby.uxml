@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="Options" src="Options.uxml" />
     <Style src="Hud.uss" />
     <Style src="Lobby.uss" />
     <ui:VisualElement name="lobby-root" class="hud-root" picking-mode="Ignore">
@@ -23,7 +24,7 @@
         <ui:VisualElement name="lobby-menu" class="lobby-menu">
             <ui:Button name="shop-button" text="Shop" class="choice choice--restart menu-button" />
             <ui:Button name="heroes-button" text="Heroes" class="choice choice--restart menu-button" />
-            <ui:Button name="options-button" text="Options" class="choice choice--restart menu-button hidden" />
+            <ui:Button name="options-button" text="Options" class="choice choice--restart menu-button" />
             <ui:Label name="lobby-hero" text="" class="lobby-hero" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="lobby-gold-box" class="counter lobby-gold-box" picking-mode="Ignore">
@@ -58,6 +59,17 @@
                 <ui:VisualElement name="hero-row" class="hero-row" />
                 <ui:VisualElement class="end-buttons">
                     <ui:Button name="heroes-close" text="Close (Esc)" class="choice choice--restart menu-wide" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- The options: the same panel as the pause screen's (Options.uxml, OptionsPanel). -->
+        <ui:VisualElement name="options-panel" class="overlay hidden">
+            <ui:VisualElement class="panel menu-panel">
+                <ui:Label text="OPTIONS" class="overlay-title menu-title" />
+                <ui:Instance template="Options" name="options-instance" />
+                <ui:VisualElement class="end-buttons">
+                    <ui:Button name="options-close" text="Close (Esc)" class="choice choice--restart menu-wide" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

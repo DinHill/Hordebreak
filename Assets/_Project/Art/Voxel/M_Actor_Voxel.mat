@@ -34,6 +34,7 @@ Material:
     - _FlickerSpeed: 0
     - _FlickerStretch: 0
     - _GlowIntensity: 1.6
+    - _IsEffect: 0
     - _OcclusionStrength: 1
     - _SeeThrough: 0
     - _SrgbColors: 1

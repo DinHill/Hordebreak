@@ -30,6 +30,7 @@ Shader "Hordebreak/Voxel"
         _GlowIntensity ("Glow intensity (HDR)", Range(1, 8)) = 1.6
         _Flash ("Hit flash", Range(0, 1)) = 0
         _FlashColor ("Hit flash colour (HDR)", Color) = (1.4, 1.4, 1.4, 1)
+        [HideInInspector] _IsEffect ("Effect (faded by the effect opacity option)", Float) = 0
         [Header(Motion)]
         _SwayAmount ("Sway (units of lean per unit of height)", Range(0, 1)) = 0
         _SwaySpeed ("Sway speed (radians per second)", Range(0, 10)) = 0
@@ -66,7 +67,14 @@ Shader "Hordebreak/Voxel"
             float _DriftRadius;
             float _DriftBob;
             float _DriftSpeed;
+            half _IsEffect;
         CBUFFER_END
+
+        // Options (Hordebreak.Gameplay.DisplayOptions sets them; unset globals read 0, the full look):
+        // _HordebreakFlashDim 0..1 takes the hit flash down, _HordebreakEffectFade 0..1 dithers away that share of every
+        // material drawn as an effect (_IsEffect, set per batch for the player's weapons and one-shot effects).
+        half _HordebreakFlashDim;
+        half _HordebreakEffectFade;
 
         // The see-through hole: it starts this far (world units) in front of the focus, so the player's own ground stays
         // solid, and it fades out from this share of its radius to the edge.
@@ -135,6 +143,13 @@ Shader "Hordebreak/Voxel"
             half hole = (1.0h - smoothstep(radius * SEE_THROUGH_SOFT_EDGE, radius, across)) * _SeeThrough * inFront;
             clip(BayerDither(pixel) - hole);
         }
+
+        // The effect opacity option: a screen-door fade, so pixel art keeps hard edges at any opacity.
+        void EffectFadeClip(float2 pixel)
+        {
+            if (_IsEffect < 0.5h || _HordebreakEffectFade <= 0.0h) return; // uniform per draw
+            clip(BayerDither(pixel) - _HordebreakEffectFade);
+        }
         ENDHLSL
 
         Pass
@@ -195,6 +210,7 @@ Shader "Hordebreak/Voxel"
             half4 Frag(Varyings input) : SV_Target
             {
                 SeeThroughClip(input.positionWS, input.positionCS.xy);
+                EffectFadeClip(input.positionCS.xy);
                 Light moon = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 n = normalize(input.normalWS);
                 half wrapped = saturate((dot(n, moon.direction) + _Wrap) / (1.0h + _Wrap));
@@ -204,7 +220,7 @@ Shader "Hordebreak/Voxel"
                 half occlusion = lerp(1.0h, input.color.a, _OcclusionStrength);
                 half3 color = input.color.rgb * (ambient + direct) * occlusion;
                 color = lerp(color, input.color.rgb * _GlowIntensity, input.glow);
-                color = lerp(color, _FlashColor.rgb, _Flash);
+                color = lerp(color, _FlashColor.rgb, _Flash * (1.0h - _HordebreakFlashDim));
                 color = MixFog(color, ComputeFogFactorZ0ToFar(input.fogDepth));
                 return half4(color, 1);
             }
@@ -293,6 +309,7 @@ Shader "Hordebreak/Voxel"
             half DepthFrag(Varyings input) : SV_Target
             {
                 SeeThroughClip(input.positionWS, input.positionCS.xy);
+                EffectFadeClip(input.positionCS.xy);
                 return input.positionCS.z;
             }
             ENDHLSL

@@ -27,6 +27,23 @@ namespace Hordebreak.Core
         /// <summary>Multiplies every camera shake: 0 turns it off.</summary>
         public float screenShake = 1f;
         public bool damageNumbers = true;
+        /// <summary>The browser or the window fills the screen.</summary>
+        public bool fullscreen;
+        /// <summary>The light tier for slow machines: no post-processing, no moon shadows, a smaller render in builds.</summary>
+        public bool lowQuality;
+        /// <summary>Strength of the white and red flash on a hit, 0..1: 0 turns flashing off.</summary>
+        public float flashes = 1f;
+        /// <summary>How solid the player's weapon effects and one-shot effects draw, <see cref="MinEffectOpacity"/>..1.</summary>
+        public float effectOpacity = 1f;
+        /// <summary>The whole game runs slower (OptionsService's slow speed, 75%).</summary>
+        public bool slowMode;
+        /// <summary>A run pauses when the window or the browser tab loses focus.</summary>
+        public bool pauseOnFocusLoss = true;
+        /// <summary>Rebound keys, as the Input System's override JSON (GameInput.SaveOverrides); empty for the defaults.</summary>
+        public string keyBindings = "";
+
+        /// <summary>The faintest the effect opacity option goes, so weapons never vanish entirely.</summary>
+        public const float MinEffectOpacity = 0.25f;
 
         /// <summary>Keeps every value in its range (a hand-edited file).</summary>
         public void Clamp()
@@ -35,6 +52,9 @@ namespace Hordebreak.Core
             sfxVolume = Mathf.Clamp01(sfxVolume);
             musicVolume = Mathf.Clamp01(musicVolume);
             screenShake = Mathf.Clamp01(screenShake);
+            flashes = Mathf.Clamp01(flashes);
+            effectOpacity = Mathf.Clamp(effectOpacity, MinEffectOpacity, 1f);
+            if (keyBindings == null) keyBindings = "";
         }
     }
 

@@ -516,6 +516,7 @@ namespace Hordebreak.EditorTools
             Set(GetOrAdd<TerrainService>(game), ("landmarksRoot", landmarks.transform));
             Set(GetOrAdd<SaveService>(game), ("shop", metaShop), ("heroes", heroCatalog));
             GetOrAdd<AudioService>(game);
+            GetOrAdd<OptionsService>(game);
             if (spec.IsLobby)
             {
                 SetGates(GetOrAdd<LobbyService>(game), gates);

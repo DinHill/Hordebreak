@@ -127,5 +127,27 @@ namespace Hordebreak.Tests.EditMode
             Assert.AreEqual(0, save.ShopLevelOf("Might"));
             Assert.AreEqual(0, save.shop[0].spent);
         }
+
+        [Test]
+        public void FromJson_OptionsFromBefore005_TakeTheNewDefaults()
+        {
+            SaveData save = SaveData.FromJson("{\"version\":1,\"settings\":{\"masterVolume\":0.5}}");
+            Assert.AreEqual(0.5f, save.settings.masterVolume, 1e-6f);
+            Assert.AreEqual(1f, save.settings.flashes);
+            Assert.AreEqual(1f, save.settings.effectOpacity);
+            Assert.IsTrue(save.settings.pauseOnFocusLoss);
+            Assert.IsFalse(save.settings.slowMode);
+            Assert.AreEqual("", save.settings.keyBindings);
+        }
+
+        [Test]
+        public void Clamp_EffectOpacityAndFlashes_StayInRange()
+        {
+            var settings = new GameSettings { effectOpacity = 0f, flashes = 3f, keyBindings = null };
+            settings.Clamp();
+            Assert.AreEqual(GameSettings.MinEffectOpacity, settings.effectOpacity);
+            Assert.AreEqual(1f, settings.flashes);
+            Assert.AreEqual("", settings.keyBindings);
+        }
     }
 }
