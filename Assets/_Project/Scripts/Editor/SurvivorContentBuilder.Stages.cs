@@ -34,7 +34,7 @@ namespace Hordebreak.EditorTools
         private sealed class StageRecipe
         {
             public string Id, Name, Tagline, Hazard, Suffix, Scene, Emblem;
-            public string[] EnemyNames; // shambler, runner, brute, boss
+            public string[] EnemyNames; // shambler, runner, brute, Warden (the stage boss is its own asset, named in Roster)
             public int Seed;
             public StageMood Mood;
             public Func<List<DecorGroup>> Decor;
@@ -57,7 +57,7 @@ namespace Hordebreak.EditorTools
                 Id = "DrownedChapel", Name = "Drowned Chapel", Suffix = "Drowned", Scene = "DrownedChapel", Seed = 11, Emblem = "FallenBell",
                 Tagline = "A flooded chapel yard where the bells still toll under the water.",
                 Hazard = "Shallow water slows everyone by 30%.",
-                EnemyNames = new[] { "Bog Slime", "Drowned Bat", "Mire Eye", "The Bell Matron" },
+                EnemyNames = new[] { "Bog Slime", "Drowned Bat", "Mire Eye", "Drowned Warden" },
                 Mood = new StageMood(Hex("#070d10"), Hex("#0f1c20"), Hex("#9fd2d6"), new Vector3(52f, 30f, 0f), 1.0f, Hex("#4fb0a0")),
                 Decor = DrownedDecor,
                 Terrain = DrownedTerrain,
@@ -76,7 +76,7 @@ namespace Hordebreak.EditorTools
                 Id = "OssuaryHills", Name = "Ossuary Hills", Suffix = "Ossuary", Scene = "OssuaryHills", Seed = 12, Emblem = "SkullCairn",
                 Tagline = "Bone-dry hills where the dead were stacked in heaps and the cliffs close in.",
                 Hazard = "Cliffs block the way: fight through the narrow passes.",
-                EnemyNames = new[] { "Ochre Slime", "Carrion Bat", "Bone Eye", "The Ossuary King" },
+                EnemyNames = new[] { "Ochre Slime", "Carrion Bat", "Bone Eye", "Ossuary Warden" },
                 Mood = new StageMood(Hex("#0d0b09"), Hex("#1c1712"), Hex("#ecdcbc"), new Vector3(58f, 40f, 0f), 1.15f, Hex("#d4a040")),
                 Decor = OssuaryDecor,
                 Terrain = OssuaryTerrain,
@@ -94,7 +94,7 @@ namespace Hordebreak.EditorTools
                 Id = "AshenAbbey", Name = "Ashen Abbey", Suffix = "Ashen", Scene = "AshenAbbey", Seed = 13, Emblem = "CharredTree1",
                 Tagline = "A burnt-out abbey whose ground has never stopped smouldering.",
                 Hazard = "Burning ash hurts anyone standing in it, the horde too.",
-                EnemyNames = new[] { "Cinder Slime", "Ash Bat", "Ember Eye", "The Burning Abbot" },
+                EnemyNames = new[] { "Cinder Slime", "Ash Bat", "Ember Eye", "Ashen Warden" },
                 Mood = new StageMood(Hex("#0c0607"), Hex("#1c0e0b"), Hex("#ffa070"), new Vector3(50f, 28f, 0f), 0.95f, Hex("#ff8a30")),
                 Decor = AshenDecor,
                 Terrain = AshenTerrain,
@@ -114,7 +114,7 @@ namespace Hordebreak.EditorTools
                 Id = "FrostfellBarrows", Name = "Frostfell Barrows", Suffix = "Frost", Scene = "FrostfellBarrows", Seed = 14, Emblem = "StandingStone2",
                 Tagline = "A frozen moor of old kings' barrows, where the dead walk out of the snow.",
                 Hazard = "Ice patches: everyone slides and turns slowly on them.",
-                EnemyNames = new[] { "Rime Slime", "Frost Bat", "Ice Eye", "The Barrow Wight" },
+                EnemyNames = new[] { "Rime Slime", "Frost Bat", "Ice Eye", "Frost Warden" },
                 Mood = new StageMood(Hex("#0b1018"), Hex("#2a3442"), Hex("#c8e0ff"), new Vector3(56f, 32f, 0f), 1.25f, Hex("#8ac4f0")),
                 Decor = FrostDecor,
                 Terrain = FrostTerrain,

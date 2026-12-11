@@ -32,4 +32,14 @@ Status: [ ] to do, [~] in progress, [x] done. Branch `Version_0.0.4`; each finis
 - [x] Full test run (229 pass) and one play-through per stage (all five load, spawn and level up; console clean)
 - [x] Merge `Version_0.0.4` into `main` and push
 
-Not in scope: music tracks (hooks exist, chosen later).
+## 6. Fixes after the merge
+- [x] Stage Wardens carried the stage boss's name (the 5:00 boss bar read "The Burning Abbot"): renamed Drowned, Ossuary, Ashen and Frost Warden in the builder and the assets; GDD stage table updated
+
+## 7. Music (last, after every version's content is done)
+Music waits until the game's screens, stages and bosses are final, so the track list is known before any track is
+made. Today AudioConfig has three silent hooks (lobby, stage, boss) that cross-fade; the list below may grow them.
+- [ ] Write the track list from the finished game: title or lobby, each stage, boss fights, final boss, results, shop, and any stingers (level-up, chest, victory, defeat)
+- [ ] Decide the source for each track (made, commissioned or licensed) and its loop length
+- [ ] Add a hook per track where the three current slots are not enough (per-stage music in StageDefinition, say)
+- [ ] Bring the tracks in, set volumes against the sound effects, check the cross-fades in play
+- [ ] Update the GDD audio section and the balance sheet

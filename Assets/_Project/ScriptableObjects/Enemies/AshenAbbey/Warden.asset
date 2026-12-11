@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9e674b7315d6e0478c6460b52f1461f, type: 3}
   m_Name: Warden
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.EnemyDefinition
-  displayName: The Burning Abbot
+  displayName: Ashen Warden
   maxHealth: 1500
   moveSpeed: 1.9
   contactDamage: 30
