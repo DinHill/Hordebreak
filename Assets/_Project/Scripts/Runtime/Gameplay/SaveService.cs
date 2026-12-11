@@ -10,8 +10,10 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// The save file: loads <see cref="SaveData"/> when the scene starts and writes it when a run ends or an option
-    /// changes. The file lives in <see cref="Application.persistentDataPath"/>; each write goes to a temporary file first
-    /// and the previous save is kept as a backup, which is read if the main file is missing or damaged. Records each
+    /// changes. On desktop the file lives in <see cref="Application.persistentDataPath"/>; each write goes to a temporary
+    /// file first and the previous save is kept as a backup, which is read if the main file is missing or damaged. In a
+    /// web build the same JSON text and its backup are kept in PlayerPrefs, which the browser stores in IndexedDB: the
+    /// browser's file system is in memory and would be lost on reload. Records each
     /// finished run on its stage (gold banked, best time, cleared), and says which stages are open. Design: GDD "Save and meta".
     /// <code>
     /// var save = services.Get&lt;SaveService&gt;();
@@ -24,6 +26,10 @@ namespace Hordebreak.Gameplay
         public const string FileName = "hordebreak_save.json";
         private const string BackupSuffix = ".bak";
         private const string TempSuffix = ".tmp";
+        private const string PrefsKey = "hordebreak_save";
+
+        /// <summary>True in a web build: the save goes to PlayerPrefs (the browser's IndexedDB) instead of a file.</summary>
+        private static bool InBrowser => Application.platform == RuntimePlatform.WebGLPlayer;
 
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartSave;
@@ -109,6 +115,14 @@ namespace Hordebreak.Gameplay
         public void Save()
         {
             if (string.IsNullOrEmpty(path)) return;
+            if (InBrowser)
+            {
+                string previous = PlayerPrefs.GetString(PrefsKey, "");
+                if (previous.Length > 0) PlayerPrefs.SetString(PrefsKey + BackupSuffix, previous);
+                PlayerPrefs.SetString(PrefsKey, Data.ToJson());
+                PlayerPrefs.Save();
+                return;
+            }
             try
             {
                 string temp = path + TempSuffix;
@@ -125,6 +139,12 @@ namespace Hordebreak.Gameplay
         // The main file, else the backup, else a new save. A damaged file is reported, never thrown.
         private SaveData Load(string file)
         {
+            if (InBrowser)
+            {
+                SaveData stored = SaveData.FromJson(PlayerPrefs.GetString(PrefsKey, ""))
+                                  ?? SaveData.FromJson(PlayerPrefs.GetString(PrefsKey + BackupSuffix, ""));
+                return stored ?? new SaveData();
+            }
             SaveData data = Read(file) ?? Read(file + BackupSuffix);
             if (data != null) return data;
             if (File.Exists(file)) Debug.LogWarning($"[Hordebreak] The save file at {file} could not be read; starting a new one.", this);

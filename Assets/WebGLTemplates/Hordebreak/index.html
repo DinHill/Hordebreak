@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      @font-face { font-family: "Pixelify Sans"; src: url("TemplateData/PixelifySans.ttf") format("truetype"); }
+      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0b0f14; }
+      body { font-family: "Pixelify Sans", monospace; color: #d8dcc8; }
+      #game { position: fixed; inset: 0; }
+      #unity-canvas { width: 100%; height: 100%; display: block; background: #0b0f14; outline: none; }
+      #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                gap: 28px; background: #0b0f14; transition: opacity 0.4s; }
+      #loader.done { opacity: 0; pointer-events: none; }
+      #logo { width: 492px; max-width: 80vw; image-rendering: pixelated; }
+      #bar { width: 360px; max-width: 70vw; height: 14px; padding: 3px; border: 3px solid #3a4652; background: #10161c; }
+      #fill { width: 0; height: 100%; background: #e6c35a; transition: width 0.15s; }
+      #status { font-size: 18px; letter-spacing: 1px; color: #8a96a2; min-height: 22px; text-align: center; max-width: 80vw; }
+      #status.error { color: #ff7a5c; }
+    </style>
+  </head>
+  <body>
+    <div id="game"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+    <div id="loader">
+      <img id="logo" src="TemplateData/logo.png" alt="{{{ PRODUCT_NAME }}}">
+      <div id="bar"><div id="fill"></div></div>
+      <div id="status">Loading the horde...</div>
+    </div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      // Hordebreak's page: the game fills the window. Keyboard focus goes to the game on the first click.
+      const canvas = document.querySelector("#unity-canvas");
+      const loader = document.querySelector("#loader");
+      const fill = document.querySelector("#fill");
+      const status = document.querySelector("#status");
+      const showBanner = (message, type) => {
+        if (type === "error") { status.textContent = message; status.className = "error"; loader.classList.remove("done"); }
+        else console.warn(message);
+      };
+      createUnityInstance(canvas, {
+        arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: showBanner,
+        // The game draws at a third of the window's size for its pixel look, so the page's own pixels are enough.
+        devicePixelRatio: 1,
+      }, (progress) => {
+        fill.style.width = Math.round(progress * 100) + "%";
+      }).then(() => {
+        loader.classList.add("done");
+        canvas.focus();
+      }).catch((message) => {
+        showBanner("The game could not start: " + message, "error");
+      });
+      canvas.addEventListener("pointerdown", () => canvas.focus());
+    </script>
+  </body>
+</html>
