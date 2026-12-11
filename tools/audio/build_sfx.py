@@ -978,6 +978,46 @@ def boss_shot(rng):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Break the horde (0.0.6): the meter filling, the press that is refused, and the burst
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+@sfx("Break_Ready", -4.0, "Break meter full: a quick rising square arpeggio up to a ringing bell, bright but short.")
+def break_ready(rng):
+    buf = track(0.7)
+    for i, name in enumerate(["A4", "C5", "E5", "A5", "C6"]):
+        add(buf, tone("pulse", hz(name), 0.1, 0.05, 0.002, duty=0.25), i * 0.045, 0.45)
+    add(buf, bell(hz("E6"), 0.45, 0.25), 0.22, 0.5)
+    add(buf, tone("triangle", hz("A5"), 0.45, 0.2, 0.005, vib=0.2, vib_rate=6.5), 0.22, 0.3)
+    return reverb(lowpass(buf, 9000), 0.15, rt60=0.8, mix=0.2)
+
+
+@sfx("Break_NotReady", -14.0, "Break pressed too early: a dull, quiet low double tick.")
+def break_not_ready(rng):
+    buf = track(0.14)
+    add(buf, tone("square", hz("E3"), 0.05, 0.02, 0.001), 0.0, 0.6)
+    add(buf, tone("square", hz("C3"), 0.06, 0.025, 0.001), 0.06, 0.5)
+    return lowpass(buf, 1800)
+
+
+@sfx("Break_Burst", -1.0, "Break the horde: a huge sub drop and crushed blast, a bright rising shock ring and a long airy tail.")
+def break_burst(rng):
+    buf = track(1.6)
+    n = ns(1.2)
+    blast = norm(svf(noise(n, rng), sweep_exp(6000, 150, n, 0.4), 0.9, "lp")) * env_exp(n, 0.22, 0.001)
+    add(buf, crush(blast, 6), 0.0, 0.8)
+    add(buf, thump(110, 28, 1.0, 0.3), 0.0, 1.0)
+    m = ns(0.5)
+    ring = square(sweep_exp(300, 2400, m, 0.6), m) * env_points(m, [(0.0, 0.0), (0.02, 0.8), (0.5, 0.0)], 1.5)
+    add(buf, lowpass(ring, 5000), 0.02, 0.3)
+    add(buf, bell(hz("A5"), 1.0, 0.5), 0.05, 0.35)
+    k = ns(1.4)
+    air = norm(svf(noise(k, rng), sweep_exp(2500, 400, k), 1.2, "bp")) * env_points(k, [(0.0, 0.0), (0.1, 0.5), (1.4, 0.0)], 1.5)
+    add(buf, air, 0.1, 0.35)
+    return reverb(buf, 0.4, rt60=1.6, mix=0.3)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Hazards
 # ----------------------------------------------------------------------------------------------------------------------
 

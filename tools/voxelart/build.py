@@ -4278,9 +4278,8 @@ def stage_monster_rigs() -> dict:
 RIGS.update(stage_monster_rigs())
 
 
-# ---- chests, the enemy arrow, falling bones, drifting leaves, ash and snow
+# ---- chests, the enemy arrow, falling bones
 
-AUTUMN = ramp("#c84a2a", "#d8902a", "#b86a2a", "#8a4a26", "#6e3a22")
 BOSS_WOOD = ramp("#5a3a2c", "#45291f", "#2e1c16", "#1c110c")
 
 
@@ -4397,36 +4396,6 @@ def falling_bones(seed: int) -> VoxelVolume:
     return p.v
 
 
-def falling_bits(kind: str, seed: int) -> VoxelVolume:
-    """A few things drifting down through 1.5 x 1.5 units, 1.2 to 3 units up: autumn leaves, ash with an ember or
-    two, or snowflakes. They drift in the game (the drift motion) and cast no shadow."""
-    rng = np.random.default_rng(seed)
-    v = VoxelVolume(36, 36, 73)
-    count = {"leaves": 9, "ash": 18, "snow": 18}[kind]
-    for i in range(count):
-        x, y, z = rng.uniform(2, 33), rng.uniform(2, 33), rng.uniform(29, 70)
-        if kind == "leaves":
-            col = AUTUMN[int(rng.integers(0, len(AUTUMN)))]
-            long_x = rng.random() < 0.5
-            v.box(x, x + (2 if long_x else 1), y, y + (1 if long_x else 2), z, z, col)
-            v.set(x + (3 if long_x else 0), y + (0 if long_x else 3), z + 1, col)        # the leaf curls up at its tip
-            v.set(x + 1, y + 1, z, AUTUMN[3])
-        elif kind == "ash":
-            if i < 2:
-                v.set(x, y, z, EMBER[1 + i], emissive=True)
-            else:
-                v.set(x, y, z, ASH[int(rng.integers(0, 3))])
-                if rng.random() < 0.5:
-                    v.set(x + 1, y, z, ASH[int(rng.integers(0, 3))])
-        else:
-            col = SNOW[int(rng.integers(0, 2))]
-            v.set(x, y, z, col)
-            if rng.random() < 0.6:
-                for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
-                    v.set(x + dx, y + dy, z + dz, SNOW[1])
-    return v
-
-
 def stage_prop_models() -> dict:
     models = {}
 
@@ -4442,10 +4411,6 @@ def stage_prop_models() -> dict:
     add("BoneArrow", bone_arrow, shadow=False)
     PINNED.add("BoneArrow")
     add("FallingBone", lambda: falling_bones(811))
-    add("LeafFall1", lambda: falling_bits("leaves", 821), "drift", False)
-    add("LeafFall2", lambda: falling_bits("leaves", 822), "drift", False)
-    add("AshFall", lambda: falling_bits("ash", 823), "drift", False)
-    add("SnowFall", lambda: falling_bits("snow", 824), "drift", False)
     return models
 
 

@@ -294,7 +294,6 @@ namespace Hordebreak.EditorTools
             BuildStructure(run, new[] { bolt, nova, fan, fireball, orbs, strike, aura, scythe, missiles, cloud },
                 new[] { shambler, runner, brute, warden });
             BuildFallingBones();
-            BuildAmbient();
             BuildMeta(bolt, scythe); // 0.0.5: the shop and the heroes (SurvivorContentBuilder.Meta.cs)
             UiFontBuilder.Build();
             AssetDatabase.SaveAssets();
@@ -512,7 +511,6 @@ namespace Hordebreak.EditorTools
             Set(GetOrAdd<GameSession>(game), ("config", run));
             Set(GetOrAdd<StageService>(game), ("stage", stage), ("catalog", catalog), ("moon", moon));
             Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
-            GetOrAdd<AmbientService>(game);
             Set(GetOrAdd<TerrainService>(game), ("landmarksRoot", landmarks.transform));
             Set(GetOrAdd<SaveService>(game), ("shop", metaShop), ("heroes", heroCatalog));
             GetOrAdd<AudioService>(game);
@@ -535,6 +533,7 @@ namespace Hordebreak.EditorTools
                 GetOrAdd<TelegraphService>(game);
                 GetOrAdd<BossService>(game);
                 GetOrAdd<ChestService>(game);
+                GetOrAdd<BreakService>(game);
             }
 
             // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.
@@ -549,17 +548,19 @@ namespace Hordebreak.EditorTools
 
             // UI: the HUD on a stage, the stage card in the lobby.
             GameObject ui = FindOrCreateRoot(scene, "UI");
+            UIDocument sceneDocument;
             if (spec.IsLobby)
             {
-                UIDocument document = Document(FindOrCreateChild(ui.transform, "Lobby"), LobbyUxmlPath);
-                Set(GetOrAdd<LobbyView>(document.gameObject), ("document", document));
+                sceneDocument = Document(FindOrCreateChild(ui.transform, "Lobby"), LobbyUxmlPath);
+                Set(GetOrAdd<LobbyView>(sceneDocument.gameObject), ("document", sceneDocument));
             }
             else
             {
-                UIDocument document = Document(FindOrCreateChild(ui.transform, "Hud"), HudUxmlPath);
-                Set(GetOrAdd<HudView>(document.gameObject), ("document", document));
-                Set(GetOrAdd<CheatPanel>(document.gameObject), ("document", document)); // F1, Editor and development builds only
+                sceneDocument = Document(FindOrCreateChild(ui.transform, "Hud"), HudUxmlPath);
+                Set(GetOrAdd<HudView>(sceneDocument.gameObject), ("document", sceneDocument));
             }
+            // F1 in every scene, Editor and development builds only: save cheats everywhere, run cheats in a stage.
+            Set(GetOrAdd<CheatPanel>(sceneDocument.gameObject), ("document", sceneDocument));
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save " + spec.ScenePath);

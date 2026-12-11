@@ -7,7 +7,7 @@ namespace Hordebreak.Core
     /// <summary>The game's rebindable actions, in the order the options screen lists them.</summary>
     public enum GameAction
     {
-        MoveUp, MoveDown, MoveLeft, MoveRight, Confirm, Pause, Card1, Card2, Card3, Reroll, Skip, Banish, Shop, Heroes, Options
+        MoveUp, MoveDown, MoveLeft, MoveRight, Confirm, Pause, Break, Card1, Card2, Card3, Reroll, Skip, Banish, Shop, Heroes, Options
     }
 
     /// <summary>
@@ -48,6 +48,7 @@ namespace Hordebreak.Core
                 case GameAction.MoveDown: return "Move down";
                 case GameAction.MoveLeft: return "Move left";
                 case GameAction.MoveRight: return "Move right";
+                case GameAction.Break: return "Break the horde";
                 case GameAction.Card1: return "Card 1";
                 case GameAction.Card2: return "Card 2";
                 case GameAction.Card3: return "Card 3";
@@ -78,6 +79,7 @@ namespace Hordebreak.Core
             Add(GameAction.MoveRight, "<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right");
             Add(GameAction.Confirm, "<Keyboard>/enter", "<Keyboard>/numpadEnter", "<Keyboard>/space", "<Gamepad>/buttonSouth");
             Add(GameAction.Pause, "<Keyboard>/escape", "<Gamepad>/start");
+            Add(GameAction.Break, "<Keyboard>/space", "<Gamepad>/buttonSouth");
             Add(GameAction.Card1, "<Keyboard>/1", "<Keyboard>/numpad1", "<Gamepad>/buttonWest");
             Add(GameAction.Card2, "<Keyboard>/2", "<Keyboard>/numpad2", "<Gamepad>/buttonNorth");
             Add(GameAction.Card3, "<Keyboard>/3", "<Keyboard>/numpad3", "<Gamepad>/buttonEast");
@@ -122,6 +124,9 @@ namespace Hordebreak.Core
 
         /// <summary>Esc or gamepad Start (rebindable key).</summary>
         public static bool PausePressed => Pressed(GameAction.Pause);
+
+        /// <summary>Space or gamepad South (rebindable key): fires the full Break meter (GDD: Break the horde).</summary>
+        public static bool BreakPressed => Pressed(GameAction.Break);
 
         /// <summary>R or the left shoulder: draws new level-up cards.</summary>
         public static bool RerollPressed => Pressed(GameAction.Reroll);

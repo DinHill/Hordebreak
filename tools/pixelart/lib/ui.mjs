@@ -200,6 +200,8 @@ export function frames() {
     ["Bar_Fill_Health", fill(["#ff8a78", "#cc2a34", "#cc2a34", "#6a101c"])],
     ["Bar_Fill_Xp", fill(["#a6f2e2", "#2a9a9c", "#2a9a9c", "#114a55"])],
     ["Bar_Fill_Boss", fill(["#d86a9a", "#8e1c4c", "#8e1c4c", "#4a0e34"])],
+    ["Bar_Fill_Break", fill(["#d6f0ff", "#5a9ad8", "#5a9ad8", "#1c3a6a"])],
+    ["Bar_Fill_BreakFull", fill(["#ffffff", "#ffe08a", "#ffe08a", "#c87a1c"])],
     ["Arrow_Edge", arrowEdge()],
     ["Title_Logo", titleLogo()],
   ];

@@ -117,6 +117,61 @@
     -unity-text-outline-color: rgb(40, 6, 14);
 }
 
+/* ---- Break meter, above the health bar (BreakService) ---- */
+.break-bar {
+    align-self: center;
+    width: 432px;
+    height: 24px;
+    margin-bottom: 4px;
+    padding: 6px;
+    background-image: url("../Art/Pixel/Ui/Bar_Frame.png");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 3px;
+    border-width: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.break-fill {
+    height: 100%;
+    width: 0%;
+    background-image: url("../Art/Pixel/Ui/Bar_Fill_Break.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.break-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    font-size: 12px;
+    color: rgb(214, 240, 255);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(8, 20, 40);
+}
+
+/* Dark text on the light gold fill: the call to press is the one line that must read at a glance. */
+.break-bar--ready .break-label {
+    font-size: 14px;
+    color: rgb(48, 24, 6);
+    -unity-text-outline-width: 0;
+}
+
+.break-bar--ready .break-fill {
+    background-image: url("../Art/Pixel/Ui/Bar_Fill_BreakFull.png");
+}
+
+/* The full meter's glow steps between its two fills (not with Reduce flashing on). */
+.break-bar--ready.break-bar--pulse .break-fill {
+    background-image: url("../Art/Pixel/Ui/Bar_Fill_Break.png");
+}
+
 /* ---- Full-screen overlays: level-up, pause, end of run ---- */
 .overlay {
     position: absolute;

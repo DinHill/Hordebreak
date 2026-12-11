@@ -105,6 +105,7 @@ namespace Hordebreak.Gameplay
                 Register(run.Chests.EvolveVfx);
             }
             Register(run.Terrain != null ? run.Terrain.BoneFall?.LandVfx : null);
+            if (run.Break != null) Register(run.Break.BurstVfx);
 
             var enemies = services.Get<EnemyService>();
             enemies.OnEnemyKilled += OnEnemyKilled;

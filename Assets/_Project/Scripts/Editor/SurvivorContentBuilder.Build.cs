@@ -35,6 +35,7 @@ namespace Hordebreak.EditorTools
             EnsureFolder(DataDir + "/Weapons/Evolved");
             AudioConfig audio = BuildAudio();
             ChestConfig chests = BuildChests();
+            BreakConfig breakConfig = BuildBreak();
             UpgradeDefinition gold = Upgrade("Gold", "Gold Pouch", "+25 gold.", UpgradeKind.Gold, 25f, 99, 0.4f);
             Put(gold, "icon", Icon("Gold"));
             BuildWeapons(graveRun, weapons);
@@ -55,11 +56,11 @@ namespace Hordebreak.EditorTools
             }
             foreach (RunConfig run in runs)
             {
-                Set(run, ("chests", chests), ("audio", audio));
+                Set(run, ("chests", chests), ("audio", audio), ("breakConfig", breakConfig));
                 AddMissing(run, "upgrades", new List<Object> { gold });
             }
             var lobbyRun = AssetDatabase.LoadAssetAtPath<RunConfig>(DataDir + "/Stages/Lobby/RunConfig.asset");
-            if (lobbyRun != null) Set(lobbyRun, ("audio", audio), ("chests", null));
+            if (lobbyRun != null) Set(lobbyRun, ("audio", audio), ("chests", null), ("breakConfig", null));
         }
 
         // ---------------- Weapons: icons, sounds, levels, evolutions ----------------
@@ -245,6 +246,22 @@ namespace Hordebreak.EditorTools
             Put(chests, "evolveSfx", Sfx(0.9f, 0.3f, 1, "Evolution"));
             EditorUtility.SetDirty(chests);
             return chests;
+        }
+
+        /// <summary>Break the horde (GDD; numbers: balance sheet, Break tab). Tuned values survive a rebuild; the cues are refreshed.</summary>
+        private static BreakConfig BuildBreak()
+        {
+            BreakConfig config = Asset<BreakConfig>("Run/BreakConfig", a => Set(a,
+                ("basePoints", 30f), ("pointsPerMinute", 35f), ("killPoints", 1f), ("elitePoints", 10f), ("drainDelay", 3f),
+                ("drainPerSecond", 0.06f), ("burstRadius", 20f), ("bossDamageShare", 0.15f), ("knockback", 4f),
+                ("slowDuration", 1.5f), ("slowSpeed", 0.3f), ("burstShake", 8f)));
+            // The world runs slow after the burst: its shockwave plays on real time so it stays sharp.
+            SetCue(config, "burstVfx", new VfxCue(Fx("BreakBurst"), 1f, unscaledTime: true));
+            Put(config, "burstSfx", Sfx(1f, 0.5f, 1, "Break_Burst"));
+            Put(config, "readySfx", Sfx(0.8f, 0.5f, 1, "Break_Ready"));
+            Put(config, "notReadySfx", Sfx(0.5f, 0.12f, 1, "Break_NotReady"));
+            EditorUtility.SetDirty(config);
+            return config;
         }
 
         private static void BuildEliteLooks(WaveConfig waves)
@@ -581,41 +598,6 @@ namespace Hordebreak.EditorTools
             }
             SetWaves(waves, list);
             EditorUtility.SetDirty(waves);
-        }
-
-        // ---------------- Ambient air: falling leaves, ash, snow and fog banks ----------------
-
-        /// <summary>
-        /// Gives each stage's MapConfig its ambient pieces (AmbientService): leaves in the forest and the lobby, fog over the
-        /// chapel's water, ash in the abbey, snow in the barrows. Left alone once set, unless Reset Tuning.
-        /// </summary>
-        private static void BuildAmbient()
-        {
-            var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(DataDir + "/Stages/StageCatalog.asset");
-            if (catalog == null) return;
-            sheets.TryGetValue("FogBank", out SpriteSheet fogBank);
-            VoxelModel leaf1 = TryModel("LeafFall1"), leaf2 = TryModel("LeafFall2"), ash = TryModel("AshFall"), snow = TryModel("SnowFall");
-
-            var stagesToSet = new List<StageDefinition>(catalog.Stages);
-            if (catalog.Lobby != null) stagesToSet.Add(catalog.Lobby);
-            foreach (StageDefinition stage in stagesToSet)
-            {
-                MapConfig map = stage != null && stage.Run != null ? stage.Run.Map : null;
-                if (map == null || (!overwriteTuning && (map.DriftCount > 0 || map.FogCount > 0))) continue;
-
-                Object[] drift; int driftCount, fogCount; Vector2 wind; float fall;
-                switch (stage.name)
-                {
-                    case "AshenAbbey": drift = new Object[] { ash }; driftCount = 45; fogCount = 0; wind = new Vector2(0.5f, 0.3f); fall = 0.35f; break;
-                    case "FrostfellBarrows": drift = new Object[] { snow }; driftCount = 50; fogCount = 6; wind = new Vector2(0.9f, -0.3f); fall = 0.6f; break;
-                    case "DrownedChapel": drift = new Object[] { leaf1 }; driftCount = 14; fogCount = 14; wind = new Vector2(0.3f, -0.1f); fall = 0.4f; break;
-                    case "OssuaryHills": drift = new Object[0]; driftCount = 0; fogCount = 8; wind = new Vector2(0.4f, 0f); fall = 0.4f; break;
-                    default: drift = new Object[] { leaf1, leaf2 }; driftCount = 36; fogCount = 8; wind = new Vector2(0.6f, -0.25f); fall = 0.45f; break;
-                }
-                SetObjectList(map, "drift", System.Array.FindAll(drift, o => o != null));
-                Set(map, ("driftCount", driftCount), ("driftWind", wind), ("driftFall", fall),
-                    ("fogBank", fogBank), ("fogCount", fogBank != null ? fogCount : 0), ("fogScale", 2f), ("ambientRadius", 18f));
-            }
         }
 
         // ---------------- The Ossuary's falling bones ----------------

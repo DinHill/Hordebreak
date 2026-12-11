@@ -36,6 +36,8 @@ namespace Hordebreak.Data
         [SerializeField] private ChestConfig chests;
         [Tooltip("The game's own sounds and music hooks, shared by every stage.")]
         [SerializeField] private AudioConfig audio;
+        [Tooltip("Break the horde: the Break meter, its burst and slow time. Empty: no Break meter (the lobby).")]
+        [SerializeField] private BreakConfig breakConfig;
         [Tooltip("The soft shadow under the player and every enemy.")]
         [SerializeField] private SpriteSheet shadow;
         [SerializeField] private WeaponDefinition startingWeapon;
@@ -56,6 +58,7 @@ namespace Hordebreak.Data
         public TerrainConfig Terrain => terrain;
         public ChestConfig Chests => chests;
         public AudioConfig Audio => audio;
+        public BreakConfig Break => breakConfig;
         public SpriteSheet Shadow => shadow;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;

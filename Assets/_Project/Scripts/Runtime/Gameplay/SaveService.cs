@@ -228,6 +228,52 @@ namespace Hordebreak.Gameplay
             Save();
         }
 
+        // ---- Cheats (CheatPanel: Editor and development builds only). Each saves and raises OnShopChanged. ----
+
+        /// <summary>Cheat: adds <paramref name="amount"/> banked gold.</summary>
+        public void CheatAddGold(int amount)
+        {
+            SaveCheats.AddGold(Data, amount);
+            ShopChanged();
+        }
+
+        /// <summary>Cheat: opens every stage (each one but the last is marked cleared).</summary>
+        public void CheatUnlockStages()
+        {
+            SaveCheats.UnlockStages(Data, order);
+            ShopChanged();
+        }
+
+        /// <summary>Cheat: meets every locked hero's unlock goal.</summary>
+        public void CheatUnlockHeroes()
+        {
+            if (heroes == null) return;
+            string timeStage = order.Count > 0 ? order[0] : "";
+            foreach (HeroDefinition hero in heroes.Heroes)
+            {
+                if (hero != null && !IsUnlocked(hero)) SaveCheats.MeetGoal(Data, hero.Goal, hero.GoalAmount, timeStage);
+            }
+            ShopChanged();
+        }
+
+        /// <summary>Cheat: every shop upgrade at its top level, free (Refund all then pays out the full cost).</summary>
+        public void CheatMaxShop()
+        {
+            if (shop == null) return;
+            foreach (MetaUpgradeDefinition upgrade in shop.Upgrades)
+            {
+                if (upgrade != null) SaveCheats.MaxUpgrade(Data, upgrade.Id, upgrade.FirstPrice, upgrade.Levels);
+            }
+            ShopChanged();
+        }
+
+        /// <summary>Cheat: clears all progress and keeps the options and keys.</summary>
+        public void CheatResetProgress()
+        {
+            SaveCheats.ResetProgress(Data);
+            ShopChanged();
+        }
+
         /// <summary>Writes the save file: to a temporary file, then over the old one, which becomes the backup.</summary>
         public void Save()
         {

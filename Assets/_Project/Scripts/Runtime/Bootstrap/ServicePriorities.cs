@@ -29,7 +29,6 @@ namespace Hordebreak.Bootstrap
 
         /// <summary>The map's decor: laid out once from the run's MapConfig.</summary>
         public const int StartMap = 50;
-        public const int StartAmbient = 52;
 
         /// <summary>Gameplay systems: player, enemies, spawners, projectiles, pickups.</summary>
         public const int StartGameplay = 100;
@@ -48,6 +47,8 @@ namespace Hordebreak.Bootstrap
         public const int StartTelegraphs = 114;
         public const int StartBosses = 125;
         public const int StartChests = 155;
+        /// <summary>The Break meter (BreakService): after the enemies, player, camera and sounds it drives.</summary>
+        public const int StartBreak = 157;
         /// <summary>The lobby's gates (LobbyService), after the player it watches.</summary>
         public const int StartLobby = 160;
 
@@ -92,6 +93,8 @@ namespace Hordebreak.Bootstrap
         public const int TickTelegraphs = 147;
         /// <summary>Chests open after this frame's pickups, before level-ups.</summary>
         public const int TickChests = 155;
+        /// <summary>The Break meter: after this frame's kills (weapons, projectiles, zones, warnings), before pickups.</summary>
+        public const int TickBreak = 148;
         /// <summary>The lobby's gates, after the player has moved this frame.</summary>
         public const int TickLobby = 170;
 
@@ -101,7 +104,6 @@ namespace Hordebreak.Bootstrap
         /// <summary>Effects age and draw after this frame's hits, kills and pickups have raised their events.</summary>
         public const int TickVfx = 190;
         public const int TickMap = 195;
-        public const int TickAmbient = 196;
         public const int TickHud = 200;
         /// <summary>Music follows the run clock.</summary>
         public const int TickAudio = 198;

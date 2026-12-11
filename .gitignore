@@ -78,3 +78,9 @@ Desktop.ini
 
 # Burst output a web build leaves at the project root
 /Data/
+
+# Agent scratch scripts for the Unity pipeline CLI (script eval / script run); never part of the game
+/AgentScripts/
+
+# Python bytecode from the art tools
+__pycache__/

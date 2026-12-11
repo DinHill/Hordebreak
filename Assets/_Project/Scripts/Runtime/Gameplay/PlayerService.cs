@@ -64,6 +64,9 @@ namespace Hordebreak.Gameplay
         /// <summary>Testing only (the cheat panel): ignores every hit.</summary>
         public bool GodMode { get; set; }
 
+        /// <summary>Set by BreakService during a Break's slow time: the hero takes no damage (GDD: Break the horde).</summary>
+        public bool BreakGuard { get; set; }
+
         /// <summary>Raised with the damage taken, after it is applied.</summary>
         public event Action<float> OnDamaged;
 
@@ -149,17 +152,19 @@ namespace Hordebreak.Gameplay
         public void Tick(float deltaTime)
         {
             if (session.IsRunning) Simulate(deltaTime);
-            if (rigBatch != null) AnimateRig(session.IsRunning ? deltaTime : 0f);
+            if (rigBatch != null) AnimateRig(session.IsRunning ? deltaTime / session.BreakSlow : 0f);
             Render();
         }
 
         private void Simulate(float deltaTime)
         {
+            // During a Break's slow time the world runs slow but the hero moves at full speed (GDD: Break the horde).
+            float moveDelta = deltaTime / session.BreakSlow;
             Vector2 move = view != null ? view.ScreenToGround(GameInput.Move) : GameInput.Move;
             bool wasMoving = moving;
             moving = move.sqrMagnitude > 0.0001f;
             if (moving != wasMoving) animClock = 0f;
-            animClock += deltaTime;
+            animClock += moveDelta;
             if (moving)
             {
                 Facing = move.normalized;
@@ -171,10 +176,10 @@ namespace Hordebreak.Gameplay
             if (slowTimer > 0f) slowTimer -= deltaTime;
             float slow = slowTimer > 0f ? slowTo : 1f;
             Vector2 desired = moving ? move * (Stats.MoveSpeed * slow * (hazards ? terrain.SpeedFactor(ground) : 1f)) : Vector2.zero;
-            velocity = hazards ? terrain.Steer(velocity, desired, ground, deltaTime) : desired;
+            velocity = hazards ? terrain.Steer(velocity, desired, ground, moveDelta) : desired;
             if (velocity.sqrMagnitude > 1e-8f)
             {
-                Vector2 next = hazards ? terrain.Move(Position, velocity * deltaTime, config.Radius) : Position + velocity * deltaTime;
+                Vector2 next = hazards ? terrain.Move(Position, velocity * moveDelta, config.Radius) : Position + velocity * moveDelta;
                 next.x = Mathf.Clamp(next.x, -arenaHalfSize, arenaHalfSize);
                 next.y = Mathf.Clamp(next.y, -arenaHalfSize, arenaHalfSize);
                 Position = next;
@@ -219,7 +224,7 @@ namespace Hordebreak.Gameplay
         /// <summary>Applies a hit unless the player is invulnerable, dead or the run is not running.</summary>
         public void TakeDamage(float amount)
         {
-            if (amount <= 0f || GodMode || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
+            if (amount <= 0f || GodMode || BreakGuard || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
 
             amount = Stats.Mitigate(amount);
             bool died = Health.TakeDamage(amount);

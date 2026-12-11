@@ -152,7 +152,33 @@ namespace Hordebreak.Core
             ApplyTimeScale();
         }
 
-        private void ApplyTimeScale() => Time.timeScale = IsPaused || Phase != RunPhase.Playing ? 0f : Speed;
+        /// <summary>The cheat panel's game speed (x0.5 to x4), on top of <see cref="Speed"/>. 1 outside testing.</summary>
+        public float CheatSpeed { get; private set; } = 1f;
+
+        /// <summary>
+        /// Sets <see cref="CheatSpeed"/> (kept between 0.1 and 8) and applies it at once; it lasts through pauses and
+        /// level-ups until the scene reloads. Example: <c>session.SetCheatSpeed(4f);</c>
+        /// </summary>
+        public void SetCheatSpeed(float speed)
+        {
+            CheatSpeed = Mathf.Clamp(speed, 0.1f, 8f);
+            ApplyTimeScale();
+        }
+
+        /// <summary>The world's speed during a Break's slow time (BreakService), on top of the others; 1 otherwise.</summary>
+        public float BreakSlow { get; private set; } = 1f;
+
+        /// <summary>
+        /// Sets <see cref="BreakSlow"/> (kept between 0.05 and 1) and applies it at once. Example: <c>session.SetBreakSlow(0.3f);</c>,
+        /// then <c>session.SetBreakSlow(1f);</c> when the slow time ends.
+        /// </summary>
+        public void SetBreakSlow(float speed)
+        {
+            BreakSlow = Mathf.Clamp(speed, 0.05f, 1f);
+            ApplyTimeScale();
+        }
+
+        private void ApplyTimeScale() => Time.timeScale = IsPaused || Phase != RunPhase.Playing ? 0f : Speed * CheatSpeed * BreakSlow;
 
         private void OnDestroy() => Time.timeScale = 1f;
     }

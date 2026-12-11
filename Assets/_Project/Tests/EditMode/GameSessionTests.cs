@@ -86,6 +86,46 @@ namespace Hordebreak.Tests
         }
 
         [Test]
+        public void SetCheatSpeed_LastsThroughPauseAndLevelUp()
+        {
+            session.SetCheatSpeed(4f);
+
+            session.SetPaused(true);
+            session.SetPaused(false);
+            Assert.AreEqual(4f, Time.timeScale);
+
+            session.SetPhase(RunPhase.LevelUp);
+            session.SetPhase(RunPhase.Playing);
+            Assert.AreEqual(4f, Time.timeScale);
+        }
+
+        [Test]
+        public void SetCheatSpeed_MultipliesSlowMode()
+        {
+            session.SetSpeed(0.5f);
+
+            session.SetCheatSpeed(2f);
+
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [Test]
+        public void SetBreakSlow_MultipliesSlowModeAndCheatSpeed_AndSurvivesAPause()
+        {
+            session.SetSpeed(0.5f);
+            session.SetCheatSpeed(2f);
+
+            session.SetBreakSlow(0.3f);
+            session.SetPaused(true);
+            session.SetPaused(false);
+
+            Assert.AreEqual(0.3f, Time.timeScale, 1e-5f);
+
+            session.SetBreakSlow(1f);
+            Assert.AreEqual(1f, Time.timeScale, 1e-5f);
+        }
+
+        [Test]
         public void AddKill_CountsKills()
         {
             session.AddKill();
