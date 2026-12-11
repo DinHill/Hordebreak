@@ -25,11 +25,11 @@ Status: [ ] to do, [~] in progress, [x] done. Branch `Version_0.0.4`; each finis
 - [x] Fog banks and falling leaves, ash and snow (AmbientService, per-stage MapConfig)
 
 ## 4. Data and docs
-- [ ] Balance sheet: Chests, Evolutions, Boss_Attacks and Weapon_Levels tabs
-- [ ] GDD: mark Phase C and 0.0.4 done
+- [x] Balance sheet: Chests, Evolutions, Boss_Attacks and Weapon_Levels tabs (plus ambient rows on Map, Changelog)
+- [x] GDD: mark Phase B, Phase C and 0.0.4 done (v1.5)
 
 ## 5. Close 0.0.4
-- [ ] Full test run and one play-through per stage
-- [ ] Merge `Version_0.0.4` into `main` and push
+- [x] Full test run (229 pass) and one play-through per stage (all five load, spawn and level up; console clean)
+- [x] Merge `Version_0.0.4` into `main` and push
 
 Not in scope: music tracks (hooks exist, chosen later).
