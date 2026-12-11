@@ -549,17 +549,19 @@ namespace Hordebreak.EditorTools
 
             // UI: the HUD on a stage, the stage card in the lobby.
             GameObject ui = FindOrCreateRoot(scene, "UI");
+            UIDocument sceneDocument;
             if (spec.IsLobby)
             {
-                UIDocument document = Document(FindOrCreateChild(ui.transform, "Lobby"), LobbyUxmlPath);
-                Set(GetOrAdd<LobbyView>(document.gameObject), ("document", document));
+                sceneDocument = Document(FindOrCreateChild(ui.transform, "Lobby"), LobbyUxmlPath);
+                Set(GetOrAdd<LobbyView>(sceneDocument.gameObject), ("document", sceneDocument));
             }
             else
             {
-                UIDocument document = Document(FindOrCreateChild(ui.transform, "Hud"), HudUxmlPath);
-                Set(GetOrAdd<HudView>(document.gameObject), ("document", document));
-                Set(GetOrAdd<CheatPanel>(document.gameObject), ("document", document)); // F1, Editor and development builds only
+                sceneDocument = Document(FindOrCreateChild(ui.transform, "Hud"), HudUxmlPath);
+                Set(GetOrAdd<HudView>(sceneDocument.gameObject), ("document", sceneDocument));
             }
+            // F1 in every scene, Editor and development builds only: save cheats everywhere, run cheats in a stage.
+            Set(GetOrAdd<CheatPanel>(sceneDocument.gameObject), ("document", sceneDocument));
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save " + spec.ScenePath);

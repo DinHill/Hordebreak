@@ -10,14 +10,18 @@ using UnityEngine.UIElements;
 namespace Hordebreak.UI
 {
     /// <summary>
-    /// A small test panel, toggled with F1, for trying things fast: grant any weapon, level up, heal, god mode, spawn any
-    /// enemy, clear the field, change game speed. Exists only in the Editor and in development builds; a release build
-    /// never shows it. Built in code into the HUD's UIDocument on the first tick after the tree exists.
+    /// A small test panel, toggled with F1, for trying things fast. In every scene, the lobby included, it changes the
+    /// save: banked gold, open stages, hero unlocks, a full shop, a fresh start. In a stage it also drives the run: grant
+    /// any weapon, level up, heal, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, change
+    /// game speed. Exists only in the Editor and in development builds; a release build never shows it. Built in code into
+    /// the scene's UIDocument (the HUD, or the lobby's) on the first tick after the tree exists.
     /// </summary>
     public sealed class CheatPanel : MonoBehaviour, IGameService, ITickService
     {
         private const float SpawnRing = 7f;
         private const int SpawnBatch = 10;
+        private const int ChargeBatch = 3;
+        private static readonly int[] GoldSteps = { 100, 1000, 10000 };
 
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartHud + 1;
@@ -25,27 +29,37 @@ namespace Hordebreak.UI
         [SerializeField] private UIDocument document;
 
         private GameSession session;
+        private SaveService save;
+        private LobbyService lobby;
         private PlayerService player;
         private WeaponService weapons;
         private EnemyService enemies;
         private ProgressionService progression;
         private VisualElement panel;
         private Button godButton;
+        private Button resetButton;
+        private Label note;
+        private bool resetArmed;
         private bool enabledHere;
         private readonly List<Enemy> doomed = new List<Enemy>(1024);
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
 
+        // The run part needs a stage's services; the lobby has none of them.
+        private bool InRun => player != null && weapons != null && enemies != null && progression != null;
+
         public void Initialize(ServiceRegistry services)
         {
             enabledHere = Application.isEditor || Debug.isDebugBuild;
             if (!enabledHere) return;
             session = services.Get<GameSession>();
-            player = services.Get<PlayerService>();
-            weapons = services.Get<WeaponService>();
-            enemies = services.Get<EnemyService>();
-            progression = services.Get<ProgressionService>();
+            services.TryGet(out save);
+            services.TryGet(out lobby);
+            services.TryGet(out player);
+            services.TryGet(out weapons);
+            services.TryGet(out enemies);
+            services.TryGet(out progression);
             if (document == null) document = GetComponent<UIDocument>();
         }
 
@@ -65,8 +79,10 @@ namespace Hordebreak.UI
 
             panel = new VisualElement { name = "cheat-panel", pickingMode = PickingMode.Position };
             panel.style.position = Position.Absolute;
-            panel.style.left = 8;
-            panel.style.top = 90;
+            // The lobby's menu buttons sit top left, so there the panel goes under the gold, top right.
+            if (lobby != null) panel.style.right = 8;
+            else panel.style.left = 8;
+            panel.style.top = lobby != null ? 70 : 90;
             panel.style.width = 230;
             panel.style.maxHeight = new Length(80, LengthUnit.Percent);
             panel.style.paddingLeft = panel.style.paddingRight = 6;
@@ -80,6 +96,59 @@ namespace Hordebreak.UI
             panel.Add(scroll);
 
             Header(scroll, "CHEATS  (F1)");
+            if (save != null) BuildSave(scroll);
+            if (InRun) BuildRun(scroll);
+
+            root.Add(panel);
+            return true;
+        }
+
+        // Banked gold, stages, heroes and the shop: works in every scene. In the lobby, changes to what the gates and the
+        // stage panel show reload the scene so they redraw; in a stage they wait for the next visit to the lobby.
+        private void BuildSave(VisualElement scroll)
+        {
+            Header(scroll, "Save");
+            note = new Label(lobby != null ? "" : "Stage and hero changes show in the lobby.");
+            note.style.color = new Color(0.7f, 0.8f, 0.85f);
+            note.style.fontSize = 11;
+            note.style.whiteSpace = WhiteSpace.Normal;
+            scroll.Add(note);
+
+            foreach (int step in GoldSteps)
+            {
+                int amount = step;
+                AddButton(scroll, "+" + amount.ToString("N0") + " gold", () => save.CheatAddGold(amount));
+            }
+
+            AddButton(scroll, "Unlock all stages", () => AfterSaveChange(save.CheatUnlockStages, reloadLobby: true));
+            AddButton(scroll, "Unlock all heroes", () => AfterSaveChange(save.CheatUnlockHeroes, reloadLobby: false));
+            AddButton(scroll, "Max shop (free)", () => AfterSaveChange(save.CheatMaxShop, reloadLobby: false));
+            resetButton = AddButton(scroll, ResetLabel(), () =>
+            {
+                if (!resetArmed)
+                {
+                    resetArmed = true;
+                    resetButton.text = ResetLabel();
+                    return;
+                }
+                resetArmed = false;
+                resetButton.text = ResetLabel();
+                AfterSaveChange(save.CheatResetProgress, reloadLobby: true);
+            });
+        }
+
+        private void AfterSaveChange(System.Action change, bool reloadLobby)
+        {
+            change();
+            Debug.Log("[Hordebreak] Cheat: save changed.");
+            if (reloadLobby && lobby != null) session.Restart();
+        }
+
+        private string ResetLabel() => resetArmed ? "Fresh save: press again" : "Fresh save (keeps options)";
+
+        // The run: weapons, the hero, charges, enemies and speed. Only in a stage.
+        private void BuildRun(VisualElement scroll)
+        {
             Header(scroll, "Weapons");
             AddButton(scroll, "All weapons", () =>
             {
@@ -99,6 +168,12 @@ namespace Hordebreak.UI
             {
                 player.GodMode = !player.GodMode;
                 godButton.text = GodLabel();
+            });
+            AddButton(scroll, $"+{ChargeBatch} reroll, skip, banish", () =>
+            {
+                progression.Charges.Add(ChargeKind.Reroll, ChargeBatch);
+                progression.Charges.Add(ChargeKind.Skip, ChargeBatch);
+                progression.Charges.Add(ChargeKind.Banish, ChargeBatch);
             });
 
             Header(scroll, "Enemies");
@@ -125,9 +200,6 @@ namespace Hordebreak.UI
                 b.style.flexGrow = 1;
             }
             scroll.Add(speeds);
-
-            root.Add(panel);
-            return true;
         }
 
         private string GodLabel() => player.GodMode ? "God mode: ON" : "God mode: off";
