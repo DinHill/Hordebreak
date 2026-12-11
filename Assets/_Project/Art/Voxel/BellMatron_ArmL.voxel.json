@@ -1,0 +1,11 @@
+{
+  "name": "BellMatron_ArmL",
+  "slices": 41,
+  "width": 8,
+  "depth": 17,
+  "pixelsPerVoxel": 1,
+  "voxels": 366,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

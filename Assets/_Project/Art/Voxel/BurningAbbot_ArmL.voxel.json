@@ -1,0 +1,11 @@
+{
+  "name": "BurningAbbot_ArmL",
+  "slices": 19,
+  "width": 8,
+  "depth": 15,
+  "pixelsPerVoxel": 1,
+  "voxels": 542,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

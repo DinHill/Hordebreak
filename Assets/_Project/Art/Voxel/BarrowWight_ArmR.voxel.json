@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWight_ArmR",
+  "slices": 35,
+  "width": 8,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 779,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

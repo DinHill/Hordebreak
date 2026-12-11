@@ -19,39 +19,112 @@ MonoBehaviour:
     rateAtStart: 0.8
     rateAtEnd: 5
     burstCount: 3
+    elites: 0
   - enemy: {fileID: 11400000, guid: 5b7f92dcf413ece4e995403c6dfff5cd, type: 2}
     startTime: 45
     endTime: 600
     rateAtStart: 0.3
     rateAtEnd: 3.5
     burstCount: 0
+    elites: 0
   - enemy: {fileID: 11400000, guid: a174233ae5563aa49ad9f8ed8f9f9be2, type: 2}
     startTime: 120
     endTime: 600
     rateAtStart: 0.05
     rateAtEnd: 0.7
     burstCount: 0
+    elites: 0
   - enemy: {fileID: 11400000, guid: 5b7f92dcf413ece4e995403c6dfff5cd, type: 2}
     startTime: 240
     endTime: 250
     rateAtStart: 0
     rateAtEnd: 0
     burstCount: 30
+    elites: 0
   - enemy: {fileID: 11400000, guid: ddb68025479a73441aff92a70b90008d, type: 2}
     startTime: 300
     endTime: 0
     rateAtStart: 0
     rateAtEnd: 0
     burstCount: 1
+    elites: 0
   - enemy: {fileID: 11400000, guid: ddb68025479a73441aff92a70b90008d, type: 2}
     startTime: 540
     endTime: 0
     rateAtStart: 0
     rateAtEnd: 0
     burstCount: 2
+    elites: 0
+  - enemy: {fileID: 11400000, guid: cf961c77a2b185f499c4805f3b374e41, type: 2}
+    startTime: 150
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: 5b7f92dcf413ece4e995403c6dfff5cd, type: 2}
+    startTime: 210
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: a174233ae5563aa49ad9f8ed8f9f9be2, type: 2}
+    startTime: 390
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: cf961c77a2b185f499c4805f3b374e41, type: 2}
+    startTime: 450
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: 5b7f92dcf413ece4e995403c6dfff5cd, type: 2}
+    startTime: 510
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
   maxAliveEnemies: 600
-  spawnDistanceMin: 18
-  spawnDistanceMax: 22
-  despawnDistance: 40
+  spawnDistanceMin: 25
+  spawnDistanceMax: 29
+  despawnDistance: 45
   separation: 4
   gridCellSize: 2
+  eliteHealthMultiplier: 10
+  eliteScale: 1.5
+  eliteDamageMultiplier: 1.5
+  eliteXpMultiplier: 5
+  eliteAura: {fileID: 11400000, guid: c7c76ab8aafcdae4bbf0262a64f677c1, type: 2}
+  eliteAuraScale: 1.2
+  eliteDeathVfx:
+    sheet: {fileID: 11400000, guid: 5549dc842dbdbc54fa86d0205b26d708, type: 2}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  eliteSpawnSfx:
+    clips:
+    - {fileID: 8300000, guid: 36fc90d28683fe54eb31d58ee587b69e, type: 3}
+    volume: 0.6
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.3
+    maxVoices: 1
+  eliteDeathSfx:
+    clips:
+    - {fileID: 8300000, guid: 4fb81d6ca66804741af9d2ccfd783677, type: 3}
+    volume: 0.7
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.1
+    maxVoices: 2
+  bossWarningSeconds: 3

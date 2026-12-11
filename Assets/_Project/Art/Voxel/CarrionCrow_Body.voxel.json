@@ -1,0 +1,11 @@
+{
+  "name": "CarrionCrow_Body",
+  "slices": 10,
+  "width": 6,
+  "depth": 21,
+  "pixelsPerVoxel": 1,
+  "voxels": 352,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

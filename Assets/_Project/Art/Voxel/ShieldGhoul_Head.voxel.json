@@ -1,0 +1,11 @@
+{
+  "name": "ShieldGhoul_Head",
+  "slices": 10,
+  "width": 12,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 416,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

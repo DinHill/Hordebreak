@@ -1,0 +1,11 @@
+{
+  "name": "PyreGolem_Head",
+  "slices": 9,
+  "width": 10,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 576,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

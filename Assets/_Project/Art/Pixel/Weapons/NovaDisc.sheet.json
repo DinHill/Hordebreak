@@ -1,0 +1,15 @@
+{
+  "name": "NovaDisc",
+  "source": "pixelfx:projectiles/energy-disc",
+  "frameWidth": 92,
+  "frameHeight": 48,
+  "columns": 3,
+  "rows": 5,
+  "frameCount": 15,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 72,
+  "pivotY": 24,
+  "render": "blend",
+  "animate": false
+}

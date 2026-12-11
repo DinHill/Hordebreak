@@ -1,0 +1,11 @@
+{
+  "name": "BoneArcher_Head",
+  "slices": 11,
+  "width": 10,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 586,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Willow",
+  "slices": 38,
+  "width": 31,
+  "depth": 30,
+  "pixelsPerVoxel": 2,
+  "voxels": 5719,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Slime_Drowned",
+  "source": "pixelfx:critters/slime",
+  "frameWidth": 70,
+  "frameHeight": 54,
+  "columns": 5,
+  "rows": 6,
+  "frameCount": 27,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 35,
+  "pivotY": 5,
+  "render": "cutout",
+  "animate": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Terrain_Cliff2",
+  "slices": 21,
+  "width": 12,
+  "depth": 12,
+  "pixelsPerVoxel": 2,
+  "voxels": 2524,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

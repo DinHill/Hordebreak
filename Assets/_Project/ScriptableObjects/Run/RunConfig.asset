@@ -16,10 +16,18 @@ MonoBehaviour:
   arenaHalfSize: 150
   randomSeed: 0
   maxProjectiles: 500
+  maxZones: 64
+  allowPause: 1
   player: {fileID: 11400000, guid: c0adfcd2777829746b77d517952534ff, type: 2}
   waves: {fileID: 11400000, guid: c5745da78e211d64c871bfb6b0b746ca, type: 2}
   progression: {fileID: 11400000, guid: 7fb8910347fda6a48851e187558abdec, type: 2}
   pickups: {fileID: 11400000, guid: 92af24495d0c5cd409afc3aac3cb55ad, type: 2}
+  vfx: {fileID: 11400000, guid: 54a289439b5a39d468286315fd40da78, type: 2}
+  map: {fileID: 11400000, guid: 7abebe4cad9aa444cbce6c92e71dfade, type: 2}
+  terrain: {fileID: 0}
+  chests: {fileID: 11400000, guid: f59f59792281bbb47a4573713b653f87, type: 2}
+  audio: {fileID: 11400000, guid: 296d199cf6827f34fa4aa00a1dc87083, type: 2}
+  shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
   startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
   upgrades:
   - {fileID: 11400000, guid: 845994c9dbc231044ab8b650efd4ef09, type: 2}
@@ -35,3 +43,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4468b0bee8b93334394b4e74935bd658, type: 2}
   - {fileID: 11400000, guid: e4c9597452576244d8d0b90fde548211, type: 2}
   - {fileID: 11400000, guid: 9cab4f9685d32e6498ba4c446b1de2cb, type: 2}
+  - {fileID: 11400000, guid: 028a2119293c2444699cf049807c85bf, type: 2}
+  - {fileID: 11400000, guid: 2923921ca5b05dc4d8b1fd64d4a09019, type: 2}
+  - {fileID: 11400000, guid: d569449b727d1a147ba3534516181e12, type: 2}
+  - {fileID: 11400000, guid: 5685921304513cf41aa7f07de8c357e0, type: 2}
+  - {fileID: 11400000, guid: b71a7bd42864f214da8356038e89ee52, type: 2}
+  - {fileID: 11400000, guid: af91646045b6e0641ae3756d543297ca, type: 2}
+  - {fileID: 11400000, guid: 36ef5b570117c9a4588f92d2b24b9da0, type: 2}
+  - {fileID: 11400000, guid: b2bd0f565be0138498be50912c4fa4a6, type: 2}

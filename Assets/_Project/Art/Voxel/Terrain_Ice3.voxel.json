@@ -1,0 +1,11 @@
+{
+  "name": "Terrain_Ice3",
+  "slices": 2,
+  "width": 24,
+  "depth": 24,
+  "pixelsPerVoxel": 1,
+  "voxels": 605,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

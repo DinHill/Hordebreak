@@ -1,0 +1,15 @@
+{
+  "name": "ChestBeam",
+  "source": "hordebreak:cues",
+  "frameWidth": 16,
+  "frameHeight": 64,
+  "columns": 6,
+  "rows": 2,
+  "frameCount": 8,
+  "fps": 10,
+  "loop": true,
+  "pivotX": 8,
+  "pivotY": 1,
+  "render": "blend",
+  "animate": false
+}

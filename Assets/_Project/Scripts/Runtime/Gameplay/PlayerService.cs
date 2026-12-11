@@ -7,24 +7,41 @@ using UnityEngine;
 namespace Hordebreak.Gameplay
 {
     /// <summary>
-    /// The player: moves with <see cref="GameInput.Move"/> on the ground plane, owns health and stats,
-    /// takes hits with a short invulnerability window, and ends the run on death.
+    /// The player: moves with <see cref="GameInput.Move"/> on the ground plane (relative to the screen, through the
+    /// camera's turn), owns health and stats,
+    /// takes hits with a short invulnerability window, and ends the run on death. Drawn as the 3D voxel hero when the
+    /// config has a rig (turning to face where it moves, blending from standing to running), else as the pixel hero
+    /// (idle or running, mirrored to the way they last moved sideways); either blinks white while invulnerable.
+    /// The stage's ground (<see cref="TerrainService"/>) slows the player in water, slides them on ice, stops them at
+    /// cliffs and burns them in ash.
     /// Design: design/game-brief.md, "Player".
     /// </summary>
     public sealed class PlayerService : MonoBehaviour, IGameService, ITickService
     {
+        /// <summary>Seconds per on/off step of the invulnerability blink.</summary>
+        private const float BlinkSeconds = 0.06f;
+
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartPlayer;
         [SerializeField] private int tickPriority = ServicePriorities.TickPlayer;
 
         [Header("Scene")]
-        [Tooltip("The player's visible body, moved every frame. Defaults to this object's transform.")]
+        [Tooltip("The player's transform, moved every frame (the sprite is drawn at its position). Defaults to this object's.")]
         [SerializeField] private Transform body;
 
         private GameSession session;
+        private TerrainService terrain;
+        private CameraFollow view;
         private PlayerConfig config;
         private float arenaHalfSize;
         private float invulnerableFor;
+        private SpriteBatch idleBatch, runBatch, shadowBatch;
+        private bool moving, faceLeft;
+        private Vector2 velocity;
+        private float animClock;
+        private RigBatch rigBatch;
+        private float rigClock, gait, yaw;
+        private float slowTimer, slowTo = 1f;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -41,12 +58,17 @@ namespace Hordebreak.Gameplay
         public float Radius => config.Radius;
         public bool IsInvulnerable => invulnerableFor > 0f;
 
+        /// <summary>Testing only (the cheat panel): ignores every hit.</summary>
+        public bool GodMode { get; set; }
+
         /// <summary>Raised with the damage taken, after it is applied.</summary>
         public event Action<float> OnDamaged;
 
         public void Initialize(ServiceRegistry services)
         {
             session = services.Get<GameSession>();
+            services.TryGet(out terrain);
+            services.TryGet(out view);
             RunConfig run = session.Config;
             if (run == null || run.Player == null)
                 throw new InvalidOperationException("[Hordebreak] GameSession needs a RunConfig with a PlayerConfig. Run Tools > Hordebreak > Build Survivor Content.");
@@ -58,32 +80,109 @@ namespace Hordebreak.Gameplay
             Health = new Health(config.MaxHealth);
             Position = GroundPlane.FromWorld(body.position);
             invulnerableFor = 0f;
+            velocity = Vector2.zero;
+            idleBatch = new SpriteBatch(config.IdleSprite, 1);
+            runBatch = new SpriteBatch(config.RunSprite, 1);
+            shadowBatch = new SpriteBatch(run.Shadow, 1);
+            animClock = 0f;
+            moving = false;
+            faceLeft = false;
+            rigBatch = config.Rig != null ? new RigBatch(config.Rig, 1) : null;
+            rigClock = 0f;
+            gait = 0f;
+            yaw = view != null ? view.Yaw : 0f; // facing the camera
+            slowTimer = 0f;
+            slowTo = 1f;
+        }
+
+        /// <summary>Slows the player to <paramref name="speedShare"/> of their speed for <paramref name="seconds"/> (an icy shot).</summary>
+        public void Slow(float speedShare, float seconds)
+        {
+            if (seconds <= 0f || speedShare >= 1f) return;
+            if (slowTimer <= 0f || speedShare < slowTo) slowTo = Mathf.Clamp(speedShare, 0.1f, 1f);
+            slowTimer = Mathf.Max(slowTimer, seconds);
+        }
+
+        /// <summary>Heals the player (a vampiric aura, a chest's empty item). Ignored once dead.</summary>
+        public void Heal(float amount)
+        {
+            if (amount > 0f && !Health.IsDead) Health.Heal(amount);
         }
 
         public void Tick(float deltaTime)
         {
-            if (!session.IsRunning) return;
+            if (session.IsRunning) Simulate(deltaTime);
+            if (rigBatch != null) AnimateRig(session.IsRunning ? deltaTime : 0f);
+            Render();
+        }
 
-            Vector2 move = GameInput.Move;
-            if (move.sqrMagnitude > 0.0001f)
+        private void Simulate(float deltaTime)
+        {
+            Vector2 move = view != null ? view.ScreenToGround(GameInput.Move) : GameInput.Move;
+            bool wasMoving = moving;
+            moving = move.sqrMagnitude > 0.0001f;
+            if (moving != wasMoving) animClock = 0f;
+            animClock += deltaTime;
+            if (moving)
             {
                 Facing = move.normalized;
-                Vector2 next = Position + move * (Stats.MoveSpeed * deltaTime);
+                if (Mathf.Abs(move.x) > 0.01f) faceLeft = move.x < 0f;
+            }
+
+            bool hazards = terrain != null && terrain.Map != null;
+            TerrainKind ground = hazards ? terrain.KindAt(Position) : TerrainKind.None;
+            if (slowTimer > 0f) slowTimer -= deltaTime;
+            float slow = slowTimer > 0f ? slowTo : 1f;
+            Vector2 desired = moving ? move * (Stats.MoveSpeed * slow * (hazards ? terrain.SpeedFactor(ground) : 1f)) : Vector2.zero;
+            velocity = hazards ? terrain.Steer(velocity, desired, ground, deltaTime) : desired;
+            if (velocity.sqrMagnitude > 1e-8f)
+            {
+                Vector2 next = hazards ? terrain.Move(Position, velocity * deltaTime, config.Radius) : Position + velocity * deltaTime;
                 next.x = Mathf.Clamp(next.x, -arenaHalfSize, arenaHalfSize);
                 next.y = Mathf.Clamp(next.y, -arenaHalfSize, arenaHalfSize);
                 Position = next;
             }
+            if (ground == TerrainKind.Ash) TakeDamage(terrain.Config.AshPlayerDamage); // the invulnerability after a hit spaces the burns
 
             if (invulnerableFor > 0f) invulnerableFor -= deltaTime;
             if (Stats.Regeneration > 0f) Health.Heal(Stats.Regeneration * deltaTime);
 
-            body.SetPositionAndRotation(GroundPlane.ToWorld(Position, body.position.y), GroundPlane.Facing(Facing));
+            body.position = GroundPlane.ToWorld(Position, body.position.y);
+        }
+
+        /// <summary>The 3D hero turns toward where it moves and eases between standing and running.</summary>
+        private void AnimateRig(float deltaTime)
+        {
+            rigClock += deltaTime;
+            gait = Mathf.MoveTowards(gait, moving ? 1f : 0f, config.GaitBlendSpeed * deltaTime);
+            if (moving) yaw = Mathf.MoveTowardsAngle(yaw, RigPose.YawToward(Facing), config.TurnSpeed * deltaTime);
+        }
+
+        private void Render()
+        {
+            bool blink = invulnerableFor > 0f && Mathf.FloorToInt(invulnerableFor / BlinkSeconds) % 2 == 0;
+            if (rigBatch != null)
+            {
+                rigBatch.Clear();
+                rigBatch.Add(Position, yaw, rigClock, gait, blink);
+                rigBatch.Draw();
+                return;
+            }
+
+            SpriteBatch batch = moving ? runBatch : idleBatch;
+            batch.Clear();
+            shadowBatch.Clear();
+            if (batch.Sheet == null) return;
+            batch.Add(Position, PixelGrid.ActorLayer, batch.Sheet.FrameAt(animClock), faceLeft, blink);
+            shadowBatch.Add(Position, PixelGrid.ShadowLayer, 0);
+            shadowBatch.Draw();
+            batch.Draw();
         }
 
         /// <summary>Applies a hit unless the player is invulnerable, dead or the run is not running.</summary>
         public void TakeDamage(float amount)
         {
-            if (amount <= 0f || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
+            if (amount <= 0f || GodMode || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
 
             bool died = Health.TakeDamage(amount);
             invulnerableFor = config.InvulnerabilitySeconds;
@@ -98,6 +197,7 @@ namespace Hordebreak.Gameplay
             {
                 case UpgradeKind.MaxHealth: Health.IncreaseMax(amount); return true;
                 case UpgradeKind.Heal: Health.Heal(amount); return true;
+                case UpgradeKind.Gold: session.AddGold(Mathf.RoundToInt(amount)); return true;
                 default: return Stats.Apply(kind, amount);
             }
         }

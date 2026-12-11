@@ -1,0 +1,11 @@
+{
+  "name": "PyreGolem_Leg",
+  "slices": 17,
+  "width": 10,
+  "depth": 12,
+  "pixelsPerVoxel": 1,
+  "voxels": 1158,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

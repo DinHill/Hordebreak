@@ -1,6 +1,6 @@
 # Game Brief: Hordebreak
 
-> Status: v0.0.1 foundation. The numbers below are the starter tuning in `Assets/_Project/ScriptableObjects/`;
+> Status: v0.0.3 in progress: more weapons, colour, art and UI polish. The numbers below are the starter tuning in `Assets/_Project/ScriptableObjects/`;
 > change them there, not in code.
 
 ## In your words
@@ -11,8 +11,15 @@ few on offer, and survive until the clock runs out. Every run starts from zero.
 
 ## Look and references
 
-Top-down 3D at a fixed angle, readable silhouettes in flat colours on a dark checkered field. Glowing projectiles
-and gems so the important things pop. The look is a placeholder until the art bible.
+Top-down pixel art at 24 pixels per unit, scaled by whole numbers so every art pixel stays square. A graveyard
+forest at night: dark mossy ground, grave plots, groves, ruins and a forest wall at the edge, lit by torches,
+braziers and campfires. Monsters (slimes, bats, eyeballs, a green-flame skull boss) and every weapon and effect
+come from the pixelfx library (https://github.com/patch-gg/pixelfx), exported to sprite sheets by
+`tools/pixelart/build.mjs`. Glowing projectiles, gems and fires so the important things pop.
+
+How it is built: every sprite sheet is a `SpriteSheet` asset drawn instanced by `Hordebreak/PixelSprite`; the
+scattered decor is laid out from a seed (`MapConfig`, `DecorLayout`), and the hand-placed landmarks live in
+`Game.unity` under `Environment/Landmarks` (placed with `MapAuthoring`).
 
 ## First minute
 
@@ -60,6 +67,16 @@ Enemies walk straight at the player, push apart from each other, and hurt on tou
 | Arc Bolt (start) | nearest enemy in 14 units | 10 | 0.8 s | holds fire with no target |
 | Nova Ring | ring of 10 around the player | 8 | 2.4 s | pierces 2 |
 | Shard Fan | 5 shards where you are moving | 6 | 1.1 s | pierces 1 |
+| Fireball | nearest enemy in 12 units | 14 | 1.6 s | bursts on the first hit: everything within 1.6 units |
+| Spirit Orbs | 3 orbs circling 2.2 units out for 3.5 s | 7 | 4.5 s | hit each enemy every 0.5 s |
+| Lightning Strike | 2 random enemies within 11 units | 18 | 2.2 s | everything within 1.2 units of each |
+| Holy Aura | a ring 2.4 units round the player | 4 | 0.6 s | always on; hurts every cooldown |
+| Scythe Reap | a 140-degree arc 2.6 units deep where you are moving | 16 | 1.4 s | extra projectiles add sweeps round you |
+| Homing Missiles | 2 missiles at the nearest enemy, fanned 70 degrees | 8 | 1.3 s | turn 260 degrees a second toward the nearest enemy |
+| Poison Cloud | a cloud on a random enemy within 9 units | 3 | 3 s | 1.8 units wide, lasts 4 s, hurts every 0.4 s |
+
+Every weapon after Arc Bolt is a level-up unlock. Multishot adds a projectile, orb, strike, sweep or cloud. The
+patterns are `WeaponPattern`; the geometry is `WeaponMath`; auras and clouds are `ZoneService`.
 
 ### XP and level-ups
 
@@ -79,10 +96,12 @@ Each is one service in `Assets/_Project/Scripts/Runtime/`, with its rules in pla
 | Player movement, health | `PlayerService` | `Health`, `PlayerStats` |
 | Horde movement and contact | `EnemyService` | `SpatialHashGrid` |
 | Waves | `EnemySpawner` | `SpawnSchedule` |
-| Weapons, projectiles | `WeaponService`, `ProjectileService` | |
+| Weapons, projectiles, zones | `WeaponService`, `ProjectileService`, `ZoneService` | `WeaponMath` |
 | XP gems | `PickupService` | |
 | Level-ups | `ProgressionService` | `XpProgression`, `WeightedPicker` |
-| Camera, HUD | `CameraFollow`, `HudView` | |
+| Camera, HUD | `CameraFollow`, `HudView` | `PixelGrid` |
+| Hit, death, level-up effects | `VfxService` | `SpriteFrames` |
+| Map decor | `MapDecorService` | `DecorLayout` |
 
 ## Keep
 
@@ -97,11 +116,13 @@ Each is one service in `Assets/_Project/Scripts/Runtime/`, with its rules in pla
 
 ## Out of scope (for now)
 
-Meta-progression between runs, characters, multiple stages, audio, VFX, save data, menus beyond the HUD.
+Meta-progression between runs, characters, multiple stages, audio, save data, menus beyond the HUD.
 
 ## Build order
 
 1. **v0.0.1 (done):** the full loop in one arena with placeholder art.
-2. Feel: hit feedback, damage numbers, death VFX, audio.
-3. Weapon levels and evolutions, more enemies and elites.
-4. A title screen, meta-progression and a second stage.
+2. **v0.0.2 (done):** pixel art for everything: hero, enemies, weapons, VFX, HUD, and the graveyard forest map.
+3. **v0.0.3:** seven more weapons (done), the Moonlit colour style and art polish, a pixel HUD, title and pause.
+4. Feel: audio.
+5. Weapon levels and evolutions, more enemies and elites.
+6. Meta-progression and a second stage.

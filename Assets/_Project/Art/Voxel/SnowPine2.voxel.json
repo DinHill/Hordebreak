@@ -1,0 +1,11 @@
+{
+  "name": "SnowPine2",
+  "slices": 36,
+  "width": 19,
+  "depth": 19,
+  "pixelsPerVoxel": 2,
+  "voxels": 2628,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

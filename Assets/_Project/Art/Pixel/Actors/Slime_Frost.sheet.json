@@ -1,0 +1,15 @@
+{
+  "name": "Slime_Frost",
+  "source": "pixelfx:critters/slime",
+  "frameWidth": 70,
+  "frameHeight": 55,
+  "columns": 5,
+  "rows": 6,
+  "frameCount": 27,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 35,
+  "pivotY": 6,
+  "render": "cutout",
+  "animate": false
+}

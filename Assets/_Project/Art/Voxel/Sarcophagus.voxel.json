@@ -1,0 +1,11 @@
+{
+  "name": "Sarcophagus",
+  "slices": 14,
+  "width": 22,
+  "depth": 40,
+  "pixelsPerVoxel": 1,
+  "voxels": 9946,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

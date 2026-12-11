@@ -1,0 +1,238 @@
+{
+  "name": "OssuaryKing",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 96,
+  "parts": [
+    {
+      "name": "Robe",
+      "model": "OssuaryKing_Robe",
+      "parent": -1,
+      "joint": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -0.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 0.8,
+          "frequency": 0.9,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 0.45,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.015,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Torso",
+      "model": "OssuaryKing_Torso",
+      "parent": 0,
+      "joint": [
+        0.0,
+        46.0,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -3.0,
+        0.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -4,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 0.3,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.02,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "OssuaryKing_Head",
+      "parent": 1,
+      "joint": [
+        0.0,
+        29.0,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        0.5
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 8,
+          "frequency": 0.15,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 3,
+          "frequency": 0.27,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.9,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "OssuaryKing_ArmL",
+      "parent": 1,
+      "joint": [
+        -13.5,
+        19.5,
+        0.8
+      ],
+      "offset": [
+        -2.0,
+        -27.0,
+        -3.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -8,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 10,
+          "frequency": 0.45,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 4,
+          "frequency": 0.35,
+          "phase": 0.5,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "OssuaryKing_ArmR",
+      "parent": 1,
+      "joint": [
+        13.5,
+        19.5,
+        0.8
+      ],
+      "offset": [
+        2.0,
+        -27.0,
+        -2.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 8,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 0.45,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Sceptre",
+      "model": "OssuaryKing_Sceptre",
+      "parent": 4,
+      "joint": [
+        3.0,
+        -16.5,
+        -8.0
+      ],
+      "offset": [
+        -0.0,
+        -19.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 3,
+          "frequency": 0.45,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "DrownedMonk_Head",
+  "slices": 13,
+  "width": 12,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 1014,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

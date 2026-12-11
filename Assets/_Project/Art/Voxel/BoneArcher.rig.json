@@ -1,0 +1,190 @@
+{
+  "name": "BoneArcher",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 37,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "BoneArcher_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        13.4,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -3.0,
+        1.5
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.0,
+          "frequency": 1.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 1.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -5,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.025,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "BoneArcher_Leg",
+      "parent": 0,
+      "joint": [
+        -2.6,
+        0.6,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -14.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 28,
+          "frequency": 1.2,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "BoneArcher_Leg",
+      "parent": 0,
+      "joint": [
+        2.6,
+        0.6,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -14.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 28,
+          "frequency": 1.2,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "BoneArcher_ArmL",
+      "parent": 0,
+      "joint": [
+        -6.8,
+        13.2,
+        0.3
+      ],
+      "offset": [
+        1.5,
+        -14.0,
+        -8.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.5,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "BoneArcher_ArmR",
+      "parent": 0,
+      "joint": [
+        6.8,
+        13.2,
+        0.3
+      ],
+      "offset": [
+        -4.0,
+        -7.0,
+        -2.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.6,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "BoneArcher_Head",
+      "parent": 0,
+      "joint": [
+        0.0,
+        14.0,
+        0.6
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        0.5
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 8,
+          "frequency": 0.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 2.4,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

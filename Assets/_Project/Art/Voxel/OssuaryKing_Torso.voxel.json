@@ -1,0 +1,11 @@
+{
+  "name": "OssuaryKing_Torso",
+  "slices": 34,
+  "width": 34,
+  "depth": 21,
+  "pixelsPerVoxel": 1,
+  "voxels": 8038,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

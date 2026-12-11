@@ -1,0 +1,11 @@
+{
+  "name": "Tuft_Frost",
+  "slices": 12,
+  "width": 11,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 100,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "sway",
+  "shadow": false
+}

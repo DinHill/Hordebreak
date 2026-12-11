@@ -1,0 +1,15 @@
+{
+  "name": "EnemyIce",
+  "source": "pixelfx:ice/ice-lance",
+  "frameWidth": 119,
+  "frameHeight": 33,
+  "columns": 3,
+  "rows": 8,
+  "frameCount": 24,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 106,
+  "pivotY": 19,
+  "render": "blend",
+  "animate": false
+}

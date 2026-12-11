@@ -1,0 +1,98 @@
+{
+  "name": "Eyeball_Drowned",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 40,
+  "parts": [
+    {
+      "name": "Eye",
+      "model": "Eyeball_Eye_Drowned",
+      "parent": -1,
+      "joint": [
+        0,
+        18,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -24,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Lift",
+          "amplitude": 2.0,
+          "frequency": 0.7,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 5,
+          "frequency": 0.45,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 4,
+          "frequency": 0.6,
+          "phase": 0.3,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Stalk",
+      "model": "Eyeball_Stalk",
+      "parent": 0,
+      "joint": [
+        0,
+        1,
+        1
+      ],
+      "offset": [
+        0,
+        -15,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 24,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 14,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 10,
+          "frequency": 0.8,
+          "phase": 0.2,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

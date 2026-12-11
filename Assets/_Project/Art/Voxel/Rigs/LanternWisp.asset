@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: LanternWisp
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Lantern
+    model: {fileID: 11400000, guid: c10d47b871a1ce549b16cc1bffc77a6b, type: 2}
+    parent: -1
+    joint: {x: 0, y: 1.2083334, z: 0}
+    meshOffset: {x: -0, y: -0.875, z: 0}
+    motions:
+    - Channel: 0
+      Amplitude: 0.0625
+      Frequency: 0.55
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 7
+      Frequency: 0.45
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 4
+      Frequency: 0.35
+      Phase: 0.3
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: -12
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+  - name: Flame
+    model: {fileID: 11400000, guid: 5b83b7297d0039a40ab4e7457e48b9a2, type: 2}
+    parent: 0
+    joint: {x: 0, y: -0.7083334, z: 0}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 4
+      Amplitude: 0.12
+      Frequency: 3.5
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 5
+      Amplitude: 0.06
+      Frequency: 5
+      Phase: 0.3
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 6
+      Frequency: 2.1
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: Tail
+    model: {fileID: 11400000, guid: d54737be255626d4b85d202b9cc2a708, type: 2}
+    parent: 0
+    joint: {x: 0, y: -0.8125, z: 0}
+    meshOffset: {x: -0, y: -0.375, z: 0.125}
+    motions:
+    - Channel: 1
+      Amplitude: -15
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 12
+      Frequency: 1.3
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 10
+      Frequency: 0.9
+      Phase: 0.2
+      Gate: 0
+      Rectify: 0
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
+  height: 1.2083334
+  source: tools/voxelart/build.py (sprite-stacking skill)

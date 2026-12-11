@@ -1,0 +1,11 @@
+{
+  "name": "Hero_Cape",
+  "slices": 17,
+  "width": 14,
+  "depth": 2,
+  "pixelsPerVoxel": 1,
+  "voxels": 444,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

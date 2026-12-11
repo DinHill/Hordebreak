@@ -1,0 +1,11 @@
+{
+  "name": "BellMatron_Veil",
+  "slices": 27,
+  "width": 17,
+  "depth": 8,
+  "pixelsPerVoxel": 1,
+  "voxels": 546,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Hero_Head",
+  "slices": 13,
+  "width": 14,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 1084,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

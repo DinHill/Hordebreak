@@ -42,6 +42,18 @@ namespace Hordebreak.Core
 
         public int Kills { get; private set; }
 
+        /// <summary>Gold picked up this run (chests, Gold cards); banked into the save when the run ends.</summary>
+        public int Gold { get; private set; }
+
+        /// <summary>
+        /// Bosses alive now, kept by BossService. While any lives the timer may pass the run's length, but the run is won
+        /// only once every boss is dead (GDD, "Elites and bosses").
+        /// </summary>
+        public int BossesAlive { get; set; }
+
+        /// <summary>Raised with the gold total whenever gold is added.</summary>
+        public event Action<int> OnGoldChanged;
+
         /// <summary>The run's random numbers, seeded from the config (0 = a new seed each run).</summary>
         public System.Random Random { get; private set; } = new System.Random();
 
@@ -57,10 +69,18 @@ namespace Hordebreak.Core
             Phase = RunPhase.Playing;
             Elapsed = 0f;
             Kills = 0;
+            Gold = 0;
+            BossesAlive = 0;
             int seed = config != null && config.RandomSeed != 0 ? config.RandomSeed : Environment.TickCount;
             Random = new System.Random(seed);
             ApplyTimeScale();
         }
+
+        /// <summary>
+        /// Restarts the run's random numbers from <paramref name="seed"/>, so a run plays out the same way every time:
+        /// for replays and tests. Call it before the first tick. Example: <c>session.Reseed(2);</c>
+        /// </summary>
+        public void Reseed(int seed) => Random = new System.Random(seed);
 
         public void Tick(float deltaTime)
         {
@@ -70,11 +90,11 @@ namespace Hordebreak.Core
                 return;
             }
 
-            if (Phase == RunPhase.Playing && GameInput.PausePressed) SetPaused(!IsPaused);
+            if (Phase == RunPhase.Playing && (config == null || config.AllowPause) && GameInput.PausePressed) SetPaused(!IsPaused);
             if (!IsRunning) return;
 
             Elapsed += deltaTime;
-            if (config != null && config.RunDuration > 0f && Elapsed >= config.RunDuration) EndRun(true);
+            if (config != null && config.RunDuration > 0f && Elapsed >= config.RunDuration && BossesAlive <= 0) EndRun(true);
         }
 
         /// <summary>Pauses or resumes. Does nothing if already in that state.</summary>
@@ -101,6 +121,14 @@ namespace Hordebreak.Core
 
         /// <summary>Ends the run, won or lost. Ignored once the run is over.</summary>
         public void EndRun(bool won) => SetPhase(won ? RunPhase.Won : RunPhase.Lost);
+
+        /// <summary>Adds gold to this run's total.</summary>
+        public void AddGold(int amount)
+        {
+            if (amount <= 0) return;
+            Gold += amount;
+            OnGoldChanged?.Invoke(Gold);
+        }
 
         /// <summary>Counts one enemy killed.</summary>
         public void AddKill() => Kills++;

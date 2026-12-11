@@ -1,0 +1,214 @@
+{
+  "name": "BarrowGuard",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 45,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "BarrowGuard_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        15.34,
+        0
+      ],
+      "offset": [
+        1.5,
+        -3.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -5,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Lift",
+          "amplitude": 0.9,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.025,
+          "frequency": 0.45,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "BarrowGuard_Leg",
+      "parent": 0,
+      "joint": [
+        -2.86,
+        0.66,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -16.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 26,
+          "frequency": 1.1,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "BarrowGuard_Leg",
+      "parent": 0,
+      "joint": [
+        2.86,
+        0.66,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -16.0,
+        -1.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 26,
+          "frequency": 1.1,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "BarrowGuard_ArmL",
+      "parent": 0,
+      "joint": [
+        -7.48,
+        14.52,
+        0.3
+      ],
+      "offset": [
+        2.5,
+        -10.0,
+        -4.5
+      ],
+      "motions": []
+    },
+    {
+      "name": "ArmR",
+      "model": "BarrowGuard_ArmR",
+      "parent": 0,
+      "joint": [
+        7.48,
+        14.52,
+        0.3
+      ],
+      "offset": [
+        0.5,
+        -16.0,
+        -8.5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 20,
+          "frequency": 1.1,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 4,
+          "frequency": 0.45,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Shield",
+      "model": "BarrowGuard_Shield",
+      "parent": 0,
+      "joint": [
+        -2.5,
+        6.5,
+        -10
+      ],
+      "offset": [
+        -0.0,
+        -11.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 1.1,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "BarrowGuard_Head",
+      "parent": 0,
+      "joint": [
+        0.0,
+        15.4,
+        0.6
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 8,
+          "frequency": 0.2,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 2.2,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

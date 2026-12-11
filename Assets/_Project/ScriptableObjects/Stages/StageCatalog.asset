@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc40856a7a41a4044866c13ca491fdb6, type: 3}
+  m_Name: StageCatalog
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.StageCatalog
+  lobby: {fileID: 11400000, guid: d5b525422913c4a408db16823b9f68f2, type: 2}
+  stages:
+  - {fileID: 11400000, guid: 99096c5368a209c46ba1eedff6b328bc, type: 2}
+  - {fileID: 11400000, guid: 7dfad79e11fa6864c84d9600575b9a30, type: 2}
+  - {fileID: 11400000, guid: bdc19acc50fed994cae8f9743bff4fb2, type: 2}
+  - {fileID: 11400000, guid: b6da38a75b76fcb4f947e24a51f8ec59, type: 2}
+  - {fileID: 11400000, guid: f2ea700dd2775cd4db3e981bc3f9a322, type: 2}

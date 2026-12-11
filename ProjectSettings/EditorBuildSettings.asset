@@ -6,6 +6,21 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/Lobby.unity
+    guid: 9c0a4cc676292d7489f9562489af99fb
+  - enabled: 1
     path: Assets/_Project/Scenes/Game.unity
     guid: aa81eb724b73b3341b7ebba9424ee0f8
+  - enabled: 1
+    path: Assets/_Project/Scenes/DrownedChapel.unity
+    guid: 180e30610ea7e88458084d2ef51b24f0
+  - enabled: 1
+    path: Assets/_Project/Scenes/OssuaryHills.unity
+    guid: 693bc81e71e1eda4aa98dcb9028dceb3
+  - enabled: 1
+    path: Assets/_Project/Scenes/AshenAbbey.unity
+    guid: 6d0b67b526cf7044294783b294fafd48
+  - enabled: 1
+    path: Assets/_Project/Scenes/FrostfellBarrows.unity
+    guid: 46fb0578862ab4141aaee3946fb38a2e
   m_configObjects: {}

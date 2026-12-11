@@ -15,6 +15,10 @@ MonoBehaviour:
   maxGems: 400
   magnetSpeed: 14
   collectRadius: 0.6
-  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  material: {fileID: 2100000, guid: cc39ac89b448be546a54f0fb9e1396a2, type: 2}
-  scale: {x: 0.28, y: 0.28, z: 0.28}
+  model: {fileID: 11400000, guid: bdeed00d6bdb5ae4795bba7356ad88f8, type: 2}
+  bigGemValue: 5
+  bigGemScale: 1.6
+  spinSpeed: 120
+  hoverHeight: 0.2
+  bobHeight: 0.08
+  bobRate: 0.6

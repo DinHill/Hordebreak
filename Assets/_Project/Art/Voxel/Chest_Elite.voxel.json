@@ -1,0 +1,11 @@
+{
+  "name": "Chest_Elite",
+  "slices": 27,
+  "width": 24,
+  "depth": 38,
+  "pixelsPerVoxel": 1,
+  "voxels": 4212,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

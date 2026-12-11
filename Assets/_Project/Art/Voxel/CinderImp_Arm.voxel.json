@@ -1,0 +1,11 @@
+{
+  "name": "CinderImp_Arm",
+  "slices": 10,
+  "width": 2,
+  "depth": 5,
+  "pixelsPerVoxel": 1,
+  "voxels": 34,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "CrossGrave1",
+  "slices": 28,
+  "width": 14,
+  "depth": 4,
+  "pixelsPerVoxel": 1,
+  "voxels": 704,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "FlameSkull_Jaw",
+  "slices": 4,
+  "width": 12,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 328,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

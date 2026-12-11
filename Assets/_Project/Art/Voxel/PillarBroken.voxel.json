@@ -1,0 +1,11 @@
+{
+  "name": "PillarBroken",
+  "slices": 23,
+  "width": 16,
+  "depth": 16,
+  "pixelsPerVoxel": 1,
+  "voxels": 2237,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

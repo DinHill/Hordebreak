@@ -1,0 +1,214 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07a88acca5585764d9b99f85abfd6689, type: 3}
+  m_Name: MapConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.MapConfig
+  seed: 14
+  spawnClearing: 5
+  landmarkClearance: 2.5
+  groups:
+  - name: Frost grass
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 8eb2a92127cfddc4dbc82b671444e574, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 4000
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Snow and ice
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 1c70c30146f942e4dbecdc83e433eeba, type: 2}
+    - {fileID: 11400000, guid: 264fd75ff1e0c8d4294243ad234ddb1f, type: 2}
+    - {fileID: 11400000, guid: 1c70c30146f942e4dbecdc83e433eeba, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 1200
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 0
+      RandomFlip: 1
+  - name: Pine groves
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: c313aa6957f061b4584a50b8924156e0, type: 2}
+    - {fileID: 11400000, guid: 1f99e98df75a59d449d4c4de25c88046, type: 2}
+    - {fileID: 11400000, guid: c313aa6957f061b4584a50b8924156e0, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 150
+      Variants: 3
+      Radius: 5
+      MinPerGroup: 4
+      MaxPerGroup: 9
+      Spacing: 0
+      Clearance: 3
+      RandomFlip: 1
+  - name: Lone trees
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 1f99e98df75a59d449d4c4de25c88046, type: 2}
+    - {fileID: 11400000, guid: cd5abb9d0bb0941409d8cd944978f462, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 300
+      Variants: 2
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 3
+      RandomFlip: 1
+  - name: Stone rings
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 1ee5355072b7fc54d98c503f567949da, type: 2}
+    - {fileID: 11400000, guid: bf57ac20e2aa5f7409d06ec6acfbf086, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 1
+      Count: 90
+      Variants: 2
+      Radius: 4
+      MinPerGroup: 3
+      MaxPerGroup: 7
+      Spacing: 0
+      Clearance: 3
+      RandomFlip: 1
+  - name: Barrows
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 03539cd9b81a49d4c9a7045dfd5aa7ed, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 45
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 10
+      RandomFlip: 1
+  - name: Ice rocks
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: af2b1d1ebcf2afa4ca28931edbd2dd5d, type: 2}
+    - {fileID: 11400000, guid: c741d3342417a5f4983a7e30e0f31aeb, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 1000
+      Variants: 2
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 1.5
+      RandomFlip: 1
+  - name: Frozen graves
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: fc860b7abe286cb41b7b66f0d45c56b8, type: 2}
+    - {fileID: 11400000, guid: e0a621b22ffa2f64fab4c6eadcf90229, type: 2}
+    - {fileID: 11400000, guid: 85daa0e560f8e4c4c8f73e385b78042b, type: 2}
+    flat: 0
+    yaw: 0
+    rule:
+      Pattern: 2
+      Count: 60
+      Variants: 3
+      Radius: 0
+      MinPerGroup: 3
+      MaxPerGroup: 6
+      Spacing: 1.6
+      Clearance: 3
+      RandomFlip: 0
+  - name: Torches
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: 9ee69a04d2d86904697a941060b15349, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 50
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 6
+      RandomFlip: 1
+  - name: Wisps
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: bab985008beed7c409f6ed230933a674, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 0
+      Count: 90
+      Variants: 1
+      Radius: 0
+      MinPerGroup: 0
+      MaxPerGroup: 0
+      Spacing: 0
+      Clearance: 6
+      RandomFlip: 1
+  - name: Forest wall
+    sprites: []
+    models:
+    - {fileID: 11400000, guid: c313aa6957f061b4584a50b8924156e0, type: 2}
+    - {fileID: 11400000, guid: 1f99e98df75a59d449d4c4de25c88046, type: 2}
+    - {fileID: 11400000, guid: c313aa6957f061b4584a50b8924156e0, type: 2}
+    flat: 0
+    yaw: 1
+    rule:
+      Pattern: 3
+      Count: 0
+      Variants: 3
+      Radius: 4
+      MinPerGroup: 4
+      MaxPerGroup: 0
+      Spacing: 1.9
+      Clearance: 0
+      RandomFlip: 1
+  drift:
+  - {fileID: 11400000, guid: 19f355b6e31ef6c46b254b267c984f0b, type: 2}
+  driftCount: 50
+  driftWind: {x: 0.9, y: -0.3}
+  driftFall: 0.6
+  fogBank: {fileID: 11400000, guid: 7413a3eda33e29f46839d67e663a695b, type: 2}
+  fogCount: 6
+  fogScale: 2
+  ambientRadius: 18

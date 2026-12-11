@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0648b30de479f814f8175e332f4d1981, type: 3}
+  m_Name: TerrainConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.TerrainConfig
+  cellSize: 1
+  rules:
+  - Kind: 4
+    Shape: 0
+    Count: 120
+    RadiusMin: 3
+    RadiusMax: 7
+    LengthMin: 0
+    LengthMax: 0
+    Spacing: 12
+  waterSpeedFactor: 0.7
+  ashPlayerDamage: 5
+  ashEnemyDamagePerSecond: 8
+  iceGrip: 6
+  flowWindowCells: 96
+  fallingHazard: 0
+  boneFall:
+    kind: 4
+    cooldown: 7
+    windup: 1.2
+    radius: 1.1
+    damage: 12
+    count: 4
+    speedMultiplier: 3
+    duration: 0.8
+    range: 7
+    summon: {fileID: 0}
+    shot:
+      sprite: {fileID: 0}
+      spriteScale: 1
+      model: {fileID: 0}
+      speed: 7
+      damage: 8
+      radius: 0.3
+      lifetime: 4
+      height: 0.8
+      count: 1
+      spread: 0
+      slowTo: 1
+      slowSeconds: 0
+      fireSfx:
+        clips: []
+        volume: 0.8
+        pitchMin: 0.95
+        pitchMax: 1.05
+        minInterval: 0.04
+        maxVoices: 4
+    fallModel: {fileID: 0}
+    landVfx:
+      sheet: {fileID: 0}
+      sheetScale: 1
+      effect: {fileID: 0}
+      scale: 1
+      followPlayer: 0
+      alignToDirection: 0
+      minInterval: 0
+      unscaledTime: 0
+    windupSfx:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.95
+      pitchMax: 1.05
+      minInterval: 0.04
+      maxVoices: 4
+    landSfx:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.95
+      pitchMax: 1.05
+      minInterval: 0.04
+      maxVoices: 4
+  fallingHazardStart: 30
+  looks:
+  - kind: 1
+    tiles:
+    - {fileID: 11400000, guid: c07569099cd817443990233b6a31cc50, type: 2}
+    - {fileID: 11400000, guid: 8b6a9777ea0a4874a8d1223d0aaee0ca, type: 2}
+    - {fileID: 11400000, guid: e95e2cbf296bca54a8db8d161916d06d, type: 2}
+  - kind: 2
+    tiles:
+    - {fileID: 11400000, guid: 7fe5937c515bd19419564847056c8f48, type: 2}
+    - {fileID: 11400000, guid: 10f93627096f6c8418c53fa997f787e4, type: 2}
+    - {fileID: 11400000, guid: a5c4f6e05f53c994fbb672d3219f0bae, type: 2}
+  - kind: 3
+    tiles:
+    - {fileID: 11400000, guid: ad112f9c0b0582346be65b36a37ae00f, type: 2}
+    - {fileID: 11400000, guid: a5c838232205cc34f9f7af41a9c977da, type: 2}
+    - {fileID: 11400000, guid: f5f26adb2b34c8b4cbd8b8700123678d, type: 2}
+  - kind: 4
+    tiles:
+    - {fileID: 11400000, guid: 8e388467f1893894b8798891819ee4b6, type: 2}
+    - {fileID: 11400000, guid: e825c180e1474a54fb33f687255d043d, type: 2}
+    - {fileID: 11400000, guid: 3de557e32715b3e4ea605f354aaa5c55, type: 2}

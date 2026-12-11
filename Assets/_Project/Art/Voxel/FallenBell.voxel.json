@@ -1,0 +1,11 @@
+{
+  "name": "FallenBell",
+  "slices": 18,
+  "width": 24,
+  "depth": 17,
+  "pixelsPerVoxel": 1,
+  "voxels": 2335,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

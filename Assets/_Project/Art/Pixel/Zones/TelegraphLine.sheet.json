@@ -1,0 +1,15 @@
+{
+  "name": "TelegraphLine",
+  "source": "hordebreak:cues",
+  "frameWidth": 64,
+  "frameHeight": 16,
+  "columns": 2,
+  "rows": 6,
+  "frameCount": 12,
+  "fps": 12,
+  "loop": true,
+  "pivotX": 0,
+  "pivotY": 8,
+  "render": "blend",
+  "animate": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "AshWraith_Body",
+  "slices": 26,
+  "width": 16,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 2800,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

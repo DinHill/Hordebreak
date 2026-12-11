@@ -1,0 +1,11 @@
+{
+  "name": "Hero_Staff",
+  "slices": 30,
+  "width": 5,
+  "depth": 5,
+  "pixelsPerVoxel": 1,
+  "voxels": 82,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

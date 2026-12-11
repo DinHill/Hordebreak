@@ -1,0 +1,11 @@
+{
+  "name": "Proj_ArcBolt",
+  "slices": 13,
+  "width": 13,
+  "depth": 55,
+  "pixelsPerVoxel": 1,
+  "voxels": 249,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

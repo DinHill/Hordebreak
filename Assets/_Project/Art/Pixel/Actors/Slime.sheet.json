@@ -1,0 +1,15 @@
+{
+  "name": "Slime",
+  "source": "pixelfx:critters/slime",
+  "frameWidth": 70,
+  "frameHeight": 59,
+  "columns": 5,
+  "rows": 6,
+  "frameCount": 27,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 35,
+  "pivotY": 10,
+  "render": "cutout",
+  "animate": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "BarrowGuard_ArmL",
+  "slices": 11,
+  "width": 7,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 63,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

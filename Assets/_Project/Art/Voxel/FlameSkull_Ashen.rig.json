@@ -1,0 +1,164 @@
+{
+  "name": "FlameSkull_Ashen",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 56,
+  "parts": [
+    {
+      "name": "Head",
+      "model": "FlameSkull_Head_Ashen",
+      "parent": -1,
+      "joint": [
+        0,
+        10,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 2.0,
+          "frequency": 0.6,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 4,
+          "frequency": 0.5,
+          "phase": 0.2,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 3,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Jaw",
+      "model": "FlameSkull_Jaw",
+      "parent": 0,
+      "joint": [
+        0,
+        4,
+        1
+      ],
+      "offset": [
+        0,
+        -4,
+        -5
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -12,
+          "frequency": 2.5,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": true
+        }
+      ]
+    },
+    {
+      "name": "Flame",
+      "model": "FlameSkull_Flame_Ashen",
+      "parent": 0,
+      "joint": [
+        0,
+        16,
+        1.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Squash",
+          "amplitude": 0.08,
+          "frequency": 4.0,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pulse",
+          "amplitude": 0.04,
+          "frequency": 6.5,
+          "phase": 0.3,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 2.2,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 1.7,
+          "phase": 0.4,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Tongue",
+      "model": "FlameSkull_Tongue_Ashen",
+      "parent": 2,
+      "joint": [
+        1.5,
+        17,
+        0.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 12,
+          "frequency": 3.1,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.2,
+          "frequency": 5.0,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 8,
+          "frequency": 2.3,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

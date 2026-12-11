@@ -1,0 +1,15 @@
+{
+  "name": "Bat",
+  "source": "pixelfx:critters/bat",
+  "frameWidth": 100,
+  "frameHeight": 62,
+  "columns": 5,
+  "rows": 8,
+  "frameCount": 36,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 54,
+  "pivotY": 16,
+  "render": "cutout",
+  "animate": false
+}

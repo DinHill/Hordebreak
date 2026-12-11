@@ -1,0 +1,11 @@
+{
+  "name": "Zone_HolyAura",
+  "slices": 6,
+  "width": 51,
+  "depth": 51,
+  "pixelsPerVoxel": 1,
+  "voxels": 1274,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

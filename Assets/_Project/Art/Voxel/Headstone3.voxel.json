@@ -1,0 +1,11 @@
+{
+  "name": "Headstone3",
+  "slices": 21,
+  "width": 16,
+  "depth": 6,
+  "pixelsPerVoxel": 1,
+  "voxels": 1272,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

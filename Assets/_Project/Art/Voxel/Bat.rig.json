@@ -1,0 +1,115 @@
+{
+  "name": "Bat",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 34,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "Bat_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        14,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.5,
+          "frequency": 5.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -6,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 5,
+          "frequency": 0.7,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "WingL",
+      "model": "Bat_WingL",
+      "parent": 0,
+      "joint": [
+        -3,
+        8,
+        0.5
+      ],
+      "offset": [
+        -9,
+        -0.5,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -12,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": -30,
+          "frequency": 5.0,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "WingR",
+      "model": "Bat_WingR",
+      "parent": 0,
+      "joint": [
+        3,
+        8,
+        0.5
+      ],
+      "offset": [
+        9,
+        -0.5,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 12,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 30,
+          "frequency": 5.0,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

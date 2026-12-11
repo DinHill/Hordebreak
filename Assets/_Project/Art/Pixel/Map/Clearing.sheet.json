@@ -1,0 +1,15 @@
+{
+  "name": "Clearing",
+  "source": "hordebreak:graveyard",
+  "frameWidth": 224,
+  "frameHeight": 157,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 112,
+  "pivotY": 78.5,
+  "render": "cutout",
+  "animate": false
+}

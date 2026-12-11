@@ -1,0 +1,11 @@
+{
+  "name": "Fx_Puff",
+  "slices": 8,
+  "width": 8,
+  "depth": 8,
+  "pixelsPerVoxel": 1,
+  "voxels": 326,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

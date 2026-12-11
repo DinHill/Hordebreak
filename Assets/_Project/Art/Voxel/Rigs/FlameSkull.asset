@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: FlameSkull
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Head
+    model: {fileID: 11400000, guid: 218ad69478c30d844a854920478a4f1c, type: 2}
+    parent: -1
+    joint: {x: 0, y: 0.4166667, z: 0}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 0
+      Amplitude: 0.083333336
+      Frequency: 0.6
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 4
+      Frequency: 0.5
+      Phase: 0.2
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 3
+      Frequency: 0.35
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: Jaw
+    model: {fileID: 11400000, guid: 4dcf6820daad3e04285f89f97623226f, type: 2}
+    parent: 0
+    joint: {x: 0, y: 0.16666667, z: 0.041666668}
+    meshOffset: {x: 0, y: -0.16666667, z: -0.20833334}
+    motions:
+    - Channel: 1
+      Amplitude: -12
+      Frequency: 2.5
+      Phase: 0
+      Gate: 0
+      Rectify: 1
+  - name: Flame
+    model: {fileID: 11400000, guid: 0da6d4ffe1e159b4b817b3d8439971cf, type: 2}
+    parent: 0
+    joint: {x: 0, y: 0.6666667, z: 0.0625}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 4
+      Amplitude: 0.08
+      Frequency: 4
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 5
+      Amplitude: 0.04
+      Frequency: 6.5
+      Phase: 0.3
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 4
+      Frequency: 2.2
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 1.7
+      Phase: 0.4
+      Gate: 0
+      Rectify: 0
+  - name: Tongue
+    model: {fileID: 11400000, guid: ed8e2f5742fd9454da37dc90e8e2ce69, type: 2}
+    parent: 2
+    joint: {x: 0.0625, y: 0.7083334, z: 0.020833334}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 3
+      Amplitude: 12
+      Frequency: 3.1
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 4
+      Amplitude: 0.2
+      Frequency: 5
+      Phase: 0.5
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 8
+      Frequency: 2.3
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
+  height: 2.3333335
+  source: tools/voxelart/build.py (sprite-stacking skill)

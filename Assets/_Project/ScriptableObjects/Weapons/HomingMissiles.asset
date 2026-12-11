@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de770e858d9c8594991cd8d8fa706813, type: 3}
+  m_Name: HomingMissiles
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WeaponDefinition
+  displayName: Homing Missiles
+  description: Missiles that hunt down the nearest enemy.
+  pattern: 0
+  damage: 8
+  cooldown: 1.3
+  projectiles: 2
+  spreadDegrees: 70
+  pierce: 0
+  targetRange: 14
+  projectileSpeed: 9
+  projectileLifetime: 2.5
+  projectileRadius: 0.3
+  homingTurnDegrees: 260
+  orbitRadius: 2
+  rehitInterval: 0
+  areaRadius: 0
+  zoneDuration: 3
+  zoneTickInterval: 0.5
+  levels:
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 0
+    CooldownPercent: 15
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  evolution: {fileID: 11400000, guid: 87361ed90b2d40c4089a850dfcc46039, type: 2}
+  partner: {fileID: 11400000, guid: a59b3e5ddcf7fa54db90586f2f9e33cc, type: 2}
+  isEvolution: 0
+  repeats: 0
+  repeatInterval: 0.25
+  repeatTurn: 0
+  healPerHit: 0
+  slowTo: 1
+  slowSeconds: 0.6
+  pickupRadiusBonus: 0
+  chainShare: 0
+  projectileSprite: {fileID: 11400000, guid: 51e63788ac6610c46b2641b6939fb9b4, type: 2}
+  projectileSpriteScale: 1
+  projectileModel: {fileID: 0}
+  projectileScale: 1
+  projectileHeight: 0.55
+  projectileSpin: 0
+  projectileRoll: 0
+  projectileFrames: []
+  projectileFrameRate: 12
+  projectilePulse: 0
+  projectilePulseRate: 6
+  trail:
+  - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
+    motion:
+      Spacing: 0.05
+      Life: 0.14
+      StartSize: 0.5
+      EndSize: 0
+      Scatter: 0.12
+      Rise: 0
+      Spin: 540
+      Height: 0.55
+  zoneSprite: {fileID: 0}
+  zoneModel: {fileID: 0}
+  zoneSpin: 30
+  zonePulse: 0.06
+  zonePulseRate: 1.2
+  castVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: dd9ea7b6ac5b11548b6b7956eb089c47, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.1
+    unscaledTime: 0
+  icon: {fileID: 2800000, guid: 79e5963181740854f9e625d4a7c397ea, type: 3}
+  fireSfx:
+    clips:
+    - {fileID: 8300000, guid: 1460bce3d28644e43b84b16afc12069f, type: 3}
+    volume: 0.35
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.08
+    maxVoices: 2
+  hitSfx:
+    clips:
+    - {fileID: 8300000, guid: 687db50e29685a34aa8d8907e27c0879, type: 3}
+    volume: 0.3
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 3
+  impactVfx:
+    sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 841bfbd6285f39844af84c86453c4723, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 1
+    minInterval: 0.03
+    unscaledTime: 0
+  expireVfx:
+    sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 841bfbd6285f39844af84c86453c4723, type: 2}
+    scale: 0.7
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.03
+    unscaledTime: 0

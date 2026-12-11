@@ -1,0 +1,11 @@
+{
+  "name": "IcePatch",
+  "slices": 2,
+  "width": 43,
+  "depth": 26,
+  "pixelsPerVoxel": 1,
+  "voxels": 927,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

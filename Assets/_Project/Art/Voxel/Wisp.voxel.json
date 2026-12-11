@@ -1,0 +1,11 @@
+{
+  "name": "Wisp",
+  "slices": 30,
+  "width": 7,
+  "depth": 7,
+  "pixelsPerVoxel": 1,
+  "voxels": 304,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "drift",
+  "shadow": false
+}

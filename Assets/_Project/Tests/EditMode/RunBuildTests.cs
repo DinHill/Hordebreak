@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using Hordebreak.Core;
+using Hordebreak.Data;
+using NUnit.Framework;
+
+namespace Hordebreak.Tests.EditMode
+{
+    public class RunBuildTests
+    {
+        private BuildFixtures make;
+        private WeaponDefinition bolt, nova, lance;
+        private UpgradeDefinition boltCard, novaCard, power, haste, mend;
+        private List<UpgradeDefinition> pool;
+        private readonly List<UpgradeOffer> offers = new List<UpgradeOffer>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            make = new BuildFixtures();
+            bolt = make.Weapon("Bolt");
+            nova = make.Weapon("Nova");
+            lance = make.Weapon("Lance", isEvolution: true);
+            boltCard = make.Card(bolt);
+            novaCard = make.Card(nova);
+            power = make.Upgrade("Power", UpgradeKind.Damage, maxStacks: 5);
+            haste = make.Upgrade("Haste", UpgradeKind.Cooldown, maxStacks: 3);
+            mend = make.Upgrade("Mend", UpgradeKind.Heal);
+            make.Pair(bolt, lance, power);
+            pool = new List<UpgradeDefinition> { boltCard, novaCard, power, haste, mend };
+        }
+
+        [TearDown]
+        public void TearDown() => make.DestroyAll();
+
+        private static int CountOf(List<UpgradeOffer> list, OfferKind kind)
+        {
+            int n = 0;
+            foreach (UpgradeOffer o in list) if (o.Kind == kind) n++;
+            return n;
+        }
+
+        [Test]
+        public void AddWeapon_SlotsFull_IsRefused()
+        {
+            var build = new RunBuild(1, 5, 5, 1f);
+            Assert.IsTrue(build.AddWeapon(bolt));
+            Assert.IsFalse(build.AddWeapon(nova));
+            Assert.IsFalse(build.AddWeapon(bolt), "owned twice");
+        }
+
+        [Test]
+        public void Candidates_FreshBuild_OffersNewWeaponsAndPassivesButNoFallbacks()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            build.Candidates(pool, offers);
+            Assert.AreEqual(1, CountOf(offers, OfferKind.NewWeapon), "only Nova: Bolt is owned");
+            Assert.AreEqual(1, CountOf(offers, OfferKind.WeaponLevel), "Bolt's next level");
+            Assert.AreEqual(2, CountOf(offers, OfferKind.NewPassive));
+            Assert.AreEqual(0, CountOf(offers, OfferKind.Fallback));
+        }
+
+        [Test]
+        public void Candidates_WeaponSlotsFull_OffersNoNewWeapons()
+        {
+            var build = new RunBuild(1, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            build.Candidates(pool, offers);
+            Assert.AreEqual(0, CountOf(offers, OfferKind.NewWeapon));
+        }
+
+        [Test]
+        public void Candidates_PassiveSlotsFull_OffersOnlyStacksOfOwnedPassives()
+        {
+            var build = new RunBuild(5, 1, 5, 1f);
+            build.AddStack(power);
+            build.Candidates(pool, offers);
+            Assert.AreEqual(0, CountOf(offers, OfferKind.NewPassive));
+            Assert.AreEqual(1, CountOf(offers, OfferKind.PassiveLevel));
+        }
+
+        [Test]
+        public void PassiveCap_IsTheLowerOfItsOwnMaxAndTheBuildsCap()
+        {
+            var build = new RunBuild(5, 5, 4, 1f);
+            Assert.AreEqual(4, build.PassiveCap(power));
+            Assert.AreEqual(3, build.PassiveCap(haste));
+        }
+
+        [Test]
+        public void AddStack_Fallback_IsNotAPassive()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            Assert.IsFalse(build.AddStack(mend));
+        }
+
+        [Test]
+        public void Fallbacks_ListsOnlyHealAndGold()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.Fallbacks(pool, offers);
+            Assert.AreEqual(1, offers.Count);
+            Assert.AreSame(mend, offers[0].Upgrade);
+        }
+
+        [Test]
+        public void IsReadyToEvolve_NeedsTopLevelAndThePartner()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            while (build.LevelWeapon(bolt)) { }
+            Assert.IsFalse(build.IsReadyToEvolve(bolt), "no partner yet");
+            build.AddStack(power);
+            Assert.IsTrue(build.IsReadyToEvolve(bolt));
+        }
+
+        [Test]
+        public void Evolve_ReplacesTheWeaponInItsSlotAndHidesItsCard()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            while (build.LevelWeapon(bolt)) { }
+            build.AddStack(power);
+            build.ReadyEvolutions(offers);
+            Assert.AreEqual(1, offers.Count);
+            Assert.IsTrue(build.Apply(offers[0]));
+            Assert.IsFalse(build.HasWeapon(bolt));
+            Assert.IsTrue(build.HasWeapon(lance));
+            Assert.AreEqual(1, build.Weapons.Count);
+
+            build.Candidates(pool, offers);
+            foreach (UpgradeOffer o in offers) Assert.AreNotSame(bolt, o.Weapon, "the evolved weapon's card never returns");
+        }
+
+        [Test]
+        public void Upgradables_EvolvedWeapon_HasNoLevels()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.AddWeapon(lance);
+            build.Upgradables(offers);
+            Assert.AreEqual(0, CountOf(offers, OfferKind.WeaponLevel));
+        }
+
+        [Test]
+        public void WeaponLevel_UsesTheBuildsWeaponLevelWeight()
+        {
+            var build = new RunBuild(5, 5, 5, 1.3f);
+            build.AddWeapon(bolt);
+            build.Upgradables(offers);
+            Assert.AreEqual(1.3f, offers[0].Weight, 1e-6f);
+        }
+    }
+}

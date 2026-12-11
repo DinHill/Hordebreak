@@ -1,0 +1,11 @@
+{
+  "name": "Fx_IceChunk",
+  "slices": 5,
+  "width": 4,
+  "depth": 4,
+  "pixelsPerVoxel": 1,
+  "voxels": 32,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

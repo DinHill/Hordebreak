@@ -1,0 +1,11 @@
+{
+  "name": "OssuaryKing_Head",
+  "slices": 23,
+  "width": 18,
+  "depth": 19,
+  "pixelsPerVoxel": 1,
+  "voxels": 2920,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

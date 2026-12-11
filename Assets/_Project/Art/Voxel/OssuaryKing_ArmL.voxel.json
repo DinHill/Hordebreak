@@ -1,0 +1,11 @@
+{
+  "name": "OssuaryKing_ArmL",
+  "slices": 32,
+  "width": 12,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 1184,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

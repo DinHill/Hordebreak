@@ -1,0 +1,11 @@
+{
+  "name": "LeafLitter",
+  "slices": 2,
+  "width": 18,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 264,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

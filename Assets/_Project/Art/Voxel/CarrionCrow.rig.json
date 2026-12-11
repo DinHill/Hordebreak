@@ -1,0 +1,115 @@
+{
+  "name": "CarrionCrow",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 15,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "CarrionCrow_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        7,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -3.0,
+        -0.5
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 1.2,
+          "frequency": 4.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -8,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 4,
+          "frequency": 0.6,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "WingL",
+      "model": "CarrionCrow_WingL",
+      "parent": 0,
+      "joint": [
+        -3.0,
+        3.4,
+        -0.2
+      ],
+      "offset": [
+        -7.5,
+        -1.0,
+        2.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": -10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": -32,
+          "frequency": 4.0,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "WingR",
+      "model": "CarrionCrow_WingR",
+      "parent": 0,
+      "joint": [
+        3.0,
+        3.4,
+        -0.2
+      ],
+      "offset": [
+        7.5,
+        -1.0,
+        2.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 32,
+          "frequency": 4.0,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

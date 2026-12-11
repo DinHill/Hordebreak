@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94d187477dcb0de44a5ff63dfe613db3, type: 3}
+  m_Name: WaveConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WaveConfig
+  waves:
+  - enemy: {fileID: 11400000, guid: 5d5754fa89ca9d042bed48ae1d1b7ee5, type: 2}
+    startTime: 0
+    endTime: 600
+    rateAtStart: 0.8
+    rateAtEnd: 5
+    burstCount: 3
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 64a2c681fed980c458f5cacb2258177c, type: 2}
+    startTime: 45
+    endTime: 600
+    rateAtStart: 0.3
+    rateAtEnd: 3.5
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: c2c086509b050d34cb41a98c2d89764f, type: 2}
+    startTime: 120
+    endTime: 600
+    rateAtStart: 0.05
+    rateAtEnd: 0.7
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 64a2c681fed980c458f5cacb2258177c, type: 2}
+    startTime: 240
+    endTime: 250
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 30
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 261d5f3bcb608fd48a766579007e23e1, type: 2}
+    startTime: 300
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 1
+    elites: 0
+  - enemy: {fileID: 11400000, guid: b65a21f5ddec9504dbee25614dfdaf2b, type: 2}
+    startTime: 540
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 1
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 2439e80976eb4d6488c6238b33c03398, type: 2}
+    startTime: 150
+    endTime: 600
+    rateAtStart: 0.1
+    rateAtEnd: 0.8
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 44e47df6b7e82d848a962c695ef89492, type: 2}
+    startTime: 90
+    endTime: 600
+    rateAtStart: 0.15
+    rateAtEnd: 1.2
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 62754852b119c7943b82614a107b938e, type: 2}
+    startTime: 240
+    endTime: 600
+    rateAtStart: 0.05
+    rateAtEnd: 0.5
+    burstCount: 0
+    elites: 0
+  - enemy: {fileID: 11400000, guid: 5d5754fa89ca9d042bed48ae1d1b7ee5, type: 2}
+    startTime: 150
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: 64a2c681fed980c458f5cacb2258177c, type: 2}
+    startTime: 210
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: c2c086509b050d34cb41a98c2d89764f, type: 2}
+    startTime: 390
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: 5d5754fa89ca9d042bed48ae1d1b7ee5, type: 2}
+    startTime: 450
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  - enemy: {fileID: 11400000, guid: 64a2c681fed980c458f5cacb2258177c, type: 2}
+    startTime: 510
+    endTime: 0
+    rateAtStart: 0
+    rateAtEnd: 0
+    burstCount: 8
+    elites: 1
+  maxAliveEnemies: 600
+  spawnDistanceMin: 25
+  spawnDistanceMax: 29
+  despawnDistance: 45
+  separation: 4
+  gridCellSize: 2
+  eliteHealthMultiplier: 10
+  eliteScale: 1.5
+  eliteDamageMultiplier: 1.5
+  eliteXpMultiplier: 5
+  eliteAura: {fileID: 11400000, guid: c7c76ab8aafcdae4bbf0262a64f677c1, type: 2}
+  eliteAuraScale: 1.2
+  eliteDeathVfx:
+    sheet: {fileID: 11400000, guid: 5549dc842dbdbc54fa86d0205b26d708, type: 2}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  eliteSpawnSfx:
+    clips:
+    - {fileID: 8300000, guid: 36fc90d28683fe54eb31d58ee587b69e, type: 3}
+    volume: 0.6
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.3
+    maxVoices: 1
+  eliteDeathSfx:
+    clips:
+    - {fileID: 8300000, guid: 4fb81d6ca66804741af9d2ccfd783677, type: 3}
+    volume: 0.7
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.1
+    maxVoices: 2
+  bossWarningSeconds: 3

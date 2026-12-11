@@ -1,0 +1,11 @@
+{
+  "name": "Fx_Zap",
+  "slices": 4,
+  "width": 5,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 36,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

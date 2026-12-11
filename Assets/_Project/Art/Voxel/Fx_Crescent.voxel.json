@@ -1,0 +1,11 @@
+{
+  "name": "Fx_Crescent",
+  "slices": 2,
+  "width": 5,
+  "depth": 25,
+  "pixelsPerVoxel": 1,
+  "voxels": 174,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5a3fa683090434685781934e1d0a00, type: 3}
+  m_Name: MissileHit
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
+  layers:
+  - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
+    motion:
+      Kind: 0
+      Count: 6
+      Delay: 0
+      Duration: 0.4
+      SpeedMin: 2.5
+      SpeedMax: 5.5
+      Lift: 2.5
+      Gravity: 9
+      Drag: 0
+      Spread: 200
+      Spin: 540
+      Height: 0.4
+      StartSize: 1
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0
+  - model: {fileID: 11400000, guid: 88cdfea707a1de44da39993a70e79c1c, type: 2}
+    motion:
+      Kind: 0
+      Count: 3
+      Delay: 0.05
+      Duration: 0.6
+      SpeedMin: 0.5
+      SpeedMax: 1.2
+      Lift: 1.2
+      Gravity: 0
+      Drag: 2
+      Spread: 360
+      Spin: 60
+      Height: 0.4
+      StartSize: 0.9
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0
+  - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
+    motion:
+      Kind: 0
+      Count: 3
+      Delay: 0.08
+      Duration: 0.8
+      SpeedMin: 0.3
+      SpeedMax: 1
+      Lift: 1.4
+      Gravity: -0.6
+      Drag: 1.5
+      Spread: 360
+      Spin: 360
+      Height: 0.4
+      StartSize: 0.6
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0

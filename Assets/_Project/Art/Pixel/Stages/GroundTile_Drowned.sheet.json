@@ -1,0 +1,15 @@
+{
+  "name": "GroundTile_Drowned",
+  "source": "hordebreak:stages",
+  "frameWidth": 384,
+  "frameHeight": 384,
+  "columns": 1,
+  "rows": 1,
+  "frameCount": 1,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 0,
+  "pivotY": 0,
+  "render": "cutout",
+  "animate": false
+}

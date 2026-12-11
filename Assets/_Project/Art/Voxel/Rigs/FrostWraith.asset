@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: FrostWraith
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Body
+    model: {fileID: 11400000, guid: 748f5364e77df964bbbbc38d59c17ce0, type: 2}
+    parent: -1
+    joint: {x: 0, y: 0.4166667, z: 0}
+    meshOffset: {x: -0, y: -0.041666668, z: -0.020833334}
+    motions:
+    - Channel: 0
+      Amplitude: 0.083333336
+      Frequency: 0.5
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 4
+      Frequency: 0.33
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: -10
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 0.4
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: Tatters
+    model: {fileID: 11400000, guid: 2afb3f2362668b345bd0d1731e0467c5, type: 2}
+    parent: 0
+    joint: {x: 0, y: 0.020833334, z: 0}
+    meshOffset: {x: -0, y: -0.4166667, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: -20
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 8
+      Frequency: 1.6
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 6
+      Frequency: 1.1
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: Hood
+    model: {fileID: 11400000, guid: f88e98cb1f2c1ac4cb91c203d670972b, type: 2}
+    parent: 0
+    joint: {x: 0, y: 0.9791667, z: -0.108333334}
+    meshOffset: {x: -0, y: -0.083333336, z: -0.041666668}
+    motions:
+    - Channel: 1
+      Amplitude: 5
+      Frequency: 0.5
+      Phase: 0.3
+      Gate: 0
+      Rectify: 0
+    - Channel: 2
+      Amplitude: 10
+      Frequency: 0.2
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 4
+      Frequency: 0.27
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: ArmL
+    model: {fileID: 11400000, guid: 5575c393e55d1b74db10c653ede17409, type: 2}
+    parent: 0
+    joint: {x: -0.23333333, y: 0.875, z: -0.06666667}
+    meshOffset: {x: 0.041666668, y: -0.7083334, z: -0.2916667}
+    motions:
+    - Channel: 3
+      Amplitude: -5
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 10
+      Frequency: 0.6
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: ArmR
+    model: {fileID: 11400000, guid: 95166098918d95b4993c6a24f47488f3, type: 2}
+    parent: 0
+    joint: {x: 0.23333333, y: 0.875, z: -0.06666667}
+    meshOffset: {x: -0.041666668, y: -0.7083334, z: -0.2916667}
+    motions:
+    - Channel: 3
+      Amplitude: 5
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 10
+      Frequency: 0.6
+      Phase: 0.5
+      Gate: 0
+      Rectify: 0
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
+  height: 1.9166667
+  source: tools/voxelart/build.py (sprite-stacking skill)

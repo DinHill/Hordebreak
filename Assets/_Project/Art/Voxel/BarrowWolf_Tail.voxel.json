@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWolf_Tail",
+  "slices": 11,
+  "width": 4,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 118,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,15 @@
+{
+  "name": "ScytheReap",
+  "source": "pixelfx:melee/scythe-reap",
+  "frameWidth": 69,
+  "frameHeight": 122,
+  "columns": 9,
+  "rows": 5,
+  "frameCount": 43,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 11,
+  "pivotY": 64,
+  "render": "blend",
+  "animate": false
+}

@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using Hordebreak.Bootstrap;
+using Hordebreak.Core;
+using Hordebreak.Data;
+using UnityEngine;
+
+namespace Hordebreak.Gameplay
+{
+    /// <summary>
+    /// Attacks shown on the ground before they land: a circle that strikes when its delay runs out (a boss slam, a death
+    /// burst, a falling bone, optionally with a voxel model dropping onto it), and a line that only warns (a boss charge).
+    /// A hero who walks out of a circle in time takes nothing (GDD: every boss attack is telegraphed for at least 0.8 s,
+    /// and a player who moves away takes no damage). Fixed pools, filled before play.
+    /// <code>telegraphs.Strike(boss.Position, attack.Radius, attack.Windup, attack.Damage, attack.LandVfx, attack.LandSfx);</code>
+    /// </summary>
+    public sealed class TelegraphService : MonoBehaviour, IGameService, ITickService
+    {
+        private const int MaxStrikes = 96;
+        private const int MaxLines = 16;
+        /// <summary>A falling model starts this high and drops in the last part of the delay.</summary>
+        private const float FallHeight = 7f;
+        private const float FallSeconds = 0.45f;
+
+        private struct Mark
+        {
+            public Vector2 Position;
+            public float Radius, Delay, Age, Damage;
+            public bool HurtsEnemies;
+            public VfxCue Land;
+            public SfxCue Sound;
+            public VoxelModel Fall;
+        }
+
+        private struct Line
+        {
+            public Vector2 From, Direction;
+            public float Length, HalfWidth, Seconds, Age;
+        }
+
+        [Header("Bootstrap")]
+        [SerializeField] private int startPriority = ServicePriorities.StartTelegraphs;
+        [SerializeField] private int tickPriority = ServicePriorities.TickTelegraphs;
+
+        private GameSession session;
+        private PlayerService player;
+        private EnemyService enemies;
+        private VfxService vfx;
+        private readonly Mark[] strikes = new Mark[MaxStrikes];
+        private readonly Line[] lines = new Line[MaxLines];
+        private int strikeCount, lineCount;
+        private SpriteBatch circles, bars;
+        private readonly Dictionary<VoxelModel, InstancedBatch> falls = new Dictionary<VoxelModel, InstancedBatch>();
+        private readonly List<InstancedBatch> fallList = new List<InstancedBatch>();
+        private float clock;
+
+        public int StartPriority => startPriority;
+        public int TickPriority => tickPriority;
+        public int ActiveCount => strikeCount + lineCount;
+
+        /// <summary>Raised when a strike lands, with its sound (may be empty) and where.</summary>
+        public event Action<SfxCue, Vector2> OnLanded;
+
+        public void Initialize(ServiceRegistry services)
+        {
+            session = services.Get<GameSession>();
+            player = services.Get<PlayerService>();
+            services.TryGet(out enemies);
+            services.TryGet(out vfx);
+            strikeCount = lineCount = 0;
+            clock = 0f;
+            VfxConfig config = session.Config.Vfx;
+            circles = config != null && config.Telegraph != null ? new SpriteBatch(config.Telegraph, MaxStrikes) : null;
+            bars = config != null && config.TelegraphLine != null ? new SpriteBatch(config.TelegraphLine, MaxLines) : null;
+            foreach (EnemyDefinition enemy in RunEnemies.All(session.Config))
+                foreach (BossAttack attack in enemy.Attacks) RegisterFall(attack?.FallModel);
+            if (session.Config.Terrain != null) RegisterFall(session.Config.Terrain.BoneFall?.FallModel);
+        }
+
+        /// <summary>
+        /// Marks a circle of <paramref name="radius"/> at <paramref name="at"/>; after <paramref name="delay"/> seconds it
+        /// hurts the hero if inside (and the horde too when <paramref name="hurtsEnemies"/>), plays <paramref name="land"/>
+        /// and raises <see cref="OnLanded"/>. <paramref name="fall"/> drops onto it as it lands. False when the pool is full.
+        /// </summary>
+        public bool Strike(Vector2 at, float radius, float delay, float damage, VfxCue land, SfxCue sound, VoxelModel fall = null,
+            bool hurtsEnemies = false)
+        {
+            if (strikeCount >= MaxStrikes || radius <= 0f) return false;
+            strikes[strikeCount++] = new Mark
+            {
+                Position = at, Radius = radius, Delay = Mathf.Max(0.05f, delay), Age = 0f, Damage = damage,
+                HurtsEnemies = hurtsEnemies, Land = land, Sound = sound, Fall = fall,
+            };
+            return true;
+        }
+
+        /// <summary>
+        /// A Rain attack: marks <see cref="BossAttack.Count"/> spots, the first under the hero and the rest at random within
+        /// its range of <paramref name="around"/>, each struck after its windup with its fall model dropping onto it.
+        /// </summary>
+        public void Rain(BossAttack attack, Vector2 around, System.Random random)
+        {
+            if (attack == null || random == null) return;
+            for (int i = 0; i < attack.Count; i++)
+            {
+                Vector2 at = around;
+                if (i > 0)
+                {
+                    float angle = (float)(random.NextDouble() * 360.0);
+                    float distance = attack.Range * Mathf.Sqrt((float)random.NextDouble());
+                    at += GroundPlane.Direction(angle) * distance;
+                }
+                // A short stagger, so a rain lands as a patter instead of one thud.
+                Strike(at, attack.Radius, attack.Windup + i * 0.12f, attack.Damage, attack.LandVfx, attack.LandSfx, attack.FallModel);
+            }
+        }
+
+        /// <summary>Shows a warning line from <paramref name="from"/> along <paramref name="direction"/> for <paramref name="seconds"/>.</summary>
+        public bool Warn(Vector2 from, Vector2 direction, float length, float halfWidth, float seconds)
+        {
+            if (lineCount >= MaxLines || direction.sqrMagnitude < 1e-8f) return false;
+            lines[lineCount++] = new Line { From = from, Direction = direction.normalized, Length = length, HalfWidth = halfWidth, Seconds = seconds };
+            return true;
+        }
+
+        /// <summary>Drops every mark (the run ends, a boss dies mid-windup).</summary>
+        public void Clear() => strikeCount = lineCount = 0;
+
+        public void Tick(float deltaTime)
+        {
+            if (session.IsRunning) Simulate(deltaTime);
+            Render();
+        }
+
+        private void Simulate(float deltaTime)
+        {
+            clock += deltaTime;
+            for (int i = strikeCount - 1; i >= 0; i--)
+            {
+                ref Mark s = ref strikes[i];
+                s.Age += deltaTime;
+                if (s.Age < s.Delay) continue;
+                float reach = s.Radius + player.Radius;
+                if ((player.Position - s.Position).sqrMagnitude <= reach * reach) player.TakeDamage(s.Damage);
+                if (s.HurtsEnemies && enemies != null) enemies.DamageInRadius(s.Position, s.Radius, s.Damage);
+                vfx?.Play(s.Land, s.Position, 0f);
+                OnLanded?.Invoke(s.Sound, s.Position);
+                strikes[i] = strikes[--strikeCount];
+            }
+            for (int i = lineCount - 1; i >= 0; i--)
+            {
+                lines[i].Age += deltaTime;
+                if (lines[i].Age >= lines[i].Seconds) lines[i] = lines[--lineCount];
+            }
+        }
+
+        private void Render()
+        {
+            circles?.Clear();
+            bars?.Clear();
+            for (int i = 0; i < fallList.Count; i++) fallList[i].Clear();
+
+            for (int i = 0; i < strikeCount; i++)
+            {
+                ref Mark s = ref strikes[i];
+                if (circles != null)
+                {
+                    float scale = WeaponMath.ScaleToRadius(s.Radius, circles.Sheet.WorldWidth);
+                    circles.Add(s.Position, PixelGrid.LightLayer, circles.Sheet.FrameAt(clock), false, false, 0f, scale);
+                }
+                if (s.Fall != null && falls.TryGetValue(s.Fall, out InstancedBatch fall))
+                {
+                    float left = s.Delay - s.Age;
+                    if (left <= FallSeconds)
+                    {
+                        float t = 1f - left / FallSeconds;
+                        float height = FallHeight * (1f - t * t);
+                        fall.Add(Matrix4x4.TRS(GroundPlane.ToWorld(s.Position, height), Quaternion.Euler(t * 90f, i * 37f, 0f), Vector3.one));
+                    }
+                }
+            }
+
+            if (bars != null)
+            {
+                float width = bars.Sheet.WorldWidth;
+                float height = bars.Sheet.FrameHeight / (float)PixelGrid.PixelsPerUnit;
+                for (int i = 0; i < lineCount; i++)
+                {
+                    ref Line l = ref lines[i];
+                    float scale = l.Length / Mathf.Max(0.01f, width);
+                    float stretch = l.HalfWidth * 2f / Mathf.Max(0.01f, height) / scale;
+                    bars.Add(l.From, PixelGrid.LightLayer, bars.Sheet.FrameAt(clock), false, false, GroundPlane.Angle(l.Direction), scale, stretch);
+                }
+            }
+
+            circles?.Draw();
+            bars?.Draw();
+            for (int i = 0; i < fallList.Count; i++) fallList[i].Draw();
+        }
+
+        private void RegisterFall(VoxelModel model)
+        {
+            if (model == null || falls.ContainsKey(model)) return;
+            var batch = new InstancedBatch(model.Mesh, model.Material, MaxStrikes, model.CastsShadow);
+            falls.Add(model, batch);
+            fallList.Add(batch);
+        }
+    }
+}

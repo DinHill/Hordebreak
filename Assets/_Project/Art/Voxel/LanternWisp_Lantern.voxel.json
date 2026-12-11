@@ -1,0 +1,11 @@
+{
+  "name": "LanternWisp_Lantern",
+  "slices": 21,
+  "width": 14,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 1096,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -7,6 +7,7 @@ namespace Hordebreak.Core
     /// <item>LevelUp -> Playing: the player picks an upgrade.</item>
     /// <item>Playing or LevelUp -> Won: the run timer reaches the run duration.</item>
     /// <item>Playing or LevelUp -> Lost: the player's health reaches zero.</item>
+    /// <item>Playing -> Chest: the player walks onto a chest; Chest -> Playing once its reveal is closed.</item>
     /// </list>
     /// Won and Lost are final: only a restart leaves them. Time is frozen in every phase but Playing.
     /// </summary>
@@ -15,7 +16,9 @@ namespace Hordebreak.Core
         Playing,
         LevelUp,
         Won,
-        Lost
+        Lost,
+        /// <summary>A chest's reveal: the world frozen while its items show (GDD, "Chests and rewards").</summary>
+        Chest
     }
 
     /// <summary>Which phase changes are allowed. Kept apart from the session so tests cover it without a scene.</summary>
@@ -29,6 +32,7 @@ namespace Hordebreak.Core
             {
                 case RunPhase.Playing: return true;
                 case RunPhase.LevelUp: return true;
+                case RunPhase.Chest: return true;
                 default: return false; // Won and Lost are final.
             }
         }

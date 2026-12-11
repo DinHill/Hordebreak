@@ -1,0 +1,11 @@
+{
+  "name": "Tuft2",
+  "slices": 9,
+  "width": 11,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 71,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "sway",
+  "shadow": false
+}

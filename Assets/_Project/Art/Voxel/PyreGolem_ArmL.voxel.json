@@ -1,0 +1,11 @@
+{
+  "name": "PyreGolem_ArmL",
+  "slices": 32,
+  "width": 11,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 2325,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

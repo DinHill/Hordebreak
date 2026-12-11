@@ -1,0 +1,11 @@
+{
+  "name": "RibArch",
+  "slices": 33,
+  "width": 48,
+  "depth": 29,
+  "pixelsPerVoxel": 2,
+  "voxels": 7764,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

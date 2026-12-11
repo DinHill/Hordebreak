@@ -1,0 +1,271 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e674b7315d6e0478c6460b52f1461f, type: 3}
+  m_Name: Warden
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.EnemyDefinition
+  displayName: The Ossuary King
+  maxHealth: 1500
+  moveSpeed: 1.9
+  contactDamage: 30
+  radius: 1.4
+  xpDrop: 60
+  sprite: {fileID: 11400000, guid: 9d8654dd3bfaaac4cb4c1467fb4f885d, type: 2}
+  spriteScale: 3
+  rig: {fileID: 11400000, guid: a7415fb821669424894ba3fb92f84eed, type: 2}
+  isBoss: 1
+  spawnVfx:
+    sheet: {fileID: 11400000, guid: 2e179b98b5347b547bfba5a5476332ca, type: 2}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 73ea3869518efca43b9f4190b0441943, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  deathVfx:
+    sheet: {fileID: 11400000, guid: 44b7133dfb881c9469ae710bcf955983, type: 2}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: dec9e90f4aef6ea4386689d13d7a0e7a, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  deathSfx:
+    clips:
+    - {fileID: 8300000, guid: 9f7503e4638fd5646b93946202f739ff, type: 3}
+    volume: 1
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  behaviour: 0
+  preferredRange: 7
+  fireInterval: 2.5
+  shot:
+    sprite: {fileID: 0}
+    spriteScale: 1
+    model: {fileID: 0}
+    speed: 7
+    damage: 8
+    radius: 0.3
+    lifetime: 4
+    height: 0.8
+    count: 1
+    spread: 0
+    slowTo: 1
+    slowSeconds: 0
+    fireSfx:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.95
+      pitchMax: 1.05
+      minInterval: 0.04
+      maxVoices: 4
+  lungeRange: 4
+  lungeWindup: 0.45
+  lungeSpeed: 12
+  lungeSeconds: 0.35
+  lungeCooldown: 2.5
+  splitCount: 0
+  splitInto: {fileID: 0}
+  shieldArc: 0
+  shieldFactor: 0.3
+  deathBlastRadius: 0
+  deathBlastDamage: 0
+  deathBlastDelay: 0.7
+  deathBlastVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  attacks:
+  - kind: 0
+    cooldown: 6
+    windup: 0.8
+    radius: 2.5
+    damage: 25
+    count: 6
+    speedMultiplier: 3
+    duration: 0.8
+    range: 6
+    summon: {fileID: 11400000, guid: 5d5754fa89ca9d042bed48ae1d1b7ee5, type: 2}
+    shot:
+      sprite: {fileID: 0}
+      spriteScale: 1
+      model: {fileID: 0}
+      speed: 7
+      damage: 8
+      radius: 0.3
+      lifetime: 4
+      height: 0.8
+      count: 1
+      spread: 0
+      slowTo: 1
+      slowSeconds: 0
+      fireSfx:
+        clips: []
+        volume: 0.8
+        pitchMin: 0.95
+        pitchMax: 1.05
+        minInterval: 0.04
+        maxVoices: 4
+    fallModel: {fileID: 0}
+    landVfx:
+      sheet: {fileID: 0}
+      sheetScale: 1
+      effect: {fileID: 0}
+      scale: 1
+      followPlayer: 0
+      alignToDirection: 0
+      minInterval: 0
+      unscaledTime: 0
+    windupSfx:
+      clips:
+      - {fileID: 8300000, guid: 45c0150060455064b8bfc5abb0140f47, type: 3}
+      volume: 0.7
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.3
+      maxVoices: 2
+    landSfx:
+      clips:
+      - {fileID: 8300000, guid: d984ff256f1f7bf4eb3bd0f177f1e25b, type: 3}
+      volume: 0.8
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.3
+      maxVoices: 1
+  - kind: 1
+    cooldown: 4
+    windup: 1.1
+    radius: 3
+    damage: 25
+    count: 8
+    speedMultiplier: 3
+    duration: 0.8
+    range: 6
+    summon: {fileID: 0}
+    shot:
+      sprite: {fileID: 0}
+      spriteScale: 1
+      model: {fileID: 0}
+      speed: 7
+      damage: 8
+      radius: 0.3
+      lifetime: 4
+      height: 0.8
+      count: 1
+      spread: 0
+      slowTo: 1
+      slowSeconds: 0
+      fireSfx:
+        clips: []
+        volume: 0.8
+        pitchMin: 0.95
+        pitchMax: 1.05
+        minInterval: 0.04
+        maxVoices: 4
+    fallModel: {fileID: 0}
+    landVfx:
+      sheet: {fileID: 11400000, guid: e20d0d25092b9564591669718c0697d2, type: 2}
+      sheetScale: 2.4
+      effect: {fileID: 0}
+      scale: 1
+      followPlayer: 0
+      alignToDirection: 0
+      minInterval: 0
+      unscaledTime: 0
+    windupSfx:
+      clips:
+      - {fileID: 8300000, guid: 45c0150060455064b8bfc5abb0140f47, type: 3}
+      volume: 0.7
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.3
+      maxVoices: 2
+    landSfx:
+      clips:
+      - {fileID: 8300000, guid: cb7ff711e48dc4042961a620240130cc, type: 3}
+      volume: 0.9
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.2
+      maxVoices: 2
+  - kind: 2
+    cooldown: 4
+    windup: 0.9
+    radius: 2.5
+    damage: 25
+    count: 8
+    speedMultiplier: 4
+    duration: 0.9
+    range: 9
+    summon: {fileID: 0}
+    shot:
+      sprite: {fileID: 0}
+      spriteScale: 1
+      model: {fileID: 0}
+      speed: 7
+      damage: 8
+      radius: 0.3
+      lifetime: 4
+      height: 0.8
+      count: 1
+      spread: 0
+      slowTo: 1
+      slowSeconds: 0
+      fireSfx:
+        clips: []
+        volume: 0.8
+        pitchMin: 0.95
+        pitchMax: 1.05
+        minInterval: 0.04
+        maxVoices: 4
+    fallModel: {fileID: 0}
+    landVfx:
+      sheet: {fileID: 0}
+      sheetScale: 1
+      effect: {fileID: 0}
+      scale: 1
+      followPlayer: 0
+      alignToDirection: 0
+      minInterval: 0
+      unscaledTime: 0
+    windupSfx:
+      clips:
+      - {fileID: 8300000, guid: 45c0150060455064b8bfc5abb0140f47, type: 3}
+      volume: 0.7
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.3
+      maxVoices: 2
+    landSfx:
+      clips:
+      - {fileID: 8300000, guid: cbcdbc4c91a2a6445b0694102532df11, type: 3}
+      volume: 0.8
+      pitchMin: 0.94
+      pitchMax: 1.06
+      minInterval: 0.3
+      maxVoices: 1
+  arriveSfx:
+    clips:
+    - {fileID: 8300000, guid: bb235ca267066e8418db13b59a538ef1, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 1
+    maxVoices: 1

@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de770e858d9c8594991cd8d8fa706813, type: 3}
+  m_Name: PoisonCloud
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WeaponDefinition
+  displayName: Poison Cloud
+  description: Leaves a choking cloud on the horde.
+  pattern: 7
+  damage: 3
+  cooldown: 3
+  projectiles: 1
+  spreadDegrees: 15
+  pierce: 0
+  targetRange: 9
+  projectileSpeed: 15
+  projectileLifetime: 1.5
+  projectileRadius: 0.3
+  homingTurnDegrees: 0
+  orbitRadius: 2
+  rehitInterval: 0
+  areaRadius: 1.8
+  zoneDuration: 4
+  zoneTickInterval: 0.4
+  levels:
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 30
+    Text: 
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 25
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  evolution: {fileID: 11400000, guid: a2d4f56298f4dcf488734dfd3ba90033, type: 2}
+  partner: {fileID: 11400000, guid: 845994c9dbc231044ab8b650efd4ef09, type: 2}
+  isEvolution: 0
+  repeats: 0
+  repeatInterval: 0.25
+  repeatTurn: 0
+  healPerHit: 0
+  slowTo: 1
+  slowSeconds: 0.6
+  pickupRadiusBonus: 0
+  chainShare: 0
+  projectileSprite: {fileID: 0}
+  projectileSpriteScale: 1
+  projectileModel: {fileID: 0}
+  projectileScale: 1
+  projectileHeight: 0.45
+  projectileSpin: 0
+  projectileRoll: 0
+  projectileFrames: []
+  projectileFrameRate: 12
+  projectilePulse: 0
+  projectilePulseRate: 6
+  trail: []
+  zoneSprite: {fileID: 11400000, guid: e2050bffdef9e7440899e239c9993a51, type: 2}
+  zoneModel: {fileID: 0}
+  zoneSpin: 0
+  zonePulse: 0
+  zonePulseRate: 1.2
+  castVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  icon: {fileID: 2800000, guid: e1869be89a5006249b1e18f4a7971f31, type: 3}
+  fireSfx:
+    clips:
+    - {fileID: 8300000, guid: e0c1066399723f54ab094d48cd062651, type: 3}
+    volume: 0.35
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.08
+    maxVoices: 2
+  hitSfx:
+    clips:
+    - {fileID: 8300000, guid: 1d9b12b63acc93640a29098ceb447e86, type: 3}
+    volume: 0.3
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 3
+  impactVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  expireVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0

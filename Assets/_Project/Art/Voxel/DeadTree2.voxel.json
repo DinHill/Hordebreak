@@ -1,0 +1,11 @@
+{
+  "name": "DeadTree2",
+  "slices": 30,
+  "width": 28,
+  "depth": 16,
+  "pixelsPerVoxel": 2,
+  "voxels": 1211,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

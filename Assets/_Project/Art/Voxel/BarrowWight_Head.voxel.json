@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWight_Head",
+  "slices": 31,
+  "width": 18,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 2868,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

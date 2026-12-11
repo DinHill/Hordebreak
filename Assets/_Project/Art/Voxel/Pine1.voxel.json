@@ -1,0 +1,11 @@
+{
+  "name": "Pine1",
+  "slices": 44,
+  "width": 22,
+  "depth": 22,
+  "pixelsPerVoxel": 2,
+  "voxels": 3900,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

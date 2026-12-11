@@ -24,6 +24,120 @@ MonoBehaviour:
   projectileSpeed: 18
   projectileLifetime: 1.2
   projectileRadius: 0.3
-  mesh: {fileID: 10200, guid: 0000000000000000e000000000000000, type: 0}
-  material: {fileID: 2100000, guid: 2377981c295dcf54d84ebcb8e3ded110, type: 2}
-  scale: {x: 0.35, y: 0.35, z: 0.6}
+  homingTurnDegrees: 0
+  orbitRadius: 2
+  rehitInterval: 0
+  areaRadius: 0
+  zoneDuration: 3
+  zoneTickInterval: 0.5
+  levels:
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 0
+    CooldownPercent: 15
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 1
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  evolution: {fileID: 11400000, guid: faa8d92b37d356242a8b3986b1275daf, type: 2}
+  partner: {fileID: 11400000, guid: 298aebde5fbbd74408ac77c3595a15ed, type: 2}
+  isEvolution: 0
+  repeats: 0
+  repeatInterval: 0.25
+  repeatTurn: 0
+  healPerHit: 0
+  slowTo: 1
+  slowSeconds: 0.6
+  pickupRadiusBonus: 0
+  chainShare: 0
+  projectileSprite: {fileID: 11400000, guid: 4bd09ee22c13d1e47bc00cc1f598711f, type: 2}
+  projectileSpriteScale: 1
+  projectileModel: {fileID: 0}
+  projectileScale: 1
+  projectileHeight: 0.55
+  projectileSpin: 0
+  projectileRoll: 0
+  projectileFrames: []
+  projectileFrameRate: 12
+  projectilePulse: 0
+  projectilePulseRate: 6
+  trail:
+  - model: {fileID: 11400000, guid: aaea2277bc714804cb653e02a465b3f6, type: 2}
+    motion:
+      Spacing: 0.045
+      Life: 0.18
+      StartSize: 0.55
+      EndSize: 0
+      Scatter: 0.3
+      Rise: 0
+      Spin: 720
+      Height: 0.55
+  zoneSprite: {fileID: 0}
+  zoneModel: {fileID: 0}
+  zoneSpin: 30
+  zonePulse: 0.06
+  zonePulseRate: 1.2
+  castVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: d1e0d3bb71fad714f8e5dc668ad62ee5, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 1
+    minInterval: 0.05
+    unscaledTime: 0
+  icon: {fileID: 2800000, guid: c2687ead252fecc4caac40977216ce37, type: 3}
+  fireSfx:
+    clips:
+    - {fileID: 8300000, guid: 44f62dec37422154091310a430548ce1, type: 3}
+    volume: 0.35
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.08
+    maxVoices: 2
+  hitSfx:
+    clips:
+    - {fileID: 8300000, guid: 3379bdbe658d65d4ea2fecfa6d07e987, type: 3}
+    volume: 0.3
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 3
+  impactVfx:
+    sheet: {fileID: 11400000, guid: 5b2d3f480f7b48746816f7393ee50a83, type: 2}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: c5929e309302d244cbe1ff1ef3aff033, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 1
+    minInterval: 0.03
+    unscaledTime: 0
+  expireVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: c198a7f583e698947b2db2f16d13b567, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.05
+    unscaledTime: 0

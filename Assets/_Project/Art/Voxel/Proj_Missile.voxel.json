@@ -1,0 +1,11 @@
+{
+  "name": "Proj_Missile",
+  "slices": 13,
+  "width": 13,
+  "depth": 46,
+  "pixelsPerVoxel": 1,
+  "voxels": 433,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "flicker",
+  "shadow": false
+}

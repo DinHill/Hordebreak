@@ -1,0 +1,11 @@
+{
+  "name": "LeafFall1",
+  "slices": 61,
+  "width": 34,
+  "depth": 28,
+  "pixelsPerVoxel": 1,
+  "voxels": 221,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "drift",
+  "shadow": false
+}

@@ -6,7 +6,7 @@ namespace Hordebreak.Data
     /// <summary>
     /// Everything one run is made of, in one asset: the player, the waves, the XP curve, the starting
     /// weapon and the upgrade pool. The GameSession holds it and every service reads it from there.
-    /// A new stage or character is a new RunConfig.
+    /// A new stage or character is a new RunConfig; the lobby has one too (endless, no waves, no pause).
     /// </summary>
     [CreateAssetMenu(menuName = "Hordebreak/Run Config", fileName = "RunConfig")]
     public sealed class RunConfig : ScriptableObject
@@ -19,11 +19,25 @@ namespace Hordebreak.Data
         [SerializeField] private int randomSeed;
         [Tooltip("Projectiles alive at once; the pool is filled before play.")]
         [SerializeField, Min(1)] private int maxProjectiles = 500;
+        [Tooltip("Damaging areas (auras, clouds) alive at once; the pool is filled before play.")]
+        [SerializeField, Min(1)] private int maxZones = 64;
+        [Tooltip("Esc pauses the run. Off in the lobby, where there is nothing to pause.")]
+        [SerializeField] private bool allowPause = true;
 
         [SerializeField] private PlayerConfig player;
         [SerializeField] private WaveConfig waves;
         [SerializeField] private ProgressionConfig progression;
         [SerializeField] private PickupConfig pickups;
+        [SerializeField] private VfxConfig vfx;
+        [SerializeField] private MapConfig map;
+        [Tooltip("The stage's hazards (water, cliffs, ash, ice). Empty: plain ground.")]
+        [SerializeField] private TerrainConfig terrain;
+        [Tooltip("Chests dropped by elites and bosses. Empty: no chests (the lobby).")]
+        [SerializeField] private ChestConfig chests;
+        [Tooltip("The game's own sounds and music hooks, shared by every stage.")]
+        [SerializeField] private AudioConfig audio;
+        [Tooltip("The soft shadow under the player and every enemy.")]
+        [SerializeField] private SpriteSheet shadow;
         [SerializeField] private WeaponDefinition startingWeapon;
         [SerializeField] private List<UpgradeDefinition> upgrades = new List<UpgradeDefinition>();
 
@@ -31,10 +45,18 @@ namespace Hordebreak.Data
         public float ArenaHalfSize => arenaHalfSize;
         public int RandomSeed => randomSeed;
         public int MaxProjectiles => maxProjectiles;
+        public int MaxZones => maxZones;
+        public bool AllowPause => allowPause;
         public PlayerConfig Player => player;
         public WaveConfig Waves => waves;
         public ProgressionConfig Progression => progression;
         public PickupConfig Pickups => pickups;
+        public VfxConfig Vfx => vfx;
+        public MapConfig Map => map;
+        public TerrainConfig Terrain => terrain;
+        public ChestConfig Chests => chests;
+        public AudioConfig Audio => audio;
+        public SpriteSheet Shadow => shadow;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;
     }

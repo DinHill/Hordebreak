@@ -1,0 +1,11 @@
+{
+  "name": "BarrowWight_Body",
+  "slices": 49,
+  "width": 40,
+  "depth": 20,
+  "pixelsPerVoxel": 1,
+  "voxels": 10265,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

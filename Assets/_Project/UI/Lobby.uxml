@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Hud.uss" />
+    <Style src="Lobby.uss" />
+    <ui:VisualElement name="lobby-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="lobby-logo" class="lobby-logo" picking-mode="Ignore" />
+        <ui:Label name="lobby-hint" text="Walk up to a gate to choose where to fight. Or press 1 to 5." class="lobby-hint" picking-mode="Ignore" />
+        <ui:VisualElement class="spacer" picking-mode="Ignore" />
+        <ui:VisualElement name="stage-card" class="stage-card hidden" picking-mode="Ignore">
+            <ui:VisualElement name="stage-accent" class="stage-accent" picking-mode="Ignore" />
+            <ui:Label name="stage-number" text="STAGE 1" class="stage-number" picking-mode="Ignore" />
+            <ui:Label name="stage-name" text="Graveyard Forest" class="stage-name" picking-mode="Ignore" />
+            <ui:Label name="stage-tagline" text="" class="stage-tagline" picking-mode="Ignore" />
+            <ui:Label name="stage-hazard" text="" class="stage-hazard" picking-mode="Ignore" />
+            <ui:Label name="stage-record" text="" class="stage-record hidden" picking-mode="Ignore" />
+            <ui:VisualElement name="stage-lock-row" class="stage-lock-row hidden" picking-mode="Ignore">
+                <ui:VisualElement class="stage-lock-icon" picking-mode="Ignore" />
+                <ui:Label name="stage-locked" text="Clear the previous stage first" class="stage-locked" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Button name="enter-button" text="Enter (Enter / Space / A)" class="choice choice--restart stage-enter" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

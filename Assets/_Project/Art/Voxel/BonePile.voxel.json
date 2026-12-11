@@ -1,0 +1,11 @@
+{
+  "name": "BonePile",
+  "slices": 12,
+  "width": 27,
+  "depth": 22,
+  "pixelsPerVoxel": 1,
+  "voxels": 2346,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

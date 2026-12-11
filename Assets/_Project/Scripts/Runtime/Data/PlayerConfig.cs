@@ -18,11 +18,27 @@ namespace Hordebreak.Data
         [Tooltip("Collision radius on the ground plane.")]
         [SerializeField, Min(0.05f)] private float radius = 0.5f;
 
+        [Header("Look")]
+        [Tooltip("Looping sheets facing right; mirrored when the player moves left.")]
+        [SerializeField] private SpriteSheet idleSprite;
+        [SerializeField] private SpriteSheet runSprite;
+        [Tooltip("The 3D voxel hero. When set it is drawn instead of the sprites.")]
+        [SerializeField] private VoxelRig rig;
+        [Tooltip("Degrees per second the 3D hero turns toward where it moves.")]
+        [SerializeField, Min(1f)] private float turnSpeed = 900f;
+        [Tooltip("How fast the 3D hero blends between standing and running, per second.")]
+        [SerializeField, Min(0.1f)] private float gaitBlendSpeed = 8f;
+
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
         public float PickupRadius => pickupRadius;
         public float Regeneration => regeneration;
         public float InvulnerabilitySeconds => invulnerabilitySeconds;
         public float Radius => radius;
+        public SpriteSheet IdleSprite => idleSprite;
+        public SpriteSheet RunSprite => runSprite;
+        public VoxelRig Rig => rig;
+        public float TurnSpeed => turnSpeed;
+        public float GaitBlendSpeed => gaitBlendSpeed;
     }
 }

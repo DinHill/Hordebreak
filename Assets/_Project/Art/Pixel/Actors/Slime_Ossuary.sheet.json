@@ -1,0 +1,15 @@
+{
+  "name": "Slime_Ossuary",
+  "source": "pixelfx:critters/slime",
+  "frameWidth": 70,
+  "frameHeight": 56,
+  "columns": 5,
+  "rows": 6,
+  "frameCount": 27,
+  "fps": 15,
+  "loop": true,
+  "pivotX": 35,
+  "pivotY": 7,
+  "render": "cutout",
+  "animate": false
+}

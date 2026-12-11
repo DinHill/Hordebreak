@@ -1,0 +1,15 @@
+{
+  "name": "ArcBolt",
+  "source": "pixelfx:projectiles/plasma-shot",
+  "frameWidth": 107,
+  "frameHeight": 52,
+  "columns": 4,
+  "rows": 6,
+  "frameCount": 24,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 82,
+  "pivotY": 26,
+  "render": "blend",
+  "animate": false
+}

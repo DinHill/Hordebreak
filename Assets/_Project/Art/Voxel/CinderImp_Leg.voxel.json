@@ -1,0 +1,11 @@
+{
+  "name": "CinderImp_Leg",
+  "slices": 9,
+  "width": 2,
+  "depth": 5,
+  "pixelsPerVoxel": 1,
+  "voxels": 50,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

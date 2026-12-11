@@ -18,6 +18,8 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float weight = 1f;
         [Tooltip("NewWeapon only: the weapon it grants.")]
         [SerializeField] private WeaponDefinition weapon;
+        [Tooltip("The HUD and card icon (16 x 16 pixel art). NewWeapon cards use the weapon's.")]
+        [SerializeField] private Texture2D icon;
 
         public string Title => title;
         public string Description => description;
@@ -26,5 +28,12 @@ namespace Hordebreak.Data
         public int MaxStacks => maxStacks;
         public float Weight => weight;
         public WeaponDefinition Weapon => weapon;
+        public Texture2D Icon => icon != null ? icon : weapon != null ? weapon.Icon : null;
+
+        /// <summary>A passive: a stat the hero keeps in a passive slot (not a weapon card, not a fallback).</summary>
+        public bool IsPassive => kind != UpgradeKind.NewWeapon && !IsFallback;
+
+        /// <summary>A fallback card (Mend, Gold): offered only when nothing else can appear, and taking no slot.</summary>
+        public bool IsFallback => kind == UpgradeKind.Heal || kind == UpgradeKind.Gold;
     }
 }

@@ -1,0 +1,15 @@
+{
+  "name": "EvolutionBurst",
+  "source": "pixelfx:explosions/plasma-explosion",
+  "frameWidth": 206,
+  "frameHeight": 189,
+  "columns": 6,
+  "rows": 6,
+  "frameCount": 32,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 107,
+  "pivotY": 96,
+  "render": "blend",
+  "animate": false
+}

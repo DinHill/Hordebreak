@@ -1,0 +1,11 @@
+{
+  "name": "Brazier",
+  "slices": 38,
+  "width": 17,
+  "depth": 17,
+  "pixelsPerVoxel": 1,
+  "voxels": 1872,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "flicker",
+  "shadow": false
+}

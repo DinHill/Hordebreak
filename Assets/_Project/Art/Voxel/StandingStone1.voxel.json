@@ -1,0 +1,11 @@
+{
+  "name": "StandingStone1",
+  "slices": 38,
+  "width": 14,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 4282,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

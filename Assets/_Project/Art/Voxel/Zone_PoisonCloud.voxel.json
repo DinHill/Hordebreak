@@ -1,0 +1,11 @@
+{
+  "name": "Zone_PoisonCloud",
+  "slices": 13,
+  "width": 46,
+  "depth": 43,
+  "pixelsPerVoxel": 1,
+  "voxels": 8075,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "sway",
+  "shadow": false
+}

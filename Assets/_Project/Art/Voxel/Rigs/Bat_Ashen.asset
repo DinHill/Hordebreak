@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: Bat_Ashen
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Body
+    model: {fileID: 11400000, guid: 864f3d3af17fd314783ca2364f4bb2ad, type: 2}
+    parent: -1
+    joint: {x: 0, y: 0.5833334, z: 0}
+    meshOffset: {x: 0, y: 0, z: 0}
+    motions:
+    - Channel: 0
+      Amplitude: 0.0625
+      Frequency: 5
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: -6
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 5
+      Frequency: 0.7
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: WingL
+    model: {fileID: 11400000, guid: 36cf5e39ead26914091c1e99adabd0f3, type: 2}
+    parent: 0
+    joint: {x: -0.125, y: 0.33333334, z: 0.020833334}
+    meshOffset: {x: -0.375, y: -0.020833334, z: 0}
+    motions:
+    - Channel: 3
+      Amplitude: -12
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: -30
+      Frequency: 5
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  - name: WingR
+    model: {fileID: 11400000, guid: 88f16c44e47c5db4d96761f26a922352, type: 2}
+    parent: 0
+    joint: {x: 0.125, y: 0.33333334, z: 0.020833334}
+    meshOffset: {x: 0.375, y: -0.020833334, z: 0}
+    motions:
+    - Channel: 3
+      Amplitude: 12
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 30
+      Frequency: 5
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
+  height: 1.4166667
+  source: tools/voxelart/build.py (sprite-stacking skill)

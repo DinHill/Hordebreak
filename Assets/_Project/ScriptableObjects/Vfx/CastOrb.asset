@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5a3fa683090434685781934e1d0a00, type: 3}
+  m_Name: CastOrb
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
+  layers:
+  - model: {fileID: 11400000, guid: 0f43e941b7b714b42b13871474adf2e4, type: 2}
+    motion:
+      Kind: 0
+      Count: 1
+      Delay: 0
+      Duration: 0.1
+      SpeedMin: 0
+      SpeedMax: 0
+      Lift: 0
+      Gravity: 0
+      Drag: 0
+      Spread: 360
+      Spin: 0
+      Height: 0.45
+      StartSize: 1.17
+      EndSize: 0.234
+      StartReach: 0
+      EndReach: 0
+  - model: {fileID: 11400000, guid: f585ffd03602dd647a1f6c2f9703bcf9, type: 2}
+    motion:
+      Kind: 1
+      Count: 1
+      Delay: 0
+      Duration: 0.4
+      SpeedMin: 0
+      SpeedMax: 0
+      Lift: 0
+      Gravity: 0
+      Drag: 0
+      Spread: 0
+      Spin: 0
+      Height: 0.15
+      StartSize: 1.2
+      EndSize: 0
+      StartReach: 0.4
+      EndReach: 2.4
+  - model: {fileID: 11400000, guid: a403741cf93b54944a04f600d9762362, type: 2}
+    motion:
+      Kind: 0
+      Count: 8
+      Delay: 0
+      Duration: 0.6
+      SpeedMin: 0.8
+      SpeedMax: 1.8
+      Lift: 2
+      Gravity: -1.5
+      Drag: 0
+      Spread: 360
+      Spin: 360
+      Height: 0.3
+      StartSize: 0.8
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0

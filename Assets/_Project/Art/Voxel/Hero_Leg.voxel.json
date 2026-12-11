@@ -1,0 +1,11 @@
+{
+  "name": "Hero_Leg",
+  "slices": 13,
+  "width": 5,
+  "depth": 7,
+  "pixelsPerVoxel": 1,
+  "voxels": 345,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "CarrionCrow_WingR",
+  "slices": 2,
+  "width": 15,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 140,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

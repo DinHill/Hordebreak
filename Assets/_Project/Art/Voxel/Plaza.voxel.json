@@ -1,0 +1,11 @@
+{
+  "name": "Plaza",
+  "slices": 1,
+  "width": 228,
+  "depth": 227,
+  "pixelsPerVoxel": 2,
+  "voxels": 30581,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

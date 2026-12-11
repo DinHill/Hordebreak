@@ -15,9 +15,23 @@ namespace Hordebreak.Data
         [Tooltip("Upgrades offered per level-up.")]
         [SerializeField, Range(1, 4)] private int choicesPerLevel = 3;
 
+        [Header("Build (GDD: weapon levels, slots and evolutions)")]
+        [Tooltip("Weapons the hero can own at once, the starting weapon included.")]
+        [SerializeField, Min(1)] private int weaponSlots = 5;
+        [Tooltip("Passives the hero can own at once.")]
+        [SerializeField, Min(0)] private int passiveSlots = 5;
+        [Tooltip("The most stacks of one passive (a passive's own max stacks can be lower).")]
+        [SerializeField, Min(1)] private int passiveMaxLevel = 5;
+        [Tooltip("Offer weight of a card that levels an owned weapon (new weapons and passives use their card's weight).")]
+        [SerializeField, Min(0f)] private float weaponLevelWeight = 1.3f;
+
         public int BaseXp => baseXp;
         public int LinearGrowth => linearGrowth;
         public float ExponentialGrowth => exponentialGrowth;
         public int ChoicesPerLevel => choicesPerLevel;
+        public int WeaponSlots => weaponSlots;
+        public int PassiveSlots => passiveSlots;
+        public int PassiveMaxLevel => passiveMaxLevel;
+        public float WeaponLevelWeight => weaponLevelWeight;
     }
 }

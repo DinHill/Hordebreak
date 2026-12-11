@@ -1,0 +1,11 @@
+{
+  "name": "FlowersViolet",
+  "slices": 13,
+  "width": 8,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 104,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "sway",
+  "shadow": false
+}

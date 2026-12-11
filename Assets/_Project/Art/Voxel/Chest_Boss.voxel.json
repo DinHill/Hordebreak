@@ -1,0 +1,11 @@
+{
+  "name": "Chest_Boss",
+  "slices": 36,
+  "width": 34,
+  "depth": 44,
+  "pixelsPerVoxel": 1,
+  "voxels": 10702,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

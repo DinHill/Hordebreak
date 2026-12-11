@@ -28,6 +28,8 @@ namespace Hordebreak.Core
         /// <summary>+amount health regenerated per second.</summary>
         Regeneration,
         /// <summary>Adds the upgrade's weapon to the player's arsenal.</summary>
-        NewWeapon
+        NewWeapon,
+        /// <summary>+amount gold (a fallback card).</summary>
+        Gold
     }
 }

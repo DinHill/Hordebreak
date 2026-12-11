@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de770e858d9c8594991cd8d8fa706813, type: 3}
+  m_Name: HolyAura
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WeaponDefinition
+  displayName: Holy Aura
+  description: A ring of holy light that sears everything near you.
+  pattern: 6
+  damage: 4
+  cooldown: 0.6
+  projectiles: 1
+  spreadDegrees: 15
+  pierce: 0
+  targetRange: 14
+  projectileSpeed: 15
+  projectileLifetime: 1.5
+  projectileRadius: 0.3
+  homingTurnDegrees: 0
+  orbitRadius: 2
+  rehitInterval: 0
+  areaRadius: 2.4
+  zoneDuration: 3
+  zoneTickInterval: 0.5
+  levels:
+  - DamagePercent: 0
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 20
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 30
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 0
+    CooldownPercent: 15
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 0
+    DurationPercent: 0
+    Text: 
+  - DamagePercent: 25
+    CooldownPercent: 0
+    Projectiles: 0
+    Pierce: 0
+    AreaPercent: 25
+    DurationPercent: 0
+    Text: 
+  evolution: {fileID: 11400000, guid: 1c188e5a5aa88dd42be3f94f822eca0a, type: 2}
+  partner: {fileID: 11400000, guid: 4468b0bee8b93334394b4e74935bd658, type: 2}
+  isEvolution: 0
+  repeats: 0
+  repeatInterval: 0.25
+  repeatTurn: 0
+  healPerHit: 0
+  slowTo: 1
+  slowSeconds: 0.6
+  pickupRadiusBonus: 0
+  chainShare: 0
+  projectileSprite: {fileID: 0}
+  projectileSpriteScale: 1
+  projectileModel: {fileID: 0}
+  projectileScale: 1
+  projectileHeight: 0.45
+  projectileSpin: 0
+  projectileRoll: 0
+  projectileFrames: []
+  projectileFrameRate: 12
+  projectilePulse: 0
+  projectilePulseRate: 6
+  trail: []
+  zoneSprite: {fileID: 11400000, guid: c0e7a4125c47dff40bf6290481157601, type: 2}
+  zoneModel: {fileID: 0}
+  zoneSpin: 0
+  zonePulse: 0
+  zonePulseRate: 1.2
+  castVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  icon: {fileID: 2800000, guid: e03e2d845b0ca5f4f88aab1378ae1a8f, type: 3}
+  fireSfx:
+    clips:
+    - {fileID: 8300000, guid: 3887a83463e7e984bb70295c0a223845, type: 3}
+    volume: 0.25
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 4
+    maxVoices: 2
+  hitSfx:
+    clips: []
+    volume: 0.8
+    pitchMin: 0.95
+    pitchMax: 1.05
+    minInterval: 0.04
+    maxVoices: 4
+  impactVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  expireVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 0}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0

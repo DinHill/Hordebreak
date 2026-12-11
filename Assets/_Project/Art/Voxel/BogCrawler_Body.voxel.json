@@ -1,0 +1,11 @@
+{
+  "name": "BogCrawler_Body",
+  "slices": 8,
+  "width": 35,
+  "depth": 32,
+  "pixelsPerVoxel": 1,
+  "voxels": 4105,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Bush2",
+  "slices": 14,
+  "width": 21,
+  "depth": 18,
+  "pixelsPerVoxel": 1,
+  "voxels": 2197,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

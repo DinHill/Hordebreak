@@ -1,0 +1,182 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4bc3a11a933874799efbfbffc7f7e6, type: 3}
+  m_Name: BarrowWight
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelRig
+  parts:
+  - name: Body
+    model: {fileID: 11400000, guid: f98162ad962300e45bbaaff4edb48fc1, type: 2}
+    parent: -1
+    joint: {x: 0, y: 1.4583334, z: 0}
+    meshOffset: {x: -0, y: -0.625, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: -4
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 0
+      Amplitude: 0.050000004
+      Frequency: 0.75
+      Phase: 0
+      Gate: 1
+      Rectify: 1
+    - Channel: 3
+      Amplitude: 2.5
+      Frequency: 0.75
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+    - Channel: 4
+      Amplitude: 0.02
+      Frequency: 0.35
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: LegL
+    model: {fileID: 11400000, guid: 25f34026a4e41a447bc81ac63e812e5e, type: 2}
+    parent: 0
+    joint: {x: -0.21666667, y: -0.041666668, z: 0.012500001}
+    meshOffset: {x: -0, y: -1.4166667, z: -0.0625}
+    motions:
+    - Channel: 1
+      Amplitude: 22
+      Frequency: 0.75
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+  - name: LegR
+    model: {fileID: 11400000, guid: 25f34026a4e41a447bc81ac63e812e5e, type: 2}
+    parent: 0
+    joint: {x: 0.21666667, y: -0.041666668, z: 0.012500001}
+    meshOffset: {x: -0, y: -1.4166667, z: -0.0625}
+    motions:
+    - Channel: 1
+      Amplitude: 22
+      Frequency: 0.75
+      Phase: 0.5
+      Gate: 1
+      Rectify: 0
+  - name: Cape
+    model: {fileID: 11400000, guid: 84b59a4e87143b646ba7045992173f41, type: 2}
+    parent: 0
+    joint: {x: 0, y: 1.125, z: 0.32500002}
+    meshOffset: {x: -0, y: -1.8333334, z: 0.22916667}
+    motions:
+    - Channel: 1
+      Amplitude: -18
+      Frequency: 0
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 5
+      Frequency: 1.8
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 2
+      Frequency: 0.4
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: Head
+    model: {fileID: 11400000, guid: 1bd37a0d6babb124ca0db48a7a18cf0a, type: 2}
+    parent: 0
+    joint: {x: 0, y: 1.2083334, z: 0.020833334}
+    meshOffset: {x: -0, y: -0.33333334, z: 0}
+    motions:
+    - Channel: 2
+      Amplitude: 8
+      Frequency: 0.15
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 1.5
+      Phase: 0.25
+      Gate: 1
+      Rectify: 0
+  - name: ArmL
+    model: {fileID: 11400000, guid: 06e31faddc0fb914aac830a4344c60a8, type: 2}
+    parent: 0
+    joint: {x: -0.625, y: 0.9375, z: 0.020833334}
+    meshOffset: {x: -0.0625, y: -1.3333334, z: -0.10416667}
+    motions:
+    - Channel: 3
+      Amplitude: -6
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 18
+      Frequency: 0.75
+      Phase: 0.5
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 0.35
+      Phase: 0
+      Gate: 2
+      Rectify: 0
+  - name: ArmR
+    model: {fileID: 11400000, guid: 74840926f7a27d0469fbc00f076bc0c1, type: 2}
+    parent: 0
+    joint: {x: 0.625, y: 0.9375, z: 0.020833334}
+    meshOffset: {x: 0.041666668, y: -1.3333334, z: -0.16666667}
+    motions:
+    - Channel: 3
+      Amplitude: 6
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 6
+      Frequency: 0.75
+      Phase: 0
+      Gate: 1
+      Rectify: 0
+    - Channel: 1
+      Amplitude: 3
+      Frequency: 0.35
+      Phase: 0.5
+      Gate: 2
+      Rectify: 0
+  - name: Sword
+    model: {fileID: 11400000, guid: 9768274c3c3f63c4d8f62ad2ad2c4b7c, type: 2}
+    parent: 6
+    joint: {x: 0.09166667, y: -0.9166667, z: -0.3125}
+    meshOffset: {x: -0, y: -0.33333334, z: 0}
+    motions:
+    - Channel: 1
+      Amplitude: -35
+      Frequency: 0
+      Phase: 0.25
+      Gate: 0
+      Rectify: 0
+    - Channel: 3
+      Amplitude: 3
+      Frequency: 0.5
+      Phase: 0
+      Gate: 0
+      Rectify: 0
+  material: {fileID: 2100000, guid: 47bbc026cd3141646a20fb1674a9da7d, type: 2}
+  flashMaterial: {fileID: 2100000, guid: d40fb0b4fdb91a942a502123350aa92a, type: 2}
+  hurtMaterial: {fileID: 2100000, guid: 88e8f404d8a9cdf4c976b12d6d572b0f, type: 2}
+  height: 3.5833335
+  source: tools/voxelart/build.py (sprite-stacking skill)

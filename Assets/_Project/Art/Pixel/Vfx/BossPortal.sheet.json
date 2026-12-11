@@ -1,0 +1,15 @@
+{
+  "name": "BossPortal",
+  "source": "pixelfx:spawn/spawn-portal",
+  "frameWidth": 197,
+  "frameHeight": 128,
+  "columns": 8,
+  "rows": 12,
+  "frameCount": 96,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 94,
+  "pivotY": 27,
+  "render": "blend",
+  "animate": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Reeds",
+  "slices": 28,
+  "width": 13,
+  "depth": 12,
+  "pixelsPerVoxel": 1,
+  "voxels": 409,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "sway",
+  "shadow": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "AshRock",
+  "slices": 9,
+  "width": 19,
+  "depth": 15,
+  "pixelsPerVoxel": 1,
+  "voxels": 1290,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

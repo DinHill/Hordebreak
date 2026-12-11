@@ -1,0 +1,11 @@
+{
+  "name": "Pebbles",
+  "slices": 2,
+  "width": 17,
+  "depth": 7,
+  "pixelsPerVoxel": 1,
+  "voxels": 70,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

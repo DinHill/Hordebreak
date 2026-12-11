@@ -16,16 +16,23 @@ namespace Hordebreak.Gameplay
     public sealed class InstancedBatch
     {
         private const int MaxPerDraw = 1023;
+        private const float WorldBoundsSize = 2000f;
 
         private readonly Mesh mesh;
         private readonly RenderParams renderParams;
         private readonly Matrix4x4[] matrices;
         private readonly bool canDraw;
+        private int lastDrawFrame = -1;
 
         public int Count { get; private set; }
+
+        /// <summary>Instanced draw calls sent to the GPU so far: for diagnostics and tests.</summary>
+        public int Submissions { get; private set; }
         public int Capacity => matrices.Length;
 
-        public InstancedBatch(Mesh mesh, Material material, int capacity)
+        /// <param name="castShadows">True for solid 3D props (voxel models) that cast the moon's shadow and receive it.
+        /// Sprites leave it false: they are unlit and carry their own shadow.</param>
+        public InstancedBatch(Mesh mesh, Material material, int capacity, bool castShadows = false)
         {
             this.mesh = mesh;
             matrices = new Matrix4x4[Mathf.Max(1, capacity)];
@@ -34,10 +41,13 @@ namespace Hordebreak.Gameplay
 
             if (!material.enableInstancing)
                 Debug.LogWarning($"[Hordebreak] Material {material.name} needs GPU instancing enabled to draw crowds.", material);
+            // One big bounds box, so Unity skips per-instance bounds work: callers cull (MapDecorService by chunk) or the
+            // batches are small enough to draw whole.
             renderParams = new RenderParams(material)
             {
-                shadowCastingMode = ShadowCastingMode.On,
-                receiveShadows = true
+                shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                receiveShadows = castShadows,
+                worldBounds = new Bounds(Vector3.zero, new Vector3(WorldBoundsSize, WorldBoundsSize, WorldBoundsSize))
             };
         }
 
@@ -49,13 +59,19 @@ namespace Hordebreak.Gameplay
             if (Count < matrices.Length) matrices[Count++] = matrix;
         }
 
-        /// <summary>Draws this frame's copies, in chunks the GPU accepts.</summary>
+        /// <summary>
+        /// Draws this frame's copies, in chunks the GPU accepts. Sends at most once per rendered frame: a frame that
+        /// ticks the game many times (the EditMode smoke test runs a minute of play in one editor frame) would otherwise
+        /// queue a full copy of every batch per tick, gigabytes for the map decor, until the GPU device is lost.
+        /// </summary>
         public void Draw()
         {
-            if (!canDraw || Count == 0) return;
+            if (!canDraw || Count == 0 || Time.frameCount == lastDrawFrame) return;
+            lastDrawFrame = Time.frameCount;
             for (int start = 0; start < Count; start += MaxPerDraw)
             {
                 Graphics.RenderMeshInstanced(renderParams, mesh, 0, matrices, Mathf.Min(MaxPerDraw, Count - start), start);
+                Submissions++;
             }
         }
     }

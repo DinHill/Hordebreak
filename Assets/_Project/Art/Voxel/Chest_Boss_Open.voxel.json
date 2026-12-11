@@ -1,0 +1,11 @@
+{
+  "name": "Chest_Boss_Open",
+  "slices": 36,
+  "width": 34,
+  "depth": 44,
+  "pixelsPerVoxel": 1,
+  "voxels": 10625,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

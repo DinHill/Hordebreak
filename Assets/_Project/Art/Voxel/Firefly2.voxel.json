@@ -1,0 +1,11 @@
+{
+  "name": "Firefly2",
+  "slices": 25,
+  "width": 3,
+  "depth": 3,
+  "pixelsPerVoxel": 1,
+  "voxels": 7,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "drift",
+  "shadow": false
+}

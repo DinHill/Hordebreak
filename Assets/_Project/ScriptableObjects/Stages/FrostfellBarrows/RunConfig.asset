@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2594d2b8bb6dfa248b003a8d7ec82563, type: 3}
+  m_Name: RunConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.RunConfig
+  runDuration: 600
+  arenaHalfSize: 150
+  randomSeed: 0
+  maxProjectiles: 500
+  maxZones: 64
+  allowPause: 1
+  player: {fileID: 11400000, guid: c0adfcd2777829746b77d517952534ff, type: 2}
+  waves: {fileID: 11400000, guid: 773516bd3dad37546b0847a9d2d5bb19, type: 2}
+  progression: {fileID: 11400000, guid: 7fb8910347fda6a48851e187558abdec, type: 2}
+  pickups: {fileID: 11400000, guid: 92af24495d0c5cd409afc3aac3cb55ad, type: 2}
+  vfx: {fileID: 11400000, guid: 54a289439b5a39d468286315fd40da78, type: 2}
+  map: {fileID: 11400000, guid: c8c1e09cdf444e649814ac5ea628b1db, type: 2}
+  terrain: {fileID: 11400000, guid: 1d4220f7ece51c04c8a4a5f7d8ce9773, type: 2}
+  chests: {fileID: 11400000, guid: f59f59792281bbb47a4573713b653f87, type: 2}
+  audio: {fileID: 11400000, guid: 296d199cf6827f34fa4aa00a1dc87083, type: 2}
+  shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
+  startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
+  upgrades:
+  - {fileID: 11400000, guid: 845994c9dbc231044ab8b650efd4ef09, type: 2}
+  - {fileID: 11400000, guid: da8a0ca81d6d8784698bc5d018d8ef30, type: 2}
+  - {fileID: 11400000, guid: ad028ce376254014483cbd55482ad415, type: 2}
+  - {fileID: 11400000, guid: 58a5d03deba93274cb751532f2a9d1c6, type: 2}
+  - {fileID: 11400000, guid: 4c5ee2c5c33e6184f8c3062b43dca34c, type: 2}
+  - {fileID: 11400000, guid: 6f054504d397abe4fb4818e90f3bc9d7, type: 2}
+  - {fileID: 11400000, guid: 8332d526e98b9de4eb34c8753532ae28, type: 2}
+  - {fileID: 11400000, guid: 298aebde5fbbd74408ac77c3595a15ed, type: 2}
+  - {fileID: 11400000, guid: a59b3e5ddcf7fa54db90586f2f9e33cc, type: 2}
+  - {fileID: 11400000, guid: eb41a8c2f108bb64080f0248226163ca, type: 2}
+  - {fileID: 11400000, guid: 4468b0bee8b93334394b4e74935bd658, type: 2}
+  - {fileID: 11400000, guid: e4c9597452576244d8d0b90fde548211, type: 2}
+  - {fileID: 11400000, guid: 9cab4f9685d32e6498ba4c446b1de2cb, type: 2}
+  - {fileID: 11400000, guid: 028a2119293c2444699cf049807c85bf, type: 2}
+  - {fileID: 11400000, guid: 2923921ca5b05dc4d8b1fd64d4a09019, type: 2}
+  - {fileID: 11400000, guid: d569449b727d1a147ba3534516181e12, type: 2}
+  - {fileID: 11400000, guid: 5685921304513cf41aa7f07de8c357e0, type: 2}
+  - {fileID: 11400000, guid: b71a7bd42864f214da8356038e89ee52, type: 2}
+  - {fileID: 11400000, guid: af91646045b6e0641ae3756d543297ca, type: 2}
+  - {fileID: 11400000, guid: 36ef5b570117c9a4588f92d2b24b9da0, type: 2}
+  - {fileID: 11400000, guid: b2bd0f565be0138498be50912c4fa4a6, type: 2}

@@ -1,0 +1,11 @@
+{
+  "name": "FrostWraith_Hood",
+  "slices": 15,
+  "width": 10,
+  "depth": 12,
+  "pixelsPerVoxel": 1,
+  "voxels": 790,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

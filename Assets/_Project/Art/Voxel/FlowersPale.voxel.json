@@ -1,0 +1,11 @@
+{
+  "name": "FlowersPale",
+  "slices": 11,
+  "width": 7,
+  "depth": 9,
+  "pixelsPerVoxel": 1,
+  "voxels": 80,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "sway",
+  "shadow": false
+}
