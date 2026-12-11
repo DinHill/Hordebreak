@@ -28,6 +28,7 @@ MonoBehaviour:
   chests: {fileID: 0}
   audio: {fileID: 11400000, guid: 296d199cf6827f34fa4aa00a1dc87083, type: 2}
   breakConfig: {fileID: 0}
+  weatherConfig: {fileID: 0}
   shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
   startingWeapon: {fileID: 0}
   upgrades: []

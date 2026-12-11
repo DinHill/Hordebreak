@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Spirit Orbs
   description: Orbs circle you and burn what they touch.
   pattern: 3
+  element: 0
   damage: 7
   cooldown: 4.5
   projectiles: 3

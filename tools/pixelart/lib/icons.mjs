@@ -723,6 +723,108 @@ const secondWind = () => map("SecondWind", [
   "................",
 ]);
 
+// ---- 0.0.7: the weather's HUD icons (GDD: Weather system, HUD)
+
+/** Fog: low grey banks drifting across. */
+const weatherFog = () => map("weatherFog", [
+  "................",
+  "................",
+  "................",
+  "...AAAAAAAAA....",
+  "..A1111111112...",
+  "................",
+  ".....AAAAAAAAAA.",
+  "....A1111111112.",
+  "................",
+  ".AAAAAAAAA......",
+  "A111111111222...",
+  "................",
+  "....AAAAAAAA....",
+  "...A11111112....",
+  "................",
+  "................",
+]);
+
+/** Rain: a grey cloud over slanting blue drops. */
+const weatherRain = () => map("weatherRain", [
+  "................",
+  ".....AAAAA......",
+  "...AAA1111A.....",
+  "..A111111111A...",
+  ".A11111111111A..",
+  ".A22222222222A..",
+  "..3333333333....",
+  "................",
+  "...c...c...c....",
+  "..c...c...c.....",
+  "................",
+  "....c...c...c...",
+  "...b...b...b....",
+  "................",
+  "..c...c...c.....",
+  ".b...b...b......",
+]);
+
+/** Wind: three grey gust swirls. */
+const weatherWind = () => map("weatherWind", [
+  "................",
+  "...........AA...",
+  "............1A..",
+  "AAAAAAAAAAAAA1..",
+  "................",
+  "................",
+  "..AAAAAAAAAAAA..",
+  "..............1.",
+  "..........AA..1.",
+  "..........1AAA..",
+  "................",
+  "AAAAAAAAA.......",
+  ".........1......",
+  "......11.1......",
+  ".......1A.......",
+  "................",
+]);
+
+/** Ash storm: a dark cloud raining embers. */
+const weatherAsh = () => map("weatherAsh", [
+  "................",
+  ".....3333.......",
+  "...334444433....",
+  "..34444444443...",
+  ".3444444444443..",
+  ".4555555555554..",
+  "..55555555555...",
+  "................",
+  "...F.....f......",
+  "..frf......F....",
+  "...r...F........",
+  "......frf...f...",
+  "..F....r...frf..",
+  ".........F..r...",
+  "....f...........",
+  "................",
+]);
+
+/** Blizzard: a big ice-blue snowflake. */
+const weatherBlizzard = () => map("weatherBlizzard", [
+  "................",
+  ".......I........",
+  "....i..I..i.....",
+  ".....i.I.i......",
+  "..i...iIi...i...",
+  "...i...I...i....",
+  "....iiiIiii.....",
+  ".IIIIIIWIIIIIII.",
+  "....iiiIiii.....",
+  "...i...I...i....",
+  "..i...iIi...i...",
+  ".....i.I.i......",
+  "....i..I..i.....",
+  ".......I........",
+  "................",
+  "................",
+]);
+
 /** Every icon, as [name, Img], in the order the contact sheet shows them. */
 export function icons() {
   const list = [
@@ -740,6 +842,8 @@ export function icons() {
     ["Icon_Clock", clock()],
     ["Icon_Shield", shield()], ["Icon_Reroll", reroll()], ["Icon_Skip", skipArrows()], ["Icon_Banish", banishCard()],
     ["Icon_SecondWind", secondWind()],
+    ["Icon_Weather_Fog", weatherFog()], ["Icon_Weather_Rain", weatherRain()], ["Icon_Weather_Wind", weatherWind()],
+    ["Icon_Weather_Ash", weatherAsh()], ["Icon_Weather_Blizzard", weatherBlizzard()],
   ];
   return list.map(([name, img, glow]) => [name, finish(img, glow)]);
 }

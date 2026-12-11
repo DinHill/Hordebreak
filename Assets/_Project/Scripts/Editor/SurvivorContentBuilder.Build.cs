@@ -36,9 +36,11 @@ namespace Hordebreak.EditorTools
             AudioConfig audio = BuildAudio();
             ChestConfig chests = BuildChests();
             BreakConfig breakConfig = BuildBreak();
+            WeatherConfig weather = BuildWeather();
             UpgradeDefinition gold = Upgrade("Gold", "Gold Pouch", "+25 gold.", UpgradeKind.Gold, 25f, 99, 0.4f);
             Put(gold, "icon", Icon("Gold"));
             BuildWeapons(graveRun, weapons);
+            TagWeaponElements();
             BuildEliteLooks(graveRun.Waves);
             BuildBossAttacks(graveEnemies[3], graveEnemies[0]);
             AddElitePacks(graveRun.Waves, graveEnemies);
@@ -56,11 +58,11 @@ namespace Hordebreak.EditorTools
             }
             foreach (RunConfig run in runs)
             {
-                Set(run, ("chests", chests), ("audio", audio), ("breakConfig", breakConfig));
+                Set(run, ("chests", chests), ("audio", audio), ("breakConfig", breakConfig), ("weatherConfig", weather));
                 AddMissing(run, "upgrades", new List<Object> { gold });
             }
             var lobbyRun = AssetDatabase.LoadAssetAtPath<RunConfig>(DataDir + "/Stages/Lobby/RunConfig.asset");
-            if (lobbyRun != null) Set(lobbyRun, ("audio", audio), ("chests", null), ("breakConfig", null));
+            if (lobbyRun != null) Set(lobbyRun, ("audio", audio), ("chests", null), ("breakConfig", null), ("weatherConfig", null));
         }
 
         // ---------------- Weapons: icons, sounds, levels, evolutions ----------------

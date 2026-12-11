@@ -12,8 +12,8 @@ namespace Hordebreak.UI
     /// <summary>
     /// A small test panel, toggled with F1, for trying things fast. In every scene, the lobby included, it changes the
     /// save: banked gold, open stages, hero unlocks, a full shop, a fresh start. In a stage it also drives the run: grant
-    /// any weapon, level up, heal, fill the Break meter, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, change
-    /// game speed. Exists only in the Editor and in development builds; a release build never shows it. Built in code into
+    /// any weapon, level up, heal, fill the Break meter, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, start any
+    /// weather (it blows until stopped) or stop it, or bring the next event's warning forward, change game speed. Exists only in the Editor and in development builds; a release build never shows it. Built in code into
     /// the scene's UIDocument (the HUD, or the lobby's) on the first tick after the tree exists.
     /// </summary>
     public sealed class CheatPanel : MonoBehaviour, IGameService, ITickService
@@ -36,6 +36,7 @@ namespace Hordebreak.UI
         private EnemyService enemies;
         private ProgressionService progression;
         private BreakService breakService;
+        private WeatherService weather;
         private VisualElement panel;
         private Button godButton;
         private Button resetButton;
@@ -62,6 +63,7 @@ namespace Hordebreak.UI
             services.TryGet(out enemies);
             services.TryGet(out progression);
             services.TryGet(out breakService);
+            services.TryGet(out weather);
             if (document == null) document = GetComponent<UIDocument>();
         }
 
@@ -192,6 +194,18 @@ namespace Hordebreak.UI
                 }
             }
             AddButton(scroll, "Kill all enemies", KillAll);
+
+            if (weather != null && weather.Enabled)
+            {
+                Header(scroll, "Weather");
+                foreach (WeatherKind k in WeatherSchedule.Kinds)
+                {
+                    WeatherKind kind = k;
+                    AddButton(scroll, "Start " + session.Config.Weather.For(kind).DisplayName, () => weather.CheatStart(kind));
+                }
+                AddButton(scroll, "Stop weather", weather.CheatStop);
+                AddButton(scroll, "Warn next event now", weather.CheatWarnNow);
+            }
 
             Header(scroll, "Speed");
             var speeds = new VisualElement();

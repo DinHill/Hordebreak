@@ -2,9 +2,10 @@
 
 A survivor-like roguelite made in Unity 6.6. You move; your weapons fire on their own. Kill the horde, collect XP
 gems, level up, pick upgrades, and survive ten minutes. When your kills fill the Break meter, press Space to break
-the horde.
+the horde. Each run rolls a weather that sweeps in three times as the night deepens: fog, rain, wind, an ash storm
+or a blizzard.
 
-**Status:** v0.0.6: a lobby and five stages with the full survivor build, Break the horde, a meta shop, reroll,
+**Status:** v0.0.7: a lobby and five stages with the full survivor build, Break the horde, the Weather system, a meta shop, reroll,
 skip and banish, a second hero, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
@@ -41,7 +42,16 @@ with the Hordebreak page template. Serve the folder over HTTP to play it, for ex
 `python -m http.server 8077 --directory Builds/Web`, then open `http://127.0.0.1:8077`. In the browser the save
 goes to the browser's storage (IndexedDB), so it stays on that browser and device.
 
-## What is in it (0.0.6)
+## What is in it (0.0.7)
+
+- **Weather:** each stage run rolls one of five weathers. Three times a run (around 1:30, 4:00 and 7:00, stronger
+  each time) a 15-second warning darkens the sky, shows a countdown under the timer and rumbles, then the weather
+  blows for 60 to 75 seconds. Fog closes the sight round the hero; rain slows everyone, speeds up Lightning
+  weapons and dampens Fire; wind pushes every shot and drifts the hero and the horde; an ash storm drops burning
+  embers on gold-ringed marks; a blizzard slows everyone, whites out the edges and makes ice slipperier. Past
+  10:00 the weather keeps coming, with shorter gaps. Each has its own screen overlay and sound loop.
+
+From 0.0.6:
 
 - **Break the horde:** kills fill a Break meter above the health bar (it drains after 3 seconds without a
   kill). When it is full, Space (South) fires a burst that kills every ordinary enemy within 20 units, wounds
@@ -70,7 +80,7 @@ Carried over from 0.0.4:
 - **Look:** voxel hero, monsters and props under an orthographic isometric camera, moonlight, bloom and fog;
   energy effects are pixel-art sprites standing in the 3D world.
 - **Screens:** framed HUD with slots and icons, illustrated cards, chest reveal, boss bar, damage numbers,
-  pause options and a game-over screen with best times. 62 generated sound effects; music hooks stay silent.
+  pause options and a game-over screen with best times. Generated sound effects (69 by 0.0.7); music hooks stay silent.
 - **Performance by design:** enemies, projectiles, gems and effects are plain objects in pools, moved in one loop
   each, found through a spatial hash grid and drawn with GPU instancing. Nothing is instantiated mid-run.
 
@@ -88,6 +98,8 @@ Every gameplay number lives in a ScriptableObject under `Assets/_Project/Scripta
 | `Run/ProgressionConfig` | The XP curve, choices per level-up, skip gold |
 | `Run/PickupConfig` | Gem cap, magnet speed, look |
 | `Run/ChestConfig`, `Run/AudioConfig`, `Run/VfxConfig` | Chest rolls and gold, sound cues, effect cues |
+| `Run/BreakConfig` | Break the horde: the meter, the burst and the slow time |
+| `Run/WeatherConfig` | The weather's schedule, strengths, speed floor, and each weather's numbers, colours and loop |
 | `Run/CameraConfig`, `Run/MapConfig` | The shared isometric camera, map decor and ambient drift |
 | `Stages/*` | The stage catalog and one definition per stage (waves, mood, terrain, roster) |
 | `Enemies/*`, `Weapons/*`, `Upgrades/*` | One asset per enemy, weapon and upgrade |
@@ -106,9 +118,9 @@ Assets/_Project/
   Scripts/Runtime/
     Bootstrap/                   service framework (GameBootstrapper, ServiceRunner, ServicePriorities)
     Core/                        GameSession, GameInput
-    Core/Rules/                  plain C# rules: XP, spawns, build and levels, chests, bosses, terrain, save data
+    Core/Rules/                  plain C# rules: XP, spawns, build and levels, chests, bosses, terrain, Break, weather, save data
     Data/                        ScriptableObject types
-    Gameplay/                    player, enemies, weapons, bosses, chests, stages, terrain, save, audio, VFX
+    Gameplay/                    player, enemies, weapons, bosses, chests, stages, terrain, Break, weather, save, audio, VFX
     UI/                          HudView, LobbyView (and its shop, heroes and options), OptionsPanel, CheatPanel
   Scripts/Editor/                SurvivorContentBuilder (content and scenes), WebBuild, voxel and sprite libraries
   Tests/EditMode/                unit tests, plus a smoke test that simulates a minute of the real scene

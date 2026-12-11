@@ -24,6 +24,17 @@ namespace Hordebreak.Data
         Cloud
     }
 
+    /// <summary>
+    /// What a weapon is made of, for the things that treat it differently (GDD: "Weather system": rain makes Lightning
+    /// weapons fire more often and Fire weapons hit softer). Set by the content builder, so nothing matches weapons by name.
+    /// </summary>
+    public enum WeaponElement
+    {
+        None,
+        Fire,
+        Lightning
+    }
+
     /// <summary>One auto-firing weapon. The player's <c>PlayerStats</c> multipliers apply on top.</summary>
     [CreateAssetMenu(menuName = "Hordebreak/Weapon", fileName = "Weapon")]
     public sealed class WeaponDefinition : ScriptableObject
@@ -31,6 +42,8 @@ namespace Hordebreak.Data
         [SerializeField] private string displayName = "Weapon";
         [SerializeField, TextArea] private string description = "";
         [SerializeField] private WeaponPattern pattern = WeaponPattern.AimedAtNearest;
+        [Tooltip("Fire or Lightning: the weather treats these differently. None for the rest.")]
+        [SerializeField] private WeaponElement element = WeaponElement.None;
         [SerializeField, Min(0f)] private float damage = 10f;
         [Tooltip("Seconds between shots.")]
         [SerializeField, Min(0.05f)] private float cooldown = 1f;
@@ -158,6 +171,7 @@ namespace Hordebreak.Data
         private static readonly List<WeaponLevelStep> NoLevels = new List<WeaponLevelStep>();
         public string Description => description;
         public WeaponPattern Pattern => pattern;
+        public WeaponElement Element => element;
         public float Damage => damage;
         public float Cooldown => cooldown;
         public int Projectiles => projectiles;

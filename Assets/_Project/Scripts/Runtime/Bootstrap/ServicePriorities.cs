@@ -26,6 +26,8 @@ namespace Hordebreak.Bootstrap
         public const int StartStage = 40;
         /// <summary>The stage's hazards (TerrainService): laid out before the decor keeps clear of its cliffs.</summary>
         public const int StartTerrain = 45;
+        /// <summary>The run's weather (WeatherService): rolled after the stage and its hazards, before anything moves.</summary>
+        public const int StartWeather = 47;
 
         /// <summary>The map's decor: laid out once from the run's MapConfig.</summary>
         public const int StartMap = 50;
@@ -67,6 +69,8 @@ namespace Hordebreak.Bootstrap
         public const int TickCore = 0;
         /// <summary>After the session: leaving a finished run for the lobby.</summary>
         public const int TickStage = 5;
+        /// <summary>After the session's clock: the weather's speeds, wind and sight are set before anything reads them.</summary>
+        public const int TickWeather = 6;
 
         /// <summary>Gameplay systems. Order them so readers update after the systems they read.</summary>
         public const int TickGameplay = 100;

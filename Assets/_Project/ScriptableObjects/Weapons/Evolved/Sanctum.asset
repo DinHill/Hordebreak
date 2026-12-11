@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Sanctum
   description: A wide holy circle that sears the horde and mends you for every monster it burns.
   pattern: 6
+  element: 0
   damage: 9
   cooldown: 0.5
   projectiles: 1

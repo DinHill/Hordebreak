@@ -25,8 +25,8 @@ namespace Hordebreak.Gameplay
         private struct Mark
         {
             public Vector2 Position;
-            public float Radius, Delay, Age, Damage;
-            public bool HurtsEnemies;
+            public float Radius, Delay, Age, Damage, EnemyDamage;
+            public bool HurtsEnemies, Ember;
             public VfxCue Land;
             public SfxCue Sound;
             public VoxelModel Fall;
@@ -49,7 +49,7 @@ namespace Hordebreak.Gameplay
         private readonly Mark[] strikes = new Mark[MaxStrikes];
         private readonly Line[] lines = new Line[MaxLines];
         private int strikeCount, lineCount;
-        private SpriteBatch circles, bars;
+        private SpriteBatch circles, bars, embers;
         private readonly Dictionary<VoxelModel, InstancedBatch> falls = new Dictionary<VoxelModel, InstancedBatch>();
         private readonly List<InstancedBatch> fallList = new List<InstancedBatch>();
         private float clock;
@@ -72,6 +72,8 @@ namespace Hordebreak.Gameplay
             VfxConfig config = session.Config.Vfx;
             circles = config != null && config.Telegraph != null ? new SpriteBatch(config.Telegraph, MaxStrikes) : null;
             bars = config != null && config.TelegraphLine != null ? new SpriteBatch(config.TelegraphLine, MaxLines) : null;
+            SpriteSheet emberMark = session.Config.Weather != null ? session.Config.Weather.EmberMark : null;
+            embers = emberMark != null ? new SpriteBatch(emberMark, MaxStrikes) : null;
             foreach (EnemyDefinition enemy in RunEnemies.All(session.Config))
                 foreach (BossAttack attack in enemy.Attacks) RegisterFall(attack?.FallModel);
             if (session.Config.Terrain != null) RegisterFall(session.Config.Terrain.BoneFall?.FallModel);
@@ -88,9 +90,24 @@ namespace Hordebreak.Gameplay
             if (strikeCount >= MaxStrikes || radius <= 0f) return false;
             strikes[strikeCount++] = new Mark
             {
-                Position = at, Radius = radius, Delay = Mathf.Max(0.05f, delay), Age = 0f, Damage = damage,
+                Position = at, Radius = radius, Delay = Mathf.Max(0.05f, delay), Age = 0f, Damage = damage, EnemyDamage = damage,
                 HurtsEnemies = hurtsEnemies, Land = land, Sound = sound, Fall = fall,
             };
+            return true;
+        }
+
+        /// <summary>
+        /// An ash storm's ember (GDD: "Weather system", Ash storm): a gold mark, unlike a boss's warning, at
+        /// <paramref name="at"/>; after <paramref name="delay"/> seconds it burns the hero for <paramref name="heroDamage"/>
+        /// and every enemy inside for <paramref name="enemyDamage"/>. False when the pool is full.
+        /// <code>telegraphs.Ember(spot, ash.EmberRadius, ash.EmberWarning, ash.EmberHeroDamage, ash.EmberEnemyDamage, land, sound);</code>
+        /// </summary>
+        public bool Ember(Vector2 at, float radius, float delay, float heroDamage, float enemyDamage, VfxCue land, SfxCue sound)
+        {
+            if (!Strike(at, radius, delay, heroDamage, land, sound, null, enemyDamage > 0f)) return false;
+            ref Mark mark = ref strikes[strikeCount - 1];
+            mark.EnemyDamage = enemyDamage;
+            mark.Ember = true;
             return true;
         }
 
@@ -142,7 +159,7 @@ namespace Hordebreak.Gameplay
                 if (s.Age < s.Delay) continue;
                 float reach = s.Radius + player.Radius;
                 if ((player.Position - s.Position).sqrMagnitude <= reach * reach) player.TakeDamage(s.Damage);
-                if (s.HurtsEnemies && enemies != null) enemies.DamageInRadius(s.Position, s.Radius, s.Damage);
+                if (s.HurtsEnemies && enemies != null) enemies.DamageInRadius(s.Position, s.Radius, s.EnemyDamage);
                 vfx?.Play(s.Land, s.Position, 0f);
                 OnLanded?.Invoke(s.Sound, s.Position);
                 strikes[i] = strikes[--strikeCount];
@@ -158,15 +175,17 @@ namespace Hordebreak.Gameplay
         {
             circles?.Clear();
             bars?.Clear();
+            embers?.Clear();
             for (int i = 0; i < fallList.Count; i++) fallList[i].Clear();
 
             for (int i = 0; i < strikeCount; i++)
             {
                 ref Mark s = ref strikes[i];
-                if (circles != null)
+                SpriteBatch marks = s.Ember && embers != null ? embers : circles;
+                if (marks != null)
                 {
-                    float scale = WeaponMath.ScaleToRadius(s.Radius, circles.Sheet.WorldWidth);
-                    circles.Add(s.Position, PixelGrid.LightLayer, circles.Sheet.FrameAt(clock), false, false, 0f, scale);
+                    float scale = WeaponMath.ScaleToRadius(s.Radius, marks.Sheet.WorldWidth);
+                    marks.Add(s.Position, PixelGrid.LightLayer, marks.Sheet.FrameAt(clock), false, false, 0f, scale);
                 }
                 if (s.Fall != null && falls.TryGetValue(s.Fall, out InstancedBatch fall))
                 {
@@ -194,6 +213,7 @@ namespace Hordebreak.Gameplay
             }
 
             circles?.Draw();
+            embers?.Draw();
             bars?.Draw();
             for (int i = 0; i < fallList.Count; i++) fallList[i].Draw();
         }

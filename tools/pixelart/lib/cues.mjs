@@ -4,7 +4,7 @@
 // Each function returns { frames: [Img], pivot: [x, y] (y down), fps, loop }.
 
 import { Img, bayer, col, rng } from "./img.mjs";
-import { CUE_ELITE, CUE_WARN, GOLD, BEAM } from "./palette.mjs";
+import { CUE_ELITE, CUE_WARN, CUE_EMBER, GOLD, BEAM } from "./palette.mjs";
 
 const TAU = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -74,6 +74,44 @@ export function telegraph(size = 64, frames = 12) {
     out.push(img);
   }
   return { frames: out, pivot: [size / 2, size / 2], fps: 12, loop: true };
+}
+
+/**
+ * An ash storm's ember mark (0.0.7, GDD: Weather system): where an ember will land. Unlike a boss warning it has a
+ * solid pale amber rim (no dashes), a cross at its heart, and an ash-dark fill with glowing specks that flicker, so
+ * it never reads as a boss attack. 48 px, flat, blend, a seamless 8-frame loop.
+ */
+export function emberMark(size = 48, frames = 8) {
+  const out = [], c = (size - 1) / 2, R = size / 2 - 1;
+  const r0 = rng(0xe3b3);
+  const specks = Array.from({ length: 14 }, () => {
+    const a = r0() * TAU, d = Math.sqrt(r0()) * (R - 5);
+    return [Math.round(c + Math.cos(a) * d), Math.round(c + Math.sin(a) * d), Math.floor(r0() * frames)];
+  });
+  for (let f = 0; f < frames; f++) {
+    const ph = f / frames, pulse = 0.5 - 0.5 * Math.cos(ph * TAU), img = new Img(size, size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const dx = x - c, dy = y - c, r = Math.hypot(dx, dy), e = R - r;
+      if (e < -0.5) continue;
+      if (e < 1) img.px(x, y, CUE_EMBER.rim[0]);
+      else if (e < 2.2) img.px(x, y, CUE_EMBER.rim[1]);
+      else if (e < 3.2) img.px(x, y, col(CUE_EMBER.rim[2], 160));
+      else if ((Math.abs(dx) < 0.6 || Math.abs(dy) < 0.6) && r < R * 0.32) img.px(x, y, col(CUE_EMBER.rim[1], Math.round(150 + 80 * pulse)));
+      else {
+        const a = (0.2 + 0.18 * pulse) * (0.5 + 0.5 * smooth(R * 0.8, 3, e));
+        const px = soft(e < 7 ? CUE_EMBER.fill[0] : CUE_EMBER.fill[1], a, x, y, 8);
+        if (px) img.px(x, y, px);
+      }
+    }
+    // Each speck glows for two frames of the loop, at its own moment.
+    for (const [sx, sy, at] of specks) {
+      const k = (f - at + frames) % frames;
+      if (k === 0) img.px(sx, sy, CUE_EMBER.speck[0]);
+      else if (k === 1) img.px(sx, sy, col(CUE_EMBER.speck[1], 200));
+    }
+    out.push(img);
+  }
+  return { frames: out, pivot: [size / 2, size / 2], fps: 10, loop: true };
 }
 
 /**

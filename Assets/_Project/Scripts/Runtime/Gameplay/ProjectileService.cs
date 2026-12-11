@@ -57,6 +57,7 @@ namespace Hordebreak.Gameplay
         private EnemyService enemies;
         private PlayerService player;
         private CameraFollow view;
+        private WeatherService weather;
         private int capacity;
 
         private readonly List<Projectile> active = new List<Projectile>(512);
@@ -88,6 +89,7 @@ namespace Hordebreak.Gameplay
             enemies = services.Get<EnemyService>();
             player = services.Get<PlayerService>();
             services.TryGet(out view);
+            services.TryGet(out weather);
             capacity = session.Config.MaxProjectiles;
             pool = new ObjectPool<Projectile>(() => new Projectile(), null, p => { p.Weapon = null; p.AlreadyHit.Clear(); },
                 null, false, capacity, capacity);
@@ -248,7 +250,8 @@ namespace Hordebreak.Gameplay
                 Enemy target = enemies.FindNearest(p.Position, w.TargetRange);
                 if (target != null) p.Velocity = WeaponMath.Steer(p.Velocity, target.Position - p.Position, w.HomingTurnDegrees * deltaTime);
             }
-            p.Position += p.Velocity * deltaTime;
+            // The wind pushes flying shots off line; a homing one steers back (GDD: Weather system, Wind). Orbits ride the hero.
+            p.Position += (p.Velocity + (weather != null ? weather.ShotPush : Vector2.zero)) * deltaTime;
         }
 
         private void Remove(int index)

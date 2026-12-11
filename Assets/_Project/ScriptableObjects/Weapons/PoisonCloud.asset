@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Poison Cloud
   description: Leaves a choking cloud on the horde.
   pattern: 7
+  element: 0
   damage: 3
   cooldown: 3
   projectiles: 1

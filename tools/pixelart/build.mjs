@@ -186,6 +186,7 @@ if (wanted("Zones")) {
   cue("Zones", "EliteAura", C.eliteAura());
   cue("Zones", "Telegraph", C.telegraph());
   cue("Zones", "TelegraphLine", C.telegraphLine());
+  cue("Zones", "EmberMark", C.emberMark());
 }
 if (wanted("Vfx")) {
   cue("Vfx", "ChestBeam", C.chestBeam());

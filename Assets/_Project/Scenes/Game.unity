@@ -1033,6 +1033,7 @@ GameObject:
   - component: {fileID: 279588489}
   - component: {fileID: 279588496}
   - component: {fileID: 279588497}
+  - component: {fileID: 279588498}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -1361,6 +1362,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.BreakService
   startPriority: 157
   tickPriority: 148
+--- !u!114 &279588498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4eaa7504d19c85e48b958fcf28eece19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.WeatherService
+  startPriority: 47
+  tickPriority: 6
 --- !u!1 &327869780
 GameObject:
   m_ObjectHideFlags: 0

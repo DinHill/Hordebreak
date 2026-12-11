@@ -39,6 +39,7 @@ namespace Hordebreak.Gameplay
         private EnemyService enemies;
         private ProjectileService projectiles;
         private ZoneService zones;
+        private WeatherService weather;
         private readonly List<Enemy> candidates = new List<Enemy>(128);
         private readonly List<Enemy> picked = new List<Enemy>(16);
         private readonly List<OwnedWeapon> owned = new List<OwnedWeapon>(8);
@@ -69,6 +70,7 @@ namespace Hordebreak.Gameplay
             enemies = services.Get<EnemyService>();
             projectiles = services.Get<ProjectileService>();
             zones = services.Get<ZoneService>();
+            services.TryGet(out weather);
 
             // Make every weapon's projectile batch now (evolutions too), so equipping one mid-run allocates no buffers.
             foreach (WeaponDefinition weapon in RunEnemies.Weapons(session.Config)) projectiles.Register(weapon);
@@ -167,6 +169,8 @@ namespace Hordebreak.Gameplay
                     continue;
                 }
                 weapon.Cooldown = def.Cooldown * weapon.Boost.Cooldown * player.Stats.CooldownMultiplier;
+                // Rain: Lightning weapons fire more often (GDD: Weather system, Rain).
+                if (weather != null && def.Element == WeaponElement.Lightning) weapon.Cooldown /= Mathf.Max(0.1f, weather.LightningRate);
                 weapon.RepeatsLeft = def.Repeats;
                 weapon.RepeatTimer = def.RepeatInterval;
             }
@@ -179,6 +183,8 @@ namespace Hordebreak.Gameplay
             PlayerStats stats = player.Stats;
             int count = Mathf.Max(1, weapon.Projectiles + boost.Projectiles + stats.ExtraProjectiles);
             float damage = weapon.Damage * boost.Damage * stats.DamageMultiplier;
+            // Rain: Fire weapons hit softer (GDD: Weather system, Rain).
+            if (weather != null && weapon.Element == WeaponElement.Fire) damage *= weather.FireDamage;
             float speed = weapon.ProjectileSpeed * stats.ProjectileSpeedMultiplier;
             int pierce = weapon.Pierce + boost.Pierce + stats.ExtraPierce;
             float area = weapon.AreaRadius * boost.Area;

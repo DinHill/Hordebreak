@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Meteor Fall
   description: Meteors crash down on the horde in great bursts of fire.
   pattern: 4
+  element: 1
   damage: 45
   cooldown: 2.4
   projectiles: 3

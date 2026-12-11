@@ -28,6 +28,7 @@ namespace Hordebreak.Gameplay
         private PlayerService player;
         private GameSession session;
         private TelegraphService telegraphs;
+        private WeatherService weather;
         private FlowField flow;
         private float fallTimer;
 
@@ -48,6 +49,7 @@ namespace Hordebreak.Gameplay
             RunConfig run = session.Config;
             services.TryGet(out player);
             services.TryGet(out telegraphs);
+            services.TryGet(out weather);
             Config = run.Terrain;
             fallTimer = Config != null ? Config.FallingHazardStart : 0f;
             if (Config == null) return;
@@ -97,7 +99,10 @@ namespace Hordebreak.Gameplay
         /// eases toward it at the config's grip (sliding, slow to turn and stop); anywhere else it takes it at once.
         /// </summary>
         public Vector2 Steer(Vector2 velocity, Vector2 desired, TerrainKind kind, float deltaTime) =>
-            kind == TerrainKind.Ice ? Vector2.MoveTowards(velocity, desired, Config.IceGrip * deltaTime) : desired;
+            kind == TerrainKind.Ice ? Vector2.MoveTowards(velocity, desired, Config.IceGrip * IceGripWeather * deltaTime) : desired;
+
+        // A blizzard loosens the ice's grip further (GDD: Weather system, Blizzard).
+        private float IceGripWeather => weather != null ? weather.IceGrip : 1f;
 
         /// <summary>Moves a round body by <paramref name="delta"/>, stopped and slid along by cliffs.</summary>
         public Vector2 Move(Vector2 from, Vector2 delta, float radius) => Map != null ? Map.Move(from, delta, radius) : from + delta;

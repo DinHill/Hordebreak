@@ -1,0 +1,221 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8945e0c37adbf409979e7d5c5bc125, type: 3}
+  m_Name: WeatherConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WeatherConfig
+  warningTime: 15
+  rampTime: 3
+  minDuration: 60
+  maxDuration: 75
+  windowStarts:
+  - 90
+  - 240
+  - 420
+  windowLength: 60
+  strengths:
+  - 0.7
+  - 0.85
+  - 1
+  speedFloor: 0.5
+  calmBeforeDawn: 30
+  endlessGap: 120
+  endlessGapShrink: 15
+  endlessGapMin: 45
+  fog:
+    displayName: Fog
+    icon: {fileID: 2800000, guid: e4f773ae52b9e0b4693fef103433015c, type: 3}
+    enemySpeed: 0.9
+    heroSpeed: 1
+    sightRadius: 12
+    lightningRate: 1
+    fireDamage: 1
+    shotPush: 0
+    drift: 0
+    iceGrip: 1
+    emberRate: 0
+    emberWarning: 1
+    emberRadius: 1.2
+    emberSpread: 12
+    emberHeroDamage: 6
+    emberEnemyDamage: 25
+    sky: {r: 0.1, g: 0.11, b: 0.12, a: 1}
+    fog: {r: 0.16, g: 0.17, b: 0.18, a: 1}
+    moonTint: {r: 0.85, g: 0.88, b: 0.9, a: 1}
+    moonDim: 0.75
+    overlay: {r: 0.36, g: 0.4, b: 0.45, a: 0.55}
+    overlayAccent: {r: 0.55, g: 0.6, b: 0.66, a: 0.2}
+    grade: {r: 0.88, g: 0.92, b: 0.96, a: 0.35}
+    cover: {r: 0, g: 0, b: 0, a: 0}
+    wetness: 0.2
+    flashGapMin: 0
+    flashGapMax: 0
+    flashStrength: 0.5
+    loop: {fileID: 8300000, guid: b01104a8f65358c4388fdc8e66cc5030, type: 3}
+    loopVolume: 0.45
+  rain:
+    displayName: Rain
+    icon: {fileID: 2800000, guid: 5f643d382605e5b418facc1734ab7114, type: 3}
+    enemySpeed: 0.8
+    heroSpeed: 0.9
+    sightRadius: 0
+    lightningRate: 1.5
+    fireDamage: 0.8
+    shotPush: 0
+    drift: 0
+    iceGrip: 1
+    emberRate: 0
+    emberWarning: 1
+    emberRadius: 1.2
+    emberSpread: 12
+    emberHeroDamage: 6
+    emberEnemyDamage: 25
+    sky: {r: 0.03, g: 0.04, b: 0.06, a: 1}
+    fog: {r: 0.05, g: 0.07, b: 0.1, a: 1}
+    moonTint: {r: 0.75, g: 0.82, b: 1, a: 1}
+    moonDim: 0.7
+    overlay: {r: 0.62, g: 0.72, b: 0.88, a: 0.5}
+    overlayAccent: {r: 0.75, g: 0.85, b: 1, a: 0.7}
+    grade: {r: 0.82, g: 0.88, b: 1, a: 0.25}
+    cover: {r: 0, g: 0, b: 0, a: 0}
+    wetness: 0.8
+    flashGapMin: 7
+    flashGapMax: 15
+    flashStrength: 0.6
+    loop: {fileID: 8300000, guid: ffff1b0c111a7d842bc5a489120009eb, type: 3}
+    loopVolume: 0.5
+  wind:
+    displayName: Wind
+    icon: {fileID: 2800000, guid: 6ca6cfd36a5729640891135dde4eead1, type: 3}
+    enemySpeed: 1
+    heroSpeed: 1
+    sightRadius: 0
+    lightningRate: 1
+    fireDamage: 1
+    shotPush: 3
+    drift: 0.6
+    iceGrip: 1
+    emberRate: 0
+    emberWarning: 1
+    emberRadius: 1.2
+    emberSpread: 12
+    emberHeroDamage: 6
+    emberEnemyDamage: 25
+    sky: {r: 0.05, g: 0.05, b: 0.045, a: 1}
+    fog: {r: 0.09, g: 0.085, b: 0.07, a: 1}
+    moonTint: {r: 1, g: 0.95, b: 0.85, a: 1}
+    moonDim: 0.95
+    overlay: {r: 0.78, g: 0.72, b: 0.58, a: 0.27}
+    overlayAccent: {r: 0.78, g: 0.62, b: 0.3, a: 1}
+    grade: {r: 1, g: 0.97, b: 0.9, a: 0.1}
+    cover: {r: 0, g: 0, b: 0, a: 0}
+    wetness: 0
+    flashGapMin: 0
+    flashGapMax: 0
+    flashStrength: 0.5
+    loop: {fileID: 8300000, guid: 213efe837b6c5d842aafe107c723b17a, type: 3}
+    loopVolume: 0.5
+  ash:
+    displayName: Ash storm
+    icon: {fileID: 2800000, guid: 3fab91555187d4d46b02f30ea7f503b5, type: 3}
+    enemySpeed: 1
+    heroSpeed: 1
+    sightRadius: 16
+    lightningRate: 1
+    fireDamage: 1
+    shotPush: 0
+    drift: 0
+    iceGrip: 1
+    emberRate: 3
+    emberWarning: 1
+    emberRadius: 1.2
+    emberSpread: 12
+    emberHeroDamage: 6
+    emberEnemyDamage: 25
+    sky: {r: 0.12, g: 0.05, b: 0.03, a: 1}
+    fog: {r: 0.18, g: 0.08, b: 0.05, a: 1}
+    moonTint: {r: 1, g: 0.55, b: 0.35, a: 1}
+    moonDim: 0.8
+    overlay: {r: 0.36, g: 0.2, b: 0.13, a: 0.6}
+    overlayAccent: {r: 1, g: 0.62, b: 0.22, a: 1}
+    grade: {r: 1, g: 0.8, b: 0.68, a: 0.2}
+    cover: {r: 0.25, g: 0.23, b: 0.22, a: 0.45}
+    wetness: 0
+    flashGapMin: 0
+    flashGapMax: 0
+    flashStrength: 0.5
+    loop: {fileID: 8300000, guid: ed0e352e45f534b4eb99e65e26327e3f, type: 3}
+    loopVolume: 0.5
+  blizzard:
+    displayName: Blizzard
+    icon: {fileID: 2800000, guid: 397df98bdbbadfb4e87f331b98bbc9d8, type: 3}
+    enemySpeed: 0.7
+    heroSpeed: 0.85
+    sightRadius: 14
+    lightningRate: 1
+    fireDamage: 1
+    shotPush: 0
+    drift: 0
+    iceGrip: 0.5
+    emberRate: 0
+    emberWarning: 1
+    emberRadius: 1.2
+    emberSpread: 12
+    emberHeroDamage: 6
+    emberEnemyDamage: 25
+    sky: {r: 0.12, g: 0.14, b: 0.17, a: 1}
+    fog: {r: 0.3, g: 0.33, b: 0.37, a: 1}
+    moonTint: {r: 0.85, g: 0.92, b: 1, a: 1}
+    moonDim: 0.85
+    overlay: {r: 0.92, g: 0.95, b: 1, a: 0.65}
+    overlayAccent: {r: 0.78, g: 0.85, b: 0.95, a: 0.35}
+    grade: {r: 0.86, g: 0.92, b: 1, a: 0.35}
+    cover: {r: 0.46, g: 0.5, b: 0.58, a: 0.75}
+    wetness: 0
+    flashGapMin: 0
+    flashGapMax: 0
+    flashStrength: 0.5
+    loop: {fileID: 8300000, guid: 936693fe0629bc74cb003e39941f25b6, type: 3}
+    loopVolume: 0.5
+  clearSightRadius: 40
+  sightFade: 4
+  emberMark: {fileID: 11400000, guid: 922a48da8eb9135408b4e8b4d0392da5, type: 2}
+  emberLandVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: b095c353feb5c674d99945697f06f509, type: 2}
+    scale: 0.7
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  emberLandSfx:
+    clips:
+    - {fileID: 8300000, guid: eba36e6475433664c9c9c9610eb4e198, type: 3}
+    volume: 0.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.08
+    maxVoices: 3
+  warningSfx:
+    clips:
+    - {fileID: 8300000, guid: 5eea0f21c74951c4d8fcf0b31d901755, type: 3}
+    volume: 0.8
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 1
+    maxVoices: 1
+  overlayMaterial: {fileID: 2100000, guid: a4739c0d4d0fb3340a41351d6f9ed53d, type: 2}
+  overlayClearRadius: 4
+  overlayClearFade: 7
+  coverSettleTime: 25
+  coverClearTime: 12
+  lookVersion: 2

@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Nova Ring
   description: Bursts in a ring around you.
   pattern: 1
+  element: 0
   damage: 8
   cooldown: 2.4
   projectiles: 10

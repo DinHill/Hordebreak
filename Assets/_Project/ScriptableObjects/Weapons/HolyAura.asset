@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Holy Aura
   description: A ring of holy light that sears everything near you.
   pattern: 6
+  element: 0
   damage: 4
   cooldown: 0.6
   projectiles: 1

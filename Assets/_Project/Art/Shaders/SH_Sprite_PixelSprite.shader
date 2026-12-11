@@ -3,6 +3,8 @@
 // or lying flat on the ground (the ground itself, decals, shadows, light pools, auras).
 // Pipeline: URP 17 (Unity 6), Forward. Unlit (the art carries its own light), fogged. Target: desktop. Budget: 1 texture
 // sample per pixel (+1 shadow-map sample with _RECEIVE_SHADOWS); the frame and billboard math run per vertex.
+// Weather (Version_0.0.7): solid sprites take the sight fog and colour shift; the ground (_RECEIVE_SHADOWS) also
+// gets wet, or patched with settled snow or ash, from WeatherService's globals.
 // Keywords: _ALPHATEST_ON (cutout vs blend) and _RECEIVE_SHADOWS (ground and ground cover take the props' moon shadows),
 // both shader_feature_local; URP's main-light shadow variants (only matter with _RECEIVE_SHADOWS); fog; instancing.
 //
@@ -84,6 +86,22 @@ Shader "Hordebreak/PixelSprite"
         // material drawn as an effect (_IsEffect, set per batch for the player's weapons and one-shot effects).
         half _HordebreakFlashDim;
         half _HordebreakEffectFade;
+        // Set every frame by Hordebreak.Gameplay.CameraFollow: xz = the hero on the ground.
+        float4 _HordebreakFocus;
+
+        // The weather's short sight (GDD: "Weather system"), set every frame by Hordebreak.Gameplay.WeatherService:
+        // x = clear radius round the hero (world units on the ground), y = width of the fade past it, z = strength (0 off).
+        // _HordebreakWeatherFog is the colour the world fades to. Unset globals read 0: no weather.
+        float4 _HordebreakWeatherSight;
+        half4 _HordebreakWeatherFog;
+
+        // The weather on the world (GDD: "Weather system", Visual effects), set every frame by WeatherService. Unset globals
+        // read 0: no weather. _HordebreakWeatherGrade: rgb = the world's colour multiplier minus 1, a = share of its colour
+        // drained. _HordebreakWeatherCover: rgb = what settles (snow, ash), a = how much of what faces up it covers.
+        // _HordebreakWeatherWet: how wet what faces up is, 0 to 1.
+        half4 _HordebreakWeatherGrade;
+        half4 _HordebreakWeatherCover;
+        half _HordebreakWeatherWet;
 
         // 4x4 ordered dither, 0..1: a stable screen-space pattern (the same as SH_Env_Voxel's).
         half BayerDither(float2 pixel)
@@ -98,6 +116,59 @@ Shader "Hordebreak/PixelSprite"
         {
             if (_IsEffect < 0.5h || _HordebreakEffectFade <= 0.0h) return; // uniform per draw
             clip(BayerDither(pixel) - _HordebreakEffectFade);
+        }
+
+        // Share of the weather fog on a pixel at positionWS: 0 inside the sight radius round the hero, 1 past the fade, in
+        // between dithered on the screen so the edge stays pixel-hard.
+        half WeatherSightFog(float3 positionWS, float2 pixel)
+        {
+            if (_HordebreakWeatherSight.z <= 0.0) return 0.0h; // uniform: the whole draw takes the same path
+            float d = distance(positionWS.xz, _HordebreakFocus.xz);
+            half share = (half)(smoothstep(_HordebreakWeatherSight.x, _HordebreakWeatherSight.x + _HordebreakWeatherSight.y, d)
+                * _HordebreakWeatherSight.z);
+            return step(BayerDither(pixel), share);
+        }
+
+        // How much darker a soaked surface gets; settled snow and ash patches on the 24 PPU art grid.
+        #define WEATHER_WET_DARKEN 0.4h
+        #define WEATHER_ART_PPU 24.0
+        #define WEATHER_PATCH_SCALE 0.7
+        #define WEATHER_COVER_RIM 0.07h
+
+        float WeatherHash(float2 p)
+        {
+            return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+        }
+
+        float WeatherNoise(float2 p)
+        {
+            float2 i = floor(p);
+            float2 f = frac(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(WeatherHash(i), WeatherHash(i + float2(1, 0)), f.x),
+                        lerp(WeatherHash(i + float2(0, 1)), WeatherHash(i + float2(1, 1)), f.x), f.y);
+        }
+
+        // A colour after the weather lands on it: wet darkens, snow or ash settles in patches. up (0..1) is how much the
+        // surface faces the sky; patch (units) says where on it, so the patches hold still on the surface.
+        half3 WeatherSurface(half3 albedo, float2 patch, half up)
+        {
+            albedo *= 1.0h - WEATHER_WET_DARKEN * _HordebreakWeatherWet * up;
+            if (_HordebreakWeatherCover.a <= 0.0h) return albedo; // uniform: the whole draw takes the same path
+            // Clumps from two noise sizes, a little grain per art pixel; a half-covered rim round each clump.
+            float2 cell = floor(patch * WEATHER_ART_PPU);
+            half n = (half)(WeatherNoise(patch * WEATHER_PATCH_SCALE) * 0.6 + WeatherNoise(patch * WEATHER_PATCH_SCALE * 3.1 + 7.0) * 0.28
+                + WeatherHash(cell) * 0.12);
+            half edge = 1.0h - _HordebreakWeatherCover.a * up;
+            half covered = (step(edge, n) + step(edge + WEATHER_COVER_RIM, n)) * 0.5h;
+            return lerp(albedo, _HordebreakWeatherCover.rgb, covered);
+        }
+
+        // The weather's colour shift on a lit colour: drains a share of its colour, then multiplies it.
+        half3 WeatherGrade(half3 color)
+        {
+            half luma = dot(color, half3(0.299h, 0.587h, 0.114h));
+            return lerp(color, luma.xxx, _HordebreakWeatherGrade.a) * (1.0h + _HordebreakWeatherGrade.rgb);
         }
 
         struct Attributes
@@ -194,6 +265,10 @@ Shader "Hordebreak/PixelSprite"
                 clip(color.a - _Cutoff);
                 color.a = 1.0;
                 #endif
+                #if defined(_ALPHATEST_ON) && defined(_RECEIVE_SHADOWS)
+                // The ground and its cover get wet, or white with snow, or grey with ash.
+                color.rgb = WeatherSurface(color.rgb, input.positionWS.xz, 1.0h);
+                #endif
                 EffectFadeClip(input.positionCS.xy);
                 color.rgb = lerp(color.rgb, _FlashColor.rgb, input.flash * _FlashColor.a * (1.0h - _HordebreakFlashDim));
                 // Only the near-white core rises: the brightest channel past GLOW_KNEE scales up to 1 + _Glow.
@@ -204,6 +279,12 @@ Shader "Hordebreak/PixelSprite"
                 color.rgb *= lerp(_ShadowColor.rgb, half3(1, 1, 1), shadow);
                 #endif
                 color.rgb = MixFog(color.rgb, ComputeFogFactorZ0ToFar(input.fogDepth));
+                #if defined(_ALPHATEST_ON)
+                // Solid sprites (the ground, decor, the horde) fade into the weather past the sight radius. Soft sprites
+                // (telegraphs, elite auras, enemy shots, spells) stay seen, so nothing that can hurt the hero is hidden.
+                color.rgb = WeatherGrade(color.rgb);
+                color.rgb = lerp(color.rgb, _HordebreakWeatherFog.rgb, WeatherSightFog(input.positionWS, input.positionCS.xy));
+                #endif
                 return color;
             }
             ENDHLSL

@@ -85,6 +85,11 @@ namespace Hordebreak.UI
         private CameraFollow view;
         private AudioService audioService;
         private BreakService breakService;
+        private WeatherService weather;
+        private VisualElement weatherBox, weatherIcon;
+        private Label weatherLabel;
+        private int shownWeather = -1, shownWeatherSeconds = -1;
+        private bool weatherPulse;
         private VisualElement breakBar, breakFill;
         private Label breakLabel;
         // What the Break meter shows: -1 not drawn yet, 0 hidden, 1 filling, 2 ready, 3 slow time.
@@ -133,6 +138,7 @@ namespace Hordebreak.UI
             services.TryGet(out view);
             services.TryGet(out audioService);
             services.TryGet(out breakService);
+            services.TryGet(out weather);
             if (document == null) document = GetComponent<UIDocument>();
 
             progression.OnChoicesOffered += _ => choicesDirty = true;
@@ -142,6 +148,7 @@ namespace Hordebreak.UI
             if (save != null) save.OnHeroUnlocked += OnHeroUnlocked;
             if (bosses != null) bosses.OnBossWarning += OnBossWarning;
             if (enemies != null) enemies.OnEnemyDamaged += OnEnemyDamaged;
+            if (weather != null) weather.OnPhaseChanged += OnWeatherPhase;
         }
 
         public void Tick(float deltaTime)
@@ -153,6 +160,7 @@ namespace Hordebreak.UI
             xpFill.style.width = Length.Percent(progression.XpFraction * 100f);
             healthFill.style.width = Length.Percent(player.Health.Fraction * 100f);
             TickBreak();
+            TickWeather();
 
             SetIfChanged(ref shownLevel, progression.Level, levelLabel, "LV ");
             SetIfChanged(ref shownKills, session.Kills, killsLabel, "");
@@ -213,6 +221,9 @@ namespace Hordebreak.UI
             breakBar = r.Q("break-bar");
             breakFill = r.Q("break-fill");
             breakLabel = r.Q<Label>("break-label");
+            weatherBox = r.Q("weather-box");
+            weatherIcon = r.Q("weather-icon");
+            weatherLabel = r.Q<Label>("weather-label");
             endTitle = r.Q<Label>("end-title");
             endStats = r.Q<Label>("end-stats");
             endRecord = r.Q<Label>("end-record");
@@ -268,6 +279,54 @@ namespace Hordebreak.UI
             shownLevel = shownSeconds = shownKills = shownGold = shownHealth = shownMaxHealth = -1;
             shownBoss = null;
             shownBreak = -1;
+            shownWeather = shownWeatherSeconds = -1;
+        }
+
+        // The weather under the timer (GDD: Weather system, HUD): during the warning its icon and a countdown, pulsing
+        // unless Reduce flashing is on; while it blows its name; nothing when the sky is clear.
+        private void TickWeather()
+        {
+            if (weatherBox == null) return;
+            WeatherPhase phase = weather != null && weather.Enabled ? weather.Now.Phase : WeatherPhase.Clear;
+            int state = (int)phase + 3 * (int)(weather != null ? weather.Kind : WeatherKind.None); // a new kind (the cheat) redraws too
+            if (state != shownWeather)
+            {
+                shownWeather = state;
+                shownWeatherSeconds = -1;
+                weatherBox.EnableInClassList("hidden", phase == WeatherPhase.Clear);
+                weatherBox.EnableInClassList("weather-box--warning", phase == WeatherPhase.Warning);
+                if (phase == WeatherPhase.Clear) return;
+                Texture2D icon = weather.Settings.Icon;
+                weatherIcon.style.backgroundImage = icon != null ? new StyleBackground(icon) : new StyleBackground(StyleKeyword.None);
+                if (phase == WeatherPhase.Active) weatherLabel.text = weather.Settings.DisplayName.ToUpperInvariant();
+            }
+            if (phase != WeatherPhase.Warning)
+            {
+                SetWeatherPulse(false);
+                return;
+            }
+            int seconds = Mathf.CeilToInt(weather.Now.SecondsToNext);
+            if (seconds != shownWeatherSeconds)
+            {
+                shownWeatherSeconds = seconds;
+                text.Clear().Append(weather.Settings.DisplayName.ToUpperInvariant()).Append(" IN ").Append(seconds);
+                weatherLabel.text = text.ToString();
+            }
+            bool steady = save != null && save.Settings.flashes < 0.5f;
+            SetWeatherPulse(!steady && Mathf.Repeat(Time.unscaledTime, breakPulseSeconds * 2f) < breakPulseSeconds);
+        }
+
+        private void SetWeatherPulse(bool pulse)
+        {
+            if (pulse == weatherPulse) return;
+            weatherPulse = pulse;
+            weatherBox.EnableInClassList("weather-box--pulse", pulse);
+        }
+
+        private void OnWeatherPhase(WeatherPhase phase)
+        {
+            if (!bound || phase != WeatherPhase.Active || weather.Settings == null) return;
+            ShowBanner(weather.Settings.DisplayName.ToUpperInvariant(), false, true);
         }
 
         // The Break meter above the health bar (GDD: Break the horde): it fills, then glows and names the key when full.
@@ -626,10 +685,11 @@ namespace Hordebreak.UI
             if (bound) ShowBanner("SECOND WIND!", true);
         }
 
-        private void ShowBanner(string message, bool good)
+        private void ShowBanner(string message, bool good, bool weatherNews = false)
         {
             bossBanner.text = message;
             bossBanner.EnableInClassList("boss-banner--good", good);
+            bossBanner.EnableInClassList("boss-banner--weather", weatherNews);
             bossBanner.RemoveFromClassList("hidden");
             bannerTimer = bannerSeconds;
         }

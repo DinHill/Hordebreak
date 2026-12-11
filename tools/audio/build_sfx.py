@@ -392,16 +392,39 @@ def thump(f0: float, f1: float, dur: float, decay: float) -> np.ndarray:
 # ----------------------------------------------------------------------------------------------------------------------
 
 SOUNDS: list[tuple[str, float, str, Callable[[np.random.Generator], np.ndarray]]] = []
+LOOPS: set[str] = set()
 
 
-def sfx(name: str, peak_db: float, description: str):
-    """Register a sound: its file name, target peak in dBFS, and a one-line description."""
+def sfx(name: str, peak_db: float, description: str, loop: bool = False):
+    """Register a sound: its file name, target peak in dBFS, and a one-line description. A loop (weather ambience)
+    gets no fades: its tail is crossfaded into its head instead, so it repeats without a seam."""
 
     def deco(fn):
         SOUNDS.append((name, peak_db, description, fn))
+        if loop:
+            LOOPS.add(name)
         return fn
 
     return deco
+
+
+def loopify(x: np.ndarray, cross_s: float = 0.5) -> np.ndarray:
+    """A seamless loop from a buffer `cross_s` longer than the loop: the extra tail is crossfaded (equal power) into
+    the head, so the last sample runs straight on into the first."""
+    x = np.asarray(x, dtype=np.float64)
+    c = ns(cross_s)
+    body = x[:-c].copy()
+    t = np.arange(c) / c
+    body[:c] = body[:c] * np.sin(0.5 * np.pi * t) + x[-c:] * np.cos(0.5 * np.pi * t)
+    return body
+
+
+def finalize_loop(x: np.ndarray, peak_db: float) -> np.ndarray:
+    """A loop's finish: remove the mean and normalise to peak_db, with no fades (they would click at the seam)."""
+    x = np.asarray(x, dtype=np.float64)
+    x = x - np.mean(x)
+    x *= 10.0 ** (peak_db / 20.0) / float(np.max(np.abs(x)))
+    return np.clip(np.round(x * 32767.0), -32767, 32767).astype("<i2")
 
 
 def finalize(x: np.ndarray, peak_db: float) -> np.ndarray:
@@ -1184,6 +1207,91 @@ def gate_enter(rng):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Weather (0.0.7): the warning rumble, an ember landing, and one seamless loop per weather (AudioService.Ambience)
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+LOOP_S = 6.0  # every weather loop's length; its modulation runs whole cycles over it
+
+
+def cycles(n: int, count: int, phase0: float = 0.0) -> np.ndarray:
+    """A slow sine, -1 to 1, running exactly `count` cycles over n samples (so a loop's modulation meets itself)."""
+    return np.sin(2.0 * np.pi * count * np.arange(n) / n + phase0)
+
+
+@sfx("Weather_Warning", -2.0, "Weather coming: a distant rolling rumble swelling under a low minor drone and a far bell.")
+def weather_warning(rng):
+    buf = track(2.8)
+    n = ns(2.6)
+    roll = norm(lowpass(noise(n, rng), 220)) * env_points(n, [(0.0, 0.0), (0.9, 1.0), (1.4, 0.7), (2.6, 0.0)], 1.4)
+    add(buf, roll, 0.0, 0.9)
+    m = ns(2.4)
+    drone = lowpass(saw(hz("A1"), m) + 0.6 * saw(hz("A1") * 1.006, m) + 0.4 * saw(hz("C2"), m), 400)
+    add(buf, drone * env_points(m, [(0.0, 0.0), (1.0, 0.5), (2.4, 0.0)], 1.2), 0.1, 0.35)
+    add(buf, bell(hz("E5"), 1.4, 0.6), 0.6, 0.2)
+    return reverb(buf, 0.6, rt60=2.0, mix=0.35)
+
+
+@sfx("Weather_Ember", -6.0, "Ember lands: a short crackling hiss and a soft low puff.")
+def weather_ember(rng):
+    buf = track(0.4)
+    n = ns(0.3)
+    add(buf, norm(svf(noise(n, rng), sweep_exp(5000, 1200, n), 0.8, "lp")) * env_exp(n, 0.07, 0.001), 0.0, 0.6)
+    add(buf, thump(140, 70, 0.2, 0.05), 0.0, 0.4)
+    add(buf, norm(highpass(impulses(n, 10, rng, 0.0, 0.25, 1.6), 1500)), 0.0, 0.5)
+    return lowpass(buf, 7000)
+
+
+@sfx("Weather_Fog", -10.0, "Fog loop: a hushed low air with a slow breathing swell and a faint hollow drone.", loop=True)
+def weather_fog(rng):
+    n = ns(LOOP_S + 0.5)
+    k = ns(LOOP_S)
+    air = norm(lowpass(noise(n, rng), 500))
+    swell = 0.65 + 0.35 * np.concatenate([cycles(k, 2), cycles(k, 2)[: n - k]])
+    drone = 0.15 * (sine(hz("D2"), n) + 0.5 * sine(hz("A2"), n))
+    return loopify(air * swell + drone)
+
+
+@sfx("Weather_Rain", -8.0, "Rain loop: a steady bright hiss of rainfall with a patter of droplets.", loop=True)
+def weather_rain(rng):
+    n = ns(LOOP_S + 0.5)
+    hiss = norm(svf(noise(n, rng), 3200, 0.5, "bp")) * 0.7 + norm(lowpass(noise(n, rng), 900)) * 0.4
+    drops = norm(svf(impulses(n, int(LOOP_S * 70), rng), 2600, 3.0, "bp")) * 0.5
+    return loopify(hiss + drops)
+
+
+@sfx("Weather_Wind", -8.0, "Wind loop: a band of rushing air whose pitch and strength rise and fall in slow gusts.", loop=True)
+def weather_wind(rng):
+    n = ns(LOOP_S + 0.5)
+    k = ns(LOOP_S)
+    gust = np.concatenate([cycles(k, 3), cycles(k, 3)[: n - k]])
+    slow = np.concatenate([cycles(k, 1, 1.0), cycles(k, 1, 1.0)[: n - k]])
+    cutoff = 520.0 + 260.0 * gust + 120.0 * slow
+    rush = norm(svf(noise(n, rng), cutoff, 2.2, "bp"))
+    return loopify(rush * (0.55 + 0.3 * gust + 0.15 * slow))
+
+
+@sfx("Weather_Ash", -8.0, "Ash storm loop: a low furnace roar with embers crackling and spitting through it.", loop=True)
+def weather_ash(rng):
+    n = ns(LOOP_S + 0.5)
+    k = ns(LOOP_S)
+    roar = norm(lowpass(noise(n, rng), 260)) * (0.8 + 0.2 * np.concatenate([cycles(k, 2), cycles(k, 2)[: n - k]]))
+    crackle = norm(highpass(impulses(n, int(LOOP_S * 45), rng), 1800)) * 0.55
+    return loopify(roar + crackle)
+
+
+@sfx("Weather_Blizzard", -7.0, "Blizzard loop: a howling high whistle riding a hard driving rush of snow-laden wind.", loop=True)
+def weather_blizzard(rng):
+    n = ns(LOOP_S + 0.5)
+    k = ns(LOOP_S)
+    gust = np.concatenate([cycles(k, 4), cycles(k, 4)[: n - k]])
+    rush = norm(svf(noise(n, rng), 900.0 + 300.0 * gust, 1.2, "bp")) * (0.7 + 0.3 * gust)
+    howl = norm(svf(noise(n, rng), 1500.0 + 500.0 * np.concatenate([cycles(k, 2, 0.5), cycles(k, 2, 0.5)[: n - k]]), 12.0, "bp"))
+    hiss = norm(highpass(noise(n, rng), 5000)) * 0.15
+    return loopify(rush + 0.45 * howl + hiss)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -1210,7 +1318,7 @@ def main() -> None:
         raw = np.asarray(fn(rng), dtype=np.float64)
         if not np.all(np.isfinite(raw)):
             raise SystemExit(f"[Hordebreak] {name}: non-finite samples")
-        data = finalize(raw, peak_db)
+        data = finalize_loop(raw, peak_db) if name in LOOPS else finalize(raw, peak_db)
         write_wav(OUT / f"{name}.wav", data)
         peak = int(np.max(np.abs(data.astype(np.int32))))
         entries.append({

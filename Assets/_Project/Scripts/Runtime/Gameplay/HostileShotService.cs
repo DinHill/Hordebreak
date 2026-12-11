@@ -33,6 +33,7 @@ namespace Hordebreak.Gameplay
         private GameSession session;
         private PlayerService player;
         private CameraFollow view;
+        private WeatherService weather;
         private readonly Shot[] shots = new Shot[Capacity];
         private int count;
         private readonly Dictionary<SpriteSheet, SpriteBatch> sprites = new Dictionary<SpriteSheet, SpriteBatch>();
@@ -56,6 +57,7 @@ namespace Hordebreak.Gameplay
             session = services.Get<GameSession>();
             player = services.Get<PlayerService>();
             services.TryGet(out view);
+            services.TryGet(out weather);
             count = 0;
             foreach (EnemyDefinition enemy in RunEnemies.All(session.Config))
             {
@@ -97,11 +99,12 @@ namespace Hordebreak.Gameplay
         private void Simulate(float deltaTime)
         {
             Vector2 hero = player.Position;
+            Vector2 push = weather != null ? weather.ShotPush : Vector2.zero; // the wind takes the horde's shots too
             for (int i = count - 1; i >= 0; i--)
             {
                 ref Shot s = ref shots[i];
                 s.Age += deltaTime;
-                s.Position += s.Velocity * deltaTime;
+                s.Position += (s.Velocity + push) * deltaTime;
                 float reach = s.Data.Radius + player.Radius;
                 bool hit = (s.Position - hero).sqrMagnitude <= reach * reach;
                 if (hit)

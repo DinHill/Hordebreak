@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Soul Lantern
   description: Six orbs that never go out, and gems fly to you from further away.
   pattern: 3
+  element: 0
   damage: 14
   cooldown: 4
   projectiles: 6

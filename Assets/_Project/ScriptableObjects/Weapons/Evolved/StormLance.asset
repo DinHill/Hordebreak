@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Storm Lance
   description: Lances of lightning that pierce the horde and arc on to the next monster.
   pattern: 0
+  element: 0
   damage: 22
   cooldown: 0.6
   projectiles: 2

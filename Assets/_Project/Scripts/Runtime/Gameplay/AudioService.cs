@@ -31,6 +31,7 @@ namespace Hordebreak.Gameplay
         private float[] startedAt = new float[0];
         private readonly Dictionary<SfxCue, float> lastPlayed = new Dictionary<SfxCue, float>(256);
         private AudioSource musicA, musicB;
+        private AudioSource ambience;
         private AudioClip musicWanted;
         private float gemStreak, lastGemAt = float.NegativeInfinity;
         private bool lobby;
@@ -152,6 +153,25 @@ namespace Hordebreak.Gameplay
             FadeMusic(Time.unscaledDeltaTime);
         }
 
+        /// <summary>
+        /// The weather's loop (GDD: "Weather system", Audio): plays <paramref name="clip"/> on its own looping player at
+        /// <paramref name="level"/> (0 to 1, times the sound volume). A null clip or a level of 0 stops it.
+        /// <code>audioService.Ambience(settings.Loop, settings.LoopVolume * intensity);</code>
+        /// </summary>
+        public void Ambience(AudioClip clip, float level)
+        {
+            if (ambience == null) return;
+            if (clip == null || level <= 0f)
+            {
+                ambience.volume = 0f;
+                if (ambience.isPlaying) ambience.Stop();
+                return;
+            }
+            if (ambience.clip != clip) ambience.clip = clip;
+            if (!ambience.isPlaying) ambience.Play();
+            ambience.volume = Mathf.Clamp01(level) * SfxVolume;
+        }
+
         private float SfxVolume => save != null ? save.Settings.masterVolume * save.Settings.sfxVolume : 0.8f;
         private float MusicVolume => save != null ? save.Settings.masterVolume * save.Settings.musicVolume : 0.5f;
 
@@ -220,6 +240,13 @@ namespace Hordebreak.Gameplay
             if (musicB == null) musicB = MakeSource("Music B", true);
             musicA.volume = musicB.volume = 0f;
             musicWanted = null;
+            if (ambience == null)
+            {
+                ambience = MakeSource("Ambience", true);
+                ambience.ignoreListenerPause = false; // the weather falls quiet with the world while paused
+            }
+            ambience.volume = 0f;
+            ambience.Stop();
         }
 
         private AudioSource MakeSource(string label, bool loop)
