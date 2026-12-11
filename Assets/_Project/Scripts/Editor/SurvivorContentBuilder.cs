@@ -294,6 +294,7 @@ namespace Hordebreak.EditorTools
             BuildStructure(run, new[] { bolt, nova, fan, fireball, orbs, strike, aura, scythe, missiles, cloud },
                 new[] { shambler, runner, brute, warden });
             BuildFallingBones();
+            BuildAmbient();
             UiFontBuilder.Build();
             AssetDatabase.SaveAssets();
             RememberLooks();
@@ -510,6 +511,7 @@ namespace Hordebreak.EditorTools
             Set(GetOrAdd<GameSession>(game), ("config", run));
             Set(GetOrAdd<StageService>(game), ("stage", stage), ("catalog", catalog), ("moon", moon));
             Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
+            GetOrAdd<AmbientService>(game);
             Set(GetOrAdd<TerrainService>(game), ("landmarksRoot", landmarks.transform));
             GetOrAdd<SaveService>(game);
             GetOrAdd<AudioService>(game);

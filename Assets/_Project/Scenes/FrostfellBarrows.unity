@@ -273,6 +273,13 @@ MonoBehaviour:
   startPriority: 210
   tickPriority: 200
   document: {fileID: 137358064}
+  damageNumbers: 48
+  damageLife: 0.7
+  damageRise: 0.9
+  damageHeight: 1.3
+  bigHit: 40
+  bannerSeconds: 3
+  arrowMargin: 40
 --- !u!114 &137358064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -324,6 +331,7 @@ GameObject:
   - component: {fileID: 193478060}
   - component: {fileID: 193478059}
   - component: {fileID: 193478058}
+  - component: {fileID: 193478064}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -621,6 +629,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.SaveService
   startPriority: 5
+--- !u!114 &193478064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 193478043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06c448a9862d56145bfe38abf293daf2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.AmbientService
+  startPriority: 52
+  tickPriority: 196
 --- !u!1 &289996089
 GameObject:
   m_ObjectHideFlags: 0
