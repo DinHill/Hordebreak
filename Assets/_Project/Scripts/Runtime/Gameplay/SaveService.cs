@@ -10,9 +10,15 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// The save file: loads <see cref="SaveData"/> when the scene starts and writes it when a run ends or an option
-    /// changes. The file lives in <see cref="Application.persistentDataPath"/>; each write goes to a temporary file first
-    /// and the previous save is kept as a backup, which is read if the main file is missing or damaged. Records each
-    /// finished run on its stage (gold banked, best time, cleared), and says which stages are open. Design: GDD "Save and meta".
+    /// changes. On desktop the file lives in <see cref="Application.persistentDataPath"/>; each write goes to a temporary
+    /// file first and the previous save is kept as a backup, which is read if the main file is missing or damaged. In a
+    /// web build the same JSON text and its backup are kept in PlayerPrefs, which the browser stores in IndexedDB: the
+    /// browser's file system is in memory and would be lost on reload. Records each
+    /// finished run on its stage (gold banked, best time, cleared), and says which stages are open. It also keeps the
+    /// profile between runs: the shop (<see cref="TryBuy"/>, <see cref="RefundAll"/>, and the <see cref="Bonuses"/> every
+    /// run starts with), the chosen hero (<see cref="Hero"/>) and the boss kills that unlock heroes. A finished run banks
+    /// the gold it picked up plus its end-of-run gold, raised by Greed. Design: GDD "Save data", "Meta-progression" and
+    /// "Characters".
     /// <code>
     /// var save = services.Get&lt;SaveService&gt;();
     /// if (!save.IsUnlocked(stage)) return;            // a locked lobby gate
@@ -24,12 +30,23 @@ namespace Hordebreak.Gameplay
         public const string FileName = "hordebreak_save.json";
         private const string BackupSuffix = ".bak";
         private const string TempSuffix = ".tmp";
+        private const string PrefsKey = "hordebreak_save";
+
+        /// <summary>True in a web build: the save goes to PlayerPrefs (the browser's IndexedDB) instead of a file.</summary>
+        private static bool InBrowser => Application.platform == RuntimePlatform.WebGLPlayer;
 
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartSave;
 
+        [Header("Profile")]
+        [Tooltip("The shop between runs and the end-of-run gold.")]
+        [SerializeField] private MetaShopConfig shop;
+        [Tooltip("Every playable hero; the first is the default.")]
+        [SerializeField] private HeroCatalog heroes;
+
         private GameSession session;
         private StageService stages;
+        private EnemyService enemies;
         private string path;
         private bool recorded;
         private readonly List<string> order = new List<string>(8);
@@ -47,14 +64,46 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised after the options change, so audio and the camera pick them up.</summary>
         public event Action<GameSettings> OnSettingsChanged;
 
+        public MetaShopConfig Shop => shop;
+        public HeroCatalog Heroes => heroes;
+
+        /// <summary>What the shop adds to a run, from the levels bought. Updated after every purchase or refund.</summary>
+        public MetaBonuses Bonuses { get; private set; } = new MetaBonuses();
+
+        /// <summary>The gold the last finished run banked (picked up + end-of-run gold, with Greed).</summary>
+        public int LastRunGold { get; private set; }
+
+        /// <summary>The part of <see cref="LastRunGold"/> earned at the end of the run, Greed included.</summary>
+        public int LastRunBonus { get; private set; }
+
+        /// <summary>Raised after a purchase or a refund.</summary>
+        public event Action OnShopChanged;
+
+        /// <summary>Raised when a boss kill meets a hero's goal, with the hero.</summary>
+        public event Action<HeroDefinition> OnHeroUnlocked;
+
+        /// <summary>The hero chosen in the lobby if they are unlocked, else the catalog's first; null with no catalog.</summary>
+        public HeroDefinition Hero
+        {
+            get
+            {
+                if (heroes == null) return null;
+                HeroDefinition chosen = heroes.Find(Data.hero);
+                return chosen != null && IsUnlocked(chosen) ? chosen : heroes.First;
+            }
+        }
+
         public void Initialize(ServiceRegistry services)
         {
             session = services.Get<GameSession>();
             services.TryGet(out stages);
+            services.TryGet(out enemies);
             path = Path.Combine(Application.persistentDataPath, FileName);
             recorded = false;
             NewBest = false;
             Data = Load(path);
+            LastRunGold = LastRunBonus = 0;
+            RefreshBonuses();
 
             order.Clear();
             if (stages != null && stages.Catalog != null)
@@ -62,6 +111,76 @@ namespace Hordebreak.Gameplay
                 foreach (StageDefinition stage in stages.Catalog.Stages) order.Add(stage != null ? stage.name : "");
             }
             session.OnPhaseChanged += OnPhaseChanged;
+            if (enemies != null) enemies.OnEnemyKilled += OnEnemyKilled;
+        }
+
+        /// <summary>True if <paramref name="hero"/>'s unlock goal is met.</summary>
+        public bool IsUnlocked(HeroDefinition hero) => hero != null && HeroUnlocks.IsMet(hero.Goal, hero.GoalAmount, Data);
+
+        /// <summary>Chooses the hero for the next runs and saves. False if they are locked.</summary>
+        public bool SelectHero(HeroDefinition hero)
+        {
+            if (!IsUnlocked(hero)) return false;
+            Data.hero = hero.Id;
+            Save();
+            return true;
+        }
+
+        /// <summary>The level bought of <paramref name="upgrade"/>.</summary>
+        public int LevelOf(MetaUpgradeDefinition upgrade) => upgrade != null ? Mathf.Min(Data.ShopLevelOf(upgrade.Id), upgrade.Levels) : 0;
+
+        /// <summary>The price of <paramref name="upgrade"/>'s next level, or -1 at its top level.</summary>
+        public int NextPrice(MetaUpgradeDefinition upgrade) =>
+            upgrade != null ? MetaShop.NextPrice(Data, upgrade.Id, upgrade.FirstPrice, upgrade.Levels) : -1;
+
+        /// <summary>Buys <paramref name="upgrade"/>'s next level with banked gold and saves. False if it is maxed or too dear.</summary>
+        public bool TryBuy(MetaUpgradeDefinition upgrade)
+        {
+            if (upgrade == null || !MetaShop.TryBuy(Data, upgrade.Id, upgrade.FirstPrice, upgrade.Levels)) return false;
+            ShopChanged();
+            return true;
+        }
+
+        /// <summary>Returns all the gold spent in the shop and saves. Returns the gold refunded.</summary>
+        public int RefundAll()
+        {
+            int refunded = MetaShop.RefundAll(Data);
+            ShopChanged();
+            return refunded;
+        }
+
+        private void ShopChanged()
+        {
+            RefreshBonuses();
+            Save();
+            OnShopChanged?.Invoke();
+        }
+
+        private void RefreshBonuses() => Bonuses = shop != null ? shop.BonusesFor(Data) : new MetaBonuses();
+
+        // A boss kill counts at once (and saves when it unlocks a hero), so leaving the run early keeps it.
+        private void OnEnemyKilled(Enemy enemy)
+        {
+            if (enemy.Definition == null || !enemy.Definition.IsBoss) return;
+            List<HeroDefinition> locked = LockedHeroes();
+            Data.bossKills++;
+            bool unlocked = false;
+            foreach (HeroDefinition hero in locked)
+            {
+                if (!IsUnlocked(hero)) continue;
+                unlocked = true;
+                OnHeroUnlocked?.Invoke(hero);
+            }
+            if (unlocked) Save();
+        }
+
+        private List<HeroDefinition> LockedHeroes()
+        {
+            var locked = new List<HeroDefinition>(2);
+            if (heroes == null) return locked;
+            foreach (HeroDefinition hero in heroes.Heroes)
+                if (hero != null && !IsUnlocked(hero)) locked.Add(hero);
+            return locked;
         }
 
         /// <summary>True if <paramref name="stage"/> is open: the first stage, or one whose previous stage is cleared. Unknown stages are open.</summary>
@@ -101,7 +220,11 @@ namespace Hordebreak.Gameplay
             if (stages != null && stages.IsLobby) return;
             recorded = true;
             string id = stages != null && stages.Stage != null ? stages.Stage.name : "";
-            NewBest = Data.RecordRun(id, session.Elapsed, phase == RunPhase.Won, session.Gold, session.Kills);
+            bool won = phase == RunPhase.Won;
+            int earned = shop != null ? shop.EndOfRunGold(session.Kills, session.Elapsed, won) : 0;
+            LastRunGold = MetaShop.WithGreed(session.Gold + earned, Bonuses.GoldPercent);
+            LastRunBonus = LastRunGold - session.Gold;
+            NewBest = Data.RecordRun(id, session.Elapsed, won, LastRunGold, session.Kills);
             Save();
         }
 
@@ -109,6 +232,14 @@ namespace Hordebreak.Gameplay
         public void Save()
         {
             if (string.IsNullOrEmpty(path)) return;
+            if (InBrowser)
+            {
+                string previous = PlayerPrefs.GetString(PrefsKey, "");
+                if (previous.Length > 0) PlayerPrefs.SetString(PrefsKey + BackupSuffix, previous);
+                PlayerPrefs.SetString(PrefsKey, Data.ToJson());
+                PlayerPrefs.Save();
+                return;
+            }
             try
             {
                 string temp = path + TempSuffix;
@@ -125,6 +256,12 @@ namespace Hordebreak.Gameplay
         // The main file, else the backup, else a new save. A damaged file is reported, never thrown.
         private SaveData Load(string file)
         {
+            if (InBrowser)
+            {
+                SaveData stored = SaveData.FromJson(PlayerPrefs.GetString(PrefsKey, ""))
+                                  ?? SaveData.FromJson(PlayerPrefs.GetString(PrefsKey + BackupSuffix, ""));
+                return stored ?? new SaveData();
+            }
             SaveData data = Read(file) ?? Read(file + BackupSuffix);
             if (data != null) return data;
             if (File.Exists(file)) Debug.LogWarning($"[Hordebreak] The save file at {file} could not be read; starting a new one.", this);
@@ -141,6 +278,12 @@ namespace Hordebreak.Gameplay
             {
                 return null;
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (session != null) session.OnPhaseChanged -= OnPhaseChanged;
+            if (enemies != null) enemies.OnEnemyKilled -= OnEnemyKilled;
         }
     }
 }

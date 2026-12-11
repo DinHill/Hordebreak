@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 535a89d7c31a5e2489268b1eb30fe643, type: 3}
+  m_Name: Gravedigger
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.HeroDefinition
+  displayName: The Gravedigger
+  description: He has buried this town twice over. Slow, stubborn and very hard to put down.
+  bonusText: +30 max health, -10% move speed
+  startingWeapon: {fileID: 11400000, guid: 4a11ee45e63ad144ca38ec12100a94cb, type: 2}
+  rig: {fileID: 11400000, guid: 94d07405f28ae244bb882a657aae5b64, type: 2}
+  maxHealthBonus: 30
+  moveSpeedPercent: -10
+  regenerationBonus: 0
+  rerolls: 0
+  goal: 1
+  goalAmount: 1
+  goalText: Defeat a Warden

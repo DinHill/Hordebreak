@@ -90,6 +90,7 @@ namespace Hordebreak.Core
         private readonly List<int> weaponLevels = new List<int>(8);
         private readonly List<UpgradeDefinition> passives = new List<UpgradeDefinition>(8);
         private readonly List<int> passiveStacks = new List<int>(8);
+        private readonly HashSet<ScriptableObject> banished = new HashSet<ScriptableObject>();
 
         public int WeaponSlots { get; }
         public int PassiveSlots { get; }
@@ -110,6 +111,26 @@ namespace Hordebreak.Core
         }
 
         public bool HasWeapon(WeaponDefinition weapon) => weapon != null && weapons.Contains(weapon);
+
+        /// <summary>Weapons and passives banished this run.</summary>
+        public int BanishedCount => banished.Count;
+
+        /// <summary>True if <paramref name="item"/> (a weapon or a passive) was banished this run.</summary>
+        public bool IsBanished(ScriptableObject item) => item != null && banished.Contains(item);
+
+        /// <summary>A card that can be banished: a weapon or a passive, new or a level. Fallbacks and evolutions cannot.</summary>
+        public static bool CanBanish(UpgradeOffer offer) =>
+            offer.Kind != OfferKind.Fallback && offer.Kind != OfferKind.Evolution && (offer.Weapon != null || offer.Upgrade != null);
+
+        /// <summary>
+        /// Removes the card's weapon or passive from the rest of the run: it never shows on a level-up or in a chest again.
+        /// An owned item keeps its slot and level. False if the card cannot be banished (see <see cref="CanBanish"/>).
+        /// </summary>
+        public bool Banish(UpgradeOffer offer)
+        {
+            if (!CanBanish(offer)) return false;
+            return banished.Add(offer.Weapon != null ? offer.Weapon : (ScriptableObject)offer.Upgrade);
+        }
 
         /// <summary>The weapon's level, or 0 if it is not owned.</summary>
         public int LevelOf(WeaponDefinition weapon)
@@ -186,7 +207,8 @@ namespace Hordebreak.Core
         /// <summary>
         /// Clears <paramref name="results"/> and adds every card that may appear on a level-up now, each with its weight:
         /// new weapons while a weapon slot is free, levels for owned weapons below their top, new passives while a passive
-        /// slot is free, stacks for owned passives below their cap. Fallbacks are left out (see <see cref="Fallbacks"/>).
+        /// slot is free, stacks for owned passives below their cap. Banished items and fallbacks are left out (see
+        /// <see cref="Fallbacks"/>).
         /// </summary>
         public void Candidates(IReadOnlyList<UpgradeDefinition> pool, List<UpgradeOffer> results)
         {
@@ -199,10 +221,10 @@ namespace Hordebreak.Core
                     if (u == null || u.Weight <= 0f || u.IsFallback) continue;
                     if (u.Kind == UpgradeKind.NewWeapon)
                     {
-                        if (u.Weapon == null || HasWeapon(u.Weapon) || WeaponSlotsFull || OwnsEvolutionOf(u.Weapon)) continue;
+                        if (u.Weapon == null || HasWeapon(u.Weapon) || WeaponSlotsFull || OwnsEvolutionOf(u.Weapon) || IsBanished(u.Weapon)) continue;
                         results.Add(new UpgradeOffer(OfferKind.NewWeapon, u, u.Weapon, 1, MaxLevelOf(u.Weapon), u.Weight));
                     }
-                    else if (StacksOf(u) == 0)
+                    else if (StacksOf(u) == 0 && !IsBanished(u))
                     {
                         if (!PassiveSlotsFull && PassiveCap(u) >= 1)
                             results.Add(new UpgradeOffer(OfferKind.NewPassive, u, null, 1, PassiveCap(u), u.Weight));
@@ -214,7 +236,7 @@ namespace Hordebreak.Core
 
         /// <summary>
         /// Adds a level for every owned weapon below its top level and a stack for every owned passive below its cap: what
-        /// a chest can give. Clears <paramref name="results"/> first when <paramref name="clear"/>.
+        /// a chest can give; banished items are left out. Clears <paramref name="results"/> first when <paramref name="clear"/>.
         /// </summary>
         public void Upgradables(List<UpgradeOffer> results, bool clear = true, IReadOnlyList<UpgradeDefinition> pool = null)
         {
@@ -223,14 +245,14 @@ namespace Hordebreak.Core
             {
                 WeaponDefinition w = weapons[i];
                 int max = MaxLevelOf(w);
-                if (weaponLevels[i] >= max) continue;
+                if (weaponLevels[i] >= max || IsBanished(w)) continue;
                 results.Add(new UpgradeOffer(OfferKind.WeaponLevel, UnlockCard(w, pool), w, weaponLevels[i] + 1, max, WeaponLevelWeight));
             }
             for (int i = 0; i < passives.Count; i++)
             {
                 UpgradeDefinition p = passives[i];
                 int cap = PassiveCap(p);
-                if (passiveStacks[i] >= cap) continue;
+                if (passiveStacks[i] >= cap || IsBanished(p)) continue;
                 results.Add(new UpgradeOffer(OfferKind.PassiveLevel, p, null, passiveStacks[i] + 1, cap, Math.Max(0.05f, p.Weight)));
             }
         }

@@ -13,8 +13,10 @@ namespace Hordebreak.Gameplay
     /// config has a rig (turning to face where it moves, blending from standing to running), else as the pixel hero
     /// (idle or running, mirrored to the way they last moved sideways); either blinks white while invulnerable.
     /// The stage's ground (<see cref="TerrainService"/>) slows the player in water, slides them on ice, stops them at
-    /// cliffs and burns them in ash.
-    /// Design: design/game-brief.md, "Player".
+    /// cliffs and burns them in ash. The run starts from PlayerConfig's base stats, then the chosen hero's bonus and rig
+    /// (<see cref="SaveService.Hero"/>), then the shop's bonuses (<see cref="SaveService.Bonuses"/>): armour takes damage
+    /// off every hit (never below 1) and Second wind brings the hero back once per charge instead of losing the run.
+    /// Design: design/game-brief.md, "Player"; GDD "Characters" and "Meta-progression".
     /// </summary>
     public sealed class PlayerService : MonoBehaviour, IGameService, ITickService
     {
@@ -42,6 +44,7 @@ namespace Hordebreak.Gameplay
         private RigBatch rigBatch;
         private float rigClock, gait, yaw;
         private float slowTimer, slowTo = 1f;
+        private int revives;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -63,6 +66,15 @@ namespace Hordebreak.Gameplay
 
         /// <summary>Raised with the damage taken, after it is applied.</summary>
         public event Action<float> OnDamaged;
+
+        /// <summary>Raised when Second wind brings the hero back.</summary>
+        public event Action OnRevived;
+
+        /// <summary>The hero playing this run (null: the PlayerConfig's own look and the run's starting weapon).</summary>
+        public HeroDefinition Hero { get; private set; }
+
+        /// <summary>Second wind charges left this run.</summary>
+        public int RevivesLeft => revives;
 
         public void Initialize(ServiceRegistry services)
         {
@@ -87,12 +99,37 @@ namespace Hordebreak.Gameplay
             animClock = 0f;
             moving = false;
             faceLeft = false;
-            rigBatch = config.Rig != null ? new RigBatch(config.Rig, 1) : null;
+            services.TryGet(out SaveService save);
+            Hero = save != null ? save.Hero : null;
+            ApplyHeroAndShop(save != null ? save.Bonuses : null);
+            VoxelRig rig = Hero != null && Hero.Rig != null ? Hero.Rig : config.Rig;
+            rigBatch = rig != null ? new RigBatch(rig, 1) : null;
             rigClock = 0f;
             gait = 0f;
             yaw = view != null ? view.Yaw : 0f; // facing the camera
             slowTimer = 0f;
             slowTo = 1f;
+        }
+
+        // The hero's bonus, then the shop's, on top of the base stats.
+        private void ApplyHeroAndShop(MetaBonuses shop)
+        {
+            if (Hero != null)
+            {
+                if (Hero.MaxHealthBonus > 0f) Health.IncreaseMax(Hero.MaxHealthBonus);
+                if (!Mathf.Approximately(Hero.MoveSpeedPercent, 0f)) Stats.Apply(UpgradeKind.MoveSpeed, Hero.MoveSpeedPercent);
+                if (Hero.RegenerationBonus > 0f) Stats.Apply(UpgradeKind.Regeneration, Hero.RegenerationBonus);
+            }
+            revives = 0;
+            if (shop == null) return;
+            if (shop.MaxHealth > 0f) Health.IncreaseMax(shop.MaxHealth);
+            if (shop.DamagePercent > 0f) Stats.Apply(UpgradeKind.Damage, shop.DamagePercent);
+            if (shop.SpeedPercent > 0f) Stats.Apply(UpgradeKind.MoveSpeed, shop.SpeedPercent);
+            if (shop.MagnetPercent > 0f) Stats.Apply(UpgradeKind.PickupRadius, shop.MagnetPercent);
+            if (shop.XpPercent > 0f) Stats.Apply(UpgradeKind.XpGain, shop.XpPercent);
+            if (shop.Regeneration > 0f) Stats.Apply(UpgradeKind.Regeneration, shop.Regeneration);
+            Stats.AddArmour(shop.Armour);
+            revives = shop.Revives;
         }
 
         /// <summary>Slows the player to <paramref name="speedShare"/> of their speed for <paramref name="seconds"/> (an icy shot).</summary>
@@ -184,10 +221,20 @@ namespace Hordebreak.Gameplay
         {
             if (amount <= 0f || GodMode || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
 
+            amount = Stats.Mitigate(amount);
             bool died = Health.TakeDamage(amount);
             invulnerableFor = config.InvulnerabilitySeconds;
             OnDamaged?.Invoke(amount);
-            if (died) session.EndRun(false);
+            if (!died) return;
+            if (revives > 0)
+            {
+                revives--;
+                Health.Revive(config.ReviveHealthShare);
+                invulnerableFor = Mathf.Max(invulnerableFor, config.ReviveInvulnerability);
+                OnRevived?.Invoke();
+                return;
+            }
+            session.EndRun(false);
         }
 
         /// <summary>Applies a health or stat upgrade. Returns false for kinds the player does not own (NewWeapon).</summary>

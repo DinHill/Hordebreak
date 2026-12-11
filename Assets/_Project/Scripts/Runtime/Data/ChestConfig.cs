@@ -27,6 +27,8 @@ namespace Hordebreak.Data
         [SerializeField, Min(0)] private int emptyItemGold = 25;
         [Tooltip("...and heals this much.")]
         [SerializeField, Min(0f)] private float emptyItemHeal = 20f;
+        [Tooltip("Reroll charges a boss chest gives (GDD, \"Reroll, skip and banish\").")]
+        [SerializeField, Min(0)] private int bossRerolls = 1;
 
         [Header("Look")]
         [SerializeField] private VoxelModel eliteModel;
@@ -56,6 +58,7 @@ namespace Hordebreak.Data
         public int EliteGoldMax => eliteGoldMax;
         public int BossGold => bossGold;
         public int EmptyItemGold => emptyItemGold;
+        public int BossRerolls => bossRerolls;
         public float EmptyItemHeal => emptyItemHeal;
         public VoxelModel EliteModel => eliteModel;
         public VoxelModel EliteOpenModel => eliteOpenModel;

@@ -75,3 +75,6 @@ Desktop.ini
 /tools/pixelart/.pixelfx/
 /tools/pixelart/preview/
 /tools/voxelart/preview/
+
+# Burst output a web build leaves at the project root
+/Data/

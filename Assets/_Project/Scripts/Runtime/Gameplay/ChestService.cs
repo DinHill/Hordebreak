@@ -69,6 +69,9 @@ namespace Hordebreak.Gameplay
         /// <summary>Health the open chest's empty items healed.</summary>
         public float RevealHeal { get; private set; }
 
+        /// <summary>Reroll charges the open chest gave (a boss chest's, GDD "Reroll, skip and banish").</summary>
+        public int RevealRerolls { get; private set; }
+
         /// <summary>True once the reveal has shown long enough to be closed.</summary>
         public bool CanCollect => session.Phase == RunPhase.Chest && revealTimer >= (config != null ? config.RevealSeconds : 0f);
 
@@ -188,6 +191,8 @@ namespace Hordebreak.Gameplay
             RevealHeal = empty * config.EmptyItemHeal;
             if (RevealGold > 0) session.AddGold(RevealGold);
             if (RevealHeal > 0f) player.Heal(RevealHeal);
+            RevealRerolls = kind == ChestKind.Boss ? config.BossRerolls : 0;
+            if (RevealRerolls > 0) progression.Charges.Add(ChargeKind.Reroll, RevealRerolls);
             progression.NotifyBuildChanged();
 
             if (vfx != null)

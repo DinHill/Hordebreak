@@ -228,6 +228,7 @@ namespace Hordebreak.Gameplay
             if (sheet != null && !spriteBatches.ContainsKey(sheet))
             {
                 var sprites = new SpriteBatch(sheet, effects.Length);
+                sprites.MarkAsEffect();
                 spriteBatches.Add(sheet, sprites);
                 spriteList.Add(sprites);
             }
@@ -238,6 +239,7 @@ namespace Hordebreak.Gameplay
                     VoxelModel model = layer.Model;
                     if (model == null || batches.ContainsKey(model)) continue;
                     var batch = new InstancedBatch(model.Mesh, model.Material, config.MaxPiecesPerModel, model.CastsShadow);
+                    batch.MarkAsEffect();
                     batches.Add(model, batch);
                     batchList.Add(batch);
                 }

@@ -51,9 +51,11 @@ naming:
   files: PascalCase
   scenes: PascalCase
 
-# Build target chosen at setup: Windows 64-bit (the machine this project was created on).
+# Build targets: the web build is the one players get (0.0.5, web first); Windows 64-bit stays for local testing.
+# Serve Builds/Web with any static server, e.g. python -m http.server 8077 --directory Builds/Web.
 commands:
-  build: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player Builds/Win64/Hordebreak.exe'
+  build: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod Hordebreak.EditorTools.WebBuild.BuildFromCommandLine'
+  build_windows: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player Builds/Win64/Hordebreak.exe'
   test: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -runTests -projectPath . -testPlatform EditMode -testResults test-results/editmode.xml'
   run: "Builds/Win64/Hordebreak.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0"
   smoke: '"C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -logFile -'

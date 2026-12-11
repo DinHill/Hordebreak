@@ -133,8 +133,19 @@ namespace Hordebreak.Gameplay
         {
             if (weapon == null || !weapon.UsesZones || batches.ContainsKey(weapon) || spriteBatches.ContainsKey(weapon)) return;
             VoxelModel model = weapon.ZoneModel;
-            if (model != null) batches.Add(weapon, new InstancedBatch(model.Mesh, model.Material, capacity, model.CastsShadow));
-            if (weapon.ZoneSprite != null) spriteBatches.Add(weapon, new SpriteBatch(weapon.ZoneSprite, capacity));
+            // The player's zones: the effect opacity option fades them.
+            if (model != null)
+            {
+                var batch = new InstancedBatch(model.Mesh, model.Material, capacity, model.CastsShadow);
+                batch.MarkAsEffect();
+                batches.Add(weapon, batch);
+            }
+            if (weapon.ZoneSprite != null)
+            {
+                var sprites = new SpriteBatch(weapon.ZoneSprite, capacity);
+                sprites.MarkAsEffect();
+                spriteBatches.Add(weapon, sprites);
+            }
         }
 
         private void Simulate(float deltaTime)

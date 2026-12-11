@@ -22,6 +22,7 @@ MonoBehaviour:
   bossGold: 50
   emptyItemGold: 25
   emptyItemHeal: 20
+  bossRerolls: 1
   eliteModel: {fileID: 11400000, guid: 12a7b47858479b74fbce54bd01f8c5c6, type: 2}
   eliteOpenModel: {fileID: 11400000, guid: 671886d29b4f2624a961fb4669baff34, type: 2}
   bossModel: {fileID: 11400000, guid: 53c8c19dfbed6b54f8764bce28f0e424, type: 2}

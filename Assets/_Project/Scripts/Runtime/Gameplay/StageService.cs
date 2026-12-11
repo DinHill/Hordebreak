@@ -40,6 +40,9 @@ namespace Hordebreak.Gameplay
         public StageDefinition Stage => stage;
         public StageCatalog Catalog => catalog;
 
+        /// <summary>The moon: the scene's directional light (null if none is set).</summary>
+        public Light Moon => moon;
+
         /// <summary>True in the lobby (the catalog's lobby), false on a stage.</summary>
         public bool IsLobby => catalog != null && stage != null && catalog.Lobby == stage;
 

@@ -14,6 +14,8 @@ namespace Hordebreak.Bootstrap
         public const int StartCore = 0;
         /// <summary>The save file, right after the session: everything after it may read settings and unlocks.</summary>
         public const int StartSave = 5;
+        /// <summary>The options (OptionsService): applied right after the save is read, before anything draws or plays.</summary>
+        public const int StartOptions = 7;
         /// <summary>Sound: early, so every service can play through it from its first tick.</summary>
         public const int StartAudio = 10;
 

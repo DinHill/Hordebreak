@@ -18,6 +18,12 @@ namespace Hordebreak.Data
         [Tooltip("Collision radius on the ground plane.")]
         [SerializeField, Min(0.05f)] private float radius = 0.5f;
 
+        [Header("Second wind (the shop)")]
+        [Tooltip("Share of max health a revive brings back.")]
+        [SerializeField, Range(0.1f, 1f)] private float reviveHealthShare = 0.5f;
+        [Tooltip("Seconds of invulnerability after a revive.")]
+        [SerializeField, Min(0f)] private float reviveInvulnerability = 2f;
+
         [Header("Look")]
         [Tooltip("Looping sheets facing right; mirrored when the player moves left.")]
         [SerializeField] private SpriteSheet idleSprite;
@@ -35,6 +41,8 @@ namespace Hordebreak.Data
         public float Regeneration => regeneration;
         public float InvulnerabilitySeconds => invulnerabilitySeconds;
         public float Radius => radius;
+        public float ReviveHealthShare => reviveHealthShare;
+        public float ReviveInvulnerability => reviveInvulnerability;
         public SpriteSheet IdleSprite => idleSprite;
         public SpriteSheet RunSprite => runSprite;
         public VoxelRig Rig => rig;

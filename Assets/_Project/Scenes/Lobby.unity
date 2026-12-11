@@ -571,6 +571,7 @@ GameObject:
   - component: {fileID: 371246544}
   - component: {fileID: 371246543}
   - component: {fileID: 371246545}
+  - component: {fileID: 371246546}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -727,6 +728,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.SaveService
   startPriority: 5
+  shop: {fileID: 11400000, guid: 688df576d49f03743ab00d8b9d9f261e, type: 2}
+  heroes: {fileID: 11400000, guid: d1b35548b3fd2dd44a56fdb8a415847f, type: 2}
 --- !u!114 &371246545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -741,6 +744,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.AmbientService
   startPriority: 52
   tickPriority: 196
+--- !u!114 &371246546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371246535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb991425a5c41af4ea9f3f59186ac9dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.OptionsService
+  startPriority: 7
+  slowSpeed: 0.75
+  lowRenderScale: 0.75
 --- !u!1 &499510296
 GameObject:
   m_ObjectHideFlags: 0

@@ -34,6 +34,13 @@ namespace Hordebreak.Core
             Current = Math.Min(Max, Current + amount);
         }
 
+        /// <summary>Brings the dead back with <paramref name="fraction"/> of the maximum (the shop's Second wind). Ignored while alive.</summary>
+        public void Revive(float fraction)
+        {
+            if (!IsDead) return;
+            Current = Math.Max(1f, Max * Math.Min(1f, Math.Max(0f, fraction)));
+        }
+
         /// <summary>Raises the maximum and heals by the same amount, so the gain is felt at once.</summary>
         public void IncreaseMax(float amount)
         {

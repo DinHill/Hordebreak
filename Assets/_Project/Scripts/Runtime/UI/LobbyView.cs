@@ -1,4 +1,5 @@
 using Hordebreak.Bootstrap;
+using Hordebreak.Core;
 using Hordebreak.Data;
 using Hordebreak.Gameplay;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace Hordebreak.UI
     /// and <see cref="SaveService"/>; going in is the lobby service's job (it checks the lock).
     /// The document is bound on the first tick, after the UIDocument has built its tree.
     /// </summary>
-    public sealed class LobbyView : MonoBehaviour, IGameService, ITickService
+    public sealed partial class LobbyView : MonoBehaviour, IGameService, ITickService
     {
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartLobbyView;
@@ -26,8 +27,10 @@ namespace Hordebreak.UI
         [Tooltip("How long the locked line flashes after the hero tries a locked gate, in seconds.")]
         [SerializeField] private float lockedFlashSeconds = 0.6f;
 
+        private GameSession session;
         private LobbyService lobby;
         private SaveService save;
+        private AudioService audioService;
         private VisualElement card, accent, lockRow;
         private Label hint, number, stageName, tagline, hazard, record, lockedLine;
         private Button enter;
@@ -40,8 +43,12 @@ namespace Hordebreak.UI
 
         public void Initialize(ServiceRegistry services)
         {
+            session = services.Get<GameSession>();
             lobby = services.Get<LobbyService>();
             services.TryGet(out save);
+            services.TryGet(out audioService);
+            menu = Menu.None;
+            unpauseNext = false;
             if (document == null) document = GetComponent<UIDocument>();
             shown = -2;
             bound = false;
@@ -51,6 +58,7 @@ namespace Hordebreak.UI
         public void Tick(float deltaTime)
         {
             if (!bound && !TryBind()) return;
+            TickMenus();
             if (lobby.Selected != shown) ShowCard(lobby.Selected);
 
             if (flashTimer > 0f)
@@ -82,6 +90,7 @@ namespace Hordebreak.UI
             hint.text = gates > 1
                 ? $"Walk up to a gate to choose where to fight, or press 1 to {Mathf.Min(gates, 9)}."
                 : "Walk up to the gate to begin.";
+            BindMenus(root);
             bound = true;
             return true;
         }
@@ -132,6 +141,7 @@ namespace Hordebreak.UI
         private void OnDestroy()
         {
             if (lobby != null) lobby.OnGateLocked -= OnGateLocked;
+            if (save != null) save.OnShopChanged -= RefreshMenus;
         }
     }
 }

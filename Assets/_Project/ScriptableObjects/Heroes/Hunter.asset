@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 535a89d7c31a5e2489268b1eb30fe643, type: 3}
+  m_Name: Hunter
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.HeroDefinition
+  displayName: The Hunter
+  description: A red-hooded hunter of the dead, quick on her feet, with a storm in her staff.
+  bonusText: No weaknesses
+  startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
+  rig: {fileID: 11400000, guid: 99577f4e6c2ee574fb236746e656be38, type: 2}
+  maxHealthBonus: 0
+  moveSpeedPercent: 0
+  regenerationBonus: 0
+  rerolls: 0
+  goal: 0
+  goalAmount: 1
+  goalText: 

@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="Options" src="Options.uxml" />
     <Style src="Hud.uss" />
     <Style src="Lobby.uss" />
     <ui:VisualElement name="lobby-root" class="hud-root" picking-mode="Ignore">
@@ -17,6 +18,60 @@
                 <ui:Label name="stage-locked" text="Clear the previous stage first" class="stage-locked" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Button name="enter-button" text="Enter (Enter / Space / A)" class="choice choice--restart stage-enter" />
+        </ui:VisualElement>
+
+        <!-- Top corners: the menu buttons and the chosen hero on the left, banked gold on the right. -->
+        <ui:VisualElement name="lobby-menu" class="lobby-menu">
+            <ui:Button name="shop-button" text="Shop" class="choice choice--restart menu-button" />
+            <ui:Button name="heroes-button" text="Heroes" class="choice choice--restart menu-button" />
+            <ui:Button name="options-button" text="Options" class="choice choice--restart menu-button" />
+            <ui:Label name="lobby-hero" text="" class="lobby-hero" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="lobby-gold-box" class="counter lobby-gold-box" picking-mode="Ignore">
+            <ui:Label name="lobby-gold" text="0" class="stat stat--right stat--gold" picking-mode="Ignore" />
+            <ui:VisualElement class="counter-icon counter-icon--gold" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- The shop: gold earned in runs buys permanent upgrades (SaveService.TryBuy). -->
+        <ui:VisualElement name="shop-panel" class="overlay hidden">
+            <ui:VisualElement class="panel menu-panel">
+                <ui:Label text="SHOP" class="overlay-title menu-title" />
+                <ui:VisualElement class="menu-head">
+                    <ui:Label name="shop-note" text="Gold from your runs buys upgrades that last." class="overlay-hint menu-note" />
+                    <ui:VisualElement class="counter" picking-mode="Ignore">
+                        <ui:Label name="shop-gold" text="0" class="stat stat--right stat--gold" picking-mode="Ignore" />
+                        <ui:VisualElement class="counter-icon counter-icon--gold" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="shop-grid" class="shop-grid" />
+                <ui:VisualElement class="end-buttons">
+                    <ui:Button name="refund-button" text="Refund all" class="choice choice--restart menu-wide" />
+                    <ui:Button name="shop-close" text="Close (Esc)" class="choice choice--restart menu-wide" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- The heroes: each has a starting weapon and a bonus; the locked ones show what unlocks them. -->
+        <ui:VisualElement name="heroes-panel" class="overlay hidden">
+            <ui:VisualElement class="panel menu-panel">
+                <ui:Label text="HEROES" class="overlay-title menu-title" />
+                <ui:Label text="Pick who walks into the next run." class="overlay-hint menu-note" />
+                <ui:VisualElement name="hero-row" class="hero-row" />
+                <ui:VisualElement class="end-buttons">
+                    <ui:Button name="heroes-close" text="Close (Esc)" class="choice choice--restart menu-wide" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- The options: the same panel as the pause screen's (Options.uxml, OptionsPanel). -->
+        <ui:VisualElement name="options-panel" class="overlay hidden">
+            <ui:VisualElement class="panel menu-panel">
+                <ui:Label text="OPTIONS" class="overlay-title menu-title" />
+                <ui:Instance template="Options" name="options-instance" />
+                <ui:VisualElement class="end-buttons">
+                    <ui:Button name="options-close" text="Close (Esc)" class="choice choice--restart menu-wide" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

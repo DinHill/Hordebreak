@@ -19,7 +19,8 @@ namespace Hordebreak.Gameplay
         private const float WorldBoundsSize = 2000f;
 
         private readonly Mesh mesh;
-        private readonly RenderParams renderParams;
+        private static MaterialPropertyBlock effectProperties;
+        private RenderParams renderParams;
         private readonly Matrix4x4[] matrices;
         private readonly bool canDraw;
         private int lastDrawFrame = -1;
@@ -49,6 +50,22 @@ namespace Hordebreak.Gameplay
                 receiveShadows = castShadows,
                 worldBounds = new Bounds(Vector3.zero, new Vector3(WorldBoundsSize, WorldBoundsSize, WorldBoundsSize))
             };
+        }
+
+        /// <summary>
+        /// Draws this batch as an effect: the effect opacity option fades it (the shaders' <c>_IsEffect</c>). For the
+        /// player's weapons and one-shot effects only, never for threats the player must see.
+        /// <code>sprites = new SpriteBatch(sheet, capacity); sprites.MarkAsEffect();</code>
+        /// </summary>
+        public void MarkAsEffect()
+        {
+            if (!canDraw) return;
+            if (effectProperties == null)
+            {
+                effectProperties = new MaterialPropertyBlock();
+                effectProperties.SetFloat("_IsEffect", 1f);
+            }
+            renderParams.matProps = effectProperties;
         }
 
         public void Clear() => Count = 0;

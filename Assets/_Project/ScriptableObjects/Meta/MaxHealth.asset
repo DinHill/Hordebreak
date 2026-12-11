@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d17a1a95c2fab4784bbaf675b57a49, type: 3}
+  m_Name: MaxHealth
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.MetaUpgradeDefinition
+  title: Max health
+  effect: +10 max health
+  stat: 2
+  amountPerLevel: 10
+  levels: 5
+  firstPrice: 80
+  icon: {fileID: 2800000, guid: 05c7cfec11c89184fbb597bd0a870c31, type: 3}

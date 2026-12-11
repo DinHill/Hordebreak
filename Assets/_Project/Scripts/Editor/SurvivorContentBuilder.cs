@@ -295,6 +295,7 @@ namespace Hordebreak.EditorTools
                 new[] { shambler, runner, brute, warden });
             BuildFallingBones();
             BuildAmbient();
+            BuildMeta(bolt, scythe); // 0.0.5: the shop and the heroes (SurvivorContentBuilder.Meta.cs)
             UiFontBuilder.Build();
             AssetDatabase.SaveAssets();
             RememberLooks();
@@ -513,8 +514,9 @@ namespace Hordebreak.EditorTools
             Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
             GetOrAdd<AmbientService>(game);
             Set(GetOrAdd<TerrainService>(game), ("landmarksRoot", landmarks.transform));
-            GetOrAdd<SaveService>(game);
+            Set(GetOrAdd<SaveService>(game), ("shop", metaShop), ("heroes", heroCatalog));
             GetOrAdd<AudioService>(game);
+            GetOrAdd<OptionsService>(game);
             if (spec.IsLobby)
             {
                 SetGates(GetOrAdd<LobbyService>(game), gates);

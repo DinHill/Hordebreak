@@ -41,6 +41,9 @@ namespace Hordebreak.Gameplay
                 Debug.LogWarning($"[Hordebreak] Sprite sheet {sheet.name} has no mesh or material. Run Tools > Hordebreak > Build Survivor Content.", sheet);
         }
 
+        /// <summary>Draws these sprites as an effect, faded by the effect opacity option (see <see cref="InstancedBatch.MarkAsEffect"/>).</summary>
+        public void MarkAsEffect() => batch.MarkAsEffect();
+
         public void Clear() => batch.Clear();
 
         /// <summary>

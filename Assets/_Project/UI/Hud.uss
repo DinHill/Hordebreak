@@ -222,8 +222,81 @@
 
 /* Pause options: volume, screen shake and damage numbers (HudView binds them to the save file's settings). */
 .options {
-    width: 520px;
-    margin-bottom: 20px;
+    width: 680px;
+    margin-bottom: 14px;
+}
+
+/* Options tabs (Options.uxml): the open tab takes the hover frame. */
+.option-tabs {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.option-tab {
+    width: 210px;
+    min-height: 40px;
+    margin: 0 4px;
+    padding: 6px 10px;
+    font-size: 17px;
+}
+
+.option-tab--on {
+    background-image: url("../Art/Pixel/Ui/Frame_ButtonHover.png");
+    color: rgb(255, 216, 74);
+}
+
+.option-page {
+    min-height: 250px;
+}
+
+.option-hint {
+    font-size: 15px;
+    color: rgb(214, 220, 200);
+    white-space: normal;
+    margin-bottom: 6px;
+    -unity-text-align: middle-center;
+}
+
+/* Keys: two columns of action and key. */
+.key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.key-row {
+    width: 50%;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 6px;
+}
+
+.key-label {
+    flex-grow: 1;
+    font-size: 15px;
+    color: rgb(226, 232, 214);
+}
+
+.key-button {
+    width: 120px;
+    min-height: 28px;
+    margin: 1px 0;
+    padding: 2px 6px;
+    font-size: 14px;
+}
+
+.option-reset {
+    align-self: center;
+    width: 200px;
+    min-height: 38px;
+    margin-top: 6px;
+    font-size: 16px;
+}
+
+/* Keyboard and gamepad focus on the option controls. */
+.option:focus > .unity-label,
+.choice:focus {
+    color: rgb(255, 216, 74);
 }
 
 .option {
@@ -524,4 +597,49 @@
     translate: -50% -50%;
     background-image: url("../Art/Pixel/Ui/Arrow_Edge.png");
     -unity-background-scale-mode: scale-to-fit;
+}
+
+/* ---- 0.0.5: run charges under the level-up cards, banish mode, banked gold ---- */
+.charge-row {
+    margin-top: 18px;
+}
+
+.charge-button {
+    width: 210px;
+    min-height: 48px;
+    margin: 0 8px;
+    font-size: 18px;
+}
+
+.charge-button--on {
+    background-image: url("../Art/Pixel/Ui/Frame_ButtonHover.png");
+    color: rgb(255, 120, 96);
+}
+
+/* Banish mode: the cards that can go take a red tint; fallbacks and evolutions dim, as they cannot. */
+.card--banish {
+    -unity-background-image-tint-color: rgb(255, 150, 140);
+}
+
+.card--nobanish {
+    opacity: 0.4;
+}
+
+.overlay-hint--warn {
+    color: rgb(255, 120, 96);
+}
+
+.end-gold {
+    font-size: 22px;
+    color: rgb(255, 216, 74);
+    margin-bottom: 18px;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(42, 20, 5);
+}
+
+/* A happy banner (a hero unlocked, second wind) reuses the boss banner's place in gold. */
+.boss-banner--good {
+    color: rgb(255, 216, 74);
+    -unity-text-outline-color: rgb(42, 20, 5);
 }

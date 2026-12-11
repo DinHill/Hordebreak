@@ -27,6 +27,23 @@ namespace Hordebreak.Core
         /// <summary>Multiplies every camera shake: 0 turns it off.</summary>
         public float screenShake = 1f;
         public bool damageNumbers = true;
+        /// <summary>The browser or the window fills the screen.</summary>
+        public bool fullscreen;
+        /// <summary>The light tier for slow machines: no post-processing, no moon shadows, a smaller render in builds.</summary>
+        public bool lowQuality;
+        /// <summary>Strength of the white and red flash on a hit, 0..1: 0 turns flashing off.</summary>
+        public float flashes = 1f;
+        /// <summary>How solid the player's weapon effects and one-shot effects draw, <see cref="MinEffectOpacity"/>..1.</summary>
+        public float effectOpacity = 1f;
+        /// <summary>The whole game runs slower (OptionsService's slow speed, 75%).</summary>
+        public bool slowMode;
+        /// <summary>A run pauses when the window or the browser tab loses focus.</summary>
+        public bool pauseOnFocusLoss = true;
+        /// <summary>Rebound keys, as the Input System's override JSON (GameInput.SaveOverrides); empty for the defaults.</summary>
+        public string keyBindings = "";
+
+        /// <summary>The faintest the effect opacity option goes, so weapons never vanish entirely.</summary>
+        public const float MinEffectOpacity = 0.25f;
 
         /// <summary>Keeps every value in its range (a hand-edited file).</summary>
         public void Clamp()
@@ -35,11 +52,16 @@ namespace Hordebreak.Core
             sfxVolume = Mathf.Clamp01(sfxVolume);
             musicVolume = Mathf.Clamp01(musicVolume);
             screenShake = Mathf.Clamp01(screenShake);
+            flashes = Mathf.Clamp01(flashes);
+            effectOpacity = Mathf.Clamp(effectOpacity, MinEffectOpacity, 1f);
+            if (keyBindings == null) keyBindings = "";
         }
     }
 
     /// <summary>
-    /// Everything kept between runs: banked gold, each stage's best time and whether it was cleared, and the options.
+    /// Everything kept between runs: banked gold, each stage's best time and whether it was cleared, the shop's levels,
+    /// the chosen hero, the boss kills that unlock heroes, and the options. Version 2 (0.0.5) added the shop, the hero and
+    /// boss kills; a version 1 file loads with them empty.
     /// The rules (what a run records, which stages are open) are here, with no file access, so tests cover them; the
     /// file is <c>SaveService</c>'s. Stages open in the catalog's order: the first always, each later one once the one
     /// before it is cleared. Design: GDD "Save and meta".
@@ -52,14 +74,42 @@ namespace Hordebreak.Core
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
         public int gold;
         public int totalKills;
         public int totalRuns;
+        /// <summary>Bosses killed in every run: a hero's unlock goal (GDD, "Characters").</summary>
+        public int bossKills;
+        /// <summary>The chosen hero's id (its asset name); empty for the first hero.</summary>
+        public string hero = "";
         public List<StageRecord> stages = new List<StageRecord>();
+        public List<ShopLevel> shop = new List<ShopLevel>();
         public GameSettings settings = new GameSettings();
+
+        /// <summary>The shop record of upgrade <paramref name="id"/>, or null if none was bought.</summary>
+        public ShopLevel FindShop(string id)
+        {
+            if (string.IsNullOrEmpty(id) || shop == null) return null;
+            for (int i = 0; i < shop.Count; i++)
+            {
+                if (shop[i] != null && shop[i].id == id) return shop[i];
+            }
+            return null;
+        }
+
+        /// <summary>The level bought of shop upgrade <paramref name="id"/> (0: none).</summary>
+        public int ShopLevelOf(string id) => FindShop(id)?.level ?? 0;
+
+        /// <summary>The longest run on any stage, in seconds.</summary>
+        public float LongestRun()
+        {
+            float best = 0f;
+            if (stages == null) return best;
+            foreach (StageRecord record in stages) best = Math.Max(best, record.bestSeconds);
+            return best;
+        }
 
         /// <summary>The record of <paramref name="stage"/>, or null if it was never played.</summary>
         public StageRecord Find(string stage)
@@ -112,9 +162,18 @@ namespace Hordebreak.Core
         {
             if (stages == null) stages = new List<StageRecord>();
             stages.RemoveAll(s => s == null || string.IsNullOrEmpty(s.stage));
+            if (shop == null) shop = new List<ShopLevel>();
+            shop.RemoveAll(s => s == null || string.IsNullOrEmpty(s.id));
+            foreach (ShopLevel record in shop)
+            {
+                record.level = Math.Max(0, record.level);
+                record.spent = Math.Max(0, record.spent);
+            }
+            if (hero == null) hero = "";
             if (settings == null) settings = new GameSettings();
             settings.Clamp();
             gold = Math.Max(0, gold);
+            bossKills = Math.Max(0, bossKills);
             version = CurrentVersion;
         }
 

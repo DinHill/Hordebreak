@@ -40,6 +40,7 @@ Shader "Hordebreak/PixelSprite"
         _Glow ("Glow: how far the brightest pixels rise above white", Range(0, 4)) = 0
         [Toggle(_RECEIVE_SHADOWS)] _ReceiveShadows ("Receive moon shadows", Float) = 0
         _ShadowColor ("Shadow color (multiplies)", Color) = (0.45, 0.5, 0.68, 1)
+        [HideInInspector] _IsEffect ("Effect (faded by the effect opacity option)", Float) = 0
         [Header(Blending)]
         [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha clip", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 1
@@ -75,7 +76,29 @@ Shader "Hordebreak/PixelSprite"
             half4 _FlashColor;
             half4 _ShadowColor;
             half _Glow;
+            half _IsEffect;
         CBUFFER_END
+
+        // Options (Hordebreak.Gameplay.DisplayOptions sets them; unset globals read 0, the full look):
+        // _HordebreakFlashDim 0..1 takes the hit flash down, _HordebreakEffectFade 0..1 dithers away that share of every
+        // material drawn as an effect (_IsEffect, set per batch for the player's weapons and one-shot effects).
+        half _HordebreakFlashDim;
+        half _HordebreakEffectFade;
+
+        // 4x4 ordered dither, 0..1: a stable screen-space pattern (the same as SH_Env_Voxel's).
+        half BayerDither(float2 pixel)
+        {
+            const half bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+            uint2 p = (uint2)pixel % 4u;
+            return (bayer[p.y * 4 + p.x] + 0.5h) / 16.0h;
+        }
+
+        // The effect opacity option: a screen-door fade, so pixel art keeps hard edges at any opacity.
+        void EffectFadeClip(float2 pixel)
+        {
+            if (_IsEffect < 0.5h || _HordebreakEffectFade <= 0.0h) return; // uniform per draw
+            clip(BayerDither(pixel) - _HordebreakEffectFade);
+        }
 
         struct Attributes
         {
@@ -171,7 +194,8 @@ Shader "Hordebreak/PixelSprite"
                 clip(color.a - _Cutoff);
                 color.a = 1.0;
                 #endif
-                color.rgb = lerp(color.rgb, _FlashColor.rgb, input.flash * _FlashColor.a);
+                EffectFadeClip(input.positionCS.xy);
+                color.rgb = lerp(color.rgb, _FlashColor.rgb, input.flash * _FlashColor.a * (1.0h - _HordebreakFlashDim));
                 // Only the near-white core rises: the brightest channel past GLOW_KNEE scales up to 1 + _Glow.
                 half peak = max(color.r, max(color.g, color.b));
                 color.rgb *= 1.0 + _Glow * smoothstep(GLOW_KNEE, 1.0, peak);
@@ -205,6 +229,7 @@ Shader "Hordebreak/PixelSprite"
                 #if defined(_ALPHATEST_ON)
                 clip(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).a * _Tint.a - _Cutoff);
                 #endif
+                EffectFadeClip(input.positionCS.xy);
                 return input.positionCS.z;
             }
             ENDHLSL

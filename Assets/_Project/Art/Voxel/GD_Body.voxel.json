@@ -1,0 +1,11 @@
+{
+  "name": "GD_Body",
+  "slices": 16,
+  "width": 16,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 2115,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

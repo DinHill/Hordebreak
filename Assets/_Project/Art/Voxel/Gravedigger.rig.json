@@ -1,0 +1,271 @@
+{
+  "name": "Gravedigger",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 42,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "GD_Body",
+      "parent": -1,
+      "joint": [
+        0,
+        12,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Lift",
+          "amplitude": 0.8,
+          "frequency": 1.35,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": true
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": -4,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 2.5,
+          "frequency": 1.35,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.02,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "model": "GD_Leg",
+      "parent": 0,
+      "joint": [
+        -3,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        -12,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 30,
+          "frequency": 1.35,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "model": "GD_Leg",
+      "parent": 0,
+      "joint": [
+        3,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        -12,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 30,
+          "frequency": 1.35,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "GD_Arm",
+      "parent": 0,
+      "joint": [
+        -9,
+        13,
+        0
+      ],
+      "offset": [
+        0,
+        -12,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 26,
+          "frequency": 1.35,
+          "phase": 0.5,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "GD_Arm",
+      "parent": 0,
+      "joint": [
+        9,
+        13,
+        0
+      ],
+      "offset": [
+        0,
+        -12,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": 14,
+          "frequency": 1.35,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 2,
+          "frequency": 0.4,
+          "phase": 0.5,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "GD_Head",
+      "parent": 0,
+      "joint": [
+        0,
+        14,
+        0.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 10,
+          "frequency": 0.15,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 3,
+          "frequency": 2.7,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Tail",
+      "model": "GD_Tail",
+      "parent": 0,
+      "joint": [
+        0,
+        2,
+        5
+      ],
+      "offset": [
+        0,
+        -10,
+        0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -16,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 5,
+          "frequency": 2.4,
+          "phase": 0.0,
+          "gate": "Moving",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 1.5,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Idle",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Spade",
+      "model": "GD_Spade",
+      "parent": 4,
+      "joint": [
+        0,
+        -10.5,
+        -2.5
+      ],
+      "offset": [
+        0,
+        -6,
+        0
+      ],
+      "motions": []
+    }
+  ]
+}

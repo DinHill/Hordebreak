@@ -90,7 +90,8 @@ namespace Hordebreak.Core
                 return;
             }
 
-            if (Phase == RunPhase.Playing && (config == null || config.AllowPause) && GameInput.PausePressed) SetPaused(!IsPaused);
+            if (Phase == RunPhase.Playing && (config == null || config.AllowPause) && GameInput.PausePressed && !GameInput.IsRebinding)
+                SetPaused(!IsPaused);
             if (!IsRunning) return;
 
             Elapsed += deltaTime;
@@ -141,7 +142,17 @@ namespace Hordebreak.Core
             SceneManager.LoadScene(scene.buildIndex >= 0 ? scene.buildIndex : 0);
         }
 
-        private void ApplyTimeScale() => Time.timeScale = IsPaused || Phase != RunPhase.Playing ? 0f : 1f;
+        /// <summary>How fast the world runs while playing: 1, or less for the slow mode option (OptionsService).</summary>
+        public float Speed { get; private set; } = 1f;
+
+        /// <summary>Sets <see cref="Speed"/> (kept between 0.25 and 1) and applies it at once.</summary>
+        public void SetSpeed(float speed)
+        {
+            Speed = Mathf.Clamp(speed, 0.25f, 1f);
+            ApplyTimeScale();
+        }
+
+        private void ApplyTimeScale() => Time.timeScale = IsPaused || Phase != RunPhase.Playing ? 0f : Speed;
 
         private void OnDestroy() => Time.timeScale = 1f;
     }
