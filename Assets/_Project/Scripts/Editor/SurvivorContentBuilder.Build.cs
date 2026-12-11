@@ -583,41 +583,6 @@ namespace Hordebreak.EditorTools
             EditorUtility.SetDirty(waves);
         }
 
-        // ---------------- Ambient air: falling leaves, ash, snow and fog banks ----------------
-
-        /// <summary>
-        /// Gives each stage's MapConfig its ambient pieces (AmbientService): leaves in the forest and the lobby, fog over the
-        /// chapel's water, ash in the abbey, snow in the barrows. Left alone once set, unless Reset Tuning.
-        /// </summary>
-        private static void BuildAmbient()
-        {
-            var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(DataDir + "/Stages/StageCatalog.asset");
-            if (catalog == null) return;
-            sheets.TryGetValue("FogBank", out SpriteSheet fogBank);
-            VoxelModel leaf1 = TryModel("LeafFall1"), leaf2 = TryModel("LeafFall2"), ash = TryModel("AshFall"), snow = TryModel("SnowFall");
-
-            var stagesToSet = new List<StageDefinition>(catalog.Stages);
-            if (catalog.Lobby != null) stagesToSet.Add(catalog.Lobby);
-            foreach (StageDefinition stage in stagesToSet)
-            {
-                MapConfig map = stage != null && stage.Run != null ? stage.Run.Map : null;
-                if (map == null || (!overwriteTuning && (map.DriftCount > 0 || map.FogCount > 0))) continue;
-
-                Object[] drift; int driftCount, fogCount; Vector2 wind; float fall;
-                switch (stage.name)
-                {
-                    case "AshenAbbey": drift = new Object[] { ash }; driftCount = 45; fogCount = 0; wind = new Vector2(0.5f, 0.3f); fall = 0.35f; break;
-                    case "FrostfellBarrows": drift = new Object[] { snow }; driftCount = 50; fogCount = 6; wind = new Vector2(0.9f, -0.3f); fall = 0.6f; break;
-                    case "DrownedChapel": drift = new Object[] { leaf1 }; driftCount = 14; fogCount = 14; wind = new Vector2(0.3f, -0.1f); fall = 0.4f; break;
-                    case "OssuaryHills": drift = new Object[0]; driftCount = 0; fogCount = 8; wind = new Vector2(0.4f, 0f); fall = 0.4f; break;
-                    default: drift = new Object[] { leaf1, leaf2 }; driftCount = 36; fogCount = 8; wind = new Vector2(0.6f, -0.25f); fall = 0.45f; break;
-                }
-                SetObjectList(map, "drift", System.Array.FindAll(drift, o => o != null));
-                Set(map, ("driftCount", driftCount), ("driftWind", wind), ("driftFall", fall),
-                    ("fogBank", fogBank), ("fogCount", fogBank != null ? fogCount : 0), ("fogScale", 2f), ("ambientRadius", 18f));
-            }
-        }
-
         // ---------------- The Ossuary's falling bones ----------------
 
         private static void BuildFallingBones()

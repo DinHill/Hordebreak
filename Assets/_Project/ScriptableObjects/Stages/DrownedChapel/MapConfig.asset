@@ -242,12 +242,3 @@ MonoBehaviour:
       Spacing: 1.9
       Clearance: 0
       RandomFlip: 1
-  drift:
-  - {fileID: 11400000, guid: 76785cf92bfc18b49996caf88561bd5c, type: 2}
-  driftCount: 14
-  driftWind: {x: 0.3, y: -0.1}
-  driftFall: 0.4
-  fogBank: {fileID: 11400000, guid: 7413a3eda33e29f46839d67e663a695b, type: 2}
-  fogCount: 14
-  fogScale: 2
-  ambientRadius: 18

@@ -78,30 +78,7 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float landmarkClearance = 2.5f;
         [SerializeField] private List<DecorGroup> groups = new List<DecorGroup>();
 
-        [Header("Ambient (AmbientService)")]
-        [Tooltip("Drifting voxel models (falling leaves, ash or snow), looped round the hero. Empty for none.")]
-        [SerializeField] private List<VoxelModel> drift = new List<VoxelModel>();
-        [SerializeField, Min(0)] private int driftCount;
-        [Tooltip("Ground drift of the falling pieces, in units per second.")]
-        [SerializeField] private Vector2 driftWind = new Vector2(0.6f, -0.25f);
-        [Tooltip("How fast the pieces fall, in units per second.")]
-        [SerializeField, Min(0f)] private float driftFall = 0.45f;
-        [Tooltip("Fog banks: a sprite drawn upright near the ground, drifting with the wind. Empty for none.")]
-        [SerializeField] private SpriteSheet fogBank;
-        [SerializeField, Min(0)] private int fogCount;
-        [SerializeField, Min(0.1f)] private float fogScale = 2f;
-        [Tooltip("Half the side of the square round the hero that the ambient pieces loop through.")]
-        [SerializeField, Min(4f)] private float ambientRadius = 18f;
-
         public int Seed => seed;
-        public IReadOnlyList<VoxelModel> Drift => drift;
-        public int DriftCount => driftCount;
-        public Vector2 DriftWind => driftWind;
-        public float DriftFall => driftFall;
-        public SpriteSheet FogBank => fogBank;
-        public int FogCount => fogCount;
-        public float FogScale => fogScale;
-        public float AmbientRadius => ambientRadius;
         public float SpawnClearing => spawnClearing;
         public float LandmarkClearance => landmarkClearance;
         public IReadOnlyList<DecorGroup> Groups => groups;

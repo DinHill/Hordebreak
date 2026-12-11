@@ -38,3 +38,12 @@ and the git log.
   rebindable keys saved with the options.
 - Web build: Tools > Hordebreak > Build Web, a Hordebreak page template, and the save kept in browser storage.
 - Save file version 2 (shop, hero, boss kills); version 1 files still load. 260 EditMode tests.
+
+## 0.0.6 (in progress)
+
+- Cheat panel (F1, Editor and development builds) in every scene, the lobby included: banked gold, open every
+  stage, unlock every hero, a full shop for free, and a fresh save that keeps the options; in a stage, also +3
+  reroll, skip and banish charges.
+- Removed the drifting ambient layer: falling leaves, ash and snow, and the fog banks blown across by the wind
+  (`AmbientService`). The thin leaves flickered at the game's low render resolution, and the layer added draw work
+  for little gain. The scene's distance fog and the map's fireflies, wisps and embers stay.

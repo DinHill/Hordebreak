@@ -294,7 +294,6 @@ namespace Hordebreak.EditorTools
             BuildStructure(run, new[] { bolt, nova, fan, fireball, orbs, strike, aura, scythe, missiles, cloud },
                 new[] { shambler, runner, brute, warden });
             BuildFallingBones();
-            BuildAmbient();
             BuildMeta(bolt, scythe); // 0.0.5: the shop and the heroes (SurvivorContentBuilder.Meta.cs)
             UiFontBuilder.Build();
             AssetDatabase.SaveAssets();
@@ -512,7 +511,6 @@ namespace Hordebreak.EditorTools
             Set(GetOrAdd<GameSession>(game), ("config", run));
             Set(GetOrAdd<StageService>(game), ("stage", stage), ("catalog", catalog), ("moon", moon));
             Set(GetOrAdd<MapDecorService>(game), ("landmarksRoot", landmarks.transform));
-            GetOrAdd<AmbientService>(game);
             Set(GetOrAdd<TerrainService>(game), ("landmarksRoot", landmarks.transform));
             Set(GetOrAdd<SaveService>(game), ("shop", metaShop), ("heroes", heroCatalog));
             GetOrAdd<AudioService>(game);

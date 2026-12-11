@@ -177,9 +177,6 @@ if (wanted("Map")) {
   map("Clearing", G.clearing());
   map("Shadow", G.blobShadow(), { render: "blend" });
   map("LightPool", G.lightPool(), { render: "blend" });
-  // The fog bank is drawn with the cues (lib/cues.mjs), straight alpha: see writeSheet.
-  const fog = C.fogBank();
-  emit("Map", "FogBank", fog.frames, { fps: fog.fps, loop: fog.loop, pivot: fog.pivot, source: "hordebreak:cues", render: "blend", animate: true, straight: true });
 }
 
 // ---- cues drawn in code (lib/cues.mjs): the elite's ring, boss warnings, the chest's beam, the slam's shockwave

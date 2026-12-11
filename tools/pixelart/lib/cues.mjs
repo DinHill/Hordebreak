@@ -3,8 +3,8 @@
 // Soft shapes use stepped, dithered alpha (like graveyard.mjs lightPool) so they stay pixel art under blending.
 // Each function returns { frames: [Img], pivot: [x, y] (y down), fps, loop }.
 
-import { Img, bayer, col, rng, tileNoise } from "./img.mjs";
-import { CUE_ELITE, CUE_WARN, FOG, GOLD, BEAM } from "./palette.mjs";
+import { Img, bayer, col, rng } from "./img.mjs";
+import { CUE_ELITE, CUE_WARN, GOLD, BEAM } from "./palette.mjs";
 
 const TAU = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -102,39 +102,6 @@ export function telegraphLine(len = 64, wid = 16, frames = 12) {
     out.push(img);
   }
   return { frames: out, pivot: [0, wid / 2], fps: 12, loop: true };
-}
-
-/**
- * A low, wide bank of fog that billows in place: two layers of noise turning round small circles in opposite
- * directions, so 8 frames close the loop. Cold fog greys only (no near-white, so it never blooms), at most ~0.45
- * alpha, fading out at every edge. Upright, blend.
- */
-export function fogBank(w = 120, h = 40, frames = 8) {
-  const out = [], ridge = tileNoise(61, 128, 6), body = tileNoise(67, 128, 9), fine = tileNoise(71, 128, 20);
-  const ramp = FOG.slice(2, 7); // #1e2a3a .. #6e7f94: no near-white, so it never blooms
-  for (let f = 0; f < frames; f++) {
-    const th = (f / frames) * TAU, img = new Img(w, h);
-    // Each layer turns round a small circle, so the loop closes after 8 frames.
-    const ox = Math.cos(th) * 9, oy = Math.sin(th) * 9, ox2 = -Math.cos(th) * 5, oy2 = -Math.sin(th) * 3;
-    for (let x = 0; x < w; x++) {
-      const nx = (x - (w - 1) / 2) / (w / 2), ends = smooth(1, 0.55, Math.abs(nx)), thin = smooth(1, 0.35, Math.abs(nx));
-      // The ridge: the bank's lumpy top, highest in the middle, sinking to nothing at either end.
-      const top = (h - 2) * (0.25 + 0.75 * ends) * (0.45 + 0.5 * (ridge(x * 2.4 + ox, 20 + oy) * 0.65 + fine(x * 1.2 - ox, 60 + oy) * 0.35));
-      for (let y = 0; y < h; y++) {
-        const depth = top - (h - 1 - y); // pixels below the ridge
-        if (depth <= 0) continue;
-        const n = body(x + ox2, y * 1.6 + oy2) * 0.7 + fine(x - ox2 * 2, y * 2 + oy) * 0.3;
-        const d = smooth(0, 10, depth) * smooth(-1, 9, h - 1 - y) * thin * (0.5 + 0.65 * n);
-        const k = Math.floor(clamp01(d) * 6 + bayer(x, y) * 0.999);
-        if (k <= 0) continue;
-        const shade = clamp01(0.3 + n * 0.6 + (1 - depth / Math.max(1, top)) * 0.45); // moonlit upper billows
-        const c = ramp[Math.min(ramp.length - 1, Math.floor(shade * ramp.length + (bayer(x + 2, y + 1) - 0.5) * 0.8))];
-        img.px(x, y, col(c, Math.round((Math.min(6, k) / 6) * 0.45 * 255)));
-      }
-    }
-    out.push(img);
-  }
-  return { frames: out, pivot: [w / 2, h - 2], fps: 3, loop: true };
 }
 
 /**

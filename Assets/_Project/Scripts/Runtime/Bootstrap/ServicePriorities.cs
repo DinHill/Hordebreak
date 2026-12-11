@@ -29,7 +29,6 @@ namespace Hordebreak.Bootstrap
 
         /// <summary>The map's decor: laid out once from the run's MapConfig.</summary>
         public const int StartMap = 50;
-        public const int StartAmbient = 52;
 
         /// <summary>Gameplay systems: player, enemies, spawners, projectiles, pickups.</summary>
         public const int StartGameplay = 100;
@@ -101,7 +100,6 @@ namespace Hordebreak.Bootstrap
         /// <summary>Effects age and draw after this frame's hits, kills and pickups have raised their events.</summary>
         public const int TickVfx = 190;
         public const int TickMap = 195;
-        public const int TickAmbient = 196;
         public const int TickHud = 200;
         /// <summary>Music follows the run clock.</summary>
         public const int TickAudio = 198;

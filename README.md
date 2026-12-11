@@ -59,8 +59,8 @@ Carried over from 0.0.4:
 - **Build:** 10 weapons with levels, 10 passives, 10 evolutions, weapon and passive slots, level-up cards.
 - **The horde:** the shared monsters plus each stage's own roster and bosses (Summon, Slam, Charge, Volley and
   Rain attacks), up to 600 at once.
-- **Look:** voxel hero, monsters and props under an orthographic isometric camera, moonlight, bloom, fog and
-  drifting leaves, ash and snow; energy effects are pixel-art sprites standing in the 3D world.
+- **Look:** voxel hero, monsters and props under an orthographic isometric camera, moonlight, bloom and fog;
+  energy effects are pixel-art sprites standing in the 3D world.
 - **Screens:** framed HUD with slots and icons, illustrated cards, chest reveal, boss bar, damage numbers,
   pause options and a game-over screen with best times. 59 generated sound effects; music hooks stay silent.
 - **Performance by design:** enemies, projectiles, gems and effects are plain objects in pools, moved in one loop
