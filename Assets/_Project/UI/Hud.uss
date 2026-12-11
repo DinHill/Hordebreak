@@ -525,3 +525,48 @@
     background-image: url("../Art/Pixel/Ui/Arrow_Edge.png");
     -unity-background-scale-mode: scale-to-fit;
 }
+
+/* ---- 0.0.5: run charges under the level-up cards, banish mode, banked gold ---- */
+.charge-row {
+    margin-top: 18px;
+}
+
+.charge-button {
+    width: 210px;
+    min-height: 48px;
+    margin: 0 8px;
+    font-size: 18px;
+}
+
+.charge-button--on {
+    background-image: url("../Art/Pixel/Ui/Frame_ButtonHover.png");
+    color: rgb(255, 120, 96);
+}
+
+/* Banish mode: the cards that can go take a red tint; fallbacks and evolutions dim, as they cannot. */
+.card--banish {
+    -unity-background-image-tint-color: rgb(255, 150, 140);
+}
+
+.card--nobanish {
+    opacity: 0.4;
+}
+
+.overlay-hint--warn {
+    color: rgb(255, 120, 96);
+}
+
+.end-gold {
+    font-size: 22px;
+    color: rgb(255, 216, 74);
+    margin-bottom: 18px;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(42, 20, 5);
+}
+
+/* A happy banner (a hero unlocked, second wind) reuses the boss banner's place in gold. */
+.boss-banner--good {
+    color: rgb(255, 216, 74);
+    -unity-text-outline-color: rgb(42, 20, 5);
+}

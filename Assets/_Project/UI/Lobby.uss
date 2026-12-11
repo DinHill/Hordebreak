@@ -124,3 +124,186 @@
     background-image: url("../Art/Pixel/Ui/Title_Logo.png");
     -unity-background-scale-mode: scale-to-fit;
 }
+
+/* ---- Lobby menus (0.0.5): menu buttons, banked gold, the shop and the hero list ---- */
+.lobby-menu {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+}
+
+.menu-button {
+    width: 190px;
+    min-height: 40px;
+    margin: 0 0 6px 0;
+    padding: 6px 12px;
+    font-size: 17px;
+}
+
+.lobby-hero {
+    font-size: 16px;
+    color: rgb(166, 242, 226);
+    margin-top: 4px;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 10, 18);
+}
+
+.lobby-gold-box {
+    position: absolute;
+    right: 20px;
+    top: 16px;
+}
+
+.menu-panel {
+    padding: 18px 28px 22px 28px;
+}
+
+.menu-title {
+    font-size: 40px;
+}
+
+.menu-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.menu-note {
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.menu-note--warn {
+    color: rgb(255, 120, 96);
+}
+
+.menu-wide {
+    width: 240px;
+    min-height: 48px;
+    margin: 8px 8px 0 8px;
+    font-size: 19px;
+}
+
+/* The keyboard and gamepad cursor in a menu: the hover frame, whichever way the item was reached. */
+.nav-focus {
+    background-image: url("../Art/Pixel/Ui/Frame_CardHover.png");
+}
+
+.choice--restart.nav-focus {
+    background-image: url("../Art/Pixel/Ui/Frame_ButtonHover.png");
+}
+
+.shop-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 944px;
+    justify-content: center;
+}
+
+.shop-card {
+    width: 224px;
+    min-height: 0;
+    height: 128px;
+    margin: 4px;
+    padding: 10px 12px 9px 12px;
+    flex-direction: row;
+}
+
+.shop-card .card-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 10px 0 0;
+    align-self: flex-start;
+}
+
+.shop-card-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.shop-card .card-title {
+    font-size: 18px;
+    -unity-text-align: upper-left;
+}
+
+.shop-card .card-text {
+    font-size: 13px;
+    margin-top: 2px;
+    -unity-text-align: upper-left;
+    flex-grow: 1;
+}
+
+.shop-card .card-pips {
+    justify-content: flex-start;
+    margin-top: 0;
+}
+
+/* The bottom line of a shop card: level pips on the left, the next level's price on the right. */
+.shop-card-foot {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.shop-price {
+    font-size: 15px;
+    color: rgb(255, 216, 74);
+    -unity-text-align: upper-left;
+}
+
+.shop-card--dear .shop-price {
+    color: rgb(200, 120, 110);
+}
+
+.shop-card--max .shop-price {
+    color: rgb(166, 242, 226);
+}
+
+.hero-row {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.hero-card {
+    width: 340px;
+    min-height: 300px;
+    align-items: center;
+}
+
+.hero-card .card-icon {
+    width: 80px;
+    height: 80px;
+}
+
+.hero-bonus {
+    font-size: 15px;
+    color: rgb(255, 170, 120);
+    white-space: normal;
+    margin-top: 6px;
+    -unity-text-align: middle-center;
+}
+
+.hero-status {
+    font-size: 18px;
+    color: rgb(166, 242, 226);
+    white-space: normal;
+    margin-top: 10px;
+    -unity-text-align: middle-center;
+}
+
+.hero-card--chosen .hero-status {
+    color: rgb(255, 216, 74);
+}
+
+.hero-card--locked {
+    background-color: rgba(10, 12, 16, 0.6);
+}
+
+.hero-card--locked .card-icon {
+    background-image: url("../Art/Pixel/Icons/Icon_Lock.png");
+}
+
+.hero-card--locked .hero-status {
+    color: rgb(200, 196, 186);
+}

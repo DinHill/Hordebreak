@@ -84,8 +84,9 @@ namespace Hordebreak.UI
         private VisualElement root, hudRoot, xpFill, healthFill, levelUpPanel, pausePanel, endPanel, chestPanel, choicesRoot;
         private VisualElement bossBox, bossFill, chestItemsRoot, damageLayer, arrowLayer;
         private Label levelLabel, timeLabel, killsLabel, goldLabel, healthLabel, endTitle, endStats, endRecord;
-        private Label bossName, bossBanner, chestTitle, chestReward;
-        private Button collectButton;
+        private Label bossName, bossBanner, chestTitle, chestReward, levelUpHint, endGold;
+        private Button collectButton, rerollButton, skipButton, banishButton;
+        private VisualElement chargeRow;
         private readonly List<Slot> weaponSlots = new List<Slot>(5);
         private readonly List<Slot> passiveSlots = new List<Slot>(5);
         private readonly List<Card> cards = new List<Card>(MaxChoiceButtons);
@@ -124,6 +125,9 @@ namespace Hordebreak.UI
 
             progression.OnChoicesOffered += _ => choicesDirty = true;
             progression.OnBuildChanged += () => buildDirty = true;
+            progression.OnChoicesChanged += MarkChoicesDirty;
+            player.OnRevived += OnRevived;
+            if (save != null) save.OnHeroUnlocked += OnHeroUnlocked;
             if (bosses != null) bosses.OnBossWarning += OnBossWarning;
             if (enemies != null) enemies.OnEnemyDamaged += OnEnemyDamaged;
         }
@@ -201,6 +205,15 @@ namespace Hordebreak.UI
             chestTitle = r.Q<Label>("chest-title");
             chestReward = r.Q<Label>("chest-reward");
             collectButton = r.Q<Button>("collect-button");
+            levelUpHint = r.Q<Label>("levelup-hint");
+            endGold = r.Q<Label>("end-gold");
+            chargeRow = r.Q("charge-row");
+            rerollButton = r.Q<Button>("reroll-button");
+            skipButton = r.Q<Button>("skip-button");
+            banishButton = r.Q<Button>("banish-button");
+            Wire(rerollButton, () => progression.Reroll());
+            Wire(skipButton, () => progression.Skip());
+            Wire(banishButton, progression.ToggleBanish);
 
             Wire(r.Q<Button>("restart-button"), session.Restart);
             Button lobbyButton = r.Q<Button>("lobby-button");
@@ -445,8 +458,40 @@ namespace Hordebreak.UI
                 bool levelled = offer.Kind != OfferKind.Fallback && offer.Kind != OfferKind.Evolution;
                 ShowPips(card.Pips, levelled ? offer.Level : 0, levelled ? offer.MaxLevel : 0, levelled ? offer.Level - 1 : -1);
                 card.Root.EnableInClassList("card--evolution", offer.Kind == OfferKind.Evolution);
+                bool banishable = RunBuild.CanBanish(offer);
+                card.Root.EnableInClassList("card--banish", progression.BanishMode && banishable);
+                card.Root.EnableInClassList("card--nobanish", progression.BanishMode && !banishable);
             }
+            FillCharges();
         }
+
+        // Reroll, Skip and Banish under the cards, each with its key and the charges left; a button with none hides.
+        private void FillCharges()
+        {
+            RunCharges charges = progression.Charges;
+            int rerolls = charges.Count(ChargeKind.Reroll);
+            int skips = charges.Count(ChargeKind.Skip);
+            int banishes = charges.Count(ChargeKind.Banish);
+            ShowCharge(rerollButton, "Reroll", GameAction.Reroll, rerolls);
+            ShowCharge(skipButton, "Skip", GameAction.Skip, skips);
+            ShowCharge(banishButton, progression.BanishMode ? "Cancel" : "Banish", GameAction.Banish, banishes);
+            banishButton.EnableInClassList("charge-button--on", progression.BanishMode);
+            Show(chargeRow, rerolls + skips + banishes > 0);
+
+            bool banishing = progression.BanishMode;
+            levelUpHint.EnableInClassList("overlay-hint--warn", banishing);
+            levelUpHint.text = banishing
+                ? $"BANISH: pick a card to remove it from this run.   {GameInput.KeyName(GameAction.Banish)} to cancel"
+                : $"Choose an upgrade: click, or press {GameInput.KeyName(GameAction.Card1)}, {GameInput.KeyName(GameAction.Card2)}, {GameInput.KeyName(GameAction.Card3)}";
+        }
+
+        private static void ShowCharge(Button button, string name, GameAction action, int count)
+        {
+            Show(button, count > 0);
+            if (count > 0) button.text = $"{name} ({GameInput.KeyName(action)})  x{count}";
+        }
+
+        private void MarkChoicesDirty() => choicesDirty = true;
 
         private static string KindLabel(OfferKind kind)
         {
@@ -490,6 +535,11 @@ namespace Hordebreak.UI
                 if (text.Length > 0) text.Append("   ·   ");
                 text.Append('+').Append(Mathf.RoundToInt(chests.RevealHeal)).Append(" health");
             }
+            if (chests.RevealRerolls > 0)
+            {
+                if (text.Length > 0) text.Append("   ·   ");
+                text.Append('+').Append(chests.RevealRerolls).Append(chests.RevealRerolls == 1 ? " reroll" : " rerolls");
+            }
             chestReward.text = text.ToString();
             collectButton.SetEnabled(chests.CanCollect);
         }
@@ -509,6 +559,16 @@ namespace Hordebreak.UI
             {
                 endRecord.text = save.NewBest ? "NEW BEST TIME!" : $"Best {FormatTime(Mathf.FloorToInt(save.BestSeconds(stages.Stage)))}";
             }
+
+            // Gold banked for the shop: what was picked up, plus the run's kills and time (SaveService.LastRunBonus).
+            bool banked = onStage && save != null && save.LastRunGold > 0;
+            Show(endGold, banked);
+            if (banked)
+            {
+                endGold.text = save.LastRunBonus > 0
+                    ? $"+{save.LastRunGold} gold banked for the shop  ({save.LastRunBonus} for the run)"
+                    : $"+{save.LastRunGold} gold banked for the shop";
+            }
         }
 
         // ---- Boss ----
@@ -516,7 +576,23 @@ namespace Hordebreak.UI
         private void OnBossWarning(EnemyDefinition boss)
         {
             if (!bound || boss == null) return;
-            bossBanner.text = boss.DisplayName.ToUpperInvariant() + " APPROACHES";
+            ShowBanner(boss.DisplayName.ToUpperInvariant() + " APPROACHES", false);
+        }
+
+        private void OnHeroUnlocked(HeroDefinition hero)
+        {
+            if (bound && hero != null) ShowBanner("NEW HERO: " + hero.DisplayName.ToUpperInvariant(), true);
+        }
+
+        private void OnRevived()
+        {
+            if (bound) ShowBanner("SECOND WIND!", true);
+        }
+
+        private void ShowBanner(string message, bool good)
+        {
+            bossBanner.text = message;
+            bossBanner.EnableInClassList("boss-banner--good", good);
             bossBanner.RemoveFromClassList("hidden");
             bannerTimer = bannerSeconds;
         }
@@ -705,6 +781,9 @@ namespace Hordebreak.UI
         {
             if (bosses != null) bosses.OnBossWarning -= OnBossWarning;
             if (enemies != null) enemies.OnEnemyDamaged -= OnEnemyDamaged;
+            if (progression != null) progression.OnChoicesChanged -= MarkChoicesDirty;
+            if (player != null) player.OnRevived -= OnRevived;
+            if (save != null) save.OnHeroUnlocked -= OnHeroUnlocked;
         }
     }
 }

@@ -7,7 +7,7 @@ namespace Hordebreak.Core
     /// <summary>The game's rebindable actions, in the order the options screen lists them.</summary>
     public enum GameAction
     {
-        MoveUp, MoveDown, MoveLeft, MoveRight, Confirm, Pause, Card1, Card2, Card3, Reroll, Skip, Banish
+        MoveUp, MoveDown, MoveLeft, MoveRight, Confirm, Pause, Card1, Card2, Card3, Reroll, Skip, Banish, Shop, Heroes, Options
     }
 
     /// <summary>
@@ -50,6 +50,9 @@ namespace Hordebreak.Core
                 case GameAction.Card1: return "Card 1";
                 case GameAction.Card2: return "Card 2";
                 case GameAction.Card3: return "Card 3";
+                case GameAction.Shop: return "Shop (lobby)";
+                case GameAction.Heroes: return "Heroes (lobby)";
+                case GameAction.Options: return "Options (lobby)";
                 default: return action.ToString();
             }
         }
@@ -68,10 +71,10 @@ namespace Hordebreak.Core
         {
             map = new InputActionMap("Game");
             actions = new InputAction[Enum.GetValues(typeof(GameAction)).Length];
-            Add(GameAction.MoveUp, "<Keyboard>/w", "<Keyboard>/upArrow");
-            Add(GameAction.MoveDown, "<Keyboard>/s", "<Keyboard>/downArrow");
-            Add(GameAction.MoveLeft, "<Keyboard>/a", "<Keyboard>/leftArrow");
-            Add(GameAction.MoveRight, "<Keyboard>/d", "<Keyboard>/rightArrow");
+            Add(GameAction.MoveUp, "<Keyboard>/w", "<Keyboard>/upArrow", "<Gamepad>/dpad/up");
+            Add(GameAction.MoveDown, "<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down");
+            Add(GameAction.MoveLeft, "<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/dpad/left");
+            Add(GameAction.MoveRight, "<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right");
             Add(GameAction.Confirm, "<Keyboard>/enter", "<Keyboard>/numpadEnter", "<Keyboard>/space", "<Gamepad>/buttonSouth");
             Add(GameAction.Pause, "<Keyboard>/escape", "<Gamepad>/start");
             Add(GameAction.Card1, "<Keyboard>/1", "<Keyboard>/numpad1", "<Gamepad>/buttonWest");
@@ -80,6 +83,9 @@ namespace Hordebreak.Core
             Add(GameAction.Reroll, "<Keyboard>/r", "<Gamepad>/leftShoulder");
             Add(GameAction.Skip, "<Keyboard>/x", "<Gamepad>/buttonSouth");
             Add(GameAction.Banish, "<Keyboard>/b", "<Gamepad>/rightShoulder");
+            Add(GameAction.Shop, "<Keyboard>/tab", "<Gamepad>/select");
+            Add(GameAction.Heroes, "<Keyboard>/h", "<Gamepad>/buttonNorth");
+            Add(GameAction.Options, "<Keyboard>/o", "<Gamepad>/buttonWest");
             stick = map.AddAction("Stick", InputActionType.Value, "<Gamepad>/leftStick");
             map.Enable();
         }
@@ -124,6 +130,32 @@ namespace Hordebreak.Core
 
         /// <summary>B or the right shoulder: turns banish mode on or off.</summary>
         public static bool BanishPressed => Pressed(GameAction.Banish);
+
+        /// <summary>Tab or gamepad Select: opens or closes the lobby's shop.</summary>
+        public static bool ShopPressed => Pressed(GameAction.Shop);
+
+        /// <summary>H or gamepad North: opens or closes the lobby's hero list.</summary>
+        public static bool HeroesPressed => Pressed(GameAction.Heroes);
+
+        /// <summary>O or gamepad West: opens or closes the lobby's options.</summary>
+        public static bool OptionsPressed => Pressed(GameAction.Options);
+
+        /// <summary>
+        /// One step through a menu this frame: the movement keys or the d-pad, as they go down. x = right, y = up;
+        /// zero when none was pressed.
+        /// </summary>
+        public static Vector2Int NavigatePressed
+        {
+            get
+            {
+                Vector2Int step = Vector2Int.zero;
+                if (Pressed(GameAction.MoveLeft)) step.x -= 1;
+                if (Pressed(GameAction.MoveRight)) step.x += 1;
+                if (Pressed(GameAction.MoveDown)) step.y -= 1;
+                if (Pressed(GameAction.MoveUp)) step.y += 1;
+                return step;
+            }
+        }
 
         /// <summary>
         /// Picks choice <paramref name="index"/> (0-based). Choices 0 to 2 are the Card actions (1, 2, 3 or the numpad,
