@@ -294,6 +294,7 @@ namespace Hordebreak.EditorTools
             BuildStructure(run, new[] { bolt, nova, fan, fireball, orbs, strike, aura, scythe, missiles, cloud },
                 new[] { shambler, runner, brute, warden });
             BuildFallingBones();
+            UiFontBuilder.Build();
             AssetDatabase.SaveAssets();
             RememberLooks();
             string catalogPath = DataDir + "/" + CatalogPath + ".asset";

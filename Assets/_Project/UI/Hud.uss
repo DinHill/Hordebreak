@@ -4,7 +4,8 @@
 
 .hud-root {
     flex-grow: 1;
-    -unity-font-definition: url("Fonts/PixelifySans.ttf");
+    -unity-font-definition: url("Fonts/PixelifySans.asset");
+    -unity-text-generator: standard;
     padding: 12px 20px 20px 20px;
 }
 
