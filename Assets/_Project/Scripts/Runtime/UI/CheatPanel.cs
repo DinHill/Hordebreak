@@ -12,7 +12,7 @@ namespace Hordebreak.UI
     /// <summary>
     /// A small test panel, toggled with F1, for trying things fast. In every scene, the lobby included, it changes the
     /// save: banked gold, open stages, hero unlocks, a full shop, a fresh start. In a stage it also drives the run: grant
-    /// any weapon, level up, heal, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, change
+    /// any weapon, level up, heal, fill the Break meter, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, change
     /// game speed. Exists only in the Editor and in development builds; a release build never shows it. Built in code into
     /// the scene's UIDocument (the HUD, or the lobby's) on the first tick after the tree exists.
     /// </summary>
@@ -35,6 +35,7 @@ namespace Hordebreak.UI
         private WeaponService weapons;
         private EnemyService enemies;
         private ProgressionService progression;
+        private BreakService breakService;
         private VisualElement panel;
         private Button godButton;
         private Button resetButton;
@@ -60,6 +61,7 @@ namespace Hordebreak.UI
             services.TryGet(out weapons);
             services.TryGet(out enemies);
             services.TryGet(out progression);
+            services.TryGet(out breakService);
             if (document == null) document = GetComponent<UIDocument>();
         }
 
@@ -164,6 +166,7 @@ namespace Hordebreak.UI
             Header(scroll, "Player");
             AddButton(scroll, "Level up", () => progression.AddXp(Mathf.Max(1, progression.XpToNext)));
             AddButton(scroll, "Heal to full", () => player.Health.Heal(player.Health.Max));
+            if (breakService != null && breakService.Enabled) AddButton(scroll, "Fill Break meter", breakService.CheatFill);
             godButton = AddButton(scroll, GodLabel(), () =>
             {
                 player.GodMode = !player.GodMode;

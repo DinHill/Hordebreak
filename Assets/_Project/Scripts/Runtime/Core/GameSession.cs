@@ -165,7 +165,20 @@ namespace Hordebreak.Core
             ApplyTimeScale();
         }
 
-        private void ApplyTimeScale() => Time.timeScale = IsPaused || Phase != RunPhase.Playing ? 0f : Speed * CheatSpeed;
+        /// <summary>The world's speed during a Break's slow time (BreakService), on top of the others; 1 otherwise.</summary>
+        public float BreakSlow { get; private set; } = 1f;
+
+        /// <summary>
+        /// Sets <see cref="BreakSlow"/> (kept between 0.05 and 1) and applies it at once. Example: <c>session.SetBreakSlow(0.3f);</c>,
+        /// then <c>session.SetBreakSlow(1f);</c> when the slow time ends.
+        /// </summary>
+        public void SetBreakSlow(float speed)
+        {
+            BreakSlow = Mathf.Clamp(speed, 0.05f, 1f);
+            ApplyTimeScale();
+        }
+
+        private void ApplyTimeScale() => Time.timeScale = IsPaused || Phase != RunPhase.Playing ? 0f : Speed * CheatSpeed * BreakSlow;
 
         private void OnDestroy() => Time.timeScale = 1f;
     }

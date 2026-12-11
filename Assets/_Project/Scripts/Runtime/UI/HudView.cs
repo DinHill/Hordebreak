@@ -70,6 +70,10 @@ namespace Hordebreak.UI
         [Tooltip("Distance from the screen edge of the arrows to off-screen chests, in panel pixels.")]
         [SerializeField] private float arrowMargin = 40f;
 
+        [Header("Break meter")]
+        [Tooltip("Seconds per on or off step of the full Break meter's glow.")]
+        [SerializeField, Min(0.05f)] private float breakPulseSeconds = 0.3f;
+
         private GameSession session;
         private PlayerService player;
         private ProgressionService progression;
@@ -80,6 +84,12 @@ namespace Hordebreak.UI
         private EnemyService enemies;
         private CameraFollow view;
         private AudioService audioService;
+        private BreakService breakService;
+        private VisualElement breakBar, breakFill;
+        private Label breakLabel;
+        // What the Break meter shows: -1 not drawn yet, 0 hidden, 1 filling, 2 ready, 3 slow time.
+        private int shownBreak = -1;
+        private bool breakPulse;
 
         private VisualElement root, hudRoot, xpFill, healthFill, levelUpPanel, pausePanel, endPanel, chestPanel, choicesRoot;
         private VisualElement bossBox, bossFill, chestItemsRoot, damageLayer, arrowLayer;
@@ -122,6 +132,7 @@ namespace Hordebreak.UI
             services.TryGet(out enemies);
             services.TryGet(out view);
             services.TryGet(out audioService);
+            services.TryGet(out breakService);
             if (document == null) document = GetComponent<UIDocument>();
 
             progression.OnChoicesOffered += _ => choicesDirty = true;
@@ -141,6 +152,7 @@ namespace Hordebreak.UI
 
             xpFill.style.width = Length.Percent(progression.XpFraction * 100f);
             healthFill.style.width = Length.Percent(player.Health.Fraction * 100f);
+            TickBreak();
 
             SetIfChanged(ref shownLevel, progression.Level, levelLabel, "LV ");
             SetIfChanged(ref shownKills, session.Kills, killsLabel, "");
@@ -198,6 +210,9 @@ namespace Hordebreak.UI
             killsLabel = r.Q<Label>("kills-label");
             goldLabel = r.Q<Label>("gold-label");
             healthLabel = r.Q<Label>("health-label");
+            breakBar = r.Q("break-bar");
+            breakFill = r.Q("break-fill");
+            breakLabel = r.Q<Label>("break-label");
             endTitle = r.Q<Label>("end-title");
             endStats = r.Q<Label>("end-stats");
             endRecord = r.Q<Label>("end-record");
@@ -252,6 +267,30 @@ namespace Hordebreak.UI
             chestItems.Clear();
             shownLevel = shownSeconds = shownKills = shownGold = shownHealth = shownMaxHealth = -1;
             shownBoss = null;
+            shownBreak = -1;
+        }
+
+        // The Break meter above the health bar (GDD: Break the horde): it fills, then glows and names the key when full.
+        // The glow pulses unless Reduce flashing is on.
+        private void TickBreak()
+        {
+            if (breakBar == null) return;
+            int state = breakService == null || !breakService.Enabled ? 0 : breakService.IsSlowing ? 3 : breakService.IsReady ? 2 : 1;
+            if (state != shownBreak)
+            {
+                shownBreak = state;
+                breakBar.EnableInClassList("hidden", state == 0);
+                breakBar.EnableInClassList("break-bar--ready", state == 2);
+                if (breakLabel != null)
+                    breakLabel.text = state == 2 ? GameInput.KeyName(GameAction.Break).ToUpperInvariant() + "  BREAK THE HORDE" : "BREAK";
+            }
+            if (state == 0) return;
+            breakFill.style.width = Length.Percent(state == 2 ? 100f : breakService.Fill * 100f);
+            bool steady = save != null && save.Settings.flashes < 0.5f;
+            bool pulse = state == 2 && !steady && Mathf.Repeat(Time.unscaledTime, breakPulseSeconds * 2f) < breakPulseSeconds;
+            if (pulse == breakPulse) return;
+            breakPulse = pulse;
+            breakBar.EnableInClassList("break-bar--pulse", pulse);
         }
 
         private void Wire(Button button, System.Action action)

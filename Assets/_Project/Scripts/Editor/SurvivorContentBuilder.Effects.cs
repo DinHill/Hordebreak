@@ -114,6 +114,12 @@ namespace Hordebreak.EditorTools
                 Layer("Fx_Shard_Gold", Burst(12, 1f, 0.6f, 1.4f, lift: 3f, gravity: -1f, spin: 360f, startSize: 1.1f, height: 0.2f)));
             Effect("HurtFlash",
                 Layer("Fx_Shard_Red", Burst(6, 0.3f, 3f, 5f, lift: 1.5f, gravity: 8f, startSize: 1f, height: 0.6f)));
+            // Break the horde (0.0.6): a white flash, two shock rings racing out to the burst's 20-unit reach, and sparks.
+            Effect("BreakBurst",
+                Layer("Fx_Flash_White", Flash(3f, 0.18f)),
+                Layer("Fx_Ring_Ice", Ring(0.6f, 1f, 20f, startSize: 2.4f, endSize: 0.6f, height: 0.2f)),
+                Layer("Fx_Ring_Gold", Ring(0.7f, 0.5f, 14f, startSize: 1.6f, endSize: 0.3f, height: 0.15f, delay: 0.08f)),
+                Layer("Fx_Shard_White", Burst(24, 0.8f, 6f, 14f, lift: 3f, gravity: 8f, spin: 540f, startSize: 1.2f, endSize: 0.2f)));
             Effect("CollectBurst",
                 Layer("Fx_Shard_Teal", Burst(3, 0.3f, 1f, 2f, lift: 2f, gravity: -2f, startSize: 0.8f, height: 0.5f)));
         }

@@ -37,6 +37,11 @@
         </ui:VisualElement>
         <ui:Label name="boss-banner" text="" class="boss-banner hidden" picking-mode="Ignore" />
         <ui:VisualElement class="spacer" picking-mode="Ignore" />
+        <!-- Break the horde: fills with kills; full, it glows and names its key (BreakService). -->
+        <ui:VisualElement name="break-bar" class="break-bar hidden" picking-mode="Ignore">
+            <ui:VisualElement name="break-fill" class="break-fill" picking-mode="Ignore" />
+            <ui:Label name="break-label" text="BREAK" class="break-label" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="health-bar" class="health-bar" picking-mode="Ignore">
             <ui:VisualElement name="health-fill" class="health-fill" picking-mode="Ignore" />
             <ui:Label name="health-label" text="100 / 100" class="health-label" picking-mode="Ignore" />

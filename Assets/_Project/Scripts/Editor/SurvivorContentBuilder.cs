@@ -533,6 +533,7 @@ namespace Hordebreak.EditorTools
                 GetOrAdd<TelegraphService>(game);
                 GetOrAdd<BossService>(game);
                 GetOrAdd<ChestService>(game);
+                GetOrAdd<BreakService>(game);
             }
 
             // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.

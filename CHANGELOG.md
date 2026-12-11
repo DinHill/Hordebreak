@@ -49,3 +49,10 @@ and the git log.
   for little gain. The scene's distance fog and the map's fireflies, wisps and embers stay.
 - Cheat speed buttons (x0.5 to x4) now hold through pauses and level-ups, and stack with slow mode: the session
   keeps the cheat speed instead of the panel writing the time scale directly.
+- **Break the horde**: kills fill a Break meter (an elite counts ten, a boss fills it); it drains after 3 seconds
+  without a kill, and it takes longer to fill as the run goes on (30 points plus 35 a minute). When it is full,
+  Space (gamepad South) fires a burst that kills every ordinary enemy within 20 units, takes 15% of max health
+  from elites and bosses and knocks them back, then slows the world to 30% for 1.5 seconds while the hero moves
+  at full speed and takes no damage. The meter sits above the health bar and turns gold and pulses when full.
+  Rules in `BreakMeter` (14 tests), tuning in `BreakConfig`, `BreakService` in every stage, a `BreakBurst` effect
+  and three new sounds. The cheat panel can fill the meter.

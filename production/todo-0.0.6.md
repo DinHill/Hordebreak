@@ -17,22 +17,25 @@ snow, fog banks) is removed; the Weather system is where moving weather may come
 - [ ] Put the web build online (itch.io or GitHub Pages) and test it on a real laptop GPU
 - [x] Cheat speed buttons stick: `GameSession.ApplyTimeScale` resets x2/x4 after every pause or level-up
       (the session now keeps a cheat speed that multiplies slow mode; 2 regression tests, 265 pass)
-- [ ] Decide: does the Weather system (0.0.7) still bring moving rain, snow and fog, now the ambient layer is gone?
+- [x] Decide: does the Weather system (0.0.7) still bring moving rain, snow and fog, now the ambient layer is gone?
+      Yes: the GDD says it brings moving weather back where it changes play
 
 ## 3. Design Break the horde (with the owner, before code)
-- [ ] GDD section with the eight parts: how kills fill the Break meter, how fast it drains, the burst (damage,
-      range, bosses or not), the slow time (how long, how slow), cooldown, and how it meets chests, elites,
-      slow mode and the Flashes and Shake options
-- [ ] Balance sheet tab with the numbers and the target: a Break about every 30 to 60 seconds
+- [x] GDD section with the eight parts (GDD 1.9). Owner's picks: Space or gamepad South fires it; kills fill the
+      meter and it drains after 3 s without a kill; the burst kills ordinary enemies in range and takes 15% of max
+      health from elites and bosses, with knockback; 1.5 s of slow time at 30% speed, the hero at full speed
+- [x] Balance sheet tab `Break`: points needed 30 + 35 a minute; about 38 to 41 s to fill at the spawn curve
 
 ## 4. Build
-- [ ] Rules in plain C# (meter fill and drain, trigger, cooldown), tested
-- [ ] Config ScriptableObject; service wired by the content builder
-- [ ] HUD Break meter; burst effect, slow time, sound, screen shake that follows the options
-- [ ] Cheat: fill the meter
+- [x] Rules in plain C# (`BreakMeter`: fill, drain, fire, slow time; the slow time is the cooldown), 14 tests
+- [x] `BreakConfig` ScriptableObject; `BreakService` wired into the five stages by the content builder (not the lobby)
+- [x] HUD Break meter above the health bar; `BreakBurst` effect, slow time (`GameSession.BreakSlow`), three sounds,
+      screen shake; the hero moves at full speed and takes no damage during slow time
+- [x] Cheat: fill the meter
 
 ## 5. Check and close
-- [ ] All EditMode tests pass; play it; screenshots in `production/qa/evidence/`
+- [x] All EditMode tests pass (280); played in the Editor; screenshots `0.0.6-break-meter-full.png`,
+      `0.0.6-break-burst.png` in `production/qa/evidence/`
 - [ ] Tune until a Break feels earned; recheck the ten-minute difficulty curve
 - [ ] GDD (status Built, roadmap), balance sheet Changelog, README, CHANGELOG
 - [ ] Merge into `main` and push

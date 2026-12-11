@@ -335,6 +335,27 @@
       "description": "Boss shot: a deep falling sine orb launch with a sub pulse and a short whoosh."
     },
     {
+      "name": "Break_Ready",
+      "file": "Assets/_Project/Audio/Sfx/Break_Ready.wav",
+      "duration_s": 0.85,
+      "peak_dbfs": -4.0,
+      "description": "Break meter full: a quick rising square arpeggio up to a ringing bell, bright but short."
+    },
+    {
+      "name": "Break_NotReady",
+      "file": "Assets/_Project/Audio/Sfx/Break_NotReady.wav",
+      "duration_s": 0.14,
+      "peak_dbfs": -14.0,
+      "description": "Break pressed too early: a dull, quiet low double tick."
+    },
+    {
+      "name": "Break_Burst",
+      "file": "Assets/_Project/Audio/Sfx/Break_Burst.wav",
+      "duration_s": 2.0,
+      "peak_dbfs": -1.0,
+      "description": "Break the horde: a huge sub drop and crushed blast, a bright rising shock ring and a long airy tail."
+    },
+    {
       "name": "Hazard_Burn",
       "file": "Assets/_Project/Audio/Sfx/Hazard_Burn.wav",
       "duration_s": 0.15,

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6801590ac510c4cb8929e6a6e11ec8, type: 3}
+  m_Name: BreakConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.BreakConfig
+  basePoints: 30
+  pointsPerMinute: 35
+  killPoints: 1
+  elitePoints: 10
+  drainDelay: 3
+  drainPerSecond: 0.06
+  burstRadius: 20
+  bossDamageShare: 0.15
+  knockback: 4
+  slowDuration: 1.5
+  slowSpeed: 0.3
+  burstVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 7371bf6c5aeed2e4aba093dff43cd9af, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 1
+  burstShake: 8
+  burstSfx:
+    clips:
+    - {fileID: 8300000, guid: 9e2f7eedba11a8744bbdc0d3b6cff38a, type: 3}
+    volume: 1
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  readySfx:
+    clips:
+    - {fileID: 8300000, guid: d328704cd0d208c4cba49f2a573cc992, type: 3}
+    volume: 0.8
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  notReadySfx:
+    clips:
+    - {fileID: 8300000, guid: d735fc599c9561e4783834689b95b52b, type: 3}
+    volume: 0.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.12
+    maxVoices: 1
