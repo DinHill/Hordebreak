@@ -43,7 +43,7 @@
 .top-row {
     flex-direction: row;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     margin-top: 6px;
 }
 
@@ -51,7 +51,7 @@
     width: 160px;
     font-size: 22px;
     color: rgb(236, 232, 212);
-    -unity-text-outline-width: 2px;
+    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(10, 10, 18);
 }
 
@@ -63,7 +63,7 @@
     font-size: 34px;
     color: rgb(255, 224, 102);
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 2px;
+    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(30, 18, 6);
 }
 
@@ -76,7 +76,7 @@
 .weapons {
     font-size: 18px;
     color: rgb(226, 244, 232);
-    -unity-text-outline-width: 2px;
+    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(10, 10, 18);
 }
 
@@ -113,7 +113,7 @@
     font-size: 14px;
     color: rgb(255, 244, 230);
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 2px;
+    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(40, 6, 14);
 }
 
@@ -133,7 +133,7 @@
     font-size: 56px;
     -unity-text-align: middle-center;
     color: rgb(255, 216, 74);
-    -unity-text-outline-width: 3px;
+    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(42, 20, 5);
 }
 
@@ -235,4 +235,293 @@
 .option > .unity-label {
     min-width: 200px;
     color: rgb(226, 232, 214);
+}
+
+/* ---- Phase C HUD: slots, counters, boss bar, banner, cards, chest panel, damage numbers, arrows ---- */
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.top-left {
+    width: 360px;
+}
+
+.top-center {
+    flex-grow: 1;
+    align-items: center;
+}
+
+.top-right {
+    width: 200px;
+    align-items: flex-end;
+}
+
+.counter {
+    flex-direction: row;
+    align-items: center;
+}
+
+.counter-icon {
+    width: 32px;
+    height: 32px;
+    margin-left: 6px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.counter-icon--skull {
+    background-image: url("../Art/Pixel/Icons/Icon_Skull.png");
+}
+
+.counter-icon--gold {
+    background-image: url("../Art/Pixel/Icons/Icon_Gold.png");
+}
+
+.stat--gold {
+    color: rgb(255, 216, 74);
+}
+
+/* Weapon slots (Frame_Slot, 18 art pixels, drawn at 3x) and smaller passive slots (2x), each with level pips. */
+.slot-row {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.slot {
+    width: 54px;
+    height: 54px;
+    margin-right: 4px;
+    padding: 9px;
+    background-image: url("../Art/Pixel/Ui/Frame_Slot.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 3px;
+}
+
+.slot-row--small .slot {
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    -unity-slice-scale: 2px;
+}
+
+.slot--empty {
+    opacity: 0.45;
+}
+
+.slot--evolved {
+    background-image: url("../Art/Pixel/Ui/Frame_CardHover.png");
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 1px;
+}
+
+.slot-icon {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.pips {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.pip {
+    width: 6px;
+    height: 6px;
+    margin: 0 1px;
+    background-color: rgb(30, 34, 44);
+    border-width: 1px;
+    border-color: rgb(8, 10, 14);
+}
+
+.pip--lit {
+    background-color: rgb(255, 216, 74);
+}
+
+.pip--new {
+    background-color: rgb(110, 240, 220);
+}
+
+/* Boss name, health bar and arrival banner. */
+.boss-box {
+    align-items: center;
+    margin-top: 2px;
+}
+
+.boss-name {
+    font-size: 18px;
+    color: rgb(255, 150, 130);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(30, 6, 10);
+}
+
+.boss-bar {
+    width: 480px;
+    height: 24px;
+    padding: 6px;
+    background-image: url("../Art/Pixel/Ui/Bar_Frame.png");
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 3px;
+}
+
+.boss-fill {
+    height: 100%;
+    width: 100%;
+    background-image: url("../Art/Pixel/Ui/Bar_Fill_Boss.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.boss-banner {
+    align-self: center;
+    margin-top: 60px;
+    font-size: 44px;
+    color: rgb(255, 120, 96);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(30, 6, 10);
+}
+
+/* Level-up cards: kind tag, icon, title, text and level pips. */
+.card-tag {
+    font-size: 13px;
+    color: rgb(166, 242, 226);
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+}
+
+.card-icon {
+    width: 64px;
+    height: 64px;
+    align-self: center;
+    margin: 8px 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.card-title {
+    font-size: 21px;
+    color: rgb(255, 216, 74);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(30, 18, 6);
+}
+
+.card-text {
+    font-size: 15px;
+    color: rgb(226, 232, 214);
+    white-space: normal;
+    margin-top: 6px;
+    flex-grow: 1;
+    -unity-text-align: upper-center;
+}
+
+.card-pips {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.card-pips .pip {
+    width: 12px;
+    height: 12px;
+    margin: 0 2px;
+}
+
+.card--evolution .card-tag {
+    color: rgb(255, 150, 90);
+}
+
+.choice--card {
+    min-height: 300px;
+    -unity-text-align: upper-center;
+}
+
+/* Chest reveal. */
+.chest-box {
+    min-width: 560px;
+}
+
+.chest-items {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 8px 0 12px 0;
+}
+
+.chest-item {
+    width: 140px;
+    align-items: center;
+    margin: 4px 6px;
+}
+
+.chest-item .slot {
+    margin: 0 0 8px 0;
+}
+
+.chest-item-name {
+    font-size: 15px;
+    color: rgb(236, 240, 220);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.chest-item-level {
+    font-size: 13px;
+    color: rgb(166, 242, 226);
+}
+
+.chest-reward {
+    font-size: 20px;
+    color: rgb(255, 216, 74);
+    margin-bottom: 14px;
+}
+
+.end-record {
+    font-size: 22px;
+    color: rgb(166, 242, 226);
+    margin-bottom: 16px;
+    -unity-text-align: middle-center;
+}
+
+.end-record--new {
+    color: rgb(255, 216, 74);
+}
+
+/* Floating damage numbers and chest arrows, placed by HudView each frame. */
+.damage-number {
+    position: absolute;
+    font-size: 18px;
+    color: rgb(255, 244, 230);
+    translate: -50% -100%;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(20, 8, 10);
+}
+
+.damage-number--big {
+    font-size: 24px;
+    color: rgb(255, 216, 74);
+}
+
+.chest-arrow {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    translate: -50% -50%;
+    background-image: url("../Art/Pixel/Ui/Arrow_Edge.png");
+    -unity-background-scale-mode: scale-to-fit;
 }
