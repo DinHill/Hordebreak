@@ -47,10 +47,10 @@ and Graveyard keepers (0.0.8).
 - [x] All EditMode tests pass
 - [x] Play the web build; screenshots in `production/qa/evidence/`
 - [x] Balance sheet: Meta_Upgrades, Characters, Run_Globals, Changelog
-- [ ] Merge into `main` and push (after the GDD update)
+- [x] Merge into `main` and push (after the GDD update)
 
 ## 8. GDD update (v1.7)
-- [ ] Scope, technical debt, cover version, the four systems Built
-- [ ] Hooks: Break the horde (lead), Weather system design, Graveyard keepers; roadmap 0.0.6 to 0.0.8
-- [ ] Platform web first; mobile and Steam later; save data on the web, SQLite dropped, cross-device open
-- [ ] Decisions log, test count, history row
+- [x] Scope, technical debt, cover version, the four systems Built
+- [x] Hooks: Break the horde (lead), Weather system design, Graveyard keepers; roadmap 0.0.6 to 0.0.8
+- [x] Platform web first; mobile and Steam later; save data on the web, SQLite dropped, cross-device open
+- [x] Decisions log, test count, history row
