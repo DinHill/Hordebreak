@@ -19,3 +19,22 @@ All notable changes to Hordebreak. Versions follow `MAJOR.MINOR.PATCH`.
   wires `Game.unity`.
 - Rules in plain C# with EditMode tests (XP curve, spawn schedule, weighted picks, stats, health, phases), and a
   smoke test that runs a simulated minute of the real scene.
+
+## 0.0.2 to 0.0.4
+
+Weapons and evolutions, the Moonlit look, the voxel world, the lobby and five stages: see the GDD's version history
+and the git log.
+
+## 0.0.5: Meta shop, a second hero, options and the web (2026-12-11)
+
+- Meta shop in the lobby: twelve permanent upgrades bought with gold banked from runs (picked-up gold, plus gold
+  per kills, per minute and for a win, with Greed on top), each with ranks and rising prices; Refund all.
+- Reroll, skip and banish charges on the level-up cards, from the shop, the hero and boss chests; banished items
+  leave the run. Second wind revives once with half health.
+- Heroes: the Hunter and the Gravedigger (voxel model, Scythe Reap, +30 health, -10% speed), unlocked by
+  defeating a Warden and chosen in the lobby.
+- Options in the lobby and on pause: volumes, fullscreen, Low quality, pause on focus loss, screen shake, hit
+  flash strength, effect opacity (a dithered fade of the player's effects), damage numbers, 75% slow mode, and
+  rebindable keys saved with the options.
+- Web build: Tools > Hordebreak > Build Web, a Hordebreak page template, and the save kept in browser storage.
+- Save file version 2 (shop, hero, boss kills); version 1 files still load. 260 EditMode tests.

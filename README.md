@@ -3,9 +3,10 @@
 A survivor-like roguelite made in Unity 6.6. You only move; your weapons fire on their own. Kill the horde,
 collect XP gems, level up, pick upgrades, and survive ten minutes.
 
-**Status:** v0.0.4, a lobby and five stages with the full survivor build; 0.0.5 (meta shop, reroll, a second
-hero, options, web build) is in progress on `Version_0.0.5`. The full design is in the GDD (Google Doc) and every
-number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the short version.
+**Status:** v0.0.5: a lobby and five stages with the full survivor build, a meta shop, reroll, skip and banish,
+a second hero, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
+and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
+short version.
 
 ## Play it
 
@@ -21,12 +22,35 @@ number in the balance sheet (Google Sheet); see [design/game-brief.md](design/ga
 | Move | WASD or arrow keys | Left stick |
 | Enter a stage (lobby) | Walk onto a gate, then Enter or Space; or 1 to 5 | Walk onto a gate, then South |
 | Pick an upgrade | Click, or 1, 2, 3 | West, North, East |
+| Reroll, skip, banish the cards | R, X, B | LB, South, RB |
+| Shop, heroes, options (lobby) | Tab, H, O | Select, North, West |
+| Move through a lobby menu | Movement keys, then Enter | D-pad, then South |
 | Pause, options | Esc | Start |
 | Restart after a run | Enter or Space | South |
 | Back to the lobby after a run | Esc, or the Lobby button | Start |
 | Cheat panel (Editor and debug builds) | F1 | |
 
-## What is in it (0.0.4)
+Every key can be rebound in **Options > Keys**; gamepad buttons stay fixed.
+
+### The web build
+
+**Tools > Hordebreak > Build Web** (or `commands.build` in `project.yaml`) writes a WebGL build to `Builds/Web`
+with the Hordebreak page template. Serve the folder over HTTP to play it, for example
+`python -m http.server 8077 --directory Builds/Web`, then open `http://127.0.0.1:8077`. In the browser the save
+goes to the browser's storage (IndexedDB), so it stays on that browser and device.
+
+## What is in it (0.0.5)
+
+- **Meta shop:** gold banked from every run (what you pick up, plus some for kills, time and a win) buys twelve
+  permanent upgrades in the lobby: Might, Armour, Max health, Recovery, Speed, Magnet, Growth, Greed, Reroll,
+  Skip, Banish and Second wind. Refund all gives every coin back.
+- **Reroll, skip and banish:** charges from the shop, the hero and boss chests, used on the level-up cards.
+- **Heroes:** the Hunter, and the Gravedigger (Scythe Reap, +30 health, slower), unlocked by defeating a Warden.
+- **Options:** volumes, fullscreen, a Low quality tier, pause when the window loses focus, screen shake, hit
+  flash strength, effect opacity, damage numbers, a 75% slow mode, and key rebinding; in the lobby and on pause.
+- **Web build** for desktop browsers, with the save kept in browser storage.
+
+Carried over from 0.0.4:
 
 - **A lobby and five stages:** Graveyard Forest, Drowned Chapel (slowing water), Ossuary Hills (cliffs, a flow
   field and falling bones), Ashen Abbey (burning ash) and Frostfell Barrows (sliding ice). Clearing a stage opens
@@ -49,9 +73,11 @@ Every gameplay number lives in a ScriptableObject under `Assets/_Project/Scripta
 | Asset | What it holds |
 |---|---|
 | `Run/RunConfig` | Run length, arena size, random seed, starting weapon, upgrade pool; links the rest |
-| `Run/PlayerConfig` | Health, speed, pickup radius, invulnerability |
+| `Run/PlayerConfig` | Health, speed, pickup radius, invulnerability, second wind |
+| `Run/MetaShopConfig`, `Meta/*` | End-of-run gold and the shop's upgrades and prices |
+| `Heroes/*` | The hero catalog and one definition per hero (weapon, bonus, unlock goal) |
 | `Run/WaveConfig` | The wave table, horde cap, spawn distance, separation |
-| `Run/ProgressionConfig` | The XP curve and choices per level-up |
+| `Run/ProgressionConfig` | The XP curve, choices per level-up, skip gold |
 | `Run/PickupConfig` | Gem cap, magnet speed, look |
 | `Run/ChestConfig`, `Run/AudioConfig`, `Run/VfxConfig` | Chest rolls and gold, sound cues, effect cues |
 | `Run/CameraConfig`, `Run/MapConfig` | The shared isometric camera, map decor and ambient drift |
@@ -75,10 +101,11 @@ Assets/_Project/
     Core/Rules/                  plain C# rules: XP, spawns, build and levels, chests, bosses, terrain, save data
     Data/                        ScriptableObject types
     Gameplay/                    player, enemies, weapons, bosses, chests, stages, terrain, save, audio, VFX
-    UI/                          HudView, LobbyView, CheatPanel
-  Scripts/Editor/                SurvivorContentBuilder (content and scenes), voxel and sprite libraries
+    UI/                          HudView, LobbyView (and its shop, heroes and options), OptionsPanel, CheatPanel
+  Scripts/Editor/                SurvivorContentBuilder (content and scenes), WebBuild, voxel and sprite libraries
   Tests/EditMode/                unit tests, plus a smoke test that simulates a minute of the real scene
-  ScriptableObjects/  Art/  UI/  tuning assets, materials, HUD (UXML, USS)
+  ScriptableObjects/  Art/  UI/  tuning assets, materials, HUD, lobby and options (UXML, USS)
+Assets/WebGLTemplates/Hordebreak/  the web page around the game
 design/                          game brief
 docs/                            Unity guide, architecture, engine reference
 .claude/                         Claude Code Game Studios (agents, skills, rules)
