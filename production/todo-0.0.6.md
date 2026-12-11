@@ -15,7 +15,8 @@ snow, fog banks) is removed; the Weather system is where moving weather may come
 
 ## 2. Small things first
 - [ ] Put the web build online (itch.io or GitHub Pages) and test it on a real laptop GPU
-- [ ] Cheat speed buttons stick: `GameSession.ApplyTimeScale` resets x2/x4 after every pause or level-up
+- [x] Cheat speed buttons stick: `GameSession.ApplyTimeScale` resets x2/x4 after every pause or level-up
+      (the session now keeps a cheat speed that multiplies slow mode; 2 regression tests, 265 pass)
 - [ ] Decide: does the Weather system (0.0.7) still bring moving rain, snow and fog, now the ambient layer is gone?
 
 ## 3. Design Break the horde (with the owner, before code)

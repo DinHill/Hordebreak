@@ -47,3 +47,5 @@ and the git log.
 - Removed the drifting ambient layer: falling leaves, ash and snow, and the fog banks blown across by the wind
   (`AmbientService`). The thin leaves flickered at the game's low render resolution, and the layer added draw work
   for little gain. The scene's distance fog and the map's fireflies, wisps and embers stay.
+- Cheat speed buttons (x0.5 to x4) now hold through pauses and level-ups, and stack with slow mode: the session
+  keeps the cheat speed instead of the panel writing the time scale directly.

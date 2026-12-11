@@ -196,7 +196,7 @@ namespace Hordebreak.UI
             foreach (float s in new[] { 0.5f, 1f, 2f, 4f })
             {
                 float speed = s;
-                Button b = AddButton(speeds, "x" + speed, () => Time.timeScale = speed);
+                Button b = AddButton(speeds, "x" + speed, () => session.SetCheatSpeed(speed));
                 b.style.flexGrow = 1;
             }
             scroll.Add(speeds);
