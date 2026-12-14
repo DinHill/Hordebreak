@@ -20,6 +20,14 @@ sold (owner, 2026-12-14). The phases run in order, and **nothing is published be
       (GDD Difficulty and pacing, `Power_vs_Threat` tab) (carried from 0.0.6)
 
 ## B. Polish (the slice looks, sounds and plays finished)
+- [ ] Break the horde burst with real impact (owner, 2026-12-14: "just 2 circles going out from the player"). Plan:
+  the wave kills as it passes (kills, elite knockback and boss damage land when the ring front reaches each enemy,
+  on `EffectMath.EaseOut` like the ring; a pure `BreakWave` rule with tests); a high-resolution shockwave ring with a
+  white-hot front in place of `Fx_Ring_Ice` scaled 20x (the cause of the jagged diamonds); at the hero, pixelfx
+  `explosions/plasma-explosion` recolored ice and white, an `Fx_Column_Arc` pillar and many more shards; a HUD impact
+  frame (white radial speed lines centred on the hero, after pixelfx `impacts/impact-frame`) and a quick screen flash.
+  Files: `BreakService.cs`, `BreakConfig.cs`, `SurvivorContentBuilder.Effects.cs` (`BreakBurst`), `tools/voxelart/build.py`,
+  `tools/pixelart/build.mjs`, `HudView.cs`/`Hud.uss`
 - [ ] Title screen: Start, Options, Quit; the game opens on it instead of the lobby
 - [ ] Music: track list, source for each track, per-stage hooks, volumes and cross-fades (carried from 0.0.4's
       music plan), and the GDD Audio section

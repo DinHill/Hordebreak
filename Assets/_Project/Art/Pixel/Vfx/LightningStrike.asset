@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 0.020833254, y: 0, z: 4.9166665}
-      m_Extent: {x: 4.645833, y: 0, z: 4.5833335}
+      m_Center: {x: 0, y: 0, z: 4.9166665}
+      m_Extent: {x: 3.4166667, y: 0, z: 4.5833335}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 128
-    _typelessdata: 000094c000000000abaaaa3e000000000000803f000000000000000000000000000094c00000000000001841000000000000803f00000000000000000000803f555595400000000000001841000000000000803f000000000000803f0000803f5555954000000000abaaaa3e000000000000803f000000000000803f00000000
+    _typelessdata: abaa5ac000000000abaaaa3e000000000000803f000000000000000000000000abaa5ac00000000000001841000000000000803f00000000000000000000803fabaa5a400000000000001841000000000000803f000000000000803f0000803fabaa5a4000000000abaaaa3e000000000000803f000000000000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0.020833015, y: 4.75, z: 4.9166665}
-    m_Extent: {x: 4.645833, y: 4.75, z: 4.5833335}
+    m_Center: {x: 0, y: 4.75, z: 4.9166665}
+    m_Extent: {x: 3.4166667, y: 4.75, z: 4.5833335}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0
@@ -224,7 +224,7 @@ Material:
     m_Colors:
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
     - _ShadowColor: {r: 0.45, g: 0.5, b: 0.68, a: 1}
-    - _Sheet: {r: 8, g: 8, b: 57, a: 30}
+    - _Sheet: {r: 8, g: 6, b: 42, a: 30}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
@@ -243,14 +243,14 @@ MonoBehaviour:
   texture: {fileID: 2800000, guid: 50d1b162333d6ec42ab3a4969ac50ac0, type: 3}
   material: {fileID: -4044878010432773669}
   mesh: {fileID: -6985900484559156791}
-  frameWidth: 223
+  frameWidth: 164
   frameHeight: 220
   columns: 8
-  rows: 8
-  frameCount: 57
+  rows: 6
+  frameCount: 42
   fps: 30
   loop: 0
-  pivot: {x: 111, y: -8}
+  pivot: {x: 82, y: -8}
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
