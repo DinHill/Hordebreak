@@ -87,3 +87,18 @@ and the git log.
   `WeatherService` in every stage, an `EmberMark` sheet, five HUD icons and seven new sounds. The cheat panel
   starts any weather at full strength (it blows until stopped), stops it (it fades out, and the next event waits
   at least a minute), or brings the next warning forward.
+- **Ash storm embers, made whole** (after play): each ember is now seen falling. A burning coal (`FallingEmber`,
+  its charred crust split by glowing cracks, its leading face white-hot, a ragged flame tail behind) streaks in
+  from the left for the last 0.55 seconds of its mark and sheds cinders on the way down (`Fx_Cinder`). It lands
+  as its own splash: a ring of fire licking out to the ember's reach (`EmberImpact` sheet), burning cinders that
+  bounce, a little ash, and a scorch whose cracks glow as it shrinks away (`Fx_Scorch`, `Fx_AshPuff`). Fixed: the
+  gold mark stood up facing the camera like a sign instead of lying on the ground, and the landing effect never
+  played (it was not registered with `VfxService`). Fall numbers in `WeatherConfig` (`emberFall*`,
+  `emberTrail*`); the path is `WeatherEffects.EmberFall` (3 more tests, 324 in all).
+- **Effect floors lie on the ground** (after play): the standing effects drew their floor side-on, a squashed band
+  that stood up facing the camera like a card. Lightning's charging sigil, cracks and scorch, the fire blast's
+  scorch, shock ring, dust and brands, the boss death's floor ring, smoke and void stain, and the level-up's gold
+  streaks, plate and ring are now drawn top-down as their own sheets (`StrikeGround`, `BlastGround`, `VoidGround`,
+  `LevelUpGround`, from `tools/pixelart/lib/ground.mjs`) that lie flat under the standing effect on its clock;
+  `build.mjs` cuts the old floor band off (`floorCut`). A sheet names its floor in `SpriteSheet.groundSheet`
+  (paired in `SpriteSheetLibrary`); `VfxService` draws it. The scythe's sweep now lies flat too, turned to the swing.

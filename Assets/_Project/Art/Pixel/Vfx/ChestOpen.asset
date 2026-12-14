@@ -26,6 +26,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:explosions/firework-burst
 --- !u!43 &1285908809676044791
 Mesh:

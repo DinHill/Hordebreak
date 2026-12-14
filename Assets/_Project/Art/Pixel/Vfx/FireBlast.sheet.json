@@ -2,14 +2,14 @@
   "name": "FireBlast",
   "source": "pixelfx:explosions/small-explosion",
   "frameWidth": 185,
-  "frameHeight": 209,
-  "columns": 9,
-  "rows": 8,
+  "frameHeight": 170,
+  "columns": 8,
+  "rows": 9,
   "frameCount": 69,
   "fps": 30,
   "loop": false,
   "pivotX": 92,
-  "pivotY": 36,
+  "pivotY": -3,
   "render": "blend",
   "animate": false
 }

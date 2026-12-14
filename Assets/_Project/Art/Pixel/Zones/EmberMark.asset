@@ -26,6 +26,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: hordebreak:cues
 --- !u!21 &1621199134662230786
 Material:
@@ -39,8 +40,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords:
-  - _BILLBOARD_ON
+  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
@@ -60,9 +60,9 @@ Material:
     m_Floats:
     - _AlphaClip: 0
     - _AnimateByTime: 0
-    - _Billboard: 1
+    - _Billboard: 0
     - _Cutoff: 0.5
-    - _DepthPull: 1.5
+    - _DepthPull: 0
     - _DstBlend: 10
     - _Glow: 0.7
     - _IsEffect: 0

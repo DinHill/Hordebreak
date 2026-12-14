@@ -44,6 +44,9 @@ namespace Hordebreak.Data
         [Tooltip("Flat sheets only: the art already draws the ground in perspective (a circle as an ellipse), so it lies on " +
                  "the ground turned to the screen and stretched along the view, to look exactly as drawn.")]
         [SerializeField] private bool drawnInPerspective;
+        [Tooltip("Standing effects only: a flat sheet that plays on the ground under this one, on the same clock. The floor " +
+                 "of an effect drawn side-on would stand up as a card facing the camera, so it is cut off and drawn lying flat.")]
+        [SerializeField] private SpriteSheet groundSheet;
         [Tooltip("Where the art came from, e.g. pixelfx:critters/slime.")]
         [SerializeField] private string source = "";
 
@@ -62,6 +65,8 @@ namespace Hordebreak.Data
         public bool AnimateByTime => animateByTime;
         public bool DrawnInPerspective => drawnInPerspective;
         public string Source => source;
+        /// <summary>The flat sheet drawn on the ground under this standing one, or null.</summary>
+        public SpriteSheet GroundSheet => groundSheet;
 
         /// <summary>Seconds to play once.</summary>
         public float Duration => SpriteFrames.Duration(fps, frameCount);

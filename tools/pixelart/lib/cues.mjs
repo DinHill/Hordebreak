@@ -225,3 +225,54 @@ export function slamImpact(size = 80, frames = 12) {
   }
   return { frames: out, pivot: [size / 2, size / 2], fps: 20, loop: false };
 }
+
+/**
+ * An ash storm ember landing (0.0.7), lying on the ground: a white-hot splash, then a ring of fire licking outward to
+ * the ember's reach while flaming droplets scatter past it, cooling from gold through orange to a dull red glow that
+ * fades. Gold and orange like the ember's mark, never the boss's red warning. 64 px (1.33 units across the radius at
+ * scale 1), flat, blend, 12 frames played once at 20 fps.
+ */
+export function emberImpact(size = 64, frames = 12) {
+  const out = [], c = (size - 1) / 2, R = size / 2 - 3, r = rng(0xe3b7);
+  const HOT = ["#ffffff", "#fff4c8", "#ffd27a", "#ffa040", "#f06a28", "#c03a1c", "#7a2414"];
+  const licks = Array.from({ length: 11 }, (_, i) => ({ a: (i / 11) * TAU + r.range(-0.2, 0.2), len: r.range(0.18, 0.4) }));
+  const drops = Array.from({ length: 16 }, () => ({ a: r.range(0, TAU), v: r.range(0.7, 1.15), big: r() < 0.35 }));
+  for (let f = 0; f < frames; f++) {
+    const t = f / (frames - 1), img = new Img(size, size), life = 1 - t;
+    const ringR = 4 + (R * 0.82 - 4) * (1 - Math.pow(1 - t, 2.6));
+    const heat = Math.min(6, Math.floor(t * 7.5));                   // 0 white .. 6 deep red, as the ring cools
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const dx = x - c, dy = y - c, d = Math.hypot(dx, dy);
+      if (f === 0) {                                                 // the splash: one white-hot frame
+        if (d < 11) img.px(x, y, d < 5 ? HOT[0] : d < 8 ? HOT[1] : col(HOT[2], 200));
+        continue;
+      }
+      // Flames lick out from the ring in tongues, longest early.
+      const a = Math.atan2(dy, dx);
+      let reach = ringR;
+      for (const l of licks) {
+        const da = Math.abs(((a - l.a + Math.PI * 3) % TAU) - Math.PI);
+        if (da < 0.22) reach = Math.max(reach, ringR + R * l.len * (1 - da / 0.22) * Math.min(1, life * 1.6));
+      }
+      const band = Math.max(1.5, 5.5 * life);
+      if (d <= reach && d >= ringR - band) {
+        const k = clamp01((d - (ringR - band)) / Math.max(1, reach - (ringR - band)));
+        const tone = HOT[Math.min(6, heat + Math.round(k * 2))];
+        const px = soft(tone, (0.95 - k * 0.35) * (0.3 + 0.7 * life), x, y, 6);
+        if (px) img.px(x, y, px);
+      } else if (d < ringR - band) {                                 // burnt ground inside, still glowing faintly
+        const px = soft(HOT[Math.min(6, heat + 2)], 0.35 * life * (0.3 + 0.7 * d / ringR), x, y, 5);
+        if (px) img.px(x, y, px);
+      }
+    }
+    if (f > 0) for (const dr of drops) {                             // burning droplets thrown past the ring
+      const dd = ringR * dr.v + 3 * t;
+      if (dd > R + 2 || life < 0.12) continue;
+      const x = c + Math.cos(dr.a) * dd, y = c + Math.sin(dr.a) * dd, tone = HOT[Math.min(6, heat + 1)];
+      img.px(x, y, col(tone, 240));
+      if (dr.big) { img.px(x + 1, y, col(tone, 200)); img.px(x, y + 1, col(HOT[Math.min(6, heat + 2)], 180)); }
+    }
+    out.push(img);
+  }
+  return { frames: out, pivot: [size / 2, size / 2], fps: 20, loop: false };
+}

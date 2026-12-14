@@ -106,6 +106,7 @@ namespace Hordebreak.Gameplay
             }
             Register(run.Terrain != null ? run.Terrain.BoneFall?.LandVfx : null);
             if (run.Break != null) Register(run.Break.BurstVfx);
+            if (run.Weather != null) Register(run.Weather.EmberLandVfx); // the ash storm's ember landing
 
             var enemies = services.Get<EnemyService>();
             enemies.OnEnemyKilled += OnEnemyKilled;
@@ -178,13 +179,18 @@ namespace Hordebreak.Gameplay
         }
 
         // The effect's sheet on its current frame, until it has played once. Upright sheets stand a little above the
-        // ground and roll on screen to the effect's direction; flat ones lie on the ground and turn there.
+        // ground and roll on screen to the effect's direction; flat ones lie on the ground and turn there. A standing
+        // sheet's ground sheet (its floor, drawn top-down) lies flat under it on the same clock.
         private void AddSheet(in Effect e, Vector2 playerAt)
         {
             VfxCue cue = e.Cue;
             SpriteSheet sheet = cue.Sheet;
-            if (sheet == null || sheet.IsFinished(e.Age) || !spriteBatches.TryGetValue(sheet, out SpriteBatch sprites)) return;
+            if (sheet == null) return;
             Vector2 at = cue.FollowPlayer ? playerAt : e.Position;
+            SpriteSheet ground = sheet.GroundSheet;
+            if (ground != null && !ground.IsFinished(e.Age) && spriteBatches.TryGetValue(ground, out SpriteBatch floor))
+                floor.Add(at, PixelGrid.LightLayer, ground.FrameAt(e.Age), false, false, 0f, cue.SheetScale, 1f);
+            if (sheet.IsFinished(e.Age) || !spriteBatches.TryGetValue(sheet, out SpriteBatch sprites)) return;
             float angle = 0f;
             if (cue.AlignToDirection)
                 angle = sprites.Upright ? CameraRig.ScreenAngle(GroundPlane.Direction(e.Angle), cameraRight, cameraUp) : e.Angle;
@@ -232,6 +238,14 @@ namespace Hordebreak.Gameplay
                 sprites.MarkAsEffect();
                 spriteBatches.Add(sheet, sprites);
                 spriteList.Add(sprites);
+            }
+            SpriteSheet ground = sheet != null ? sheet.GroundSheet : null;
+            if (ground != null && !spriteBatches.ContainsKey(ground))
+            {
+                var floor = new SpriteBatch(ground, effects.Length);
+                floor.MarkAsEffect();
+                spriteBatches.Add(ground, floor);
+                spriteList.Insert(0, floor);   // drawn first: the floor under the standing sheets
             }
             if (cue.Effect != null)
             {

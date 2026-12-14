@@ -57,7 +57,11 @@ namespace Hordebreak.Data
         public bool UnscaledTime => unscaledTime;
         public bool IsEmpty => effect == null && sheet == null;
 
-        /// <summary>Seconds the cue plays: the longer of its sheet (played once) and its voxel effect. 0 when empty.</summary>
-        public float Duration => Mathf.Max(sheet != null ? sheet.Duration : 0f, effect != null ? effect.Duration : 0f);
+        /// <summary>
+        /// Seconds the cue plays: the longest of its sheet (played once), the sheet's ground sheet and its voxel effect.
+        /// 0 when empty.
+        /// </summary>
+        public float Duration => Mathf.Max(sheet != null ? sheet.Duration : 0f,
+            sheet != null && sheet.GroundSheet != null ? sheet.GroundSheet.Duration : 0f, effect != null ? effect.Duration : 0f);
     }
 }

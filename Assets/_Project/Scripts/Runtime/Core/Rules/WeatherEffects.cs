@@ -121,6 +121,22 @@ namespace Hordebreak.Core
             return 0.8f * (FlashLength - age) / (FlashLength - 0.18f);
         }
 
+        /// <summary>
+        /// Where an ash storm's ember is on its way down, <paramref name="left"/> seconds before it lands on its mark: false
+        /// before it appears (more than <paramref name="fallSeconds"/> left) and once it has landed. <paramref name="along"/>
+        /// is the share of its path still to fall, 1 where it appears and 0 on the mark; the caller scales the height and
+        /// the sideways slant by it, so the path is a straight line. The ember speeds up as it falls: it lands three times
+        /// as fast as it starts. Example: 0.25 s left of a 0.5 s fall gives 0.625.
+        /// </summary>
+        public static bool EmberFall(float left, float fallSeconds, out float along)
+        {
+            along = 0f;
+            if (fallSeconds <= 0f || left < 0f || left > fallSeconds) return false;
+            float s = left / fallSeconds;
+            along = s * (3f - s) * 0.5f;
+            return true;
+        }
+
         private static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
     }
 }

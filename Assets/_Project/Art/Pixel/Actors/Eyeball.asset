@@ -205,6 +205,7 @@ MonoBehaviour:
   renderMode: 0
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:critters/eyeball
 --- !u!21 &197685283591466420
 Material:

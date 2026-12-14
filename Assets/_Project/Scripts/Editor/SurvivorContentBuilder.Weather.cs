@@ -1,3 +1,4 @@
+using Hordebreak.Core;
 using Hordebreak.Data;
 using UnityEditor;
 using UnityEngine;
@@ -7,7 +8,7 @@ namespace Hordebreak.EditorTools
     /// <summary>
     /// 0.0.7's Weather system as assets (GDD: "Weather system"; numbers: balance sheet, Weather tab): the shared
     /// WeatherConfig every stage run links to, and the element tags rain reads on the weapons. Tuned numbers and colours
-    /// survive a rebuild; icons, sounds and the ember mark are refreshed on every build.
+    /// survive a rebuild; icons, sounds, the ember's mark, fall models and landing are refreshed on every build.
     /// </summary>
     public static partial class SurvivorContentBuilder
     {
@@ -45,7 +46,12 @@ namespace Hordebreak.EditorTools
             foreach ((string field, string name) in kinds)
                 Set(config, ($"{field}.icon", Icon("Weather_" + name)), ($"{field}.loop", Clip("Weather_" + name)));
             Set(config, ("emberMark", sheets.TryGetValue("EmberMark", out SpriteSheet mark) ? mark : Sheet("Telegraph")));
-            SetCue(config, "emberLandVfx", new VfxCue(Fx("FireBlast"), 0.7f));
+            // The ember's own fall and landing (0.0.7): the EmberImpact splash sized to the ember's reach, its cinders,
+            // ash and scorch; the burning coal and the cinders it sheds on the way down.
+            float emberReach = Mathf.Max(0.1f, config.For(WeatherKind.AshStorm).EmberRadius);
+            SetCue(config, "emberLandVfx", new VfxCue(Fx("EmberImpact"), emberReach, minInterval: 0.02f,
+                sheet: Sheet("EmberImpact"), sheetScale: emberReach / 1.25f));
+            Set(config, ("emberFallModel", TryModel("FallingEmber")), ("emberTrailModel", TryModel("Fx_Cinder")));
             Put(config, "emberLandSfx", Sfx(0.5f, 0.08f, 3, "Weather_Ember"));
             Put(config, "warningSfx", Sfx(0.8f, 1f, 1, "Weather_Warning"));
             Set(config, ("overlayMaterial", OverlayMaterial()));

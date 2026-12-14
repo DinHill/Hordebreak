@@ -9,7 +9,8 @@ namespace Hordebreak.Gameplay
 {
     /// <summary>
     /// Attacks shown on the ground before they land: a circle that strikes when its delay runs out (a boss slam, a death
-    /// burst, a falling bone, optionally with a voxel model dropping onto it), and a line that only warns (a boss charge).
+    /// burst, a falling bone, optionally with a voxel model dropping onto it; an ash storm's ember, which streaks in
+    /// from the smoke trailing cinders), and a line that only warns (a boss charge).
     /// A hero who walks out of a circle in time takes nothing (GDD: every boss attack is telegraphed for at least 0.8 s,
     /// and a player who moves away takes no damage). Fixed pools, filled before play.
     /// <code>telegraphs.Strike(boss.Position, attack.Radius, attack.Windup, attack.Damage, attack.LandVfx, attack.LandSfx);</code>
@@ -46,6 +47,9 @@ namespace Hordebreak.Gameplay
         private PlayerService player;
         private EnemyService enemies;
         private VfxService vfx;
+        private CameraFollow cameraFollow;
+        private WeatherConfig weather;
+        private InstancedBatch emberFalls, emberTrail;
         private readonly Mark[] strikes = new Mark[MaxStrikes];
         private readonly Line[] lines = new Line[MaxLines];
         private int strikeCount, lineCount;
@@ -67,13 +71,20 @@ namespace Hordebreak.Gameplay
             player = services.Get<PlayerService>();
             services.TryGet(out enemies);
             services.TryGet(out vfx);
+            services.TryGet(out cameraFollow);
             strikeCount = lineCount = 0;
             clock = 0f;
             VfxConfig config = session.Config.Vfx;
             circles = config != null && config.Telegraph != null ? new SpriteBatch(config.Telegraph, MaxStrikes) : null;
             bars = config != null && config.TelegraphLine != null ? new SpriteBatch(config.TelegraphLine, MaxLines) : null;
-            SpriteSheet emberMark = session.Config.Weather != null ? session.Config.Weather.EmberMark : null;
-            embers = emberMark != null ? new SpriteBatch(emberMark, MaxStrikes) : null;
+            weather = session.Config.Weather;
+            embers = weather != null && weather.EmberMark != null ? new SpriteBatch(weather.EmberMark, MaxStrikes) : null;
+            VoxelModel fall = weather != null ? weather.EmberFallModel : null;
+            emberFalls = fall != null ? new InstancedBatch(fall.Mesh, fall.Material, MaxStrikes) : null;
+            VoxelModel cinder = weather != null ? weather.EmberTrailModel : null;
+            emberTrail = cinder != null && weather.EmberTrailPieces > 0
+                ? new InstancedBatch(cinder.Mesh, cinder.Material, MaxStrikes * weather.EmberTrailPieces)
+                : null;
             foreach (EnemyDefinition enemy in RunEnemies.All(session.Config))
                 foreach (BossAttack attack in enemy.Attacks) RegisterFall(attack?.FallModel);
             if (session.Config.Terrain != null) RegisterFall(session.Config.Terrain.BoneFall?.FallModel);
@@ -98,8 +109,9 @@ namespace Hordebreak.Gameplay
 
         /// <summary>
         /// An ash storm's ember (GDD: "Weather system", Ash storm): a gold mark, unlike a boss's warning, at
-        /// <paramref name="at"/>; after <paramref name="delay"/> seconds it burns the hero for <paramref name="heroDamage"/>
-        /// and every enemy inside for <paramref name="enemyDamage"/>. False when the pool is full.
+        /// <paramref name="at"/>; for the last part of its <paramref name="delay"/> the burning coal streaks down onto it
+        /// out of the smoke, then burns the hero for <paramref name="heroDamage"/> and every enemy inside for
+        /// <paramref name="enemyDamage"/>. False when the pool is full.
         /// <code>telegraphs.Ember(spot, ash.EmberRadius, ash.EmberWarning, ash.EmberHeroDamage, ash.EmberEnemyDamage, land, sound);</code>
         /// </summary>
         public bool Ember(Vector2 at, float radius, float delay, float heroDamage, float enemyDamage, VfxCue land, SfxCue sound)
@@ -176,6 +188,9 @@ namespace Hordebreak.Gameplay
             circles?.Clear();
             bars?.Clear();
             embers?.Clear();
+            emberFalls?.Clear();
+            emberTrail?.Clear();
+            Vector2 slant = EmberSlant();
             for (int i = 0; i < fallList.Count; i++) fallList[i].Clear();
 
             for (int i = 0; i < strikeCount; i++)
@@ -187,6 +202,7 @@ namespace Hordebreak.Gameplay
                     float scale = WeaponMath.ScaleToRadius(s.Radius, marks.Sheet.WorldWidth);
                     marks.Add(s.Position, PixelGrid.LightLayer, marks.Sheet.FrameAt(clock), false, false, 0f, scale);
                 }
+                if (s.Ember) AddEmberFall(in s, i, slant);
                 if (s.Fall != null && falls.TryGetValue(s.Fall, out InstancedBatch fall))
                 {
                     float left = s.Delay - s.Age;
@@ -215,7 +231,50 @@ namespace Hordebreak.Gameplay
             circles?.Draw();
             embers?.Draw();
             bars?.Draw();
+            emberFalls?.Draw();
+            emberTrail?.Draw();
             for (int i = 0; i < fallList.Count; i++) fallList[i].Draw();
+        }
+
+        // The ground offset an ember starts at, per unit of its path still to fall: it comes in from the screen's left, so
+        // it streaks across the view instead of hiding behind its own tail.
+        private Vector2 EmberSlant()
+        {
+            if (weather == null) return Vector2.zero;
+            Vector2 right = Vector2.right;
+            if (cameraFollow != null && cameraFollow.View != null)
+            {
+                Vector3 r = cameraFollow.View.transform.right;
+                var flat = new Vector2(r.x, r.z);
+                if (flat.sqrMagnitude > 1e-6f) right = flat.normalized;
+            }
+            return -right * weather.EmberFallSlant;
+        }
+
+        // The falling ember over its mark (WeatherEffects.EmberFall places it on its path), nose down its fall and
+        // tumbling, and its cinders at the points it passed a moment ago, smaller the older they are.
+        private void AddEmberFall(in Mark s, int index, Vector2 slant)
+        {
+            if (emberFalls == null) return;
+            float fallSeconds = weather.EmberFallSeconds, height = weather.EmberFallHeight, left = s.Delay - s.Age;
+            if (!WeatherEffects.EmberFall(left, fallSeconds, out float along)) return;
+            Vector3 start = GroundPlane.ToWorld(s.Position + slant, height);
+            Vector3 end = GroundPlane.ToWorld(s.Position, 0f);
+            Vector3 heading = end - start;
+            if (heading.sqrMagnitude < 1e-6f) heading = Vector3.down;
+            Quaternion roll = Quaternion.AngleAxis(s.Age * weather.EmberFallSpin + index * 47f, Vector3.forward);
+            Quaternion turn = Quaternion.LookRotation(heading.normalized) * roll;
+            emberFalls.Add(Matrix4x4.TRS(Vector3.Lerp(end, start, along), turn, Vector3.one * weather.EmberFallScale));
+
+            if (emberTrail == null) return;
+            int pieces = weather.EmberTrailPieces;
+            for (int k = 1; k <= pieces; k++)
+            {
+                if (!WeatherEffects.EmberFall(left + k * weather.EmberTrailGap, fallSeconds, out float behind)) break;
+                float size = weather.EmberFallScale * (1f - k / (pieces + 1f));
+                Quaternion spin = Quaternion.Euler(k * 61f + s.Age * 300f, k * 97f, 0f);
+                emberTrail.Add(Matrix4x4.TRS(Vector3.Lerp(end, start, behind), spin, Vector3.one * size));
+            }
         }
 
         private void RegisterFall(VoxelModel model)

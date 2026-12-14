@@ -1,0 +1,15 @@
+{
+  "name": "LevelUpGround",
+  "source": "hordebreak:cues",
+  "frameWidth": 104,
+  "frameHeight": 104,
+  "columns": 10,
+  "rows": 10,
+  "frameCount": 97,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 52,
+  "pivotY": 52,
+  "render": "blend",
+  "animate": false
+}

@@ -156,6 +156,23 @@ namespace Hordebreak.Data
         [SerializeField] private SpriteSheet emberMark;
         [SerializeField] private VfxCue emberLandVfx = new VfxCue();
         [SerializeField] private SfxCue emberLandSfx = new SfxCue();
+        [Tooltip("The burning coal that falls onto the ember's mark (FallingEmber: head on the centre, tail back along +z).")]
+        [SerializeField] private VoxelModel emberFallModel;
+        [Tooltip("The cinders it sheds behind it as it falls (Fx_Cinder).")]
+        [SerializeField] private VoxelModel emberTrailModel;
+        [Tooltip("Seconds the ember is in the air: the last part of its mark's warning.")]
+        [SerializeField, Min(0.05f)] private float emberFallSeconds = 0.55f;
+        [Tooltip("Units above the ground the ember appears at.")]
+        [SerializeField, Min(0f)] private float emberFallHeight = 10f;
+        [Tooltip("Units it slants across the screen on the way down (it comes in from the left).")]
+        [SerializeField] private float emberFallSlant = 3.5f;
+        [Tooltip("The falling ember's size (its model's scale).")]
+        [SerializeField, Min(0.1f)] private float emberFallScale = 1.1f;
+        [Tooltip("Degrees per second the ember tumbles about its fall.")]
+        [SerializeField] private float emberFallSpin = 540f;
+        [Tooltip("Cinders in its trail, and the seconds between them along its path.")]
+        [SerializeField, Range(0, 12)] private int emberTrailPieces = 7;
+        [SerializeField, Min(0.005f)] private float emberTrailGap = 0.03f;
         [Tooltip("The rumble when a warning starts.")]
         [SerializeField] private SfxCue warningSfx = new SfxCue();
         [Tooltip("The screen overlay (Hordebreak/WeatherOverlay): fog banks, rain and splashes, gusts and leaves, smoke, ash and embers, snow.")]
@@ -176,6 +193,15 @@ namespace Hordebreak.Data
         public SpriteSheet EmberMark => emberMark;
         public VfxCue EmberLandVfx => emberLandVfx;
         public SfxCue EmberLandSfx => emberLandSfx;
+        public VoxelModel EmberFallModel => emberFallModel;
+        public VoxelModel EmberTrailModel => emberTrailModel;
+        public float EmberFallSeconds => emberFallSeconds;
+        public float EmberFallHeight => emberFallHeight;
+        public float EmberFallSlant => emberFallSlant;
+        public float EmberFallScale => emberFallScale;
+        public float EmberFallSpin => emberFallSpin;
+        public int EmberTrailPieces => emberTrailPieces;
+        public float EmberTrailGap => emberTrailGap;
         public SfxCue WarningSfx => warningSfx;
         public Material OverlayMaterial => overlayMaterial;
         public float OverlayClearRadius => overlayClearRadius;

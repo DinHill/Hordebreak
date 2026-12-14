@@ -1,0 +1,11 @@
+{
+  "name": "Fx_Cinder",
+  "slices": 2,
+  "width": 3,
+  "depth": 3,
+  "pixelsPerVoxel": 1,
+  "voxels": 9,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

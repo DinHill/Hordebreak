@@ -1,0 +1,15 @@
+{
+  "name": "BlastGround",
+  "source": "hordebreak:cues",
+  "frameWidth": 90,
+  "frameHeight": 90,
+  "columns": 9,
+  "rows": 8,
+  "frameCount": 69,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 45,
+  "pivotY": 45,
+  "render": "blend",
+  "animate": false
+}

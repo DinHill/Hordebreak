@@ -56,6 +56,16 @@ visuals stay a light overlay (the drifting ambient layer was cut in 0.0.6 for fl
       ash and embers, driven snow and drifts; the world reacts (wet, settled snow and ash, colour shift). Cheats:
       start any weather until stopped, stop it. 10 more tests (321 pass); screenshots replaced
 
+- [x] Embers made whole (owner, 2026-12-14: "nothing falls after the circle"): their own falling coal with a
+      flame tail and cinder trail (`FallingEmber`, `Fx_Cinder`), an `EmberImpact` splash, ash and a cooling
+      scorch (`Fx_AshPuff`, `Fx_Scorch`). Fixed the mark standing up like a sign and the landing effect never
+      playing (unregistered cue). `WeatherEffects.EmberFall` + 3 tests (324 pass). Shots:
+      `0.0.7-ember-fall.png`, `0.0.7-ember-land.png`
+- [x] Effect floors flat (owner, 2026-12-14: "same problem with the 2D facing camera ... walk through all"): every
+      sheet audited in play. Floors redrawn top-down and laid flat under LightningStrike, FireBlast, BossDeath and
+      LevelUp (`lib/ground.mjs`, `floorCut`, `SpriteSheet.groundSheet`); ScytheReap flat. Aerial sheets (sparks,
+      poofs, bursts) stay facing the camera. 324 pass. Shots: `0.0.7-fx-ground-*.png`
+
 ## 6. Check and close
 - [x] All 311 EditMode tests pass; every weather played in the graveyard by cheat (numbers read back in play:
       rain on water 0.56, blizzard on water held at 0.5, wind push 2.1 at 70%, Lightning rate 1.35 at 70%)

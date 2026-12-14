@@ -1,15 +1,15 @@
 {
   "name": "LevelUp",
   "source": "pixelfx:ui/level-up",
-  "frameWidth": 156,
-  "frameHeight": 135,
-  "columns": 10,
-  "rows": 10,
+  "frameWidth": 132,
+  "frameHeight": 103,
+  "columns": 9,
+  "rows": 11,
   "frameCount": 97,
   "fps": 30,
   "loop": false,
-  "pivotX": 78,
-  "pivotY": 23,
+  "pivotX": 66,
+  "pivotY": -9,
   "render": "blend",
   "animate": false
 }

@@ -16,16 +16,17 @@ MonoBehaviour:
   material: {fileID: 3445037325400906497}
   mesh: {fileID: 8439313784324288481}
   frameWidth: 249
-  frameHeight: 226
-  columns: 10
-  rows: 10
+  frameHeight: 174
+  columns: 9
+  rows: 11
   frameCount: 96
   fps: 30
   loop: 0
-  pivot: {x: 125, y: 39}
+  pivot: {x: 125, y: -13}
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 11400000, guid: 5ce4673e0dfa40a41a6a0314df68bebc, type: 2}
   source: pixelfx:shadow/dark-explosion
 --- !u!21 &3445037325400906497
 Material:
@@ -72,7 +73,7 @@ Material:
     m_Colors:
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
     - _ShadowColor: {r: 0.45, g: 0.5, b: 0.68, a: 1}
-    - _Sheet: {r: 10, g: 10, b: 96, a: 30}
+    - _Sheet: {r: 9, g: 11, b: 96, a: 30}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
@@ -93,8 +94,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: -0.020833492, y: 0, z: 3.0833333}
-      m_Extent: {x: 5.1875, y: 0, z: 4.708333}
+      m_Center: {x: -0.020833492, y: 0, z: 4.1666665}
+      m_Extent: {x: 5.1875, y: 0, z: 3.625}
   m_Shapes:
     vertices: []
     shapes: []
@@ -173,7 +174,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 128
-    _typelessdata: abaaa6c0000000000000d0bf000000000000803f000000000000000000000000abaaa6c0000000005555f940000000000000803f00000000000000000000803f5555a540000000005555f940000000000000803f000000000000803f0000803f5555a540000000000000d0bf000000000000803f000000000000803f00000000
+    _typelessdata: abaaa6c000000000abaa0a3f000000000000803f000000000000000000000000abaaa6c0000000005555f940000000000000803f00000000000000000000803f5555a540000000005555f940000000000000803f000000000000803f0000803f5555a54000000000abaa0a3f000000000000803f000000000000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -227,8 +228,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: -0.020833492, y: 3.083333, z: 3.083333}
-    m_Extent: {x: 5.1875, y: 4.708333, z: 4.708333}
+    m_Center: {x: -0.020833492, y: 3.8958333, z: 4.1666665}
+    m_Extent: {x: 5.1875, y: 3.8958333, z: 3.625}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

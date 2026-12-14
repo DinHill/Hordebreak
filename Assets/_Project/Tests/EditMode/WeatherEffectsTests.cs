@@ -133,5 +133,33 @@ namespace Hordebreak.Tests.EditMode
             Assert.AreEqual(0f, WeatherEffects.FlashCurve(WeatherEffects.FlashLength), 1e-5f);
             Assert.AreEqual(0f, WeatherEffects.FlashCurve(-0.1f), 1e-5f);
         }
+
+        [Test]
+        public void EmberFall_HiddenUntilItsWindowAndGoneOnLanding()
+        {
+            Assert.IsFalse(WeatherEffects.EmberFall(0.8f, 0.55f, out _));  // still up in the smoke
+            Assert.IsFalse(WeatherEffects.EmberFall(-0.01f, 0.55f, out _)); // landed
+            Assert.IsFalse(WeatherEffects.EmberFall(0.2f, 0f, out _));      // no fall time: nothing to show
+        }
+
+        [Test]
+        public void EmberFall_RunsFromTheTopToTheMark()
+        {
+            Assert.IsTrue(WeatherEffects.EmberFall(0.55f, 0.55f, out float top));
+            Assert.AreEqual(1f, top, 1e-5f);
+            Assert.IsTrue(WeatherEffects.EmberFall(0f, 0.55f, out float ground));
+            Assert.AreEqual(0f, ground, 1e-5f);
+        }
+
+        [Test]
+        public void EmberFall_SpeedsUpAsItFalls()
+        {
+            // Halfway through its time it has covered less than half its path: 0.5 x (3 - 0.5) / 2 = 0.625 still to fall.
+            WeatherEffects.EmberFall(0.25f, 0.5f, out float half);
+            Assert.AreEqual(0.625f, half, 1e-5f);
+            WeatherEffects.EmberFall(0.45f, 0.5f, out float early);
+            WeatherEffects.EmberFall(0.05f, 0.5f, out float late);
+            Assert.Greater(late, 1f - early); // the last tenth of its time covers more ground than the first
+        }
     }
 }

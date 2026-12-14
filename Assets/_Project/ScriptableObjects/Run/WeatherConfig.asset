@@ -189,13 +189,13 @@ MonoBehaviour:
   sightFade: 4
   emberMark: {fileID: 11400000, guid: 922a48da8eb9135408b4e8b4d0392da5, type: 2}
   emberLandVfx:
-    sheet: {fileID: 0}
-    sheetScale: 1
-    effect: {fileID: 11400000, guid: b095c353feb5c674d99945697f06f509, type: 2}
-    scale: 0.7
+    sheet: {fileID: 11400000, guid: 877d8f1918e96e64ea3b601a90afe567, type: 2}
+    sheetScale: 0.96000004
+    effect: {fileID: 11400000, guid: 2fd51e3c6ad959d46a7c7249297b0d68, type: 2}
+    scale: 1.2
     followPlayer: 0
     alignToDirection: 0
-    minInterval: 0
+    minInterval: 0.02
     unscaledTime: 0
   emberLandSfx:
     clips:
@@ -205,6 +205,15 @@ MonoBehaviour:
     pitchMax: 1.06
     minInterval: 0.08
     maxVoices: 3
+  emberFallModel: {fileID: 11400000, guid: 58e8ddbfc652dc04ca70e5c8138008be, type: 2}
+  emberTrailModel: {fileID: 11400000, guid: 44454f1ff0dfa8746ba2db4ff359681a, type: 2}
+  emberFallSeconds: 0.55
+  emberFallHeight: 10
+  emberFallSlant: 3.5
+  emberFallScale: 1.1
+  emberFallSpin: 540
+  emberTrailPieces: 7
+  emberTrailGap: 0.03
   warningSfx:
     clips:
     - {fileID: 8300000, guid: 5eea0f21c74951c4d8fcf0b31d901755, type: 3}

@@ -205,6 +205,7 @@ MonoBehaviour:
   renderMode: 0
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:critters/bat
 --- !u!21 &7651679093280170577
 Material:
