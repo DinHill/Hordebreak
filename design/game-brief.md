@@ -1,7 +1,8 @@
 # Game Brief: Hordebreak
 
-> Status: v0.0.3 in progress: more weapons, colour, art and UI polish. The numbers below are the starter tuning in `Assets/_Project/ScriptableObjects/`;
-> change them there, not in code.
+> Status: 0.0.7 done; 0.0.8 (Graveyard keepers) next. This brief is the starting pitch from 0.0.1: the full,
+> current design is the GDD Google Doc and the numbers are the balance sheet. The numbers below are the starter
+> tuning in `Assets/_Project/ScriptableObjects/`; change them there, not in code.
 
 ## In your words
 
@@ -114,15 +115,23 @@ Each is one service in `Assets/_Project/Scripts/Runtime/`, with its rules in pla
 - Mid-run instantiation and allocation in update loops.
 - Aiming or attack buttons: movement is the only skill input.
 
-## Out of scope (for now)
+## Out of scope
 
-Meta-progression between runs, characters, multiple stages, audio, save data, menus beyond the HUD.
+Online multiplayer, a story campaign, procedural maps, a Steam release and a mobile build. Hordebreak ends with the
+0.1 vertical slice: a free web demo for the owner's portfolio, not a product (owner, 2026-12-14).
 
 ## Build order
 
 1. **v0.0.1 (done):** the full loop in one arena with placeholder art.
 2. **v0.0.2 (done):** pixel art for everything: hero, enemies, weapons, VFX, HUD, and the graveyard forest map.
-3. **v0.0.3:** seven more weapons (done), the Moonlit colour style and art polish, a pixel HUD, title and pause.
-4. Feel: audio.
-5. Weapon levels and evolutions, more enemies and elites.
-6. Meta-progression and a second stage.
+3. **v0.0.3 (done):** seven more weapons, the Moonlit colour style, the 3D map, a pixel HUD and pause.
+4. **v0.0.4 (done):** the voxel 3D look, the isometric camera, a lobby and five stages, weapon levels and
+   evolutions, elites, chests, bosses, the save file and sound effects.
+5. **v0.0.5 (done):** the meta shop, reroll, skip and banish, the Gravedigger, the Options panel and the web build.
+6. **v0.0.6 (done):** Break the horde, the lead hook.
+7. **v0.0.7 (done):** the Weather system.
+8. **v0.0.8:** Graveyard keepers: shrines that offer a curse for a reward.
+9. **v0.0.9:** the Acolyte and the Ashwitch, with a hero-wide Area stat.
+10. **v0.0.10:** endless mode with the Sexton, floor food and the Vacuum pickup.
+11. **v0.1, the vertical slice and the end goal:** tune, polish, an outside playtest on a private link, then
+    publish the web build on itch.io or the web. Nothing is published before the polish is done.
