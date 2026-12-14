@@ -72,6 +72,9 @@ namespace Hordebreak.Gameplay
         /// <summary>Reroll charges the open chest gave (a boss chest's, GDD "Reroll, skip and banish").</summary>
         public int RevealRerolls { get; private set; }
 
+        /// <summary>The reveal shows a graveyard keeper's pay, not a chest's (the HUD titles it so).</summary>
+        public bool RevealFromKeeper { get; private set; }
+
         /// <summary>True once the reveal has shown long enough to be closed.</summary>
         public bool CanCollect => session.Phase == RunPhase.Chest && revealTimer >= (config != null ? config.RevealSeconds : 0f);
 
@@ -119,6 +122,40 @@ namespace Hordebreak.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// Opens a chest of <paramref name="kind"/> at once, at the hero, as a graveyard keeper's pay: its items, gold and
+        /// charges as for a chest found on the ground, then <paramref name="extra"/> (items already paid into the build,
+        /// such as the trial's bonus) shown after them. False when the stage has no chests.
+        /// </summary>
+        public bool OpenForKeeper(ChestKind kind, IReadOnlyList<UpgradeOffer> extra)
+        {
+            if (config == null || !session.IsRunning) return false;
+            Open(kind, player.Position, extra, true);
+            return true;
+        }
+
+        /// <summary>
+        /// Shows a graveyard keeper's pay in the reveal panel: <paramref name="paid"/> (items already applied to the build
+        /// and the weapons), and the <paramref name="gold"/> and <paramref name="heal"/> the caller has already paid. The
+        /// world freezes as for a chest until <see cref="Collect"/>. False when the stage has no chests (no panel).
+        /// </summary>
+        public bool ShowKeeperPay(IReadOnlyList<UpgradeOffer> paid, int gold, float heal)
+        {
+            if (config == null || !session.IsRunning) return false;
+            items.Clear();
+            if (paid != null) for (int i = 0; i < paid.Count; i++) items.Add(paid[i]);
+            RevealKind = ChestKind.Elite;
+            RevealGold = gold;
+            RevealHeal = heal;
+            RevealRerolls = 0;
+            RevealFromKeeper = true;
+            progression.NotifyBuildChanged();
+            revealTimer = 0f;
+            session.SetPhase(RunPhase.Chest);
+            OnChestOpened?.Invoke(ChestKind.Elite);
+            return true;
+        }
+
         /// <summary>Closes the reveal and resumes play. Ignored until <see cref="CanCollect"/>.</summary>
         public void Collect()
         {
@@ -161,12 +198,12 @@ namespace Hordebreak.Gameplay
                 }
                 if ((c.Position - player.Position).sqrMagnitude > reachSq) continue;
                 c.Opened = true;
-                Open(c.Kind, c.Position);
+                Open(c.Kind, c.Position, null, false);
                 return; // One reveal at a time: the next chest opens after this one closes.
             }
         }
 
-        private void Open(ChestKind kind, Vector2 at)
+        private void Open(ChestKind kind, Vector2 at, IReadOnlyList<UpgradeOffer> extra, bool fromKeeper)
         {
             System.Random random = session.Random;
             int itemCount = ChestRoll.ItemCount(kind, random.NextDouble(), config.EliteThreeChance, config.BossFiveChance);
@@ -186,7 +223,9 @@ namespace Hordebreak.Gameplay
                 progression.ApplyEffect(item);
                 evolved |= item.Kind == OfferKind.Evolution;
             }
+            if (extra != null) for (int i = 0; i < extra.Count; i++) items.Add(extra[i]);
             RevealKind = kind;
+            RevealFromKeeper = fromKeeper;
             RevealGold = gold + empty * config.EmptyItemGold;
             RevealHeal = empty * config.EmptyItemHeal;
             if (RevealGold > 0) session.AddGold(RevealGold);
@@ -212,10 +251,11 @@ namespace Hordebreak.Gameplay
             bossBatch?.Clear();
             bossOpenBatch?.Clear();
             beams?.Clear();
-            // Chests face the camera, so their lids and locks read.
+            // Chests face the camera, so their lids and locks read. GroundYaw counts counter-clockwise seen from above,
+            // Unity's yaw clockwise: -yaw lines a chest's width up with the screen, its lock toward the camera.
             float yaw = 0f;
             if (view != null && view.View != null) yaw = CameraRig.GroundYaw(view.View.transform.right);
-            Quaternion facing = Quaternion.Euler(0f, yaw, 0f);
+            Quaternion facing = Quaternion.Euler(0f, -yaw, 0f);
             for (int i = 0; i < count; i++)
             {
                 Chest c = chests[i];

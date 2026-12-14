@@ -51,6 +51,9 @@ namespace Hordebreak.Bootstrap
         public const int StartChests = 155;
         /// <summary>The Break meter (BreakService): after the enemies, player, camera and sounds it drives.</summary>
         public const int StartBreak = 157;
+
+        /// <summary>Graveyard keepers (KeeperService): after the services its curses and rewards reach (Break, chests, spawner).</summary>
+        public const int StartKeepers = 158;
         /// <summary>The lobby's gates (LobbyService), after the player it watches.</summary>
         public const int StartLobby = 160;
 
@@ -99,6 +102,9 @@ namespace Hordebreak.Bootstrap
         public const int TickChests = 155;
         /// <summary>The Break meter: after this frame's kills (weapons, projectiles, zones, warnings), before pickups.</summary>
         public const int TickBreak = 148;
+
+        /// <summary>Graveyard keepers: after this frame's movement and kills, before pickups (Dim lantern) and chests (its pay).</summary>
+        public const int TickKeepers = 149;
         /// <summary>The lobby's gates, after the player has moved this frame.</summary>
         public const int TickLobby = 170;
 

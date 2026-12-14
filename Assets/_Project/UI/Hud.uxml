@@ -22,6 +22,13 @@
                     <ui:VisualElement name="weather-icon" class="weather-icon" picking-mode="Ignore" />
                     <ui:Label name="weather-label" text="" class="weather-label" picking-mode="Ignore" />
                 </ui:VisualElement>
+                <!-- A keeper's trial (KeeperService): its curse, the seconds left and a bar that drains; red while outside the ring. -->
+                <ui:VisualElement name="keeper-box" class="keeper-box hidden" picking-mode="Ignore">
+                    <ui:Label name="keeper-label" text="" class="keeper-label" picking-mode="Ignore" />
+                    <ui:VisualElement class="keeper-bar" picking-mode="Ignore">
+                        <ui:VisualElement name="keeper-fill" class="keeper-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement name="boss-box" class="boss-box hidden" picking-mode="Ignore">
                     <ui:Label name="boss-name" text="" class="boss-name" picking-mode="Ignore" />
                     <ui:VisualElement class="boss-bar" picking-mode="Ignore">
@@ -70,6 +77,16 @@
                 <ui:VisualElement name="chest-items" class="chest-items" />
                 <ui:Label name="chest-reward" text="" class="chest-reward" />
                 <ui:Button name="collect-button" text="Collect (Enter)" class="choice choice--restart" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- A graveyard keeper's deal (KeeperService): a light and a heavy deal, each a curse for a reward, or Refuse. -->
+        <ui:VisualElement name="deal-panel" class="overlay hidden">
+            <ui:Label text="A KEEPER OFFERS A DEAL" class="overlay-title deal-title" />
+            <ui:Label name="deal-hint" text="" class="overlay-hint" />
+            <ui:VisualElement name="deals" class="choices" />
+            <ui:VisualElement class="end-buttons charge-row">
+                <ui:Button name="refuse-button" text="Refuse" class="choice choice--restart" />
             </ui:VisualElement>
         </ui:VisualElement>
 

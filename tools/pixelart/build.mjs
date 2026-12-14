@@ -191,6 +191,7 @@ if (wanted("Zones")) {
   cue("Zones", "Telegraph", C.telegraph());
   cue("Zones", "TelegraphLine", C.telegraphLine());
   cue("Zones", "EmberMark", C.emberMark());
+  cue("Zones", "KeeperRing", C.keeperRing());
 }
 if (wanted("Vfx")) {
   cue("Vfx", "ChestBeam", C.chestBeam());

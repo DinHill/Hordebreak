@@ -31,6 +31,12 @@ namespace Hordebreak.UI
             public readonly VisualElement[] Pips = new VisualElement[MaxPips];
         }
 
+        private sealed class DealCard
+        {
+            public Button Root;
+            public Label Tag, Curse, CurseText, Reward, RewardText;
+        }
+
         private sealed class Card
         {
             public Button Root;
@@ -86,6 +92,13 @@ namespace Hordebreak.UI
         private AudioService audioService;
         private BreakService breakService;
         private WeatherService weather;
+        private KeeperService keepers;
+        private VisualElement dealPanel, dealsRoot, keeperBox, keeperFill;
+        private Label dealHint, keeperLabel;
+        private Button refuseButton;
+        private readonly List<DealCard> dealCards = new List<DealCard>(2);
+        // What the trial box shows: -1 not drawn, 0 hidden, 1 inside the ring, 2 outside it; and the seconds shown.
+        private int shownTrial = -1, shownTrialSeconds = -1;
         private VisualElement weatherBox, weatherIcon;
         private Label weatherLabel;
         private int shownWeather = -1, shownWeatherSeconds = -1;
@@ -139,6 +152,7 @@ namespace Hordebreak.UI
             services.TryGet(out audioService);
             services.TryGet(out breakService);
             services.TryGet(out weather);
+            services.TryGet(out keepers);
             if (document == null) document = GetComponent<UIDocument>();
 
             progression.OnChoicesOffered += _ => choicesDirty = true;
@@ -149,6 +163,12 @@ namespace Hordebreak.UI
             if (bosses != null) bosses.OnBossWarning += OnBossWarning;
             if (enemies != null) enemies.OnEnemyDamaged += OnEnemyDamaged;
             if (weather != null) weather.OnPhaseChanged += OnWeatherPhase;
+            if (keepers != null)
+            {
+                keepers.OnRose += OnKeeperRose;
+                keepers.OnTrialEnded += OnTrialEnded;
+                keepers.OnPaidNews += OnKeeperNews;
+            }
         }
 
         public void Tick(float deltaTime)
@@ -161,6 +181,7 @@ namespace Hordebreak.UI
             healthFill.style.width = Length.Percent(player.Health.Fraction * 100f);
             TickBreak();
             TickWeather();
+            TickTrial();
 
             SetIfChanged(ref shownLevel, progression.Level, levelLabel, "LV ");
             SetIfChanged(ref shownKills, session.Kills, killsLabel, "");
@@ -224,6 +245,14 @@ namespace Hordebreak.UI
             weatherBox = r.Q("weather-box");
             weatherIcon = r.Q("weather-icon");
             weatherLabel = r.Q<Label>("weather-label");
+            keeperBox = r.Q("keeper-box");
+            keeperFill = r.Q("keeper-fill");
+            keeperLabel = r.Q<Label>("keeper-label");
+            dealPanel = r.Q("deal-panel");
+            dealsRoot = r.Q("deals");
+            dealHint = r.Q<Label>("deal-hint");
+            refuseButton = r.Q<Button>("refuse-button");
+            Wire(refuseButton, () => { if (keepers != null && keepers.CanChoose) keepers.Refuse(); });
             endTitle = r.Q<Label>("end-title");
             endStats = r.Q<Label>("end-stats");
             endRecord = r.Q<Label>("end-record");
@@ -253,6 +282,7 @@ namespace Hordebreak.UI
             BuildSlots(r.Q("passive-slots"), passiveSlots, progression.Build != null ? progression.Build.PassiveSlots : 5);
             BuildCards();
             BuildChestItems();
+            BuildDealCards();
             BuildFloaters();
             for (int i = 0; i < MaxArrows; i++)
             {
@@ -276,6 +306,8 @@ namespace Hordebreak.UI
             passiveSlots.Clear();
             cards.Clear();
             chestItems.Clear();
+            dealCards.Clear();
+            shownTrial = shownTrialSeconds = -1;
             shownLevel = shownSeconds = shownKills = shownGold = shownHealth = shownMaxHealth = -1;
             shownBoss = null;
             shownBreak = -1;
@@ -527,11 +559,20 @@ namespace Hordebreak.UI
 
             Show(levelUpPanel, session.Phase == RunPhase.LevelUp);
             Show(chestPanel, session.Phase == RunPhase.Chest);
+            if (dealPanel != null) Show(dealPanel, session.Phase == RunPhase.Deal);
             Show(pausePanel, isPaused);
             Show(endPanel, RunPhaseRules.IsOver(session.Phase));
 
             if (session.Phase == RunPhase.LevelUp) FillChoices();
+            if (session.Phase == RunPhase.Chest || session.Phase == RunPhase.Deal)
+            {
+                // These panels carry their own titles: a banner still fading (a keeper rising, a trial passed) would show
+                // through them.
+                bannerTimer = 0f;
+                bossBanner.AddToClassList("hidden");
+            }
             if (session.Phase == RunPhase.Chest) FillChest();
+            if (session.Phase == RunPhase.Deal) FillDeals();
             if (RunPhaseRules.IsOver(session.Phase)) FillEnd();
         }
 
@@ -605,7 +646,8 @@ namespace Hordebreak.UI
         private void FillChest()
         {
             if (chests == null) return;
-            chestTitle.text = chests.RevealKind == ChestKind.Boss ? "BOSS CHEST" : "ELITE CHEST";
+            chestTitle.text = chests.RevealFromKeeper ? "THE KEEPER PAYS"
+                : chests.RevealKind == ChestKind.Boss ? "BOSS CHEST" : "ELITE CHEST";
             IReadOnlyList<UpgradeOffer> items = chests.RevealItems;
             for (int i = 0; i < chestItems.Count; i++)
             {
@@ -667,6 +709,107 @@ namespace Hordebreak.UI
             }
         }
 
+        // ---- Graveyard keepers (GDD: Graveyard keepers, HUD) ----
+
+        private void BuildDealCards()
+        {
+            if (dealsRoot == null) return;
+            for (int i = 0; i < 2; i++)
+            {
+                int index = i;
+                var card = new DealCard { Root = new Button() };
+                card.Root.AddToClassList("choice");
+                card.Root.AddToClassList("choice--deal");
+                Wire(card.Root, () => { if (keepers != null && keepers.CanChoose) keepers.Take(index); });
+                card.Tag = DealLabel("deal-tag");
+                card.Curse = DealLabel("deal-curse");
+                card.CurseText = DealLabel("deal-text");
+                card.Reward = DealLabel("deal-reward");
+                card.RewardText = DealLabel("deal-text");
+                Label curseHeading = DealLabel("deal-heading");
+                curseHeading.text = "THE CURSE";
+                Label rewardHeading = DealLabel("deal-heading");
+                rewardHeading.text = "THE REWARD";
+                card.Root.Add(card.Tag);
+                card.Root.Add(curseHeading);
+                card.Root.Add(card.Curse);
+                card.Root.Add(card.CurseText);
+                card.Root.Add(rewardHeading);
+                card.Root.Add(card.Reward);
+                card.Root.Add(card.RewardText);
+                dealsRoot.Add(card.Root);
+                dealCards.Add(card);
+            }
+        }
+
+        private static Label DealLabel(string className)
+        {
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            label.AddToClassList(className);
+            return label;
+        }
+
+        private void FillDeals()
+        {
+            if (keepers == null) return;
+            for (int i = 0; i < dealCards.Count; i++)
+            {
+                DealCard card = dealCards[i];
+                KeeperDeal deal = keepers.DealAt(i);
+                Show(card.Root, deal.IsValid);
+                if (!deal.IsValid) continue;
+                string key = GameInput.KeyName(i == 0 ? GameAction.Card1 : GameAction.Card2);
+                card.Tag.text = $"{key}  ·  {(deal.Tier == DealTier.Heavy ? "HEAVY" : "LIGHT")} DEAL  ·  {Mathf.RoundToInt(keepers.TrialTime(deal.Tier))} s";
+                card.Curse.text = KeeperRules.NameOf(deal.Curse.Curse);
+                card.CurseText.text = KeeperRules.Describe(deal.Curse);
+                card.Reward.text = KeeperRules.NameOf(deal.Reward.Reward);
+                card.RewardText.text = KeeperRules.Describe(deal.Reward, keepers.DealGold);
+            }
+            if (dealHint != null)
+                dealHint.text = $"Take a deal, then hold the ring round the altar until the trial ends.\n" +
+                                $"Click, or press {GameInput.KeyName(GameAction.Card1)} or {GameInput.KeyName(GameAction.Card2)}.   " +
+                                $"Refuse: {GameInput.KeyName(GameAction.Skip)}";
+            if (refuseButton != null) refuseButton.text = $"Refuse ({GameInput.KeyName(GameAction.Skip)})";
+        }
+
+        // The trial under the timer: the curse's name and the seconds left over a draining bar; red while the hero is
+        // outside the ring.
+        private void TickTrial()
+        {
+            if (keeperBox == null) return;
+            KeeperTrial trial = keepers != null ? keepers.Trial : null;
+            int state = trial == null ? 0 : trial.IsOutside ? 2 : 1;
+            int seconds = trial != null ? Mathf.CeilToInt(trial.Remaining) : -1;
+            if (state != shownTrial)
+            {
+                shownTrial = state;
+                shownTrialSeconds = -1;
+                Show(keeperBox, state != 0);
+                keeperBox.EnableInClassList("keeper-box--outside", state == 2);
+            }
+            if (state == 0) return;
+            keeperFill.style.width = Length.Percent((1f - trial.Progress) * 100f);
+            if (seconds == shownTrialSeconds) return;
+            shownTrialSeconds = seconds;
+            text.Clear().Append(KeeperRules.NameOf(trial.Deal.Curse.Curse).ToUpperInvariant()).Append("   ").Append(seconds);
+            keeperLabel.text = text.ToString();
+        }
+
+        private void OnKeeperRose()
+        {
+            if (bound) ShowBanner("A KEEPER RISES", false, false, true);
+        }
+
+        private void OnTrialEnded(bool passed)
+        {
+            if (bound) ShowBanner(passed ? "TRIAL PASSED" : "THE TRIAL IS BROKEN", passed, false, !passed);
+        }
+
+        private void OnKeeperNews(string news)
+        {
+            if (bound) ShowBanner(news, true, false, true);
+        }
+
         // ---- Boss ----
 
         private void OnBossWarning(EnemyDefinition boss)
@@ -685,11 +828,12 @@ namespace Hordebreak.UI
             if (bound) ShowBanner("SECOND WIND!", true);
         }
 
-        private void ShowBanner(string message, bool good, bool weatherNews = false)
+        private void ShowBanner(string message, bool good, bool weatherNews = false, bool keeperNews = false)
         {
             bossBanner.text = message;
             bossBanner.EnableInClassList("boss-banner--good", good);
             bossBanner.EnableInClassList("boss-banner--weather", weatherNews);
+            bossBanner.EnableInClassList("boss-banner--keeper", keeperNews);
             bossBanner.RemoveFromClassList("hidden");
             bannerTimer = bannerSeconds;
         }
@@ -770,33 +914,41 @@ namespace Hordebreak.UI
             Camera cam = view != null ? view.View : null;
             Rect area = root.layout;
             int used = 0;
-            if (chests != null && cam != null && area.width > 0f && session.Phase == RunPhase.Playing)
+            if (cam != null && area.width > 0f && session.Phase == RunPhase.Playing)
             {
-                for (int i = 0; i < chests.Count && used < MaxArrows; i++)
+                // A calling keeper first (GDD: Graveyard keepers), in violet; then the chests.
+                if (keepers != null && keepers.IsCalling) PlaceArrow(cam, area, keepers.Altar, true, ref used);
+                for (int i = 0; chests != null && i < chests.Count && used < MaxArrows; i++)
                 {
                     Chest chest = chests.ChestAt(i);
-                    if (chest.Opened) continue;
-                    Vector3 vp = cam.WorldToViewportPoint(GroundPlane.ToWorld(chest.Position, 0.5f));
-                    bool behind = vp.z < 0f;
-                    if (!behind && vp.x > 0.02f && vp.x < 0.98f && vp.y > 0.02f && vp.y < 0.98f) continue;
-
-                    Vector2 dir = new Vector2(vp.x - 0.5f, 0.5f - vp.y);
-                    if (behind) dir = -dir;
-                    dir.x *= area.width;
-                    dir.y *= area.height;
-                    if (dir.sqrMagnitude < 0.0001f) continue;
-                    float halfW = area.width * 0.5f - arrowMargin, halfH = area.height * 0.5f - arrowMargin;
-                    float scale = Mathf.Min(halfW / Mathf.Max(Mathf.Abs(dir.x), 0.001f), halfH / Mathf.Max(Mathf.Abs(dir.y), 0.001f));
-                    Vector2 at = new Vector2(area.width * 0.5f, area.height * 0.5f) + dir * scale;
-
-                    VisualElement arrow = arrows[used++];
-                    arrow.style.display = DisplayStyle.Flex;
-                    arrow.style.left = at.x;
-                    arrow.style.top = at.y;
-                    arrow.style.rotate = new Rotate(Angle.Degrees(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg));
+                    if (!chest.Opened) PlaceArrow(cam, area, chest.Position, false, ref used);
                 }
             }
             for (int i = used; i < MaxArrows; i++) arrows[i].style.display = DisplayStyle.None;
+        }
+
+        // An arrow at the screen's edge toward a ground point off screen; nothing while the point is on screen.
+        private void PlaceArrow(Camera cam, Rect area, Vector2 ground, bool keeper, ref int used)
+        {
+            Vector3 vp = cam.WorldToViewportPoint(GroundPlane.ToWorld(ground, 0.5f));
+            bool behind = vp.z < 0f;
+            if (!behind && vp.x > 0.02f && vp.x < 0.98f && vp.y > 0.02f && vp.y < 0.98f) return;
+
+            Vector2 dir = new Vector2(vp.x - 0.5f, 0.5f - vp.y);
+            if (behind) dir = -dir;
+            dir.x *= area.width;
+            dir.y *= area.height;
+            if (dir.sqrMagnitude < 0.0001f) return;
+            float halfW = area.width * 0.5f - arrowMargin, halfH = area.height * 0.5f - arrowMargin;
+            float scale = Mathf.Min(halfW / Mathf.Max(Mathf.Abs(dir.x), 0.001f), halfH / Mathf.Max(Mathf.Abs(dir.y), 0.001f));
+            Vector2 at = new Vector2(area.width * 0.5f, area.height * 0.5f) + dir * scale;
+
+            VisualElement arrow = arrows[used++];
+            arrow.style.display = DisplayStyle.Flex;
+            arrow.EnableInClassList("keeper-arrow", keeper);
+            arrow.style.left = at.x;
+            arrow.style.top = at.y;
+            arrow.style.rotate = new Rotate(Angle.Degrees(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg));
         }
 
         // ---- Pause options ----
@@ -843,6 +995,12 @@ namespace Hordebreak.UI
             if (progression != null) progression.OnChoicesChanged -= MarkChoicesDirty;
             if (player != null) player.OnRevived -= OnRevived;
             if (save != null) save.OnHeroUnlocked -= OnHeroUnlocked;
+            if (keepers != null)
+            {
+                keepers.OnRose -= OnKeeperRose;
+                keepers.OnTrialEnded -= OnTrialEnded;
+                keepers.OnPaidNews -= OnKeeperNews;
+            }
         }
     }
 }

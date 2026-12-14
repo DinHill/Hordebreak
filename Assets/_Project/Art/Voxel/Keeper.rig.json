@@ -1,0 +1,164 @@
+{
+  "name": "Keeper",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 50,
+  "parts": [
+    {
+      "name": "Robe",
+      "model": "Keeper_Robe",
+      "parent": -1,
+      "joint": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "motions": [
+        {
+          "channel": "Roll",
+          "amplitude": 2,
+          "frequency": 0.25,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Squash",
+          "amplitude": 0.02,
+          "frequency": 0.35,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 2,
+          "frequency": 0.2,
+          "phase": 0.3,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "Head",
+      "model": "Keeper_Head",
+      "parent": 0,
+      "joint": [
+        0.0,
+        34.0,
+        0.0
+      ],
+      "offset": [
+        -0.0,
+        -1.0,
+        0.5
+      ],
+      "motions": [
+        {
+          "channel": "Yaw",
+          "amplitude": 12,
+          "frequency": 0.12,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 4,
+          "frequency": 0.3,
+          "phase": 0.2,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "model": "Keeper_ArmL",
+      "parent": 0,
+      "joint": [
+        -6.0,
+        31.5,
+        -0.5
+      ],
+      "offset": [
+        -0.5,
+        -17.0,
+        -1.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -48,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": -10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 5,
+          "frequency": 0.4,
+          "phase": 0.0,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "model": "Keeper_ArmR",
+      "parent": 0,
+      "joint": [
+        6.0,
+        31.5,
+        -0.5
+      ],
+      "offset": [
+        0.5,
+        -17.0,
+        -1.0
+      ],
+      "motions": [
+        {
+          "channel": "Pitch",
+          "amplitude": -48,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Roll",
+          "amplitude": 10,
+          "frequency": 0.0,
+          "phase": 0.25,
+          "gate": "Always",
+          "rectify": false
+        },
+        {
+          "channel": "Pitch",
+          "amplitude": 5,
+          "frequency": 0.4,
+          "phase": 0.5,
+          "gate": "Always",
+          "rectify": false
+        }
+      ]
+    }
+  ]
+}

@@ -70,6 +70,7 @@ namespace Hordebreak.Gameplay
             services.TryGet(out audioService);
             meter = new BreakMeter(config.BasePoints, config.PointsPerMinute, config.DrainDelay, config.DrainPerSecond, config.SlowDuration);
             wasFull = false;
+            Sealed = false;
             session.SetBreakSlow(1f);
             player.BreakGuard = false;
             enemies.OnEnemyKilled += OnEnemyKilled;
@@ -90,12 +91,21 @@ namespace Hordebreak.Gameplay
             wasFull = meter.IsFull;
 
             if (!GameInput.BreakPressed) return;
-            if (meter.TryFire()) Burst();
+            if (!Sealed && meter.TryFire()) Burst();
             else audioService?.Play(config.NotReadySfx);
         }
 
         /// <summary>Testing only (the cheat panel): fills the meter.</summary>
         public void CheatFill() => meter?.FillUp();
+
+        /// <summary>Fills the meter at once (a keeper's Full Break, GDD: Graveyard keepers).</summary>
+        public void FillUp() => meter?.FillUp();
+
+        /// <summary>
+        /// Set by KeeperService while Sealed Break runs: the meter still fills but cannot be fired; a full meter stays full
+        /// for after the trial.
+        /// </summary>
+        public bool Sealed { get; set; }
 
         private void OnEnemyKilled(Enemy enemy)
         {
@@ -140,7 +150,7 @@ namespace Hordebreak.Gameplay
                     enemies.Damage(e, e.MaxHealth * config.BossDamageShare);
                     continue;
                 }
-                enemies.Damage(e, e.Health + 1f);
+                enemies.Slay(e);
                 killed++;
             }
             hits.Clear();

@@ -1,0 +1,181 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b84f6201faa16345b1e175154d885d0, type: 3}
+  m_Name: KeeperConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.KeeperConfig
+  windowStarts:
+  - 60
+  - 240
+  - 420
+  windowLengths:
+  - 120
+  - 120
+  - 60
+  riseTime: 1.5
+  spotMinDistance: 15
+  spotMaxDistance: 25
+  spotTries: 8
+  waitTime: 45
+  reachRadius: 1.5
+  choiceInputDelay: 0.35
+  ringRadius: 6
+  graceTime: 1.5
+  lightTrialTime: 45
+  heavyTrialTime: 60
+  curses:
+  - Curse: 1
+    Tier: 0
+    Value: 0.15
+    Weight: 1
+  - Curse: 2
+    Tier: 0
+    Value: 0.3
+    Weight: 1
+  - Curse: 3
+    Tier: 0
+    Value: 1.25
+    Weight: 1
+  - Curse: 4
+    Tier: 0
+    Value: 0
+    Weight: 1
+  - Curse: 5
+    Tier: 0
+    Value: 0.7
+    Weight: 1
+  - Curse: 6
+    Tier: 1
+    Value: 0.3
+    Weight: 1
+  - Curse: 7
+    Tier: 1
+    Value: 0.6
+    Weight: 1
+  - Curse: 8
+    Tier: 1
+    Value: 2
+    Weight: 1
+  - Curse: 9
+    Tier: 1
+    Value: 8
+    Weight: 1
+  - Curse: 10
+    Tier: 1
+    Value: 0
+    Weight: 1
+  - Curse: 11
+    Tier: 1
+    Value: 0
+    Weight: 1
+  rewards:
+  - Reward: 1
+    Tier: 0
+    Amount: 0
+    Weight: 1
+  - Reward: 2
+    Tier: 0
+    Amount: 0
+    Weight: 1
+  - Reward: 3
+    Tier: 0
+    Amount: 0
+    Weight: 1
+  - Reward: 4
+    Tier: 0
+    Amount: 0
+    Weight: 1
+  - Reward: 5
+    Tier: 1
+    Amount: 0
+    Weight: 2
+  - Reward: 6
+    Tier: 1
+    Amount: 0
+    Weight: 1
+  - Reward: 7
+    Tier: 1
+    Amount: 2
+    Weight: 1
+  - Reward: 8
+    Tier: 1
+    Amount: 0
+    Weight: 1
+  goldBase: 20
+  goldPerMinute: 10
+  bonusFallbackGold: 25
+  unpayableGold: 25
+  unpayableHeal: 20
+  keeperRig: {fileID: 11400000, guid: 737764817a2b3c047a55969b151cbc33, type: 2}
+  altarModel: {fileID: 11400000, guid: 92dfc42a7d4266348a12888284271e8d, type: 2}
+  keeperBehind: 0.75
+  sinkDepth: 2.4
+  ringSheet: {fileID: 11400000, guid: 0edd99f8c3697214b92e74e8f429c984, type: 2}
+  ringFlashSeconds: 0.12
+  riseVfx:
+    sheet: {fileID: 11400000, guid: 2e179b98b5347b547bfba5a5476332ca, type: 2}
+    sheetScale: 0.6
+    effect: {fileID: 11400000, guid: 73ea3869518efca43b9f4190b0441943, type: 2}
+    scale: 0.6
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  breakVfx:
+    sheet: {fileID: 11400000, guid: 10ff8ff5ac905274caf991ac46b7d51d, type: 2}
+    sheetScale: 1.5
+    effect: {fileID: 11400000, guid: 0eccca700e04747488e4739cd4fd0188, type: 2}
+    scale: 2
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  riseSfx:
+    clips:
+    - {fileID: 8300000, guid: fa025655fc225604783282ba3dac0156, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 1
+    maxVoices: 1
+  dealSfx:
+    clips:
+    - {fileID: 8300000, guid: 5224f0c56d96a6e4c845089dd7a086aa, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  outsideSfx:
+    clips:
+    - {fileID: 8300000, guid: 58584d446a7820f4baf57c3f20e2bfa3, type: 3}
+    volume: 0.6
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.1
+    maxVoices: 2
+  outsideTickGap: 0.3
+  passSfx:
+    clips:
+    - {fileID: 8300000, guid: 3920a61368fb79d4791c07842dd3d910, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  breakSfx:
+    clips:
+    - {fileID: 8300000, guid: 8164d347bd39a1147abb1c8c901a356d, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1

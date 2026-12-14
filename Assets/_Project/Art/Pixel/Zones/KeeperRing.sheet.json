@@ -1,0 +1,15 @@
+{
+  "name": "KeeperRing",
+  "source": "hordebreak:cues",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "columns": 6,
+  "rows": 6,
+  "frameCount": 32,
+  "fps": 1,
+  "loop": false,
+  "pivotX": 48,
+  "pivotY": 48,
+  "render": "blend",
+  "animate": false
+}

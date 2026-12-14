@@ -1,0 +1,11 @@
+{
+  "name": "Keeper_Altar",
+  "slices": 23,
+  "width": 30,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 4461,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "flicker",
+  "shadow": true
+}

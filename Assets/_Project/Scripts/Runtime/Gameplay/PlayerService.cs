@@ -68,6 +68,21 @@ namespace Hordebreak.Gameplay
         /// <summary>Set by BreakService during a Break's slow time: the hero takes no damage (GDD: Break the horde).</summary>
         public bool BreakGuard { get; set; }
 
+        /// <summary>
+        /// Set by KeeperService while a curse runs (GDD: Graveyard keepers): hits are multiplied by this before Armour
+        /// (Frail flesh). 1 outside a trial.
+        /// </summary>
+        public float DamageTakenMultiplier { get; set; } = 1f;
+
+        /// <summary>Set by KeeperService while a curse runs: every heal is multiplied by this (0 under Bloodless). 1 outside a trial.</summary>
+        public float HealingMultiplier { get; set; } = 1f;
+
+        /// <summary>Set by KeeperService while a curse runs: the pickup radius is multiplied by this (Dim lantern). 1 outside a trial.</summary>
+        public float PickupRadiusMultiplier { get; set; } = 1f;
+
+        /// <summary>The pickup radius now: the stat, times any curse on it.</summary>
+        public float PickupRadius => Stats.PickupRadius * PickupRadiusMultiplier;
+
         /// <summary>Raised with the damage taken, after it is applied.</summary>
         public event Action<float> OnDamaged;
 
@@ -114,6 +129,7 @@ namespace Hordebreak.Gameplay
             yaw = view != null ? view.Yaw : 0f; // facing the camera
             slowTimer = 0f;
             slowTo = 1f;
+            DamageTakenMultiplier = HealingMultiplier = PickupRadiusMultiplier = 1f;
         }
 
         // The hero's bonus, then the shop's, on top of the base stats.
@@ -145,9 +161,10 @@ namespace Hordebreak.Gameplay
             slowTimer = Mathf.Max(slowTimer, seconds);
         }
 
-        /// <summary>Heals the player (a vampiric aura, a chest's empty item). Ignored once dead.</summary>
+        /// <summary>Heals the player (a vampiric aura, a chest's empty item), times any curse on healing. Ignored once dead.</summary>
         public void Heal(float amount)
         {
+            amount *= HealingMultiplier;
             if (amount > 0f && !Health.IsDead) Health.Heal(amount);
         }
 
@@ -194,7 +211,7 @@ namespace Hordebreak.Gameplay
             if (ground == TerrainKind.Ash) TakeDamage(terrain.Config.AshPlayerDamage); // the invulnerability after a hit spaces the burns
 
             if (invulnerableFor > 0f) invulnerableFor -= deltaTime;
-            if (Stats.Regeneration > 0f) Health.Heal(Stats.Regeneration * deltaTime);
+            if (Stats.Regeneration > 0f && HealingMultiplier > 0f) Health.Heal(Stats.Regeneration * HealingMultiplier * deltaTime);
 
             body.position = GroundPlane.ToWorld(Position, body.position.y);
         }
@@ -233,7 +250,7 @@ namespace Hordebreak.Gameplay
         {
             if (amount <= 0f || GodMode || BreakGuard || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
 
-            amount = Stats.Mitigate(amount);
+            amount = DamageTakenMultiplier == 1f ? Stats.Mitigate(amount) : KeeperRules.CursedHit(amount, DamageTakenMultiplier, Stats.Armour);
             bool died = Health.TakeDamage(amount);
             invulnerableFor = config.InvulnerabilitySeconds;
             OnDamaged?.Invoke(amount);
@@ -255,7 +272,7 @@ namespace Hordebreak.Gameplay
             switch (kind)
             {
                 case UpgradeKind.MaxHealth: Health.IncreaseMax(amount); return true;
-                case UpgradeKind.Heal: Health.Heal(amount); return true;
+                case UpgradeKind.Heal: Heal(amount); return true;
                 case UpgradeKind.Gold: session.AddGold(Mathf.RoundToInt(amount)); return true;
                 default: return Stats.Apply(kind, amount);
             }

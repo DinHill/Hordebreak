@@ -4533,6 +4533,114 @@ def stage_prop_models() -> dict:
 MODELS.update(stage_prop_models())
 
 
+# ---------------------------------------------------------------- the Graveyard keeper (0.0.8)
+#
+# A tall hooded keeper in a near-black violet habit behind a grave altar: its face lost in the hood but for two violet
+# eyes, pale bony hands held out over the altar. The altar is a separate still model (so its candles lick with the
+# flicker material): a stone table with a violet rune on its front, candles and a skull whose sockets glow violet.
+# Violet is the palette's uncanny ramp (tools/pixelart/lib/palette.mjs VIOLET), the colour of curses.
+
+KEEPER_ROBE = ramp("#5a4a6a", "#3e3250", "#2a2138", "#1a1424")
+KEEPER_TRIM = ramp("#a774cf", "#7c48a6", "#59307e")
+KEEPER_EYE = hexc("#c890f0")                                        # deep: the glow lifts it
+KEEPER_HAND = ramp("#d8d0c4", "#aea494", "#80786a")
+
+
+def keeper_robe(seed: int) -> VoxelVolume:
+    """The keeper's habit: a tall bell of dark cloth to the ground, a violet-trimmed hem, a cord belt, a violet sigil."""
+    p = Part(-11, 11, 0, 36, -10, 10)
+    x, y, z = p.x, p.y, p.z
+    k = y / 35
+    rx = np.maximum((9.5 - 4.5 * k ** 1.1) * np.sqrt(np.clip(1 - np.clip(y - 29, 0, None) ** 2 / 49, 0, 1)), 0.01)
+    ang = np.arctan2(z, x)
+    m = ((x / rx) ** 2 + (z / (rx * 0.8)) ** 2 <= 1) & (y >= 0.6 * np.sin(ang * 6 + 0.7) + 0.4)
+    p.put(m, KEEPER_ROBE[1])
+    p.tone(m, KEEPER_ROBE, seed, bias=0.1)
+    p.put(m & (np.sin(ang * 8) > 0.8) & (y < 28), KEEPER_ROBE[3])        # deep folds
+    p.put(m & (y < 2.2), KEEPER_TRIM[2])                                  # the hem's violet trim
+    p.put(m & (np.abs(x) < 0.6) & (z < 0) & (y < 20), KEEPER_ROBE[3])    # the front seam
+    belt = ((x / (rx + 0.8)) ** 2 + (z / (rx * 0.8 + 0.8)) ** 2 <= 1) & (y >= 19) & (y <= 20.2)
+    p.put(belt, BONE_DARK[2])
+    p.put(p.rod((1.0, 19.5, -6.5), (1.6, 13, -7.0), 0.7), BONE_DARK[2])  # the cord's hanging end
+    for (sx, sy) in ((0, 25), (-1, 24), (1, 24), (0, 23), (0, 26), (0, 22)):   # a violet sigil on the chest
+        p.face(sx + 0.5, sy + 0.5, KEEPER_TRIM[1], True)
+    p.sock("head", (0, 34.0, 0.0))
+    p.sock("armL", (-6.0, 31.5, -0.5))
+    p.sock("armR", (6.0, 31.5, -0.5))
+    return p.v
+
+
+def keeper_sleeve(seed: int, side: int) -> VoxelVolume:
+    """A wide sleeve falling from the shoulder, a bony pale hand at its cuff (the rig holds it out over the altar)."""
+    s = side
+    p = Part(-6, 6, -17, 3, -7, 6)
+    pts = [(0, 0, 0), (0.3 * s, -6, -0.4), (0.5 * s, -11.5, -1.0)]
+    sl = p.chain(pts, 2.3, 3.4)
+    p.put(sl, KEEPER_ROBE[1])
+    p.tone(sl, KEEPER_ROBE, seed)
+    p.put(sl & (p.y < -10.5), KEEPER_TRIM[2])                             # the cuff's trim
+    hand = p.ball((0.5 * s, -13.4, -1.4), (1.3, 2.0, 1.3))
+    p.put(hand, KEEPER_HAND[1])
+    p.tone(hand, KEEPER_HAND, seed + 1)
+    for fx in (-0.8, 0.0, 0.8):                                           # long fingers
+        p.put(p.rod((0.5 * s + fx, -14.6, -1.4), (0.5 * s + fx * 1.3, -16.0, -1.6), 0.45), KEEPER_HAND[2])
+    return p.v
+
+
+def keeper_altar(seed: int) -> VoxelVolume:
+    """A grave altar: a stone table on a plinth, a violet rune glowing on its front, candles at each end, a skull with
+    violet sockets in the middle. The front faces the camera (+y on the canvas)."""
+    v = VoxelVolume(30, 14, 30)
+    v.box(0, 29, 0, 13, 0, 1, STONE[2])                                   # the plinth
+    v.box(2, 27, 1, 12, 2, 9, STONE[1])                                   # the table's body
+    v.box(0, 29, 0, 13, 10, 11, STONE[1])                                 # the top slab, overhanging
+    paint(v, v.occ.copy(), STONE, seed, cell=2)
+    speckle(v, MOSS, 0.08, seed + 1)
+    rune = [(15, 7), (14, 6), (16, 6), (15, 5), (15, 4), (13, 5), (17, 5), (15, 3), (14, 8), (16, 8)]
+    for (rx, rz) in rune:                                                 # carved into the front, glowing violet
+        v.set(rx, 12, rz, KEEPER_TRIM[1], emissive=True)
+    v.set(15, 12, 9, KEEPER_TRIM[0], emissive=True)
+    for cx, h in ((3, 7), (6, 4), (24, 6), (27, 8)):                     # candles at each end
+        v.box(cx, cx + 1, 5, 6, 12, 12 + h, WAX[0] if h % 2 else WAX[1])
+        v.set(cx, 5, 13 + h, INK)
+        flame(v, cx + 0.5 + 0.5, 5.5 + 0.5, 13 + h, 4, 1.1, seed + 10 + cx, tongues=0)
+    v.cyl_z(15, 6, 3.6, 12, 12, WAX[2])                                   # wax pooled under the skull
+    v.cyl_z(15, 6, 2.6, 13, 16, BONE[0])
+    v.box(13.5, 16.5, 6, 8.5, 13, 13.6, BONE[1])                         # jaw
+    for ex in (14, 16):                                                   # sockets on the front, glowing violet
+        v.box(ex, ex, 8, 9, 15, 15, KEEPER_EYE, emissive=True)
+    return v
+
+
+def keeper_models() -> dict:
+    LOOKS["Keeper_Altar"] = ("flicker", True)
+    return {
+        "Keeper_Robe": (lambda: keeper_robe(611), 1),
+        "Keeper_Head": (lambda: cowl(612, KEEPER_ROBE, DARK, KEEPER_EYE, ((0, 9, 1.5), (0, 15.5, 3.5))), 1),
+        "Keeper_ArmL": (lambda: keeper_sleeve(613, -1), 1),
+        "Keeper_ArmR": (lambda: keeper_sleeve(614, 1), 1),
+        "Keeper_Altar": (lambda: keeper_altar(615), 1),
+    }
+
+
+MODELS.update(keeper_models())
+
+
+def keeper_rigs() -> dict:
+    """The keeper stands still behind its altar: it sways and breathes, its head turns slowly, its hands hover over the
+    altar as if weighing the deal. The game raises it out of the ground and sinks it back (the rig's lift)."""
+    kr = "Keeper_Robe"
+    return {"Keeper": {"height": 50, "parts": [
+        rp("Robe", kr, -1, (0, 0, 0), [wave("Roll", 2, 0.25), wave("Squash", 0.02, 0.35), wave("Pitch", 2, 0.2, 0.3)]),
+        rp("Head", "Keeper_Head", 0, sock(kr, "head"), [wave("Yaw", 12, 0.12), wave("Pitch", 4, 0.3, 0.2)]),
+        rp("ArmL", "Keeper_ArmL", 0, sock(kr, "armL"), [held("Pitch", -48), held("Roll", -10), wave("Pitch", 5, 0.4)]),
+        rp("ArmR", "Keeper_ArmR", 0, sock(kr, "armR"), [held("Pitch", -48), held("Roll", 10), wave("Pitch", 5, 0.4, 0.5)]),
+    ]}}
+
+
+RIGS.update(keeper_rigs())
+
+
 
 def export_rig(name: str, rig: dict) -> None:
     for i, p in enumerate(rig["parts"]):
