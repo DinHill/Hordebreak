@@ -59,7 +59,7 @@ and the git log.
 - Moved to 0.1 (Vertical slice): tuning Break the horde's balance and feel in real runs, rechecking the
   ten-minute difficulty curve, and putting the web build online. They are done together once all three hooks are in.
 
-## 0.0.7: The Weather system (2026-12-11)
+## 0.0.7: The Weather system (2026-12-14)
 
 - **Weather**: each stage run rolls one of five weathers from the run's seed (the lobby has none). Three events a
   run start at a random moment inside 1:30 to 2:30, 4:00 to 5:00 and 7:00 to 8:00, last 60 to 75 seconds, ease in

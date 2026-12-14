@@ -10,3 +10,10 @@ from title to results, first outside playtest.
 - [ ] Recheck the ten-minute difficulty curve with the burst, the weather and the shrines in play
       (GDD Difficulty and pacing, `Power_vs_Threat` tab)
 - [ ] Put the web build online (itch.io or GitHub Pages, owner's choice) and test it on a real laptop GPU
+
+## Carried in from 0.0.7 (2026-12-14)
+- [ ] Tune each weather's strength and numbers until it feels fair (`WeatherConfig` asset, balance sheet `Weather`
+      tab). From play: the screen reaches about 13 units from the hero sideways and 15 up and down, so fog's sight
+      of 12, the blizzard's 14 and the ash storm's 16 mostly fog the screen's edges; fog reads well at full
+      strength, the others are mild
+- [ ] Profile the weathers in the web build (Editor: about 0.3 ms more with ash storm or fog at 50 enemies)

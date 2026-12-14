@@ -48,7 +48,7 @@ goes to the browser's storage (IndexedDB), so it stays on that browser and devic
   each time) a 15-second warning darkens the sky, shows a countdown under the timer and rumbles, then the weather
   blows for 60 to 75 seconds. Fog closes the sight round the hero; rain slows everyone, speeds up Lightning
   weapons and dampens Fire; wind pushes every shot and drifts the hero and the horde; an ash storm drops burning
-  embers on gold-ringed marks; a blizzard slows everyone, whites out the edges and makes ice slipperier. Past
+  embers that streak down onto gold-ringed marks; a blizzard slows everyone, whites out the edges and makes ice slipperier. Past
   10:00 the weather keeps coming, with shorter gaps. Each has its own screen overlay and sound loop.
 
 From 0.0.6:

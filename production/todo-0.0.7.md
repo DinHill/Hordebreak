@@ -70,11 +70,13 @@ visuals stay a light overlay (the drifting ambient layer was cut in 0.0.6 for fl
 - [x] All 311 EditMode tests pass; every weather played in the graveyard by cheat (numbers read back in play:
       rain on water 0.56, blizzard on water held at 0.5, wind push 2.1 at 70%, Lightning rate 1.35 at 70%)
 - [x] Screenshots in `production/qa/evidence/`: `0.0.7-weather-warning.png` (HUD countdown) and one per weather
-- [~] Profile: Editor, around 50 enemies: median 5.8 to 6.0 ms with ash storm or fog against 5.4 to 5.8 ms with
-      none (short samples). Web build not profiled yet
+- [x] Profile: Editor, around 50 enemies: median 5.8 to 6.0 ms with ash storm or fog against 5.4 to 5.8 ms with
+      none (short samples)
+- [>] Profile the weathers in the web build: 0.1, with the web deploy
 - [>] Tune strengths and numbers until each weather feels fair: 0.1. Note from play: the screen reaches about 13
       units from the hero sideways and 15 up and down, so fog's 12, blizzard's 14 and the ash storm's 16 mostly
       fog the screen's edges; fog reads well at full strength, the others are mild
 - [x] GDD: Weather system status Built; Architecture, Data (WeatherConfig), HUD, Visual effects, Audio, Testing
       updated; README, CHANGELOG
-- [ ] Merge into `main` and push
+- [x] After play (2026-12-14): embers made whole and effect floors flat; 324 EditMode tests pass
+- [x] Merge into `main` and push (2026-12-14)
