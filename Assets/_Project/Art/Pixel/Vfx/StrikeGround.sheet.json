@@ -1,0 +1,15 @@
+{
+  "name": "StrikeGround",
+  "source": "hordebreak:cues",
+  "frameWidth": 116,
+  "frameHeight": 116,
+  "columns": 8,
+  "rows": 8,
+  "frameCount": 57,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 58,
+  "pivotY": 58,
+  "render": "blend",
+  "animate": false
+}

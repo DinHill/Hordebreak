@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 0.020833373, y: 0, z: 2.8541667}
-      m_Extent: {x: 3.8541665, y: 0, z: 4.354167}
+      m_Center: {x: 0.020833373, y: 0, z: 3.6666667}
+      m_Extent: {x: 3.8541665, y: 0, z: 3.5416667}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 128
-    _typelessdata: 555575c0000000000000c0bf000000000000803f000000000000000000000000555575c000000000abaae640000000000000803f00000000000000000000803f0000784000000000abaae640000000000000803f000000000000803f0000803f00007840000000000000c0bf000000000000803f000000000000803f00000000
+    _typelessdata: 555575c0000000000000003e000000000000803f000000000000000000000000555575c000000000abaae640000000000000803f00000000000000000000803f0000784000000000abaae640000000000000803f000000000000803f0000803f00007840000000000000003e000000000000803f000000000000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0.020833254, y: 2.854167, z: 2.8541667}
-    m_Extent: {x: 3.8541665, y: 4.354167, z: 4.354167}
+    m_Center: {x: 0.020833254, y: 3.6041667, z: 3.6666667}
+    m_Extent: {x: 3.8541665, y: 3.6041667, z: 3.5416667}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0
@@ -224,7 +224,7 @@ Material:
     m_Colors:
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
     - _ShadowColor: {r: 0.45, g: 0.5, b: 0.68, a: 1}
-    - _Sheet: {r: 9, g: 8, b: 69, a: 30}
+    - _Sheet: {r: 8, g: 9, b: 69, a: 30}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
@@ -244,14 +244,15 @@ MonoBehaviour:
   material: {fileID: -4168769705133897266}
   mesh: {fileID: -7160615482312131718}
   frameWidth: 185
-  frameHeight: 209
-  columns: 9
-  rows: 8
+  frameHeight: 170
+  columns: 8
+  rows: 9
   frameCount: 69
   fps: 30
   loop: 0
-  pivot: {x: 92, y: 36}
+  pivot: {x: 92, y: -3}
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 11400000, guid: 81328079fa551a14e88ddb48dc9b0548, type: 2}
   source: pixelfx:explosions/small-explosion

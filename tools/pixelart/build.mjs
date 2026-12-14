@@ -19,6 +19,7 @@ import { renderHero } from "./lib/hero.mjs";
 import * as G from "./lib/graveyard.mjs";
 import * as S from "./lib/stages.mjs";
 import * as C from "./lib/cues.mjs";
+import * as GR from "./lib/ground.mjs";
 import * as I from "./lib/icons.mjs";
 import * as U from "./lib/ui.mjs";
 import * as M from "./lib/palette.mjs";
@@ -77,12 +78,12 @@ const EFFECTS = [
   { group: "Vfx", name: "SparkIce", id: "impacts/hit-spark", render: "blend", opts: { palette: ICE.slice(1, 8) } },
   { group: "Vfx", name: "ManaBurst", id: "arcane/mana-burst", render: "blend", speed: 1.6, opts: { palette: GOLD } },
   { group: "Vfx", name: "Poof", id: "spawn/poof", render: "blend", speed: 1.8 },
-  { group: "Vfx", name: "BossDeath", id: "shadow/dark-explosion", render: "blend", speed: 1.2 },
+  { group: "Vfx", name: "BossDeath", id: "shadow/dark-explosion", render: "blend", speed: 1.2, floorCut: 14 },
   { group: "Vfx", name: "BossPortal", id: "spawn/spawn-portal", render: "blend", speed: 1.2 },
   { group: "Vfx", name: "HurtFlash", id: "impacts/hit-flash", render: "blend" },
-  { group: "Vfx", name: "LevelUp", id: "ui/level-up", render: "blend" },
-  { group: "Vfx", name: "FireBlast", id: "explosions/small-explosion", render: "blend", speed: 2.4, opts: { size: 0.8 } },
-  { group: "Vfx", name: "LightningStrike", id: "lightning/lightning-strike", render: "blend", speed: 1.6 },
+  { group: "Vfx", name: "LevelUp", id: "ui/level-up", render: "blend", floorCut: 10 },
+  { group: "Vfx", name: "FireBlast", id: "explosions/small-explosion", render: "blend", speed: 2.4, opts: { size: 0.8 }, floorCut: 4 },
+  { group: "Vfx", name: "LightningStrike", id: "lightning/lightning-strike", render: "blend", speed: 1.6, floorCut: 9 },
   { group: "Vfx", name: "ScytheReap", id: "melee/scythe-reap", render: "blend", speed: 1.5, turn: true, pivot: [91, 46] }, // pivot: inside the crescent, so the blade sweeps ahead
   { group: "Vfx", name: "MissileHit", id: "impacts/hit-spark", render: "blend", opts: { palette: PAL.fire.slice(1, 8) } },
   { group: "Vfx", name: "OrbHit", id: "impacts/hit-spark", render: "blend", opts: { palette: CYAN.slice(1, 8) } },
@@ -149,6 +150,9 @@ for (const e of EFFECTS) {
   let pivot = e.pivot ?? fx.meta.origin;
   const render = e.render ?? "cutout";
   if (e.clip) clipFrames(frames, e.clip);
+  // floorCut: the floor band is cut off a standing sheet (its floor squashed side-on would stand up as a card); the
+  // floor is drawn again top-down, lying flat, by its ground sheet (lib/ground.mjs, paired in SpriteSheetLibrary)
+  if (e.floorCut !== undefined) clipFrames(frames, [0, 0, frames[0].w, Math.round(pivot[1] - e.floorCut)], 4);
   if (e.under) {
     const u = await renderFx(e.under, fps);
     ({ frames, pivot } = stackFrames(u.frames, u.fx.meta.origin, frames, pivot, e.under.at));
@@ -186,10 +190,17 @@ if (wanted("Zones")) {
   cue("Zones", "EliteAura", C.eliteAura());
   cue("Zones", "Telegraph", C.telegraph());
   cue("Zones", "TelegraphLine", C.telegraphLine());
+  cue("Zones", "EmberMark", C.emberMark());
 }
 if (wanted("Vfx")) {
   cue("Vfx", "ChestBeam", C.chestBeam());
   cue("Vfx", "SlamImpact", C.slamImpact());
+  cue("Vfx", "EmberImpact", C.emberImpact());
+  // the floors of the standing effects, flat on the ground (0.0.7)
+  cue("Vfx", "StrikeGround", GR.strikeGround());
+  cue("Vfx", "BlastGround", GR.blastGround());
+  cue("Vfx", "VoidGround", GR.voidGround());
+  cue("Vfx", "LevelUpGround", GR.levelUpGround());
 }
 
 // ---- plain images, no sheet: the HUD's icons (lib/icons.mjs) and its 9-slice frames (lib/ui.mjs)

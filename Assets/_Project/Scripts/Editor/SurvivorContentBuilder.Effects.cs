@@ -120,6 +120,12 @@ namespace Hordebreak.EditorTools
                 Layer("Fx_Ring_Ice", Ring(0.6f, 1f, 20f, startSize: 2.4f, endSize: 0.6f, height: 0.2f)),
                 Layer("Fx_Ring_Gold", Ring(0.7f, 0.5f, 14f, startSize: 1.6f, endSize: 0.3f, height: 0.15f, delay: 0.08f)),
                 Layer("Fx_Shard_White", Burst(24, 0.8f, 6f, 14f, lift: 3f, gravity: 8f, spin: 540f, startSize: 1.2f, endSize: 0.2f)));
+            // The ash storm's ember landing (0.0.7): the EmberImpact sheet is the fire; burning cinders splash out and
+            // bounce, a little ash puffs up and thins, and a scorch is left on the ground, its cracks glowing as it shrinks away.
+            Effect("EmberImpact",
+                Layer("Fx_Cinder", Burst(14, 0.75f, 2f, 5.5f, lift: 4.5f, gravity: 14f, spin: 720f, height: 0.3f, startSize: 1.8f, endSize: 0.5f)),
+                Layer("Fx_AshPuff", Burst(4, 0.7f, 0.8f, 1.8f, lift: 1.8f, drag: 2.5f, spin: 40f, height: 0.2f, startSize: 0.8f, endSize: 0.05f, delay: 0.05f)),
+                Layer("Fx_Scorch", Burst(1, 2.8f, 0f, 0f, spin: 0f, height: 0.03f, startSize: 0.85f, endSize: 0f)));
             Effect("CollectBurst",
                 Layer("Fx_Shard_Teal", Burst(3, 0.3f, 1f, 2f, lift: 2f, gravity: -2f, startSize: 0.8f, height: 0.5f)));
         }

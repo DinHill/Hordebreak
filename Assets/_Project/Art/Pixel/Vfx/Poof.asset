@@ -75,6 +75,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:spawn/poof
 --- !u!43 &2474351667228770772
 Mesh:

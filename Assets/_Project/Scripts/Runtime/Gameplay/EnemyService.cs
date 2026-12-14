@@ -86,6 +86,7 @@ namespace Hordebreak.Gameplay
         private PlayerService player;
         private PickupService pickups;
         private TerrainService terrain;
+        private WeatherService weather;
         private HostileShotService hostile;
         private TelegraphService telegraphs;
         private WaveConfig waves;
@@ -127,6 +128,7 @@ namespace Hordebreak.Gameplay
             player = services.Get<PlayerService>();
             pickups = services.Get<PickupService>();
             services.TryGet(out terrain);
+            services.TryGet(out weather);
             services.TryGet(out hostile);
             services.TryGet(out telegraphs);
             waves = session.Config.Waves;
@@ -289,6 +291,7 @@ namespace Hordebreak.Gameplay
             Vector2 target = player.Position;
             float despawnSq = waves.DespawnDistance * waves.DespawnDistance;
             bool hazards = terrain != null && terrain.Map != null;
+            Vector2 drift = weather != null ? weather.Drift : Vector2.zero;
 
             for (int i = 0; i < active.Count; i++)
             {
@@ -319,7 +322,13 @@ namespace Hordebreak.Gameplay
                     step = e.ForcedVelocity;
                 }
                 else if (e.HoldStill) step = Vector2.zero;
-                else step = Steer(e, def, toward, dist, deltaTime) * (def.MoveSpeed * slow * (hazards ? terrain.SpeedFactor(ground) : 1f));
+                else
+                {
+                    // Ground and weather slow the horde together, bosses too, never below the floor (GDD: Weather system).
+                    float groundFactor = hazards ? terrain.SpeedFactor(ground) : 1f;
+                    float speedFactor = weather != null ? weather.EnemySpeedOn(groundFactor) : groundFactor;
+                    step = Steer(e, def, toward, dist, deltaTime) * (def.MoveSpeed * slow * speedFactor);
+                }
 
                 if (e.Lunge == LungeState.Dash) step = e.LungeDirection * def.LungeSpeed * slow;
                 // Round cliffs along the flow field, when it is walking toward the hero (not backing off or dashing).
@@ -348,7 +357,8 @@ namespace Hordebreak.Gameplay
                 }
 
                 e.Velocity = hazards ? terrain.Steer(e.Velocity, step, ground, deltaTime) : step;
-                e.Position = hazards ? terrain.Move(e.Position, e.Velocity * deltaTime, e.Radius) : e.Position + e.Velocity * deltaTime;
+                Vector2 travel = e.Velocity + drift; // the wind's drift rides on top, like the hero's
+                e.Position = hazards ? terrain.Move(e.Position, travel * deltaTime, e.Radius) : e.Position + travel * deltaTime;
 
                 float touch = e.Radius + player.Radius;
                 if ((target - e.Position).sqrMagnitude <= touch * touch) player.TakeDamage(e.ContactDamage);

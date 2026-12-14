@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Fireball
   description: Hurls a fireball that bursts on the first enemy it hits.
   pattern: 0
+  element: 1
   damage: 14
   cooldown: 1.6
   projectiles: 1

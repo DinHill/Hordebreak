@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Thunderhead
   description: 'A storm overhead: bolts fall on four monsters at a time, again and again.'
   pattern: 4
+  element: 2
   damage: 30
   cooldown: 0.9
   projectiles: 4

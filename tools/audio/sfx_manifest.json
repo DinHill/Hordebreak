@@ -438,6 +438,55 @@
       "duration_s": 1.0,
       "peak_dbfs": -1.0,
       "description": "Portal enter: a swirling band-passed whoosh rising and falling, with a bright chime."
+    },
+    {
+      "name": "Weather_Warning",
+      "file": "Assets/_Project/Audio/Sfx/Weather_Warning.wav",
+      "duration_s": 3.4,
+      "peak_dbfs": -2.0,
+      "description": "Weather coming: a distant rolling rumble swelling under a low minor drone and a far bell."
+    },
+    {
+      "name": "Weather_Ember",
+      "file": "Assets/_Project/Audio/Sfx/Weather_Ember.wav",
+      "duration_s": 0.4,
+      "peak_dbfs": -6.0,
+      "description": "Ember lands: a short crackling hiss and a soft low puff."
+    },
+    {
+      "name": "Weather_Fog",
+      "file": "Assets/_Project/Audio/Sfx/Weather_Fog.wav",
+      "duration_s": 6.0,
+      "peak_dbfs": -10.0,
+      "description": "Fog loop: a hushed low air with a slow breathing swell and a faint hollow drone."
+    },
+    {
+      "name": "Weather_Rain",
+      "file": "Assets/_Project/Audio/Sfx/Weather_Rain.wav",
+      "duration_s": 6.0,
+      "peak_dbfs": -8.0,
+      "description": "Rain loop: a steady bright hiss of rainfall with a patter of droplets."
+    },
+    {
+      "name": "Weather_Wind",
+      "file": "Assets/_Project/Audio/Sfx/Weather_Wind.wav",
+      "duration_s": 6.0,
+      "peak_dbfs": -8.0,
+      "description": "Wind loop: a band of rushing air whose pitch and strength rise and fall in slow gusts."
+    },
+    {
+      "name": "Weather_Ash",
+      "file": "Assets/_Project/Audio/Sfx/Weather_Ash.wav",
+      "duration_s": 6.0,
+      "peak_dbfs": -8.0,
+      "description": "Ash storm loop: a low furnace roar with embers crackling and spitting through it."
+    },
+    {
+      "name": "Weather_Blizzard",
+      "file": "Assets/_Project/Audio/Sfx/Weather_Blizzard.wav",
+      "duration_s": 6.0,
+      "peak_dbfs": -7.0,
+      "description": "Blizzard loop: a howling high whistle riding a hard driving rush of snow-laden wind."
     }
   ]
 }

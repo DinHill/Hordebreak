@@ -1,0 +1,15 @@
+{
+  "name": "VoidGround",
+  "source": "hordebreak:cues",
+  "frameWidth": 194,
+  "frameHeight": 194,
+  "columns": 10,
+  "rows": 10,
+  "frameCount": 96,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 97,
+  "pivotY": 97,
+  "render": "blend",
+  "animate": false
+}

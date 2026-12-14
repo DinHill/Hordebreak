@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Bone Gale
   description: A gale of shards all around you that nothing stops.
   pattern: 1
+  element: 0
   damage: 10
   cooldown: 0.9
   projectiles: 12

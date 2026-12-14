@@ -31,7 +31,20 @@ namespace Hordebreak.EditorTools
         {
             "GroundTile", "Clearing", "LightPool", "Shadow", "BossPortal",
             "HolyAura", "ManaBurst", // rings of light on the ground
-            "EliteAura", "Telegraph", "TelegraphLine", "SlamImpact" // drawn top-down: an elite's ring, attack warnings, a slam's shockwave
+            "EliteAura", "Telegraph", "TelegraphLine", "SlamImpact", // drawn top-down: an elite's ring, attack warnings, a slam's shockwave
+            "EmberMark", "EmberImpact", // the ash storm's ember: its mark on the ground and its splash of fire
+            "StrikeGround", "BlastGround", "VoidGround", "LevelUpGround", // the floors of standing effects (GroundSheets)
+            "ScytheReap" // the scythe's sweep is level with the ground, turned to the swing
+        };
+
+        /// <summary>
+        /// Standing effects and the flat sheet that draws their floor (tools/pixelart/lib/ground.mjs): pixelfx draws the
+        /// floor side-on, a squashed band that would stand up facing the camera, so build.mjs cuts it off the standing sheet.
+        /// </summary>
+        private static readonly Dictionary<string, string> GroundSheets = new Dictionary<string, string>
+        {
+            { "LightningStrike", "StrikeGround" }, { "FireBlast", "BlastGround" },
+            { "BossDeath", "VoidGround" }, { "LevelUp", "LevelUpGround" }
         };
 
         /// <summary>
@@ -109,6 +122,13 @@ namespace Hordebreak.EditorTools
                 }
                 if (result.ContainsKey(data.name)) throw new InvalidOperationException("[Hordebreak] Two sheets are called " + data.name);
                 result.Add(data.name, Import(baseName + ".asset", data, texture, shader));
+            }
+            foreach (KeyValuePair<string, SpriteSheet> pair in result)
+            {
+                SpriteSheet ground = null;
+                if (GroundSheets.TryGetValue(pair.Key, out string groundName) && !result.TryGetValue(groundName, out ground))
+                    Debug.LogError("[Hordebreak] " + pair.Key + " has no ground sheet " + groundName + ". Run: node tools/pixelart/build.mjs Vfx");
+                SurvivorContentBuilder.Set(pair.Value, ("groundSheet", ground));
             }
             AssetDatabase.SaveAssets();
             return result;

@@ -26,6 +26,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:arcane/mana-burst
 --- !u!21 &142728170940730790
 Material:

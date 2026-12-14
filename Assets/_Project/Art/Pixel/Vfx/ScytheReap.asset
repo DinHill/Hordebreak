@@ -205,6 +205,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:melee/scythe-reap
 --- !u!21 &6067335413774551899
 Material:
@@ -239,9 +240,9 @@ Material:
     m_Floats:
     - _AlphaClip: 0
     - _AnimateByTime: 0
-    - _Billboard: 1
+    - _Billboard: 0
     - _Cutoff: 0.5
-    - _DepthPull: 1.5
+    - _DepthPull: 0
     - _DstBlend: 10
     - _Glow: 0.7
     - _IsEffect: 0

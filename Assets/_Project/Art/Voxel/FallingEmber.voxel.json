@@ -1,0 +1,11 @@
+{
+  "name": "FallingEmber",
+  "slices": 14,
+  "width": 14,
+  "depth": 60,
+  "pixelsPerVoxel": 1,
+  "voxels": 906,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "flicker",
+  "shadow": false
+}

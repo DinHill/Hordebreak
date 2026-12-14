@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Blight Mire
   description: Wide, lasting mires of blight that bog the horde down.
   pattern: 7
+  element: 0
   damage: 6
   cooldown: 2.4
   projectiles: 3

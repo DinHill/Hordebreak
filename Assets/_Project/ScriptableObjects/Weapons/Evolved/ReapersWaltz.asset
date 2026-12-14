@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Reaper's Waltz
   description: The scythe whirls all the way round you.
   pattern: 5
+  element: 0
   damage: 34
   cooldown: 1.1
   projectiles: 1

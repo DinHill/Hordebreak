@@ -129,6 +129,8 @@ export const CRIMSON = ["#ff8a78", "#e8504a", "#cc2a34", "#a01824", "#6a101c", "
 export const CUE_ELITE = { gold: ["#fff6c4", "#ffe066", "#f0b424", "#c48412"], rim: ["#a01824", "#d0402c"] };
 /** A boss's attack warning: rim bright to dark, fill (by the rim, in the middle). Red-orange, never the hero's gold. */
 export const CUE_WARN = { rim: ["#ff6a2a", "#ffa040", "#c0301c"], fill: ["#e8401c", "#b82a18"] };
+/** An ash storm's ember mark (0.0.7): pale amber rim, ash-brown fill, glowing specks. Not the boss's red-orange dashes. */
+export const CUE_EMBER = { rim: ["#ffe6b0", "#ffbe5a", "#8a4420"], fill: ["#ff9a3a", "#5a2a18"], speck: ["#fff4d0", "#ffc860"] };
 /** The chest's pillar of light, core to sheath. */
 export const BEAM = ["#fff6c4", "#ffe066", "#f0b424", "#c48412"];
 

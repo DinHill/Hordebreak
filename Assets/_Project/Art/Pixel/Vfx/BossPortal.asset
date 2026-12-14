@@ -74,6 +74,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:spawn/spawn-portal
 --- !u!43 &6488651107588089520
 Mesh:

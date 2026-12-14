@@ -26,6 +26,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:projectiles/rocket
 --- !u!43 &1384102056433396593
 Mesh:

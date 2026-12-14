@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Grave Bloom
   description: Three rings bloom in turn, each a little further round.
   pattern: 1
+  element: 0
   damage: 14
   cooldown: 2
   projectiles: 16

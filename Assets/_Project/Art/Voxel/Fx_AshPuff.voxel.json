@@ -1,0 +1,11 @@
+{
+  "name": "Fx_AshPuff",
+  "slices": 7,
+  "width": 12,
+  "depth": 10,
+  "pixelsPerVoxel": 1,
+  "voxels": 382,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

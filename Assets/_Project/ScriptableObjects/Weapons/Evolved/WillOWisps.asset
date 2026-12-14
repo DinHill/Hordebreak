@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Will-o'-Wisps
   description: Four hungry wisps that hunt monsters down and burst among them.
   pattern: 0
+  element: 0
   damage: 16
   cooldown: 1.1
   projectiles: 4

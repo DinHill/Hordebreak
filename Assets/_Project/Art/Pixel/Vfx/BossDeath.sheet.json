@@ -2,14 +2,14 @@
   "name": "BossDeath",
   "source": "pixelfx:shadow/dark-explosion",
   "frameWidth": 249,
-  "frameHeight": 226,
-  "columns": 10,
-  "rows": 10,
+  "frameHeight": 174,
+  "columns": 9,
+  "rows": 11,
   "frameCount": 96,
   "fps": 30,
   "loop": false,
   "pivotX": 125,
-  "pivotY": 39,
+  "pivotY": -13,
   "render": "blend",
   "animate": false
 }

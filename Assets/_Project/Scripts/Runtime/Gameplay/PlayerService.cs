@@ -33,6 +33,7 @@ namespace Hordebreak.Gameplay
 
         private GameSession session;
         private TerrainService terrain;
+        private WeatherService weather;
         private CameraFollow view;
         private PlayerConfig config;
         private float arenaHalfSize;
@@ -83,6 +84,7 @@ namespace Hordebreak.Gameplay
         {
             session = services.Get<GameSession>();
             services.TryGet(out terrain);
+            services.TryGet(out weather);
             services.TryGet(out view);
             RunConfig run = session.Config;
             if (run == null || run.Player == null)
@@ -175,11 +177,16 @@ namespace Hordebreak.Gameplay
             TerrainKind ground = hazards ? terrain.KindAt(Position) : TerrainKind.None;
             if (slowTimer > 0f) slowTimer -= deltaTime;
             float slow = slowTimer > 0f ? slowTo : 1f;
-            Vector2 desired = moving ? move * (Stats.MoveSpeed * slow * (hazards ? terrain.SpeedFactor(ground) : 1f)) : Vector2.zero;
+            // Ground and weather slow the hero together, never below the weather's floor (GDD: Weather system, Stacking).
+            float groundFactor = hazards ? terrain.SpeedFactor(ground) : 1f;
+            float speedFactor = weather != null ? weather.HeroSpeedOn(groundFactor) : groundFactor;
+            Vector2 desired = moving ? move * (Stats.MoveSpeed * slow * speedFactor) : Vector2.zero;
             velocity = hazards ? terrain.Steer(velocity, desired, ground, moveDelta) : desired;
-            if (velocity.sqrMagnitude > 1e-8f)
+            // The wind's drift is added to the step, not the velocity, so ice keeps its own slide.
+            Vector2 travel = velocity + (weather != null ? weather.Drift : Vector2.zero);
+            if (travel.sqrMagnitude > 1e-8f)
             {
-                Vector2 next = hazards ? terrain.Move(Position, velocity * moveDelta, config.Radius) : Position + velocity * moveDelta;
+                Vector2 next = hazards ? terrain.Move(Position, travel * moveDelta, config.Radius) : Position + travel * moveDelta;
                 next.x = Mathf.Clamp(next.x, -arenaHalfSize, arenaHalfSize);
                 next.y = Mathf.Clamp(next.y, -arenaHalfSize, arenaHalfSize);
                 Position = next;

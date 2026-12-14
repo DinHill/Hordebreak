@@ -58,3 +58,47 @@ and the git log.
   and three new sounds. The cheat panel can fill the meter.
 - Moved to 0.1 (Vertical slice): tuning Break the horde's balance and feel in real runs, rechecking the
   ten-minute difficulty curve, and putting the web build online. They are done together once all three hooks are in.
+
+## 0.0.7: The Weather system (2026-12-14)
+
+- **Weather**: each stage run rolls one of five weathers from the run's seed (the lobby has none). Three events a
+  run start at a random moment inside 1:30 to 2:30, 4:00 to 5:00 and 7:00 to 8:00, last 60 to 75 seconds, ease in
+  and out over 3 seconds and grow stronger as the night deepens (70%, 85%, 100%); none blows in the last 30
+  seconds. Past the run length they keep coming at full strength, the gap shrinking from 120 to 45 seconds.
+- A 15-second warning: the sky, fog and moon shift toward the weather, a rumble plays, and the HUD shows the
+  weather's icon and a countdown under the timer; the weather's name is bannered when it arrives.
+- Fog: sight 12 units round the hero, enemies 90% speed. Rain: enemies 80%, the hero 90%, Lightning Strike and
+  Thunderhead fire 1.5 times as often, Fireball and Meteor Fall deal 80%. Wind: every flying shot (the hero's and
+  the horde's) pushed 3 units a second, and the hero and the horde drift 0.6, along a direction rolled per event.
+  Ash storm: 3 embers a second land within 12 units of the hero on gold marks after 1 second, burning the hero
+  for 6 and monsters for 25; sight 16. Blizzard: enemies 70%, the hero 85%, sight 14, ice grips half as well.
+- Ground and weather slows multiply but never take anyone below 50% (`WeatherEffects.StackSpeed`).
+- Looks, after how other games show weather: the world reacts, and nothing is stuck to the screen. Rain wets
+  and darkens the ground and the tops of things, snow and ash settle on them in patches over 25 seconds and clear
+  after, and each weather shifts the world's colour. Lightning lights the whole scene now and then in rain
+  (Reduce flashing turns it down). The overlay is anchored to the ground and moves with the world: fog banks
+  rolling in flat pixel-art bands, rain in two layers with splashes on the ground, dust streamers, gust lines
+  and tumbling leaves, smoke with grey ash and glowing embers, snow driven in three layers with drifts blowing
+  over the ground. Fog, smoke and white-out stay thin within a few units of the hero, so the fight stays
+  readable. The hero-centred sight fog stays (solid things fade; telegraphs, auras and shots stay seen). Effect
+  opacity dims the overlay. One loop per weather. Weapons carry an element tag (Fire, Lightning) set by the
+  content builder.
+- Rules in `WeatherSchedule` and `WeatherEffects` (41 tests, 321 in all), tuning in `WeatherConfig`,
+  `WeatherService` in every stage, an `EmberMark` sheet, five HUD icons and seven new sounds. The cheat panel
+  starts any weather at full strength (it blows until stopped), stops it (it fades out, and the next event waits
+  at least a minute), or brings the next warning forward.
+- **Ash storm embers, made whole** (after play): each ember is now seen falling. A burning coal (`FallingEmber`,
+  its charred crust split by glowing cracks, its leading face white-hot, a ragged flame tail behind) streaks in
+  from the left for the last 0.55 seconds of its mark and sheds cinders on the way down (`Fx_Cinder`). It lands
+  as its own splash: a ring of fire licking out to the ember's reach (`EmberImpact` sheet), burning cinders that
+  bounce, a little ash, and a scorch whose cracks glow as it shrinks away (`Fx_Scorch`, `Fx_AshPuff`). Fixed: the
+  gold mark stood up facing the camera like a sign instead of lying on the ground, and the landing effect never
+  played (it was not registered with `VfxService`). Fall numbers in `WeatherConfig` (`emberFall*`,
+  `emberTrail*`); the path is `WeatherEffects.EmberFall` (3 more tests, 324 in all).
+- **Effect floors lie on the ground** (after play): the standing effects drew their floor side-on, a squashed band
+  that stood up facing the camera like a card. Lightning's charging sigil, cracks and scorch, the fire blast's
+  scorch, shock ring, dust and brands, the boss death's floor ring, smoke and void stain, and the level-up's gold
+  streaks, plate and ring are now drawn top-down as their own sheets (`StrikeGround`, `BlastGround`, `VoidGround`,
+  `LevelUpGround`, from `tools/pixelart/lib/ground.mjs`) that lie flat under the standing effect on its clock;
+  `build.mjs` cuts the old floor band off (`floorCut`). A sheet names its floor in `SpriteSheet.groundSheet`
+  (paired in `SpriteSheetLibrary`); `VfxService` draws it. The scythe's sweep now lies flat too, turned to the swing.

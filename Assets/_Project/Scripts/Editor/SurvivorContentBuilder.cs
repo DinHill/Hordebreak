@@ -534,6 +534,7 @@ namespace Hordebreak.EditorTools
                 GetOrAdd<BossService>(game);
                 GetOrAdd<ChestService>(game);
                 GetOrAdd<BreakService>(game);
+                GetOrAdd<WeatherService>(game);
             }
 
             // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.

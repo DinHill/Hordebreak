@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 0.020833254, y: 0, z: 4.0416665}
-      m_Extent: {x: 4.645833, y: 0, z: 5.4583335}
+      m_Center: {x: 0.020833254, y: 0, z: 4.9166665}
+      m_Extent: {x: 4.645833, y: 0, z: 4.5833335}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 128
-    _typelessdata: 000094c0000000005555b5bf000000000000803f000000000000000000000000000094c00000000000001841000000000000803f00000000000000000000803f555595400000000000001841000000000000803f000000000000803f0000803f55559540000000005555b5bf000000000000803f000000000000803f00000000
+    _typelessdata: 000094c000000000abaaaa3e000000000000803f000000000000000000000000000094c00000000000001841000000000000803f00000000000000000000803f555595400000000000001841000000000000803f000000000000803f0000803f5555954000000000abaaaa3e000000000000803f000000000000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0.020833015, y: 4.041667, z: 4.0416665}
-    m_Extent: {x: 4.645833, y: 5.4583335, z: 5.4583335}
+    m_Center: {x: 0.020833015, y: 4.75, z: 4.9166665}
+    m_Extent: {x: 4.645833, y: 4.75, z: 4.5833335}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0
@@ -224,7 +224,7 @@ Material:
     m_Colors:
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
     - _ShadowColor: {r: 0.45, g: 0.5, b: 0.68, a: 1}
-    - _Sheet: {r: 9, g: 7, b: 57, a: 30}
+    - _Sheet: {r: 8, g: 8, b: 57, a: 30}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
@@ -244,14 +244,15 @@ MonoBehaviour:
   material: {fileID: -4044878010432773669}
   mesh: {fileID: -6985900484559156791}
   frameWidth: 223
-  frameHeight: 262
-  columns: 9
-  rows: 7
+  frameHeight: 220
+  columns: 8
+  rows: 8
   frameCount: 57
   fps: 30
   loop: 0
-  pivot: {x: 111, y: 34}
+  pivot: {x: 111, y: -8}
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 11400000, guid: 8d5d2b100949dcd4fb2bb3087dde8c7a, type: 2}
   source: pixelfx:lightning/lightning-strike

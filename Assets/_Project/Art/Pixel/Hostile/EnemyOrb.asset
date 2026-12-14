@@ -75,6 +75,7 @@ MonoBehaviour:
   renderMode: 1
   animateByTime: 0
   drawnInPerspective: 0
+  groundSheet: {fileID: 0}
   source: pixelfx:arcane/arcane-orb
 --- !u!43 &1482275286588893115
 Mesh:

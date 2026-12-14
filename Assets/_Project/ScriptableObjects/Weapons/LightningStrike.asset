@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Lightning Strike
   description: Calls bolts down on enemies near you.
   pattern: 4
+  element: 2
   damage: 18
   cooldown: 2.2
   projectiles: 2

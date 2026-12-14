@@ -2382,6 +2382,116 @@ def zone_poison_cloud() -> VoxelVolume:
     return v
 
 
+# ---------------------------------------------------------------- 0.0.7 the ash storm's ember
+#
+# An ember is its own thing, not a fireball: a lump of coal falling out of the smoke. Its crust is charred and lit by the
+# moon, split by cracks that glow, and the face it falls on burns through white-hot; behind it a thin, ragged tail of
+# flame tears into smoke. It lands with a splash of cinders and a puff of ash, and leaves a scorch that cools.
+
+CHAR_EMBER = ramp("#5a464a", "#40323a", "#2c2228", "#1c1418")   # charred crust, light to dark: the moon lights it
+ASH_PUFF = ramp("#b4aab0", "#948a92", "#766c76", "#5a525c")      # warmer than Fx_Puff's smoke: burnt, not misted
+
+
+def falling_ember(seed: int) -> VoxelVolume:
+    """The falling ember: a lumpy coal about half a unit across, its crust split by glowing cracks and its leading face
+    white-hot, trailing a ragged tail of flame that ends in smoke. Head on the canvas centre (PINNED), tail back along
+    +y like the projectiles, so Unity points it down its fall."""
+    W, L, H = 14, 36, 14
+    v = VoxelVolume(W, L, H)
+    v.flick = np.full(v.occ.shape, -1.0, np.float32)
+    px, py, pz = centres(v)
+    c, hy = W / 2, 6.0
+    rng = np.random.default_rng(seed)
+
+    d = np.sqrt((px - c) ** 2 + ((py - hy) * 0.85) ** 2 + (pz - c) ** 2) + (noise(v.occ.shape, seed, 2) - 0.5) * 2.4
+    head = d <= 5.0
+    v.occ |= head
+    paint(v, head, CHAR_EMBER, seed + 1, cell=2)
+    cracks = head & (np.abs(noise(v.occ.shape, seed + 2, 2) - 0.5) < 0.15)
+    face = head & (py < hy - 0.6)                                     # the side it falls on burns through
+    hot = np.where(py < hy - 3.6, 0, np.where(py < hy - 2.0, 1, np.where(py < hy - 0.6, 2, 3)))  # white only at the tip
+    glow = cracks | face
+    v.emi |= glow
+    v.rgb[glow] = np.array([hexc(h) for h in FIRE_RAMP], np.uint8)[hot[glow]]
+    v.flick[glow] = np.where(face, 0.25, 0.6)[glow]
+
+    # The tail: three thin tongues, twisting as they stream back, hot by the coal and cooling to smoke.
+    tongue = np.full(v.occ.shape, 99.0)
+    along = np.zeros(v.occ.shape)
+    for k in range(3):
+        ang = k * math.tau / 3 + rng.uniform(-0.5, 0.5)
+        pts = []
+        for j in range(7):
+            s = j / 6
+            swirl, rr = ang + s * 2.6, 2.0 + s * 2.6
+            pts.append((c + math.cos(swirl) * rr, hy + 3 + s * (22 + k * 3), c + math.sin(swirl) * rr))
+        f, s = tube_field(px, py, pz, pts, 2.4 - k * 0.4, 1.0, 0.12)
+        better = f < tongue
+        tongue = np.where(better, f, tongue)
+        along = np.where(better, s, along)
+    tail = (tongue <= 1.0) & ~head
+    heat = (1 - along) * (1 - tongue * 0.35)
+    idx = np.clip(((1 - heat) * (len(FIRE_RAMP) - 0.01)).astype(int), 1, len(FIRE_RAMP) - 1)
+    v.occ |= tail
+    v.emi |= tail
+    v.rgb[tail] = np.array([hexc(h) for h in FIRE_RAMP], np.uint8)[idx[tail]]
+    v.flick[tail] = np.round(np.clip(0.4 + along * 0.6, 0, 1)[tail] * 8) / 8
+    smoke = tail & (along > 0.7)
+    v.rgb[smoke] = np.array(ASH_PUFF, np.uint8)[np.clip(((along - 0.7) / 0.3 * 3.99).astype(int), 0, 3)[smoke]]
+    v.emi &= ~smoke
+    v.flick[smoke] = -1
+    for _ in range(6):                                                # sparks shed along the tail
+        v.set(c + rng.uniform(-4, 4), rng.uniform(10, 30), c + rng.uniform(-4, 4), hexc(FIRE_RAMP[1 + rng.integers(0, 2)]),
+              emissive=True)
+    return head_centred(v, hy)
+
+
+def fx_cinder() -> VoxelVolume:
+    """A flake of burning ash, three voxels across and one thick at its edge: a yellow heart in an orange rim, one
+    corner gone black. Sheds from a falling ember and flies from its landing."""
+    v = VoxelVolume(3, 3, 2)
+    v.box(0, 2, 0, 2, 0, 0, hexc(FIRE_RAMP[3]), emissive=True)
+    v.set(1, 1, 0, hexc(FIRE_RAMP[1]), emissive=True)
+    v.set(1, 1, 1, hexc(FIRE_RAMP[2]), emissive=True)
+    v.clear(0, 0, 0)
+    v.set(2, 2, 0, CHAR_EMBER[2])
+    return v
+
+
+def fx_ash_puff() -> VoxelVolume:
+    """A low, lumpy cloud of grey-brown ash, wider than tall, lit by the moon: the dust an ember throws up."""
+    v = VoxelVolume(12, 12, 7)
+    ellipsoid(v, 6, 6, 3.2, 5.6, 5.2, 3.0, ASH_PUFF[1])
+    ellipsoid(v, 7.5, 5, 4.6, 3.0, 3.0, 2.3, ASH_PUFF[0])
+    ellipsoid(v, 4, 7.5, 2.6, 3.2, 2.8, 2.2, ASH_PUFF[2])
+    paint(v, v.occ, ASH_PUFF, 405, cell=2)
+    return v
+
+
+def fx_scorch(seed: int = 406) -> VoxelVolume:
+    """A scorch one unit (24 voxels) across the radius, one voxel thick: char with a ragged edge, darkest in the middle,
+    a few cracks still glowing out from the centre."""
+    R = 24
+    v = VoxelVolume(2 * R + 2, 2 * R + 2, 1)
+    yy, xx = np.mgrid[0:v.L, 0:v.W]
+    dx, dy = xx + 0.5 - (R + 1), yy + 0.5 - (R + 1)
+    d = np.sqrt(dx ** 2 + dy ** 2)
+    edge = R - 3 + noise((v.L, v.W), seed, 3) * 4.0
+    disc = d <= edge
+    v.occ[0] |= disc
+    tone = np.clip((d / R) * 3 + (noise((v.L, v.W), seed + 1, 2) - 0.5) * 1.2, 0, 3).astype(int)
+    v.rgb[0][disc] = np.array(CHAR_EMBER[::-1], np.uint8)[tone[disc]]   # darkest at the heart
+    rng = np.random.default_rng(seed)
+    for _ in range(7):                                                  # cracks still glowing
+        a, x, y = rng.uniform(0, math.tau), 0.0, 0.0
+        for step in range(int(rng.uniform(R * 0.35, R * 0.7))):
+            a += rng.uniform(-0.45, 0.45)
+            x, y = x + math.cos(a), y + math.sin(a)
+            col = FIRE_RAMP[2] if step < 4 else FIRE_RAMP[3] if step < 9 else FIRE_RAMP[4]
+            v.set(R + 1 + x, R + 1 + y, 0, hexc(col), emissive=True)
+    return v
+
+
 def weapon_models() -> dict:
     models = {}
 
@@ -2414,6 +2524,12 @@ def weapon_models() -> dict:
         PINNED.add(name)
     add("Zone_HolyAura", zone_holy_aura)
     add("Zone_PoisonCloud", zone_poison_cloud, motion="sway")
+    # The ash storm's ember (0.0.7): the falling coal (pinned like a projectile), its cinders, ash and scorch.
+    add("FallingEmber", lambda: falling_ember(901), motion="flicker")
+    PINNED.add("FallingEmber")
+    add("Fx_Cinder", fx_cinder)
+    add("Fx_AshPuff", fx_ash_puff)
+    add("Fx_Scorch", fx_scorch)
     return models
 
 
