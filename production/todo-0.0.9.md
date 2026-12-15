@@ -50,7 +50,11 @@ play; tuning waits for 0.1 (`production/todo-0.1.md`), where all four heroes are
       sheet in `production/qa/evidence/0.0.9-heroes-rigs.png`
 
 ## 6. Check in play
-- [~] Each hero starts with its weapon and bonus; the locked cards show their goals and progress; Breadth widens only
+- [x] Each hero starts with its weapon and bonus; the locked cards show their goals and progress; Breadth widens only
       the area weapons; shots in `production/qa/evidence/0.0.9-*.png`; all EditMode tests pass.
       Done: 358/358 tests; the hero select with four cards; a run as the Acolyte (Holy Aura) and as the Ashwitch
-      (Fireball, area 1.15). Still to see: the locked cards on a fresh save, Breadth in a run, the Hunter's speed
+      (Fireball, area 1.15). Checked in the Editor 2026-12-15: locked cards on a fresh save (dark shapes, goals 0/1,
+      0/300, 0/1000); the Hunter's speed 6.05 (5.5 + 10%); Breadth offered in level-ups, 5 stacks then no more, area
+      x1.5 on Holy Aura 2.4 to 3.6, Poison Cloud 1.8 to 2.7 and Fireball's blast 1.6 to 2.4, projectile weapons
+      unchanged. For 0.1 polish: the Fireball blast, Lightning Strike and Scythe sweep effects keep their size while
+      their hit area grows; the Acolyte's goal reads (0/300) in seconds
