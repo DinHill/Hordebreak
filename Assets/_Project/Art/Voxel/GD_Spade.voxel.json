@@ -1,10 +1,10 @@
 {
   "name": "GD_Spade",
-  "slices": 32,
-  "width": 5,
-  "depth": 1,
+  "slices": 36,
+  "width": 6,
+  "depth": 2,
   "pixelsPerVoxel": 1,
-  "voxels": 72,
+  "voxels": 168,
   "source": "tools/voxelart/build.py (sprite-stacking skill)",
   "motion": "",
   "shadow": true

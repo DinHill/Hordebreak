@@ -1,0 +1,11 @@
+{
+  "name": "GD_ArmR",
+  "slices": 18,
+  "width": 5,
+  "depth": 9,
+  "pixelsPerVoxel": 1,
+  "voxels": 191,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

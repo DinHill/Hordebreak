@@ -1,0 +1,11 @@
+{
+  "name": "Acolyte_Body",
+  "slices": 25,
+  "width": 16,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 1974,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

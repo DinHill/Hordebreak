@@ -1,0 +1,11 @@
+{
+  "name": "Ashwitch_Cloak",
+  "slices": 27,
+  "width": 18,
+  "depth": 7,
+  "pixelsPerVoxel": 1,
+  "voxels": 572,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

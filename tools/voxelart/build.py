@@ -859,91 +859,7 @@ ARC = hexc("#2f9cf0")                                          # the arc bolt's 
 INK = hexc("#120c16")
 
 
-def hero_leg(seed: int) -> VoxelVolume:
-    """A trouser leg and a boot whose toe points forward."""
-    v = VoxelVolume(5, 7, 13)
-    v.box(0, 4, 0, 6, 0, 1, BOOTS[1])                              # sole and toe
-    v.box(0, 4, 0, 4, 2, 4, BOOTS[1])                              # boot shaft
-    v.box(0, 4, 0, 4, 5, 12, LEGS[1])
-    paint(v, v.occ & (np.arange(13)[:, None, None] >= 5), LEGS, seed)
-    paint(v, v.occ & (np.arange(13)[:, None, None] < 5), BOOTS, seed + 1)
-    return v
-
-
-def hero_arm(seed: int) -> VoxelVolume:
-    """A red sleeve with a darker cuff, the bare hand below."""
-    v = VoxelVolume(4, 4, 12)
-    v.box(0, 3, 0, 3, 0, 2, SKIN[1])
-    v.box(0, 3, 0, 3, 3, 3, SLEEVE[2])
-    v.box(0, 3, 0, 3, 4, 11, SLEEVE[1])
-    paint(v, v.occ & (np.arange(12)[:, None, None] >= 4), SLEEVE[1:3], seed)
-    return v
-
-
-def hero_body(seed: int) -> VoxelVolume:
-    """Tunic, a tan vest down the front, a belt with a gold buckle, a hooded mantle on the shoulders, a glowing amulet."""
-    v = VoxelVolume(14, 9, 14)
-    v.box(1, 12, 0, 7, 0, 13, SLEEVE[1])
-    paint(v, v.occ.copy(), SLEEVE[1:], seed)
-    v.box(4, 9, 8, 8, 2, 11, VEST[1])                              # vest panel on the front
-    v.box(5, 8, 8, 8, 2, 11, VEST[0])
-    v.box(1, 12, 0, 8, 0, 1, BOOTS[2])                             # belt
-    v.box(6, 7, 8, 8, 0, 1, GOLD)                                  # buckle
-    v.box(0, 13, 1, 7, 11, 13, HOOD[2])                            # mantle
-    v.box(1, 12, 2, 8, 12, 13, HOOD[2])
-    for x in (0, 13):
-        for y in (1, 7):
-            v.clear(x, y, 13)
-    v.box(6, 7, 8, 8, 9, 10, GLOW_GOLD, emissive=True)             # the amulet
-    return v
-
-
-def hero_head(seed: int) -> VoxelVolume:
-    """A deep red hood with a pointed back, the face set inside it."""
-    v = VoxelVolume(14, 14, 13)
-    cx, cy, cz = 6.5, 6.0, 6.0
-    for z in range(13):
-        for y in range(14):
-            for x in range(14):
-                if ((x - cx) / 6.6) ** 2 + ((y - cy) / 6.4) ** 2 + ((z - cz) / 6.4) ** 2 <= 1.0:
-                    v.set(x, y, z, HOOD[1])
-    v.box(5, 8, 0, 1, 4, 9, HOOD[2])                               # the hood's point, down the back
-    paint(v, v.occ.copy(), HOOD[1:3], seed, bias=-0.2, cell=4)
-    v.box(3, 10, 10, 13, 1, 9, (0, 0, 0), fill=False)              # the opening
-    v.box(3, 10, 10, 10, 1, 9, HOOD[3])                            # shadow inside the rim
-    v.box(4, 9, 10, 10, 1, 7, SKIN[1])                             # the face, set back
-    v.box(4, 9, 10, 10, 1, 1, SKIN[2])                             # chin shade
-    v.set(5, 10, 5, INK)
-    v.set(8, 10, 5, INK)                                           # eyes
-    return v
-
-
-def hero_cape(seed: int) -> VoxelVolume:
-    """The cloak hanging down the back, ragged at the hem."""
-    v = VoxelVolume(14, 2, 17)
-    v.box(0, 13, 0, 1, 0, 16, CLOAK[1])
-    rng = np.random.default_rng(seed)
-    for x in range(14):
-        for z in range(int(rng.integers(0, 3))):
-            v.clear(x, 0, z)
-            v.clear(x, 1, z)
-    paint(v, v.occ.copy(), CLOAK[1:], seed, bias=0.1)
-    return v
-
-
-def hero_staff(seed: int) -> VoxelVolume:
-    """A wooden staff with a glowing blue crystal: the arc bolts come from it."""
-    v = VoxelVolume(5, 5, 30)
-    v.box(2, 2, 2, 2, 0, 23, BOOTS[1])
-    v.box(1, 3, 1, 3, 22, 23, BOOTS[2])                            # the crown's ring
-    v.box(1, 3, 1, 3, 24, 27, ARC, emissive=True)                  # the crystal
-    v.box(2, 2, 2, 2, 28, 29, ARC, emissive=True)
-    v.set(0, 2, 24, BOOTS[2]); v.set(4, 2, 24, BOOTS[2]); v.set(2, 0, 24, BOOTS[2]); v.set(2, 4, 24, BOOTS[2])
-    return v
-
-
-# The Gravedigger (0.0.5): a hunched keeper in a long moss-grey coat and a wide black hat, a grey beard, a lantern at
-# the hip and a spade in hand. Heavier than the Hunter: wider body, longer coat, slower stride.
+# The Gravedigger's colours (the heroes themselves are drawn with the monsters, below: "heroes (0.0.9)").
 COAT = ramp("#8a9a86", "#5c6b5e", "#3e4a42", "#28302c")
 HAT = ramp("#4a4048", "#2e2830", "#1e1a20", "#141016")
 BEARD = ramp("#e6e2d6", "#b8b2a2", "#8a8474", "#5c5850")
@@ -952,106 +868,6 @@ GLOVE = ramp("#8a6a4c", "#634a34", "#443222", "#2c2016")
 IRON = ramp("#c8d0d8", "#8e98a4", "#5e6672", "#3a404a")
 BRASS = hexc("#e0b85a")
 LANTERN = hexc("#e08a1c")                                      # glowing amber: the bloom brightens it
-
-
-def gd_leg(seed: int) -> VoxelVolume:
-    """A dark trouser leg in a heavy boot."""
-    v = VoxelVolume(5, 7, 12)
-    v.box(0, 4, 0, 6, 0, 1, GLOVE[2])                              # sole and toe
-    v.box(0, 4, 0, 4, 2, 4, GLOVE[2])                              # boot shaft
-    v.box(0, 4, 0, 4, 5, 11, HAT[1])
-    paint(v, v.occ & (np.arange(12)[:, None, None] >= 5), HAT[0:3], seed)
-    paint(v, v.occ & (np.arange(12)[:, None, None] < 5), GLOVE[1:], seed + 1)
-    return v
-
-
-def gd_arm(seed: int) -> VoxelVolume:
-    """A coat sleeve with a turned-back cuff and a leather glove."""
-    v = VoxelVolume(5, 5, 12)
-    v.box(0, 4, 0, 4, 0, 2, GLOVE[1])
-    v.box(0, 4, 0, 4, 3, 4, COAT[2])
-    v.box(0, 4, 0, 4, 5, 11, COAT[1])
-    paint(v, v.occ & (np.arange(12)[:, None, None] >= 5), COAT[1:3], seed)
-    paint(v, v.occ & (np.arange(12)[:, None, None] <= 2), GLOVE, seed + 1)
-    return v
-
-
-def gd_body(seed: int) -> VoxelVolume:
-    """A long buttoned coat, a rope belt, a lantern on the left hip."""
-    v = VoxelVolume(16, 10, 16)
-    v.box(1, 14, 0, 8, 0, 15, COAT[1])
-    paint(v, v.occ.copy(), COAT[1:], seed)
-    v.box(7, 8, 9, 9, 1, 14, COAT[3])                              # the coat's front seam
-    for z in (4, 8, 12):
-        v.set(6, 9, z, BRASS)                                      # buttons
-    v.box(1, 14, 0, 9, 5, 5, GLOVE[1])                             # rope belt
-    v.box(0, 15, 1, 8, 13, 15, COAT[2])                            # shoulder cape
-    v.box(2, 3, 8, 9, 1, 4, IRON[2])                               # the lantern's cage
-    v.box(2, 3, 9, 9, 2, 3, LANTERN, emissive=True)
-    return v
-
-
-def gd_head(seed: int) -> VoxelVolume:
-    """A weathered face, a long grey beard and a wide-brimmed hat."""
-    v = VoxelVolume(16, 16, 16)
-    v.box(4, 11, 4, 11, 0, 8, GD_SKIN[1])                          # the head
-    paint(v, v.occ.copy(), GD_SKIN[1:3], seed, bias=-0.2, cell=4)
-    v.box(4, 11, 11, 12, 0, 4, BEARD[1])                           # the beard, over the chin and down the chest
-    v.box(5, 10, 12, 12, 0, 1, BEARD[2])
-    paint(v, v.occ & (np.arange(16)[None, :, None] >= 11) & (np.arange(16)[:, None, None] <= 4), BEARD, seed + 1)
-    v.set(6, 12, 6, INK)
-    v.set(9, 12, 6, INK)                                           # eyes, deep under the brim
-    v.box(5, 10, 12, 12, 7, 7, GD_SKIN[3])                         # the brow's shadow
-    v.box(0, 15, 0, 15, 8, 9, HAT[1])                              # the brim
-    v.box(4, 11, 4, 11, 10, 14, HAT[1])                            # the crown
-    paint(v, v.occ & (np.arange(16)[:, None, None] >= 8), HAT, seed + 2)
-    v.box(4, 11, 4, 11, 10, 10, GLOVE[2])                          # the hat band
-    for i in range(16):                                            # the brim's dark rim
-        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
-            v.set(x, y, 8, HAT[3])
-    return v
-
-
-def gd_coat_tail(seed: int) -> VoxelVolume:
-    """The coat's split tails behind the legs."""
-    v = VoxelVolume(14, 2, 11)
-    v.box(0, 13, 0, 1, 0, 10, COAT[2])
-    v.box(6, 7, 0, 1, 0, 4, (0, 0, 0), fill=False)
-    for x in (6, 7):
-        for z in range(5):
-            v.clear(x, 0, z)
-            v.clear(x, 1, z)
-    paint(v, v.occ.copy(), COAT[1:], seed, bias=0.1)
-    return v
-
-
-def gd_spade(seed: int) -> VoxelVolume:
-    """A long-handled grave spade: a wooden shaft and grip, an iron blade."""
-    v = VoxelVolume(7, 3, 32)
-    v.box(3, 3, 1, 1, 8, 31, GLOVE[1])                             # the shaft
-    v.box(2, 4, 1, 1, 30, 31, GLOVE[2])                            # the grip
-    v.box(1, 5, 1, 1, 0, 8, IRON[1])                               # the blade
-    v.box(1, 5, 1, 1, 0, 0, IRON[0])                               # the bright cutting edge
-    v.box(1, 1, 1, 1, 1, 8, IRON[2])
-    v.box(5, 5, 1, 1, 1, 8, IRON[2])
-    return v
-
-
-CHARACTER_MODELS = {
-    "GD_Body": (lambda: gd_body(311), 1),
-    "GD_Head": (lambda: gd_head(312), 1),
-    "GD_Arm": (lambda: gd_arm(313), 1),
-    "GD_Leg": (lambda: gd_leg(314), 1),
-    "GD_Tail": (lambda: gd_coat_tail(315), 1),
-    "GD_Spade": (lambda: gd_spade(316), 1),
-    "Hero_Body": (lambda: hero_body(301), 1),
-    "Hero_Head": (lambda: hero_head(302), 1),
-    "Hero_Arm": (lambda: hero_arm(303), 1),
-    "Hero_Leg": (lambda: hero_leg(304), 1),
-    "Hero_Cape": (lambda: hero_cape(305), 1),
-    "Hero_Staff": (lambda: hero_staff(306), 1),
-}
-MODELS.update(CHARACTER_MODELS)
 
 
 def wave(channel: str, amplitude: float, frequency: float = 0.0, phase: float = 0.0, gate: str = "Always", rectify: bool = False) -> dict:
@@ -1069,44 +885,7 @@ def part(name: str, model: str, parent: int, joint, offset=(0, 0, 0), motions=()
 
 STRIDE = 1.5  # the hero's strides per second at full run
 
-RIGS = {
-    # Feet at 0; hips 13 voxels up. Legs swing in opposite phase, arms against them; the body bobs twice a stride and
-    # leans into the run; the cape blows back and flutters; standing, the hero breathes and looks about.
-    "Hero": {"height": 40, "parts": [
-        part("Body", "Hero_Body", -1, (0, 13, 0), motions=[
-            wave("Lift", 1.0, STRIDE, 0.0, "Moving", rectify=True), held("Pitch", -7, "Moving"),
-            wave("Roll", 2.0, STRIDE, 0.0, "Moving"), wave("Squash", 0.025, 0.5, 0.0, "Idle")]),
-        part("LegL", "Hero_Leg", 0, (-3, 0, 0), (0, -13, 0), [wave("Pitch", 34, STRIDE, 0.0, "Moving")]),
-        part("LegR", "Hero_Leg", 0, (3, 0, 0), (0, -13, 0), [wave("Pitch", 34, STRIDE, 0.5, "Moving")]),
-        part("ArmL", "Hero_Arm", 0, (-8, 12, 0), (0, -12, 0), [
-            wave("Pitch", 30, STRIDE, 0.5, "Moving"), wave("Pitch", 3, 0.5, 0.0, "Idle")]),
-        part("ArmR", "Hero_Arm", 0, (8, 12, 0), (0, -12, 0), [
-            wave("Pitch", 20, STRIDE, 0.0, "Moving"), wave("Pitch", 3, 0.5, 0.5, "Idle")]),
-        part("Head", "Hero_Head", 0, (0, 13, 0.5), motions=[
-            wave("Yaw", 8, 0.2, 0.0, "Idle"), wave("Pitch", 3, STRIDE * 2, 0.25, "Moving")]),
-        part("Cape", "Hero_Cape", 0, (0, 13, 5), (0, -16, 0), [
-            held("Pitch", -22, "Moving"), wave("Pitch", 6, 3.0, 0.0, "Moving"), wave("Pitch", 2, 0.5, 0.0, "Idle")]),
-        part("Staff", "Hero_Staff", 4, (0, -10.5, -2.5), (0, -9, 0)),
-    ]},
-    # The Gravedigger: hips 12 up, a heavier, slower stride (0.9x), a stoop, the coat tails swinging behind; the spade
-    # rides in the right hand like the Hunter's staff, blade down.
-    "Gravedigger": {"height": 42, "parts": [
-        part("Body", "GD_Body", -1, (0, 12, 0), motions=[
-            wave("Lift", 0.8, STRIDE * 0.9, 0.0, "Moving", rectify=True), held("Pitch", -10, "Moving"), held("Pitch", -4, "Idle"),
-            wave("Roll", 2.5, STRIDE * 0.9, 0.0, "Moving"), wave("Squash", 0.02, 0.4, 0.0, "Idle")]),
-        part("LegL", "GD_Leg", 0, (-3, 0, 0), (0, -12, 0), [wave("Pitch", 30, STRIDE * 0.9, 0.0, "Moving")]),
-        part("LegR", "GD_Leg", 0, (3, 0, 0), (0, -12, 0), [wave("Pitch", 30, STRIDE * 0.9, 0.5, "Moving")]),
-        part("ArmL", "GD_Arm", 0, (-9, 13, 0), (0, -12, 0), [
-            wave("Pitch", 26, STRIDE * 0.9, 0.5, "Moving"), wave("Pitch", 3, 0.4, 0.0, "Idle")]),
-        part("ArmR", "GD_Arm", 0, (9, 13, 0), (0, -12, 0), [
-            wave("Pitch", 14, STRIDE * 0.9, 0.0, "Moving"), wave("Pitch", 2, 0.4, 0.5, "Idle")]),
-        part("Head", "GD_Head", 0, (0, 14, 0.5), motions=[
-            wave("Yaw", 10, 0.15, 0.0, "Idle"), wave("Pitch", 3, STRIDE * 1.8, 0.25, "Moving")]),
-        part("Tail", "GD_Tail", 0, (0, 2, 5), (0, -10, 0), [
-            held("Pitch", -16, "Moving"), wave("Pitch", 5, 2.4, 0.0, "Moving"), wave("Pitch", 1.5, 0.4, 0.0, "Idle")]),
-        part("Spade", "GD_Spade", 4, (0, -10.5, -2.5), (0, -6, 0)),
-    ]},
-}
+RIGS = {}   # every rig, by name: the heroes and monsters below add theirs
 
 
 # ---------------------------------------------------------------- monsters (1 art px per voxel), 0.0.4 full 3D
@@ -4640,6 +4419,460 @@ def keeper_rigs() -> dict:
 
 RIGS.update(keeper_rigs())
 
+
+
+# ---------------------------------------------------------------- heroes (0.0.9): one sculpted kit for all four
+# The heroes share one body plan so they read as a set beside the sculpted monsters: a rounded torso on the hips, a
+# skirt (robe, coat or tunic) hung from the waist, round tapering limbs, boots, a big head with a face the camera can
+# read, and their own hat, hood and held thing on top. Hips are the body's joint; stand() puts the boots on the ground.
+LEG = 12                                                             # hip to sole, in voxels
+
+ACOLYTE_ROBE = ramp("#f4eedc", "#d8ceb2", "#aca084", "#766c58")      # undyed wool, sun-pale
+ACOLYTE_STOLE = ramp("#d0545a", "#a43444", "#74222e")
+HOLY = hexc("#e8b440")                                               # the censer's light; deep, the glow lifts it
+SOOT = ramp("#948c92", "#706870", "#504850", "#342e34")             # the Ashwitch's burnt cloth
+ASH_HAIR = ramp("#ece6e2", "#c8c0bc", "#9a9290")
+PALE = ramp("#f4dccc", "#dcb4a0", "#a8806e", "#6e5048")
+
+
+def kit_torso(p: Part, cloth, seed: int) -> np.ndarray:
+    """The chest and shoulders over the hips (local y 0), the head's socket on top."""
+    m = (p.ball((0, 6.2, 0.3), (5.4, 7.0, 4.0)) & (p.y >= -0.5)) | p.ball((0, 0.6, 0.3), (5.2, 3.0, 3.8))
+    for sx in (-1, 1):
+        m |= p.ball((sx * 4.6, 11.0, 0.3), (2.8, 2.4, 3.2))
+    p.put(m, cloth[1])
+    p.tone(m, cloth, seed)
+    p.sock("head", (0, 13.0, 0.3))
+    p.sock("armL", (-6.0, 11.2, 0.3))
+    p.sock("armR", (6.0, 11.2, 0.3))
+    p.sock("legL", (-2.6, -0.5, 0.3))
+    p.sock("legR", (2.6, -0.5, 0.3))
+    p.sock("back", (0, 12.0, 4.0))
+    return m
+
+
+def kit_skirt(p: Part, cloth, seed: int, bottom: float, flare: float, slit: bool = False) -> np.ndarray:
+    """A skirt from the waist down to local y bottom, widening by flare, its hem waving; slit: a coat's front split."""
+    x, y, z = p.x, p.y, p.z
+    t = np.clip((1 - y) / (1 - bottom), 0, 1)
+    r = 5.0 + flare * t ** 1.2
+    ang = np.arctan2(z, x)
+    m = ((x / r) ** 2 + ((z - 0.3) / (r * 0.82)) ** 2 <= 1) & (y <= 1.5) & (y >= bottom + 0.6 * np.sin(ang * 6 + seed))
+    if slit:
+        m &= ~((np.abs(x) < 0.9) & (z < 0) & (y < bottom * 0.45))
+    p.put(m, cloth[1])
+    p.tone(m, cloth, seed, bias=0.1)
+    p.put(m & (np.sin(ang * 7 + 1) > 0.85) & (y < -1), cloth[3])        # folds
+    return m
+
+
+def kit_belt(p: Part, col, y0: float, buckle=None) -> None:
+    rr = ((p.x / 5.7) ** 2 + ((p.z - 0.3) / 4.4) ** 2 <= 1) & (p.y >= y0) & (p.y <= y0 + 1.2)
+    p.put(rr & ~p.ball((0, 6.2, 0.3), (4.6, 7.0, 3.2)), col)
+    if buckle is not None:
+        p.face(-0.5, y0 + 0.5, buckle)
+        p.face(0.5, y0 + 0.5, buckle)
+
+
+def kit_leg(seed: int, cloth, boot, bare: bool = False) -> VoxelVolume:
+    """A leg from the hip, the sole at the bottom of the canvas, the toe forward (-z). bare: no trouser (under a robe)."""
+    p = Part(-4, 4, -LEG, 2, -6, 4)
+    if not bare:
+        th = p.rod((0, 0.5, 0), (0, -LEG + 4, -0.2), 2.4, 2.1)
+        p.put(th, cloth[1])
+        p.tone(th, cloth, seed)
+    else:
+        th = p.rod((0, 0.5, 0), (0, -LEG + 4, -0.2), 1.6)
+        p.put(th, boot[2])
+    bt = p.rod((0, -LEG + 4.5, -0.2), (0, -LEG + 1.5, -0.2), 2.3) | p.boulder((0, -LEG + 1.2, -1.2), (2.3, 1.3, 3.3), 2.4)
+    p.put(bt, boot[1])
+    p.tone(bt, boot, seed + 1)
+    p.put(bt & (p.y < -LEG + 0.8), boot[3])                             # the sole
+    p.put(bt & (p.y > -LEG + 4.0) & (p.y < -LEG + 5.0), boot[0])        # the boot's turned top
+    return p.v
+
+
+def kit_arm(seed: int, side: int, cloth, cuff, hand, forward: bool = False, flare: float = 0.0) -> VoxelVolume:
+    """A sleeve from the shoulder, a cuff, the hand. forward: the forearm held out in front (a staff, a censer).
+    The hand's centre is the "grip" socket."""
+    s = side
+    p = Part(-6, 6, -15, 3, -11, 5)
+    if forward:
+        el, wr, hd = (0.6 * s, -5.4, 0.4), (0.9 * s, -7.6, -3.6), (1.0 * s, -8.4, -5.2)
+    else:
+        el, wr, hd = (0.6 * s, -5.4, 0.4), (0.8 * s, -9.6, -0.6), (0.9 * s, -11.1, -1.2)
+    up = p.rod((0, 0.5, 0), el, 2.2, 2.0)
+    fo = p.rod(el, wr, 2.0, 2.1 + flare)
+    sl = up | fo
+    p.put(sl, cloth[1])
+    p.tone(sl, cloth, seed)
+    near = p.ball(wr, 1.6 + flare * 0.6) & sl
+    p.put(near, cuff[1])
+    p.tone(near, cuff, seed + 1)
+    h = p.ball(hd, 1.5)
+    p.put(h, hand[1])
+    p.tone(h, hand, seed + 2)
+    p.sock("grip", hd)
+    return p.v
+
+
+def kit_head(seed: int, skin, eye, glow: bool = False) -> Part:
+    """A round head on the neck (local y 0), the face to the front, two eyes; the caller dresses it."""
+    p = Part(-11, 11, -2, 30, -11, 12)
+    hd = p.ball((0, 5.6, -0.2), (4.8, 5.2, 4.6)) | p.rod((0, -0.5, 0.2), (0, 1.5, 0.2), 2.0)
+    p.put(hd, skin[1])
+    p.tone(hd, skin, seed, bias=-0.2)
+    p.put(hd & (p.y < 2.2) & (p.z < -2.5), skin[2])                     # the chin's shade
+    for ex in (-1.5, 1.5):
+        for ey in (4.5, 5.5):
+            p.face(ex, ey, eye, glow)
+    p.face(-0.5 if seed % 2 else 0.5, 3.5, skin[2])                     # the nose's shadow
+    return p
+
+
+def kit_hood(p: Part, cloth, seed: int, point=None, trim=None) -> None:
+    """A hood round the head, the face left open; point: (base, tip) of its point; trim: the rim's colour."""
+    m = p.ball((0, 6.2, 0.4), (6.2, 6.8, 6.0))
+    if point:
+        m |= p.rod(point[0], point[1], 2.6, 0.8)
+    m &= ~((p.z < -1.2) & (np.abs(p.x) < 3.8) & (p.y > 1.4) & (p.y < 9.2))
+    m &= ~(p.ball((0, 5.6, -0.2), (4.8, 5.2, 4.6)) & (p.z < -1.2))     # never over the face
+    m &= p.y > -0.5
+    p.put(m, cloth[1])
+    p.tone(m, cloth, seed, bias=-0.1)
+    rim = m & (p.z < -2.0) & ~p.ball((0, 6.2, 0.6), (5.2, 5.8, 5.0))
+    p.put(rim, trim if trim is not None else cloth[0])
+    for ex in (-2.5, -1.5, -0.5, 0.5, 1.5, 2.5):                        # the hood's shade over the brow
+        p.face(ex, 8.5, cloth[3])
+
+
+def kit_cape(seed: int, cloth, length: float, width: float, lining=None) -> VoxelVolume:
+    """A cloak down the back from the shoulders, flaring and ragged at the hem; lining: its inside's colour."""
+    p = Part(-14, 14, -length - 3, 2, -4, 12)
+    x, y, z = p.x, p.y, p.z
+    t = np.clip(-y / length, 0, 1)
+    zc = 0.6 + 2.8 * t + 0.03 * x ** 2
+    bottom = length - 1.2 * np.abs(np.sin(x * 0.9 + seed)) - 0.8 * np.abs(np.sin(x * 2.1))
+    m = (np.abs(x) <= width + 3.0 * t) & (np.abs(z - zc) <= 0.8) & (y <= 1) & (-y <= bottom)
+    p.put(m, cloth[1])
+    p.tone(m, cloth, seed)
+    p.put(m & (np.abs(x) > width + 3.0 * t - 1.0), cloth[2])           # the edges fold back
+    if lining is not None:
+        p.put(m & (z < zc - 0.1), lining)
+    collar = p.rod((-width + 0.5, 0.5, 0.2), (width - 0.5, 0.5, 0.2), 1.4) & (p.z > -1.0)
+    p.put(collar, cloth[2])
+    return p.v
+
+
+# ---- the Acolyte: a pale-robed priest in a hood with a crimson stole, swinging a censer of holy light
+def acolyte_body(seed: int) -> VoxelVolume:
+    p = Part(-12, 12, -LEG, 16, -10, 10)
+    kit_skirt(p, ACOLYTE_ROBE, seed, -LEG + 2.6, 3.4)
+    kit_torso(p, ACOLYTE_ROBE, seed + 1)
+    p.put(p.v.occ & (p.y < -LEG + 4.0) & (p.y > -LEG + 2.2), GILT[1])                 # the hem's gold band
+    for sx in (-1, 1):                                                  # the stole, down each side of the chest
+        st = p.blk(sx * 2.6 - 0.9, sx * 2.6 + 0.9, -LEG + 4.5, 12.5, -10, 0) & p.v.occ
+        p.put(st & p.surface(), ACOLYTE_STOLE[1])
+        p.tone(st & p.surface(), ACOLYTE_STOLE, seed + 2 + sx)
+        p.put(st & p.surface() & (p.y < -LEG + 5.6), GILT[1])          # its gold fringe
+    kit_belt(p, GILT[2], 1.0)
+    for (sx, sy) in ((0, 8.5), (0, 7.5), (0, 6.5), (-1, 7.5), (1, 7.5)):   # a gold sun-cross on the breast
+        p.face(sx + 0.5 if sx else 0.0, sy, GILT[0])
+    return p.v
+
+
+def acolyte_head(seed: int) -> VoxelVolume:
+    p = kit_head(seed, SKIN, INK)
+    hair = p.ball((0, 6.4, 0.4), (5.0, 5.0, 4.8)) & (p.y > 6.6) & ~p.ball((0, 5.6, -0.2), (4.8, 5.2, 4.6))
+    p.put(hair, BOOTS[1])
+    kit_hood(p, ACOLYTE_ROBE, seed + 1, point=((0, 10.0, 3.5), (0, 6.0, 8.0)), trim=GILT[1])
+    return p.v
+
+
+def acolyte_censer(seed: int) -> VoxelVolume:
+    """A gilt censer on a short chain, holy light through its pierced lid."""
+    p = Part(-5, 5, -13, 1, -5, 5)
+    for k in range(4):
+        y1 = -1.2 * k
+        link = p.blk(-1, 1, y1 - 1.2, y1, -0.5, 0.5) if k % 2 else p.blk(-0.5, 0.5, y1 - 1.2, y1, -1, 1)
+        p.put(link, IRON[1 + k % 2])
+    body = (p.ball((0, -6.8, 0), (2.8, 2.2, 2.8)) & (p.y >= -7.2)) | p.ball((0, -4.6, 0), 0.9) \
+        | (p.ball((0, -8.4, 0), (3.2, 2.6, 3.2)) & (p.y < -7.2)) | p.ball((0, -11.2, 0), (1.6, 0.8, 1.6))
+    p.put(body, GILT[1])
+    p.tone(body, GILT, seed)
+    ang = np.arctan2(p.z, p.x)
+    holes = body & p.surface() & (np.round(ang * 6 / math.pi) % 2 == 0) & (p.y > -7.2) & (p.y < -5.6)
+    p.put(holes, HOLY, True)
+    p.put(body & (np.abs(p.y + 7.4) < 0.5), HOLY, True)                # the seam between lid and bowl
+    return p.v
+
+
+# ---- the Ashwitch: soot-grey robe and cloak lined in ember, a singed pointed hat, a smouldering staff
+def ashwitch_body(seed: int) -> VoxelVolume:
+    p = Part(-12, 12, -LEG, 16, -10, 10)
+    sk = kit_skirt(p, SOOT, seed, -LEG + 2.2, 3.0)
+    kit_torso(p, SOOT, seed + 1)
+    rng = noise(p.v.occ.shape, seed + 2, 1)
+    hem = sk & p.surface() & (p.y < -LEG + 3.6)
+    p.put(hem & (rng < 0.55), EMBER[2], True)                          # the singed hem still smoulders
+    p.put(hem & (rng >= 0.55), CHAR[2])
+    kit_belt(p, BOOTS[2], 1.0, EMBER[1])
+    lace = p.blk(-0.6, 0.6, 2.5, 11.0, -10, 0) & p.surface()
+    p.put(lace, CHAR[2])                                                # the bodice's lacing
+    return p.v
+
+
+def ashwitch_head(seed: int) -> VoxelVolume:
+    p = kit_head(seed, PALE, EYE_EMBER, glow=True)
+    face = p.ball((0, 5.6, -0.2), (4.8, 5.2, 4.6))
+    hair = (p.ball((0, 6.0, 0.8), (5.6, 6.0, 5.4)) | p.boulder((0, 1.0, 2.6), (5.4, 6.0, 2.8), 2.2)) & ~(face & (p.z < -1.0))
+    hair &= ~((p.z < -2.0) & (np.abs(p.x) < 3.6) & (p.y < 8.6))
+    p.put(hair, ASH_HAIR[1])
+    p.tone(hair, ASH_HAIR, seed + 1)
+    y, r = p.y, np.hypot(p.x, p.z - 0.6)
+    ang = np.arctan2(p.z - 0.6, p.x)
+    edge = 9.0 + 0.7 * np.sin(ang * 5 + seed) + 0.5 * np.sin(ang * 11)
+    brim = (r <= edge) & (y >= 8.6) & (y <= 9.8 + 0.6 * np.clip(r - 6, 0, None) / 3)
+    p.put(brim, SOOT[2])
+    p.tone(brim, SOOT, seed + 2, bias=0.1)
+    singe = brim & (r > edge - 1.3)
+    p.put(singe & (noise(brim.shape, seed + 3, 1) < 0.45), EMBER[2], True)
+    p.put(singe & (noise(brim.shape, seed + 3, 1) >= 0.45), CHAR[3])
+    tip = [(0, 9.5, 0.6), (0, 15, 1.4), (0.4, 20, 2.8), (1.6, 24, 5.4), (3.0, 25.4, 8.0)]
+    cone = p.chain(tip, 5.2, 0.7)
+    p.put(cone, SOOT[1])
+    p.tone(cone, SOOT, seed + 4)
+    band = cone & (y > 10.0) & (y < 11.6)
+    p.put(band, EMBER[3])
+    cracks(p, seed + 5, 2, [EMBER[2]], steps=3, step=1.8)
+    return p.v
+
+
+def ashwitch_staff(seed: int) -> VoxelVolume:
+    """A crooked charred branch with a coal caught in its fork, burning."""
+    p = Part(-6, 6, -13, 30, -6, 6)
+    pts = [(0, -12.5, 0), (0.4, -4, 0.2), (-0.3, 4, -0.2), (0.4, 11, 0.2), (-0.3, 15.5, 0)]
+    sh = p.chain(pts, 1.3, 0.9)
+    p.put(sh, WOOD[1])
+    p.tone(sh, WOOD, seed)
+    p.put(sh & (p.y > 10), CHAR_EMBER[1])                              # burnt black towards the top
+    for sx in (-1, 1):
+        p.put(p.chain([(-0.3, 15, 0), (sx * 2.4, 17.5, 0.3), (sx * 2.2, 20.5, 0)], 0.9, 0.5), CHAR_EMBER[2])
+    coal = p.ball((0, 18.0, 0), 1.9)
+    p.put(coal, EMBER[1], True)
+    p.put(coal & (noise(coal.shape, seed + 1, 1) < 0.35), EMBER[2], True)
+    p.flame((0, 19.2, 0), 7, 1.7, seed + 2, 1)
+    cracks(p, seed + 3, 3, [EMBER[2]], steps=3, step=1.6)
+    return p.v
+
+
+# ---- the Hunter: a red hood and cloak, a tunic under a tan vest, a staff with a blue crystal (the arc bolts)
+def hunter_body(seed: int) -> VoxelVolume:
+    p = Part(-12, 12, -LEG, 16, -10, 10)
+    kit_skirt(p, SLEEVE, seed, -4.5, 1.6)
+    kit_torso(p, SLEEVE, seed + 1)
+    vest = p.v.occ & p.surface() & (np.abs(p.x) < 2.2) & (p.y > 2.0) & (p.y < 10.6) & (p.z < 0)
+    p.put(vest, VEST[2])
+    p.tone(vest, VEST[1:], seed + 2)
+    mantle = p.ball((0, 11.6, 0.3), (6.6, 2.4, 5.0)) & (p.y > 10.4)
+    p.put(mantle, HOOD[2])
+    p.tone(mantle, HOOD[1:], seed + 3)
+    kit_belt(p, BOOTS[2], 1.0, GOLD)
+    p.face(-0.5, 8.5, GLOW_GOLD, True)                                  # the amulet
+    p.face(0.5, 8.5, GLOW_GOLD, True)
+    return p.v
+
+
+def hunter_head(seed: int) -> VoxelVolume:
+    p = kit_head(seed, SKIN, INK)
+    fringe = p.ball((0, 6.6, -0.2), (5.0, 4.6, 4.8)) & (p.y > 7.6) & ~p.ball((0, 5.6, -0.2), (4.8, 5.2, 4.6))
+    p.put(fringe, BOOTS[1])
+    kit_hood(p, HOOD, seed + 1, point=((0, 9.0, 4.0), (0, 3.0, 9.5)))
+    return p.v
+
+
+def hunter_staff(seed: int) -> VoxelVolume:
+    """A wooden staff, a gilt claw at its head holding a glowing blue crystal: the arc bolts come from it."""
+    p = Part(-5, 5, -13, 28, -5, 5)
+    sh = p.chain([(0, -12.5, 0), (0.3, 0, 0.1), (0, 15.5, 0)], 1.0, 0.9)
+    p.put(sh, BOOTS[1])
+    p.tone(sh, BOOTS, seed)
+    p.put(p.rod((0, 15.2, 0), (0, 16.4, 0), 1.6), GILT[1])
+    for a in range(3):
+        ang = a / 3 * math.tau
+        dx, dz = math.cos(ang) * 1.8, math.sin(ang) * 1.8
+        p.put(p.chain([(0, 16, 0), (dx, 17.5, dz), (dx * 0.7, 20.5, dz * 0.7)], 0.6), GILT[2])
+    ice_crystal(p.v, p.cv((0, 16.4, 0)), p.cv((0, 26.5, 0)), 2.8, True, lit=True)
+    return p.v
+
+
+# ---- the Gravedigger: a hunched keeper in a long moss-grey coat and a wide black hat, a grey beard, a lantern at the
+# hip and a spade in hand. Heavier than the Hunter: a longer coat, a slower stride, a stoop.
+def gd_body(seed: int) -> VoxelVolume:
+    p = Part(-12, 12, -LEG, 16, -10, 10)
+    kit_skirt(p, COAT, seed, -LEG + 4.5, 2.6, slit=True)
+    kit_torso(p, COAT, seed + 1)
+    cape = p.ball((0, 10.4, 0.3), (7.0, 3.4, 5.4)) & (p.y > 8.8)
+    p.put(cape, COAT[2])
+    p.tone(cape, COAT[1:], seed + 2)
+    p.put(p.v.occ & p.surface() & (np.abs(p.x) < 0.6) & (p.z < 0) & (p.y < 9), COAT[3])   # the front seam
+    for by in (2.5, 5.0, 7.5):
+        p.face(-1.5, by, BRASS)                                         # buttons
+    kit_belt(p, GLOVE[1], 0.5)
+    p.sock("lantern", (-5.4, 0.8, -1.6))
+    return p.v
+
+
+def gd_head(seed: int) -> VoxelVolume:
+    p = kit_head(seed, GD_SKIN, INK)
+    p.put(p.ball((0, 4.1, -4.8), (1.1, 1.2, 1.1)), GD_SKIN[1])          # a big nose
+    beard = (p.ball((0, 1.6, -2.4), (4.4, 3.8, 2.8)) | p.chain([(0, 0.5, -3.6), (0, -3.0, -4.4), (0, -5.0, -4.0)], 2.6, 1.0)) & (p.y < 3.6)
+    beard &= p.z < 1.5
+    p.put(beard, BEARD[1])
+    p.tone(beard, BEARD, seed + 1)
+    p.put(p.chain([(-2.8, 2.6, -4.6), (0, 3.4, -5.2), (2.8, 2.6, -4.6)], 0.8), BEARD[0])   # the moustache
+    y, r = p.y, np.hypot(p.x, p.z + 0.2)
+    brim = (r <= 8.6) & (y >= 8.4 + 0.12 * np.clip(r - 5, 0, None)) & (y <= 9.4 + 0.12 * np.clip(r - 5, 0, None))
+    p.put(brim, HAT[1])
+    p.tone(brim, HAT, seed + 2)
+    p.put(brim & (r > 7.6), HAT[3])                                     # the brim's dark rim
+    crown = p.boulder((0, 12.0, -0.2), (5.0, 3.8, 4.8), 3.0) & (y > 8.4)
+    p.put(crown, HAT[1])
+    p.tone(crown, HAT, seed + 3)
+    p.put(crown & (y < 10.2), GLOVE[2])                                 # the hat band
+    p.cut(p.ball((0, 16.2, -0.2), (2.4, 1.0, 3.6)))                     # the crown's dent
+    for ex in (-2.5, -1.5, -0.5, 0.5, 1.5, 2.5):                        # the brim's shadow on the brow
+        p.face(ex, 7.5, GD_SKIN[3])
+    return p.v
+
+
+def gd_lantern(seed: int) -> VoxelVolume:
+    """A small iron lantern hooked to the belt, an amber light in it."""
+    p = Part(-4, 4, -9, 1, -4, 4)
+    p.put(p.rod((0, 0.5, 0), (0, -1.8, 0), 0.6), IRON[2])
+    p.put(p.ball((0, -2.6, 0), (2.2, 1.0, 2.2)), IRON[2])
+    core = p.ball((0, -5.0, 0), (2.0, 2.2, 2.0))
+    p.put(core, LANTERN, True)
+    for cx in (-2.0, 2.0):
+        for cz in (-2.0, 2.0):
+            p.put(p.rod((cx, -3.0, cz), (cx, -7.0, cz), 0.5), IRON[2])
+    p.put(p.ball((0, -7.4, 0), (2.2, 0.8, 2.2)), IRON[2])
+    return p.v
+
+
+def gd_spade(seed: int) -> VoxelVolume:
+    """A long-handled grave spade: a wooden shaft and T-grip, an iron blade, its edge bright."""
+    p = Part(-5, 5, -15, 23, -3, 3)
+    sh = p.rod((0, -7, 0), (0, 20, 0), 0.9)
+    p.put(sh, WOOD[1])
+    p.tone(sh, WOOD, seed)
+    p.put(p.rod((-2.4, 20.6, 0), (2.4, 20.6, 0), 0.9), WOOD[2])
+    blade = p.boulder((0, -10.5, 0), (3.0, 4.0, 0.7), 2.6) & (p.y < -7.0)
+    p.put(blade, IRON[1])
+    p.tone(blade, IRON, seed + 1)
+    p.put(blade & (p.y < -13.6), IRON[0])
+    return p.v
+
+
+def hero_kit_models() -> dict:
+    return {
+        "Acolyte_Body": (lambda: acolyte_body(901), 1),
+        "Acolyte_Head": (lambda: acolyte_head(902), 1),
+        "Acolyte_ArmL": (lambda: kit_arm(903, -1, ACOLYTE_ROBE, GILT, SKIN, forward=True, flare=1.2), 1),
+        "Acolyte_ArmR": (lambda: kit_arm(904, 1, ACOLYTE_ROBE, GILT, SKIN, flare=1.2), 1),
+        "Acolyte_Leg": (lambda: kit_leg(905, ACOLYTE_ROBE, BOOTS, bare=True), 1),
+        "Acolyte_Censer": (lambda: acolyte_censer(906), 1),
+        "Ashwitch_Body": (lambda: ashwitch_body(911), 1),
+        "Ashwitch_Head": (lambda: ashwitch_head(912), 1),
+        "Ashwitch_ArmL": (lambda: kit_arm(913, -1, SOOT, CHAR, PALE, flare=1.0), 1),
+        "Ashwitch_ArmR": (lambda: kit_arm(914, 1, SOOT, CHAR, PALE, forward=True, flare=1.0), 1),
+        "Ashwitch_Leg": (lambda: kit_leg(915, SOOT, HAT, bare=True), 1),
+        "Ashwitch_Cloak": (lambda: kit_cape(916, SOOT, 22, 6.0, lining=EMBER[3]), 1),
+        "Ashwitch_Staff": (lambda: ashwitch_staff(917), 1),
+        "Hero_Body": (lambda: hunter_body(301), 1),
+        "Hero_Head": (lambda: hunter_head(302), 1),
+        "Hero_ArmL": (lambda: kit_arm(303, -1, SLEEVE, BOOTS, SKIN), 1),
+        "Hero_ArmR": (lambda: kit_arm(307, 1, SLEEVE, BOOTS, SKIN, forward=True), 1),
+        "Hero_Leg": (lambda: kit_leg(304, LEGS, BOOTS), 1),
+        "Hero_Cape": (lambda: kit_cape(305, CLOAK, 17, 5.5), 1),
+        "Hero_Staff": (lambda: hunter_staff(306), 1),
+        "GD_Body": (lambda: gd_body(311), 1),
+        "GD_Head": (lambda: gd_head(312), 1),
+        "GD_ArmL": (lambda: kit_arm(313, -1, COAT, COAT[1:], GLOVE), 1),
+        "GD_ArmR": (lambda: kit_arm(317, 1, COAT, COAT[1:], GLOVE, forward=True), 1),
+        "GD_Leg": (lambda: kit_leg(314, HAT, GLOVE), 1),
+        "GD_Lantern": (lambda: gd_lantern(315), 1),
+        "GD_Spade": (lambda: gd_spade(316), 1),
+    }
+
+
+MODELS.update(hero_kit_models())
+
+
+def hero_walk(body: str, leg: str, stride: float, swing: float, lean: float, stoop: float = 0.0) -> list[dict]:
+    """The body and legs every hero shares: the body bobs and rolls with the stride and leans into it; the legs swing
+    in opposite phase. stoop: a lean kept standing too."""
+    return [
+        rp("Body", body, -1, (0, stand(leg, body), 0), [
+            wave("Lift", 0.9, stride, 0.0, "Moving", rectify=True), held("Pitch", lean, "Moving"), held("Pitch", stoop, "Idle"),
+            wave("Roll", 2.0, stride, 0.0, "Moving"), wave("Squash", 0.025, 0.5, 0.0, "Idle")]),
+        rp("LegL", leg, 0, sock(body, "legL"), [wave("Pitch", swing, stride, 0.0, "Moving")]),
+        rp("LegR", leg, 0, sock(body, "legR"), [wave("Pitch", swing, stride, 0.5, "Moving")]),
+    ]
+
+
+def hero_kit_rigs() -> dict:
+    R = {}
+    # The Acolyte walks evenly, the censer held out in front of her swinging on its chain; at rest she bows her head.
+    ab, aa = "Acolyte_Body", "Acolyte_ArmL"
+    R["Acolyte"] = {"height": 38, "parts": hero_walk(ab, "Acolyte_Leg", STRIDE, 26, -5) + [
+        rp("Head", "Acolyte_Head", 0, sock(ab, "head"), [
+            wave("Yaw", 8, 0.18, 0.0, "Idle"), wave("Pitch", 4, 0.3, 0.0, "Idle"), wave("Pitch", 3, STRIDE * 2, 0.25, "Moving")]),
+        rp("ArmL", aa, 0, sock(ab, "armL"), [held("Roll", -6), wave("Pitch", 6, STRIDE, 0.5, "Moving"), wave("Pitch", 3, 0.5)]),
+        rp("ArmR", "Acolyte_ArmR", 0, sock(ab, "armR"), [
+            held("Roll", 6), wave("Pitch", 26, STRIDE, 0.0, "Moving"), wave("Pitch", 3, 0.5, 0.5, "Idle")]),
+        rp("Censer", "Acolyte_Censer", 4, sock(aa, "grip"), [wave("Pitch", 26, 0.75), wave("Roll", 8, 0.4)]),
+    ]}
+    # The Ashwitch strides with her staff held out, her cloak blowing back; standing, it stirs as if over a fire.
+    wb, wa = "Ashwitch_Body", "Ashwitch_ArmR"
+    R["Ashwitch"] = {"height": 51, "parts": hero_walk(wb, "Ashwitch_Leg", STRIDE, 26, -6) + [
+        rp("Cloak", "Ashwitch_Cloak", 0, sock(wb, "back"), [
+            held("Pitch", -22, "Moving"), wave("Pitch", 6, 3.0, 0.0, "Moving"), wave("Pitch", 3, 0.6, 0.0, "Idle")]),
+        rp("Head", "Ashwitch_Head", 0, sock(wb, "head"), [
+            wave("Yaw", 10, 0.2, 0.0, "Idle"), wave("Roll", 3, 0.25, 0.3, "Idle"), wave("Pitch", 3, STRIDE * 2, 0.25, "Moving")]),
+        rp("ArmL", "Ashwitch_ArmL", 0, sock(wb, "armL"), [
+            held("Roll", -6), wave("Pitch", 28, STRIDE, 0.5, "Moving"), wave("Pitch", 3, 0.5, 0.0, "Idle")]),
+        rp("ArmR", wa, 0, sock(wb, "armR"), [held("Roll", 12), wave("Pitch", 8, STRIDE, 0.0, "Moving"), wave("Pitch", 3, 0.5, 0.5)]),
+        rp("Staff", "Ashwitch_Staff", 6, sock(wa, "grip"), [held("Pitch", -8), held("Roll", -14), wave("Roll", 2, 0.4)]),
+    ]}
+    # The Hunter runs light, leaning in, the staff held out in front and the cloak blowing back; standing, the Hunter
+    # breathes and looks about.
+    hb, ha = "Hero_Body", "Hero_ArmR"
+    R["Hero"] = {"height": 38, "parts": hero_walk(hb, "Hero_Leg", STRIDE, 32, -7) + [
+        rp("Cape", "Hero_Cape", 0, sock(hb, "back"), [
+            held("Pitch", -22, "Moving"), wave("Pitch", 6, 3.0, 0.0, "Moving"), wave("Pitch", 2, 0.5, 0.0, "Idle")]),
+        rp("Head", "Hero_Head", 0, sock(hb, "head"), [wave("Yaw", 8, 0.2, 0.0, "Idle"), wave("Pitch", 3, STRIDE * 2, 0.25, "Moving")]),
+        rp("ArmL", "Hero_ArmL", 0, sock(hb, "armL"), [
+            held("Roll", -6), wave("Pitch", 30, STRIDE, 0.5, "Moving"), wave("Pitch", 3, 0.5, 0.0, "Idle")]),
+        rp("ArmR", ha, 0, sock(hb, "armR"), [held("Roll", 10), wave("Pitch", 8, STRIDE, 0.0, "Moving"), wave("Pitch", 3, 0.5, 0.5, "Idle")]),
+        rp("Staff", "Hero_Staff", 6, sock(ha, "grip"), [held("Pitch", -6), held("Roll", -12)]),
+    ]}
+    # The Gravedigger: a heavier, slower stride (0.9x) and a stoop, the lantern swinging at the hip, the spade carried
+    # in the right hand blade down.
+    gb, ga = "GD_Body", "GD_ArmR"
+    R["Gravedigger"] = {"height": 41, "parts": hero_walk(gb, "GD_Leg", STRIDE * 0.9, 28, -10, -4) + [
+        rp("Lantern", "GD_Lantern", 0, sock(gb, "lantern"), [
+            wave("Pitch", 16, STRIDE * 0.9, 0.25, "Moving"), wave("Roll", 6, STRIDE * 0.9, 0.0, "Moving"), wave("Pitch", 3, 0.4, 0.0, "Idle")]),
+        rp("Head", "GD_Head", 0, sock(gb, "head"), [wave("Yaw", 10, 0.15, 0.0, "Idle"), wave("Pitch", 3, STRIDE * 1.8, 0.25, "Moving")]),
+        rp("ArmL", "GD_ArmL", 0, sock(gb, "armL"), [
+            held("Roll", -6), wave("Pitch", 26, STRIDE * 0.9, 0.5, "Moving"), wave("Pitch", 3, 0.4, 0.0, "Idle")]),
+        rp("ArmR", ga, 0, sock(gb, "armR"), [held("Roll", 10), wave("Pitch", 8, STRIDE * 0.9, 0.0, "Moving"), wave("Pitch", 2, 0.4, 0.5, "Idle")]),
+        rp("Spade", "GD_Spade", 6, sock(ga, "grip"), [held("Pitch", -10), held("Roll", -10)]),
+    ]}
+    return R
+
+
+RIGS.update(hero_kit_rigs())
 
 
 def export_rig(name: str, rig: dict) -> None:

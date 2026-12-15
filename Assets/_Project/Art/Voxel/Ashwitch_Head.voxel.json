@@ -1,0 +1,11 @@
+{
+  "name": "Ashwitch_Head",
+  "slices": 28,
+  "width": 19,
+  "depth": 19,
+  "pixelsPerVoxel": 1,
+  "voxels": 1641,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

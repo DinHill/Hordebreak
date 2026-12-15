@@ -1,0 +1,11 @@
+{
+  "name": "Ashwitch_Body",
+  "slices": 25,
+  "width": 16,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 1913,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

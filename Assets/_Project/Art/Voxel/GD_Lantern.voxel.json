@@ -1,0 +1,11 @@
+{
+  "name": "GD_Lantern",
+  "slices": 7,
+  "width": 4,
+  "depth": 4,
+  "pixelsPerVoxel": 1,
+  "voxels": 64,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}
