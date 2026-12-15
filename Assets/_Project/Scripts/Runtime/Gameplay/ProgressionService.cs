@@ -247,6 +247,15 @@ namespace Hordebreak.Gameplay
             }
         }
 
+        /// <summary>
+        /// Queues <paramref name="count"/> level-up card screens, as if the hero had levelled that many times without the
+        /// XP (a keeper's free picks, GDD: Graveyard keepers). They open in turn once play resumes.
+        /// </summary>
+        public void GrantLevelUps(int count)
+        {
+            if (count > 0) pendingLevels += count;
+        }
+
         /// <summary>Tells the HUD the build changed outside a level-up (a chest).</summary>
         public void NotifyBuildChanged() => OnBuildChanged?.Invoke();
 

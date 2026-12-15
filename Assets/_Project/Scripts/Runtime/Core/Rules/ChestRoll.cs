@@ -73,7 +73,8 @@ namespace Hordebreak.Core
             }
         }
 
-        private static UpgradeOffer? PickWeighted(List<UpgradeOffer> offers, Random random)
+        /// <summary>One offer by weight, or null when none has weight (keepers use it too).</summary>
+        internal static UpgradeOffer? PickWeighted(List<UpgradeOffer> offers, Random random)
         {
             float total = 0f;
             for (int i = 0; i < offers.Count; i++) total += Math.Max(0f, offers[i].Weight);

@@ -33,6 +33,7 @@ namespace Hordebreak.EditorTools
             "HolyAura", "ManaBurst", // rings of light on the ground
             "EliteAura", "Telegraph", "TelegraphLine", "SlamImpact", // drawn top-down: an elite's ring, attack warnings, a slam's shockwave
             "EmberMark", "EmberImpact", // the ash storm's ember: its mark on the ground and its splash of fire
+            "KeeperRing", // a keeper's trial ring (0.0.8)
             "StrikeGround", "BlastGround", "VoidGround", "LevelUpGround", // the floors of standing effects (GroundSheets)
             "ScytheReap" // the scythe's sweep is level with the ground, turned to the swing
         };

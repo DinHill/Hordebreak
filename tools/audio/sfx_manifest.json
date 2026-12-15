@@ -487,6 +487,41 @@
       "duration_s": 6.0,
       "peak_dbfs": -7.0,
       "description": "Blizzard loop: a howling high whistle riding a hard driving rush of snow-laden wind."
+    },
+    {
+      "name": "Keeper_Rise",
+      "file": "Assets/_Project/Audio/Sfx/Keeper_Rise.wav",
+      "duration_s": 3.0,
+      "peak_dbfs": -3.0,
+      "description": "A keeper rises: a low tolling bell over a grinding stone rumble and a cold minor swell."
+    },
+    {
+      "name": "Keeper_Deal",
+      "file": "Assets/_Project/Audio/Sfx/Keeper_Deal.wav",
+      "duration_s": 1.8,
+      "peak_dbfs": -3.0,
+      "description": "A deal is struck: a dark descending minor sting, a low thud and a whispering breath."
+    },
+    {
+      "name": "Keeper_Tick",
+      "file": "Assets/_Project/Audio/Sfx/Keeper_Tick.wav",
+      "duration_s": 0.16,
+      "peak_dbfs": -9.0,
+      "description": "Outside the ring: a dry hollow clock tick with a faint high warning tone."
+    },
+    {
+      "name": "Keeper_Pass",
+      "file": "Assets/_Project/Audio/Sfx/Keeper_Pass.wav",
+      "duration_s": 2.3,
+      "peak_dbfs": -3.0,
+      "description": "A trial passed: a clear ringing major bell pair rising over a soft warm chord."
+    },
+    {
+      "name": "Keeper_Break",
+      "file": "Assets/_Project/Audio/Sfx/Keeper_Break.wav",
+      "duration_s": 1.6,
+      "peak_dbfs": -2.0,
+      "description": "A trial broken: a hard stone crack, crumbling rubble and a falling hollow groan."
     }
   ]
 }

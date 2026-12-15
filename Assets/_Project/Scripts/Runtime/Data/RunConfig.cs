@@ -40,6 +40,8 @@ namespace Hordebreak.Data
         [SerializeField] private BreakConfig breakConfig;
         [Tooltip("The Weather system: the run's one weather and its events. Empty: no weather (the lobby).")]
         [SerializeField] private WeatherConfig weatherConfig;
+        [Tooltip("Graveyard keepers: three deals a run, each a trial. Empty: no keepers (the lobby).")]
+        [SerializeField] private KeeperConfig keeperConfig;
         [Tooltip("The soft shadow under the player and every enemy.")]
         [SerializeField] private SpriteSheet shadow;
         [SerializeField] private WeaponDefinition startingWeapon;
@@ -62,6 +64,7 @@ namespace Hordebreak.Data
         public AudioConfig Audio => audio;
         public BreakConfig Break => breakConfig;
         public WeatherConfig Weather => weatherConfig;
+        public KeeperConfig Keepers => keeperConfig;
         public SpriteSheet Shadow => shadow;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;

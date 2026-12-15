@@ -45,11 +45,33 @@ namespace Hordebreak.Gameplay
         private readonly List<OwnedWeapon> owned = new List<OwnedWeapon>(8);
         private readonly List<WeaponDefinition> ownedDefinitions = new List<WeaponDefinition>(8);
         private float radialSpin;
+        private readonly List<int> levelScratch = new List<int>(8);
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
 
         public IReadOnlyList<WeaponDefinition> Owned => ownedDefinitions;
+
+        /// <summary>The weapon a keeper's curse has silenced (GDD: Graveyard keepers, Silenced); null when none is.</summary>
+        public WeaponDefinition Silenced { get; private set; }
+
+        /// <summary>
+        /// Silences the highest-level weapon (the first slot on a tie) until <see cref="Unsilence"/>: it stops firing and its
+        /// aura goes out. Nothing happens with fewer than two weapons. Returns the weapon silenced, or null.
+        /// </summary>
+        public WeaponDefinition SilenceStrongest()
+        {
+            levelScratch.Clear();
+            for (int i = 0; i < owned.Count; i++) levelScratch.Add(owned[i].Level);
+            int target = KeeperRules.SilenceTarget(levelScratch);
+            if (target < 0) return null;
+            Silenced = owned[target].Definition;
+            zones.RemoveAll(Silenced);
+            return Silenced;
+        }
+
+        /// <summary>Lifts the silence: the weapon fires again from its next cooldown.</summary>
+        public void Unsilence() => Silenced = null;
 
         /// <summary>Raised when a weapon is added.</summary>
         public event Action<WeaponDefinition> OnWeaponAdded;
@@ -115,6 +137,7 @@ namespace Hordebreak.Gameplay
             w.Cooldown = 0f;
             w.RepeatsLeft = 0;
             ownedDefinitions[ownedDefinitions.IndexOf(from)] = to;
+            if (Silenced == from) Silenced = to; // the silence moves to the evolution (GDD: Graveyard keepers, edge cases)
             if (to.PickupRadiusBonus > 0f) player.Stats.Apply(UpgradeKind.PickupRadius, to.PickupRadiusBonus);
             OnWeaponEvolved?.Invoke(from, to);
             return true;
@@ -150,6 +173,7 @@ namespace Hordebreak.Gameplay
             {
                 OwnedWeapon weapon = owned[i];
                 WeaponDefinition def = weapon.Definition;
+                if (def == Silenced) continue;
                 if (weapon.RepeatsLeft > 0)
                 {
                     weapon.RepeatTimer -= deltaTime;

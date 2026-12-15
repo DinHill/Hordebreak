@@ -4,7 +4,7 @@
 // Each function returns { frames: [Img], pivot: [x, y] (y down), fps, loop }.
 
 import { Img, bayer, col, rng } from "./img.mjs";
-import { CUE_ELITE, CUE_WARN, CUE_EMBER, GOLD, BEAM } from "./palette.mjs";
+import { CUE_ELITE, CUE_WARN, CUE_EMBER, CUE_KEEPER, GOLD, BEAM } from "./palette.mjs";
 
 const TAU = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -275,4 +275,35 @@ export function emberImpact(size = 64, frames = 12) {
     out.push(img);
   }
   return { frames: out, pivot: [size / 2, size / 2], fps: 20, loop: false };
+}
+
+/**
+ * A keeper's trial ring (0.0.8, GDD: Graveyard keepers): the ground the hero must hold. A bright violet rim that drains
+ * clockwise from the top like a clock, the spent part dim, eight rune ticks round it and a faint violet wash inside,
+ * clearer at the heart. Not an animation: frame i is the ring with i / (frames - 1) of the trial spent, so the game picks
+ * the frame from the trial's progress. 96 px, flat, blend.
+ */
+export function keeperRing(size = 96, frames = 32) {
+  const out = [], c = (size - 1) / 2, R = size / 2 - 1.5, ticks = 8;
+  for (let f = 0; f < frames; f++) {
+    const spent = f / (frames - 1), img = new Img(size, size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const dx = x - c, dy = y - c, r = Math.hypot(dx, dy), e = R - r;
+      if (e < -0.5) continue;
+      // u: 0 at the top, growing clockwise round to 1 (y down in the image, the camera's far side up).
+      const u = ((Math.atan2(dx, -dy) / TAU) + 1) % 1;
+      const live = u >= spent;
+      const tick = Math.abs(((u * ticks) % 1) - 0.5) > 0.47;
+      if (e < 1.2) img.px(x, y, live ? CUE_KEEPER.rim[0] : col(CUE_KEEPER.spent[0], 200));
+      else if (e < 2.6) img.px(x, y, live ? CUE_KEEPER.rim[1] : col(CUE_KEEPER.spent[1], 170));
+      else if (e < 3.6) img.px(x, y, col(live ? CUE_KEEPER.rim[2] : CUE_KEEPER.spent[1], live ? 170 : 90));
+      else if (tick && e < 7) img.px(x, y, col(CUE_KEEPER.rim[2], live ? 200 : 90));
+      else {
+        const px = soft(e < 9 ? CUE_KEEPER.fill[0] : CUE_KEEPER.fill[1], 0.16 * smooth(R * 0.3, R - 4, r), x, y, 8);
+        if (px) img.px(x, y, px);
+      }
+    }
+    out.push(img);
+  }
+  return { frames: out, pivot: [size / 2, size / 2], fps: 1, loop: false };
 }

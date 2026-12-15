@@ -6,7 +6,7 @@
 // frames() returns [[name, Img]].
 
 import { Img } from "./img.mjs";
-import { INK, GOLD } from "./palette.mjs";
+import { INK, GOLD, CUE_KEEPER } from "./palette.mjs";
 
 /**
  * A framed box: rings of colour from the outside in, then a flat body. `rings[i]` is { light, dark } (top-left vs
@@ -83,18 +83,24 @@ function fill(rows) {
   return img;
 }
 
-/** A dart-shaped arrow pointing right, gold lit from above, ink outline: marks a chest off the screen's edge. */
-function arrowEdge() {
+/** The keeper arrow's ramp, light to dark: the keeper ring's violet. */
+const KEEPER_ARROW = [CUE_KEEPER.rim[0], CUE_KEEPER.rim[1], CUE_KEEPER.rim[2], CUE_KEEPER.spent[0]];
+
+/**
+ * A dart-shaped arrow pointing right, lit from above, ink outline: marks a chest (gold) or a calling keeper (violet)
+ * off the screen's edge. `ramp` runs light to dark: spine, upper face, middle row, lower face.
+ */
+function arrowEdge(ramp = GOLD) {
   const img = new Img(12, 12), tip = [10, 5.5], top = [1.5, 1], bot = [1.5, 10], notch = [4.5, 5.5];
   const side = (p, a, b) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
   const inTri = (p, a, b, c) => { const s1 = side(p, a, b), s2 = side(p, b, c), s3 = side(p, c, a); return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0); };
   for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
     const p = [x, y];
     if (!(inTri(p, top, tip, notch) || inTri(p, notch, tip, bot))) continue;
-    img.px(x, y, y < 5 ? GOLD[1] : y === 5 ? GOLD[2] : GOLD[3]);
+    img.px(x, y, y < 5 ? ramp[1] : y === 5 ? ramp[2] : ramp[3]);
   }
-  for (let x = 2; x <= 9; x++) if (img.alpha(x, 5)) img.px(x, 5, GOLD[0]); // a bright spine
-  img.px(2, 2, GOLD[0]);
+  for (let x = 2; x <= 9; x++) if (img.alpha(x, 5)) img.px(x, 5, ramp[0]); // a bright spine
+  img.px(2, 2, ramp[0]);
   img.outline(INK);
   return img;
 }
@@ -203,6 +209,7 @@ export function frames() {
     ["Bar_Fill_Break", fill(["#d6f0ff", "#5a9ad8", "#5a9ad8", "#1c3a6a"])],
     ["Bar_Fill_BreakFull", fill(["#ffffff", "#ffe08a", "#ffe08a", "#c87a1c"])],
     ["Arrow_Edge", arrowEdge()],
+    ["Arrow_Keeper", arrowEdge(KEEPER_ARROW)],
     ["Title_Logo", titleLogo()],
   ];
 }

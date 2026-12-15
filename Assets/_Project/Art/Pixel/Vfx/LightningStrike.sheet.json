@@ -1,14 +1,14 @@
 {
   "name": "LightningStrike",
   "source": "pixelfx:lightning/lightning-strike",
-  "frameWidth": 223,
+  "frameWidth": 164,
   "frameHeight": 220,
   "columns": 8,
-  "rows": 8,
-  "frameCount": 57,
+  "rows": 6,
+  "frameCount": 42,
   "fps": 30,
   "loop": false,
-  "pivotX": 111,
+  "pivotX": 82,
   "pivotY": -8,
   "render": "blend",
   "animate": false

@@ -70,16 +70,19 @@ function ring(img, c, r, w, colour, alpha) {
  * Lightning strike's floor (pixelfx lightning/lightning-strike at speed 1.6): a sigil charges on the ground (a turning
  * ring of dashes at 28 px, crosshair ticks, an inner ring at 14, a beating heart); the bolt lands at 0.76 s of effect
  * time, white-hot; cracks race out to 52 px along Lichtenberg branches, glow and cool to soot; a scorch of 12 px; all
- * gone by 2.95 s.
+ * gone by 2.95 s. `skip` drops effect time from the start: the game skips to the landing (0.8 s), and with the charge
+ * skipped the sigil is not drawn at all; the floor is the touch, the cracks and the scorch.
  */
-export function strikeGround({ speed = 1.6, fps = 30 } = {}) {
+export function strikeGround({ speed = 1.6, fps = 30, skip = 0 } = {}) {
   const C = ["#141040", "#24287a", "#3448c0", "#4a78e8", "#6aa8ff", "#9ad4ff", "#d8f2ff", "#ffffff"];
   const S1 = 0.76, RX = 28, REACH = 52, size = 2 * REACH + 12, c = (size - 1) / 2, r = rng(0x5a17);
   const tree = cracks(r, 6, REACH);
-  const frames = clock(3, speed, fps).map((t) => {
+  // skip: effect time dropped from the start, the same as the bolt's sheet, so the two stay on one clock
+  const frames = clock(3, speed, fps).filter((t) => t >= skip - 1e-6).map((t) => {
     const img = new Img(size, size), k = Math.pow(clamp01(t / S1), 1.5), burnt = t > S1 ? t - S1 : -1;
-    // the sigil: drawn in from the front, charging brighter; white on the strike, then burnt away
-    if (burnt < 0.45) {
+    // the sigil: drawn in from the front, charging brighter; white on the strike, then burnt away. Left out when the
+    // charge is skipped: it would read as a warning circle that comes after the hit
+    if (burnt < 0.45 && skip <= S1) {
       const a0 = burnt < 0.07 ? 1 : 1 - (burnt - 0.07) / 0.38, hot = burnt >= 0 && burnt < 0.07, reveal = clamp01(t / 0.22), spin = t * 0.8;
       for (let i = 0; i < 22; i++) {
         const a = (i / 22) * TAU + spin;

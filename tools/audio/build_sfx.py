@@ -1292,6 +1292,72 @@ def weather_blizzard(rng):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Graveyard keepers (0.0.8)
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+@sfx("Keeper_Rise", -3.0, "A keeper rises: a low tolling bell over a grinding stone rumble and a cold minor swell.")
+def keeper_rise(rng):
+    buf = track(2.4)
+    n = ns(1.6)
+    grind = norm(svf(noise(n, rng), sweep_exp(180, 420, n), 1.4, "bp")) * env_points(n, [(0.0, 0.0), (0.4, 1.0), (1.6, 0.0)], 1.3)
+    add(buf, grind, 0.0, 0.5)
+    add(buf, bell(hz("D3"), 2.2, 0.9, beat=0.7), 0.15, 0.8)
+    add(buf, bell(hz("A3"), 1.6, 0.6), 0.15, 0.25)
+    m = ns(1.8)
+    swell = lowpass(saw(hz("D2"), m) + 0.6 * saw(hz("F2"), m) + 0.4 * saw(hz("D2") * 1.007, m), 500)
+    add(buf, swell * env_points(m, [(0.0, 0.0), (0.7, 0.5), (1.8, 0.0)], 1.2), 0.1, 0.3)
+    return reverb(buf, 0.6, rt60=2.2, mix=0.35)
+
+
+@sfx("Keeper_Deal", -3.0, "A deal is struck: a dark descending minor sting, a low thud and a whispering breath.")
+def keeper_deal(rng):
+    buf = track(1.4)
+    add(buf, thump(90, 35, 0.6, 0.18), 0.0, 0.9)
+    for i, name in enumerate(["D5", "Bb4", "F4", "D4"]):
+        add(buf, tone("pulse", hz(name), 0.35, 0.16, 0.003, duty=0.3), i * 0.07, 0.4)
+    add(buf, bell(hz("C#4"), 1.1, 0.45, beat=1.3), 0.3, 0.35)
+    n = ns(0.9)
+    breath = norm(svf(noise(n, rng), sweep_exp(2400, 700, n), 1.6, "bp")) * env_points(n, [(0.0, 0.0), (0.2, 0.6), (0.9, 0.0)], 1.5)
+    add(buf, breath, 0.05, 0.3)
+    return reverb(lowpass(buf, 7000), 0.4, rt60=1.6, mix=0.3)
+
+
+@sfx("Keeper_Tick", -9.0, "Outside the ring: a dry hollow clock tick with a faint high warning tone.")
+def keeper_tick(rng):
+    buf = track(0.16)
+    add(buf, tink(hz("E6"), 0.06, 0.015), 0.0, 0.5)
+    add(buf, tone("square", hz("A3"), 0.05, 0.015, 0.001), 0.0, 0.4)
+    add(buf, tone("triangle", hz("A5"), 0.12, 0.05, 0.003), 0.01, 0.2)
+    return lowpass(buf, 6000)
+
+
+@sfx("Keeper_Pass", -3.0, "A trial passed: a clear ringing major bell pair rising over a soft warm chord.")
+def keeper_pass(rng):
+    buf = track(1.8)
+    add(buf, bell(hz("D5"), 1.4, 0.55), 0.0, 0.55)
+    add(buf, bell(hz("A5"), 1.4, 0.55), 0.14, 0.5)
+    add(buf, bell(hz("D6"), 1.2, 0.45), 0.28, 0.35)
+    strum(buf, ["D3", "A3", "D4", "F#4", "A4"], 0.0, rng, gain=0.22, dur=1.4)
+    return reverb(buf, 0.5, rt60=1.8, mix=0.3)
+
+
+@sfx("Keeper_Break", -2.0, "A trial broken: a hard stone crack, crumbling rubble and a falling hollow groan.")
+def keeper_break(rng):
+    buf = track(1.3)
+    n = ns(0.25)
+    crack = norm(highpass(noise(n, rng), 900)) * env_exp(n, 0.03, 0.0005)
+    add(buf, crush(crack, 6), 0.0, 0.8)
+    add(buf, thump(160, 45, 0.5, 0.12), 0.0, 0.8)
+    m = ns(0.9)
+    add(buf, norm(lowpass(impulses(m, 40, rng, 0.0, 0.8, 1.4), 2500)) * env_exp(m, 0.35, 0.002), 0.05, 0.5)
+    k = ns(1.0)
+    groan = lowpass(saw(sweep_exp(hz("D3"), hz("D2"), k), k), 600) * env_points(k, [(0.0, 0.0), (0.1, 0.5), (1.0, 0.0)], 1.4)
+    add(buf, groan, 0.1, 0.35)
+    return reverb(buf, 0.3, rt60=1.2, mix=0.25)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------------------------------------------------------
 

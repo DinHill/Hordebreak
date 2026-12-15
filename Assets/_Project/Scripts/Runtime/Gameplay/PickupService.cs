@@ -92,7 +92,7 @@ namespace Hordebreak.Gameplay
         private void Simulate(float deltaTime)
         {
             Vector2 target = player.Position;
-            float pickupSq = player.Stats.PickupRadius * player.Stats.PickupRadius;
+            float pickupSq = player.PickupRadius * player.PickupRadius;
             float collectSq = config.CollectRadius * config.CollectRadius;
             float step = config.MagnetSpeed * deltaTime;
 

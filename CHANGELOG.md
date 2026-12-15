@@ -102,3 +102,29 @@ and the git log.
   `LevelUpGround`, from `tools/pixelart/lib/ground.mjs`) that lie flat under the standing effect on its clock;
   `build.mjs` cuts the old floor band off (`floorCut`). A sheet names its floor in `SpriteSheet.groundSheet`
   (paired in `SpriteSheetLibrary`); `VfxService` draws it. The scythe's sweep now lies flat too, turned to the swing.
+
+## 0.0.8: Graveyard keepers (2026-12-15)
+
+- **Graveyard keepers**: three times a run (windows 1:00 to 3:00, 4:00 to 6:00 and 7:00 to 8:00, from the run's
+  seed) a hooded keeper rises 15 to 25 units from the hero at a grave altar, under the banner A KEEPER RISES and a
+  violet arrow at the screen edge. It waits 45 seconds from the start of its rise. Reaching it freezes the world and
+  opens the deal panel: a light and a heavy deal, each a curse, a trial length and a reward, and Refuse.
+- A deal is a trial: the curse takes hold and a violet ring of radius 6 lights up round the altar. Hold the ring for
+  45 seconds (light) or 60 (heavy); outside it a 1.5-second grace ticks and the ring flashes. Pass and the keeper
+  pays; leave too long and the trial breaks, the curse lifts and nothing is paid. A trial that overlaps a weather
+  event or a boss pays one more item.
+- Eleven curses (Quickened dead, Hardened dead, Frail flesh, Bloodless, Dim lantern; Hunted, Iron dead, Swarm, the
+  keeper's hounds, Sealed Break, Silenced) and eight rewards (a weapon level, a passive stack, keeper's gold, a
+  charge; an early evolution, a boss chest, two free picks, a full Break). Bloodless also stops the heal of a
+  max-health raise. Items show in the chest panel, now six slots wide so a five-item boss chest still shows the
+  bonus; gold, charges and a full meter show in a banner.
+- Rules in `KeeperRules` (31 tests), tuning in `KeeperConfig` (the Keepers tab), `KeeperService` in every stage,
+  `RunPhase.Deal`, the voxel `Keeper` rig and `Keeper_Altar`, the `KeeperRing` cue, the HUD trial box, an
+  `Arrow_Keeper` sprite and five sounds. The cheat panel raises a keeper now and passes or breaks a trial.
+- Lightning Strike lands with its damage: both strike sheets now open on the bolt's touch-down, with no sigil.
+- Chests and the altar turn to face the camera.
+- The scene smoke tests run on a fresh save in a temporary folder, so a player's own save cannot change them.
+  356 EditMode tests.
+- Editor: 3D Inspector previews and Project thumbnails for the game's voxel models, rigs and sprite sheets
+  (`AssetPreviews`).
+- Moved to 0.1 (Vertical slice): tuning every curse and reward in real runs, and a Break burst with more impact.

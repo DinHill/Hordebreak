@@ -32,6 +32,9 @@ const PIXELFX = join(HERE, ".pixelfx");
 const PIXELFX_REPO = "https://github.com/patch-gg/pixelfx";
 const PIXELFX_COMMIT = "5294518ce7c72e48b6100a744596e0acf57f2826";
 
+/** Effect time (s) at which pixelfx's lightning strike touches the ground: both its sheets start there (0.0.8). */
+const STRIKE_LANDS = 0.8;
+
 // ---- the pinned pixelfx checkout
 if (!existsSync(join(PIXELFX, "tools", "lib", "fxlib.mjs"))) {
   console.log(`cloning pixelfx ${PIXELFX_COMMIT.slice(0, 7)} into ${PIXELFX}`);
@@ -83,7 +86,8 @@ const EFFECTS = [
   { group: "Vfx", name: "HurtFlash", id: "impacts/hit-flash", render: "blend" },
   { group: "Vfx", name: "LevelUp", id: "ui/level-up", render: "blend", floorCut: 10 },
   { group: "Vfx", name: "FireBlast", id: "explosions/small-explosion", render: "blend", speed: 2.4, opts: { size: 0.8 }, floorCut: 4 },
-  { group: "Vfx", name: "LightningStrike", id: "lightning/lightning-strike", render: "blend", speed: 1.6, floorCut: 9 },
+  // skip: opens on the bolt touching down, so the sheet lands with the strike's damage (no fall, no charging sigil)
+  { group: "Vfx", name: "LightningStrike", id: "lightning/lightning-strike", render: "blend", speed: 1.6, skip: STRIKE_LANDS, floorCut: 9 },
   { group: "Vfx", name: "ScytheReap", id: "melee/scythe-reap", render: "blend", speed: 1.5, turn: true, pivot: [91, 46] }, // pivot: inside the crescent, so the blade sweeps ahead
   { group: "Vfx", name: "MissileHit", id: "impacts/hit-spark", render: "blend", opts: { palette: PAL.fire.slice(1, 8) } },
   { group: "Vfx", name: "OrbHit", id: "impacts/hit-spark", render: "blend", opts: { palette: CYAN.slice(1, 8) } },
@@ -191,13 +195,14 @@ if (wanted("Zones")) {
   cue("Zones", "Telegraph", C.telegraph());
   cue("Zones", "TelegraphLine", C.telegraphLine());
   cue("Zones", "EmberMark", C.emberMark());
+  cue("Zones", "KeeperRing", C.keeperRing());
 }
 if (wanted("Vfx")) {
   cue("Vfx", "ChestBeam", C.chestBeam());
   cue("Vfx", "SlamImpact", C.slamImpact());
   cue("Vfx", "EmberImpact", C.emberImpact());
   // the floors of the standing effects, flat on the ground (0.0.7)
-  cue("Vfx", "StrikeGround", GR.strikeGround());
+  cue("Vfx", "StrikeGround", GR.strikeGround({ skip: STRIKE_LANDS }));
   cue("Vfx", "BlastGround", GR.blastGround());
   cue("Vfx", "VoidGround", GR.voidGround());
   cue("Vfx", "LevelUpGround", GR.levelUpGround());

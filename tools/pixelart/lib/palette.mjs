@@ -131,6 +131,8 @@ export const CUE_ELITE = { gold: ["#fff6c4", "#ffe066", "#f0b424", "#c48412"], r
 export const CUE_WARN = { rim: ["#ff6a2a", "#ffa040", "#c0301c"], fill: ["#e8401c", "#b82a18"] };
 /** An ash storm's ember mark (0.0.7): pale amber rim, ash-brown fill, glowing specks. Not the boss's red-orange dashes. */
 export const CUE_EMBER = { rim: ["#ffe6b0", "#ffbe5a", "#8a4420"], fill: ["#ff9a3a", "#5a2a18"], speck: ["#fff4d0", "#ffc860"] };
+/** A keeper's trial ring (0.0.8): violet from the uncanny ramp, a pale rim that drains, a dim spent rim, a faint wash. */
+export const CUE_KEEPER = { rim: ["#f4e8ff", "#d6b0f0", "#a774cf"], spent: ["#59307e", "#3b1f5a"], fill: ["#7c48a6", "#3b1f5a"] };
 /** The chest's pillar of light, core to sheath. */
 export const BEAM = ["#fff6c4", "#ffe066", "#f0b424", "#c48412"];
 

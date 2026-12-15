@@ -44,7 +44,7 @@ Material:
     m_Colors:
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
     - _ShadowColor: {r: 0.45, g: 0.5, b: 0.68, a: 1}
-    - _Sheet: {r: 8, g: 8, b: 57, a: 30}
+    - _Sheet: {r: 7, g: 6, b: 42, a: 30}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
@@ -244,9 +244,9 @@ MonoBehaviour:
   mesh: {fileID: -3188293290187739916}
   frameWidth: 116
   frameHeight: 116
-  columns: 8
-  rows: 8
-  frameCount: 57
+  columns: 7
+  rows: 6
+  frameCount: 42
   fps: 30
   loop: 0
   pivot: {x: 58, y: 58}

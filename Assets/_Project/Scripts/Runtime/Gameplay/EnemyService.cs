@@ -113,6 +113,18 @@ namespace Hordebreak.Gameplay
         /// <summary>The largest radius of any enemy type (elites included), for padding hit queries.</summary>
         public float MaxRadius { get; private set; } = 0.5f;
 
+        /// <summary>
+        /// Set by KeeperService while a curse runs (GDD: Graveyard keepers): every enemy's speed is multiplied by this,
+        /// after the ground and the weather (Quickened dead, Hunted). 1 outside a trial.
+        /// </summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
+        /// <summary>
+        /// Set by KeeperService while a curse runs: damage to enemies is divided by this, so they have that much more
+        /// health and a wounded one keeps its share when the curse starts or lifts (Hardened dead, Iron dead). 1 outside a trial.
+        /// </summary>
+        public float Toughness { get; set; } = 1f;
+
         /// <summary>Raised when an enemy dies, before it returns to the pool.</summary>
         public event Action<Enemy> OnEnemyKilled;
 
@@ -127,6 +139,7 @@ namespace Hordebreak.Gameplay
             session = services.Get<GameSession>();
             player = services.Get<PlayerService>();
             pickups = services.Get<PickupService>();
+            SpeedMultiplier = Toughness = 1f;
             services.TryGet(out terrain);
             services.TryGet(out weather);
             services.TryGet(out hostile);
@@ -193,6 +206,12 @@ namespace Hordebreak.Gameplay
         /// <summary>Damages an enemy from above (blasts, strikes, auras, clouds: no shield stops them). At zero health it dies.</summary>
         public void Damage(Enemy enemy, float amount) => Damage(enemy, amount, true, false, Vector2.zero);
 
+        /// <summary>Kills an enemy outright, whatever curse toughens the horde (a Break's burst).</summary>
+        public void Slay(Enemy enemy)
+        {
+            if (enemy != null && enemy.Alive) Damage(enemy, (enemy.Health + 1f) * Mathf.Max(1f, Toughness), true, false, Vector2.zero);
+        }
+
         /// <summary>
         /// Damages an enemy hit from <paramref name="from"/> (a projectile, the hero's sweep): a shielded monster facing
         /// the hero takes only its shield factor from inside its shield's arc. Returns the damage done.
@@ -211,6 +230,7 @@ namespace Hordebreak.Gameplay
         {
             if (enemy == null || !enemy.Alive || amount <= 0f) return 0f;
             if (directional && Shielded(enemy, from)) amount *= enemy.Definition.ShieldFactor;
+            if (Toughness != 1f) amount /= Mathf.Max(0.01f, Toughness);
             if (amount <= 0f) return 0f;
             enemy.Health -= amount;
             if (react) enemy.HitPulse = hitSeconds;
@@ -326,11 +346,11 @@ namespace Hordebreak.Gameplay
                 {
                     // Ground and weather slow the horde together, bosses too, never below the floor (GDD: Weather system).
                     float groundFactor = hazards ? terrain.SpeedFactor(ground) : 1f;
-                    float speedFactor = weather != null ? weather.EnemySpeedOn(groundFactor) : groundFactor;
+                    float speedFactor = (weather != null ? weather.EnemySpeedOn(groundFactor) : groundFactor) * SpeedMultiplier;
                     step = Steer(e, def, toward, dist, deltaTime) * (def.MoveSpeed * slow * speedFactor);
                 }
 
-                if (e.Lunge == LungeState.Dash) step = e.LungeDirection * def.LungeSpeed * slow;
+                if (e.Lunge == LungeState.Dash) step = e.LungeDirection * def.LungeSpeed * slow * SpeedMultiplier;
                 // Round cliffs along the flow field, when it is walking toward the hero (not backing off or dashing).
                 if (hazards && e.Lunge == LungeState.None && e.ForcedTimer <= 0f && !e.HoldStill && Vector2.Dot(step, toward) > 0f &&
                     terrain.TryPath(e.Position, target, out Vector2 way))

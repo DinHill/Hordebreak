@@ -32,6 +32,12 @@ namespace Hordebreak.Gameplay
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
 
+        /// <summary>
+        /// Set by KeeperService while a curse runs (GDD: Graveyard keepers, Swarm): wave spawn rates are multiplied by
+        /// this; bursts are not, and the horde's cap still holds. 1 outside a trial.
+        /// </summary>
+        public float RateMultiplier { get; set; } = 1f;
+
         public void Initialize(ServiceRegistry services)
         {
             session = services.Get<GameSession>();
@@ -43,13 +49,44 @@ namespace Hordebreak.Gameplay
             counts = new int[schedule.WaveCount];
             elitesLeft = new int[schedule.WaveCount];
             for (int i = 0; i < elitesLeft.Length; i++) elitesLeft[i] = waves.Waves[i].Elites;
+            RateMultiplier = 1f;
+        }
+
+        /// <summary>
+        /// The enemy of the latest open wave that is not a boss (the current wave's), or null when none is open.
+        /// </summary>
+        public EnemyDefinition CurrentEnemy()
+        {
+            EnemyDefinition current = null;
+            for (int i = 0; i < waves.Waves.Count; i++)
+            {
+                SpawnWave wave = waves.Waves[i];
+                if (wave != null && wave.Enemy != null && !wave.Enemy.IsBoss && SpawnSchedule.IsOpen(wave, session.Elapsed))
+                    current = wave.Enemy;
+            }
+            return current;
+        }
+
+        /// <summary>
+        /// Spawns an elite pack of the current wave's enemy round <paramref name="centre"/>: an elite leader and
+        /// <paramref name="followers"/> ordinary ones (the keeper's hounds, GDD: Graveyard keepers). The pack comes even
+        /// at the horde's cap. Returns how many spawned.
+        /// </summary>
+        public int SpawnPack(Vector2 centre, int followers)
+        {
+            EnemyDefinition enemy = CurrentEnemy();
+            if (enemy == null) return 0;
+            int spawned = 0;
+            for (int n = 0; n <= followers; n++)
+                if (enemies.Spawn(enemy, PackPoint(centre, n, enemy.Radius), n == 0, true)) spawned++;
+            return spawned;
         }
 
         public void Tick(float deltaTime)
         {
             if (!session.IsRunning) return;
 
-            schedule.Advance(session.Elapsed, deltaTime, counts);
+            schedule.Advance(session.Elapsed, deltaTime * RateMultiplier, counts);
             for (int i = 0; i < counts.Length; i++)
             {
                 SpawnWave wave = waves.Waves[i];
