@@ -1,5 +1,7 @@
 # Hordebreak 0.0.9: the Acolyte and the Ashwitch
 
+**Closed 2026-12-15** (GDD 1.18): built and documented; three checks are left for the owner's play (section 6).
+
 Status: [ ] to do, [~] in progress, [x] done, [>] moved to a later version. Branch `Version_0.0.9` (from `main` after the 0.0.8
 merge `638d6ee`); each finished group is committed and pushed, and the branch merges into `main` when the version closes.
 

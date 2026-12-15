@@ -5,8 +5,8 @@ gems, level up, pick upgrades, and survive ten minutes. When your kills fill the
 the horde. Each run rolls a weather that sweeps in three times as the night deepens: fog, rain, wind, an ash storm
 or a blizzard. Three times a run a graveyard keeper offers a deal: hold its ring under a curse for a reward.
 
-**Status:** v0.0.8: a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, a meta shop, reroll,
-skip and banish, a second hero, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
+**Status:** v0.0.9: a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, a meta shop, reroll,
+skip and banish, four heroes, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
 
@@ -42,7 +42,13 @@ with the Hordebreak page template. Serve the folder over HTTP to play it, for ex
 `python -m http.server 8077 --directory Builds/Web`, then open `http://127.0.0.1:8077`. In the browser the save
 goes to the browser's storage (IndexedDB), so it stays on that browser and device.
 
-## What is in it (0.0.8)
+## What is in it (0.0.9)
+
+- **Four heroes:** the Hunter, the Gravedigger, the Acolyte (Holy Aura, health regeneration) and the Ashwitch
+  (Fireball, +15% area), each with a starting weapon and a bonus, unlocked by goals and picked on the lobby's
+  Heroes screen. A new stat, Area, grows only the area weapons, and a new level-up card, Breadth, adds to it.
+
+From 0.0.8:
 
 - **Graveyard keepers:** three times a run a keeper rises at a grave altar near the hero and offers two deals, a
   light and a heavy one, or Refuse. A deal is a trial: its curse (faster or tougher enemies, no healing, a
