@@ -35,6 +35,14 @@ namespace Hordebreak.Gameplay
         /// <summary>True in a web build: the save goes to PlayerPrefs (the browser's IndexedDB) instead of a file.</summary>
         private static bool InBrowser => Application.platform == RuntimePlatform.WebGLPlayer;
 
+        /// <summary>
+        /// Tests only: a folder to read and write the save in instead of <see cref="Application.persistentDataPath"/>, so a
+        /// test that starts the real scene runs on a fresh save rather than the developer's own. Null (the default) for the
+        /// real folder. Read when the service initialises.
+        /// <code>SaveService.FolderOverride = emptyTempFolder; runner.Start(services); ... SaveService.FolderOverride = null;</code>
+        /// </summary>
+        public static string FolderOverride { get; set; }
+
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartSave;
 
@@ -98,7 +106,7 @@ namespace Hordebreak.Gameplay
             session = services.Get<GameSession>();
             services.TryGet(out stages);
             services.TryGet(out enemies);
-            path = Path.Combine(Application.persistentDataPath, FileName);
+            path = Path.Combine(FolderOverride ?? Application.persistentDataPath, FileName);
             recorded = false;
             NewBest = false;
             Data = Load(path);

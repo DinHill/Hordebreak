@@ -20,6 +20,13 @@ namespace Hordebreak.Tests
     /// </summary>
     public sealed class GameSceneSmokeTests
     {
+        // The scene's SaveService would load the developer's own save (its hero and shop); every test here runs on a fresh one.
+        [SetUp]
+        public void SetUp() => FreshSave.Begin();
+
+        [TearDown]
+        public void TearDown() => FreshSave.End();
+
         private const string GameScenePath = "Assets/_Project/Scenes/Game.unity";
         private const float FrameTime = 1f / 60f;
         private const int Frames = 60 * 60;

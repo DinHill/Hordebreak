@@ -21,7 +21,8 @@ namespace Hordebreak.UI
     {
         private const int MaxChoiceButtons = 4;
         private const int MaxPips = 8;
-        private const int MaxChestItems = 5;
+        // A boss chest holds up to 5 items, and a graveyard keeper's boss chest adds the trial's bonus item: 6.
+        private const int MaxChestItems = 6;
         private const int MaxArrows = 4;
         private const int CachedNumbers = 1000;
 

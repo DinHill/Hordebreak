@@ -54,6 +54,18 @@ namespace Hordebreak.Tests
         }
 
         [Test]
+        public void IncreaseMax_WithNoHealShare_RaisesMaxOnly()
+        {
+            var health = new Health(Max);
+            health.TakeDamage(50f);
+
+            health.IncreaseMax(20f, 0f);
+
+            Assert.AreEqual(120f, health.Max);
+            Assert.AreEqual(50f, health.Current);
+        }
+
+        [Test]
         public void Constructor_NonPositiveMax_Throws()
         {
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new Health(0f));

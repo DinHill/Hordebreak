@@ -271,7 +271,8 @@ namespace Hordebreak.Gameplay
         {
             switch (kind)
             {
-                case UpgradeKind.MaxHealth: Health.IncreaseMax(amount); return true;
+                // Bloodless (GDD: Graveyard keepers) stops healing in any way, the heal in a max-health raise included.
+                case UpgradeKind.MaxHealth: Health.IncreaseMax(amount, HealingMultiplier); return true;
                 case UpgradeKind.Heal: Heal(amount); return true;
                 case UpgradeKind.Gold: session.AddGold(Mathf.RoundToInt(amount)); return true;
                 default: return Stats.Apply(kind, amount);

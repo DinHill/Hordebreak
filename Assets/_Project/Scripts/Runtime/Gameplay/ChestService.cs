@@ -125,12 +125,14 @@ namespace Hordebreak.Gameplay
         /// <summary>
         /// Opens a chest of <paramref name="kind"/> at once, at the hero, as a graveyard keeper's pay: its items, gold and
         /// charges as for a chest found on the ground, then <paramref name="extra"/> (items already paid into the build,
-        /// such as the trial's bonus) shown after them. False when the stage has no chests.
+        /// such as the trial's bonus) shown after them, and <paramref name="extraGold"/> (gold the caller has already paid,
+        /// such as the bonus's fallback gold) added to the gold shown. False when the stage has no chests.
         /// </summary>
-        public bool OpenForKeeper(ChestKind kind, IReadOnlyList<UpgradeOffer> extra)
+        public bool OpenForKeeper(ChestKind kind, IReadOnlyList<UpgradeOffer> extra, int extraGold = 0)
         {
             if (config == null || !session.IsRunning) return false;
             Open(kind, player.Position, extra, true);
+            RevealGold += Mathf.Max(0, extraGold);
             return true;
         }
 

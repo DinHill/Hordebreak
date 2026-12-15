@@ -41,12 +41,17 @@ namespace Hordebreak.Core
             Current = Math.Max(1f, Max * Math.Min(1f, Math.Max(0f, fraction)));
         }
 
-        /// <summary>Raises the maximum and heals by the same amount, so the gain is felt at once.</summary>
-        public void IncreaseMax(float amount)
+        /// <summary>
+        /// Raises the maximum and heals by the same amount times <paramref name="healShare"/>, so the gain is felt at once.
+        /// A share of 0 raises the maximum only (a keeper's Bloodless curse: no healing in any way).
+        /// <code>health.IncreaseMax(20f);          // max +20, current +20
+        /// health.IncreaseMax(20f, 0f);      // max +20, current unchanged</code>
+        /// </summary>
+        public void IncreaseMax(float amount, float healShare = 1f)
         {
             if (amount <= 0f) return;
             Max += amount;
-            Heal(amount);
+            Heal(amount * Math.Max(0f, healShare));
         }
     }
 }

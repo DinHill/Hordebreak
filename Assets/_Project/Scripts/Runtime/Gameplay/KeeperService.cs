@@ -432,7 +432,7 @@ namespace Hordebreak.Gameplay
             if (heal > 0f) player.Heal(heal);
             progression.NotifyBuildChanged();
 
-            bool shown = reward.Reward == KeeperReward.BossChest && chests != null && chests.OpenForKeeper(ChestKind.Boss, paid);
+            bool shown = reward.Reward == KeeperReward.BossChest && chests != null && chests.OpenForKeeper(ChestKind.Boss, paid, gold);
             if (!shown && paid.Count > 0 && chests != null) shown = chests.ShowKeeperPay(paid, gold, heal);
             if (shown)
             {
