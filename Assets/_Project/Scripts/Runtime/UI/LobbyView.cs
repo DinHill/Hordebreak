@@ -116,6 +116,7 @@ namespace Hordebreak.UI
             card.EnableInClassList("stage-card--locked", !open);
 
             float best = save != null ? save.BestSeconds(stage) : 0f;
+            float night = save != null ? save.LongestNight(stage) : 0f;
             bool cleared = save != null && save.IsCleared(stage);
             bool hasRecord = open && (best > 0f || cleared);
             record.EnableInClassList("hidden", !hasRecord);
@@ -124,6 +125,12 @@ namespace Hordebreak.UI
                 int seconds = Mathf.FloorToInt(best);
                 string time = $"Best {seconds / 60:00}:{seconds % 60:00}";
                 record.text = cleared ? time + "   ·   CLEARED" : time;
+                // The latest time reached in endless mode (GDD: End of run and endless mode, Record).
+                if (night > 0f)
+                {
+                    int n = Mathf.FloorToInt(night);
+                    record.text += $"\nLongest night {n / 60:00}:{n % 60:00}";
+                }
             }
         }
 

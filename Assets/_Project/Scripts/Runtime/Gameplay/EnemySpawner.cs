@@ -9,7 +9,10 @@ namespace Hordebreak.Gameplay
     /// Spawns the wave table (<see cref="WaveConfig"/>) on a ring around the player, outside the view.
     /// The timing rule is <see cref="SpawnSchedule"/>; this service only places enemies, never inside a cliff. A wave
     /// with elites leads its burst with them, the pack gathered round one point; bosses always find room (the farthest
-    /// ordinary monster gives way). Design: GDD "Waves", "Elites".
+    /// ordinary monster gives way). Nothing spawns during the dawn harvest. In endless mode the table plays from
+    /// <see cref="GameSession.WaveClock"/>: each loop replays its second half, bosses and elite packs included, with the
+    /// loop's health on every monster (<see cref="EndlessLoop.HealthMultiplier"/>). Design: GDD "Waves", "Elites", "End of
+    /// run and endless mode".
     /// </summary>
     public sealed class EnemySpawner : MonoBehaviour, IGameService, ITickService
     {
@@ -50,6 +53,23 @@ namespace Hordebreak.Gameplay
             elitesLeft = new int[schedule.WaveCount];
             for (int i = 0; i < elitesLeft.Length; i++) elitesLeft[i] = waves.Waves[i].Elites;
             RateMultiplier = 1f;
+            session.OnLoopStarted += OnLoopStarted;
+        }
+
+        // A new loop: the second half's bursts (bosses, elite packs) come again, and every monster is tougher from now on.
+        private void OnLoopStarted(int loop)
+        {
+            EndlessTimings t = session.EndlessTimings;
+            schedule.RearmBursts(t.LoopStart);
+            for (int i = 0; i < elitesLeft.Length; i++)
+                if (waves.Waves[i] != null && waves.Waves[i].StartTime >= t.LoopStart) elitesLeft[i] = waves.Waves[i].Elites;
+            enemies.HealthMultiplier = EndlessLoop.HealthMultiplier(loop, t);
+            Debug.Log($"[Hordebreak] Loop {loop}: enemy health x{enemies.HealthMultiplier:0.##}.");
+        }
+
+        private void OnDestroy()
+        {
+            if (session != null) session.OnLoopStarted -= OnLoopStarted;
         }
 
         /// <summary>
@@ -61,7 +81,7 @@ namespace Hordebreak.Gameplay
             for (int i = 0; i < waves.Waves.Count; i++)
             {
                 SpawnWave wave = waves.Waves[i];
-                if (wave != null && wave.Enemy != null && !wave.Enemy.IsBoss && SpawnSchedule.IsOpen(wave, session.Elapsed))
+                if (wave != null && wave.Enemy != null && !wave.Enemy.IsBoss && SpawnSchedule.IsOpen(wave, session.WaveClock))
                     current = wave.Enemy;
             }
             return current;
@@ -84,9 +104,9 @@ namespace Hordebreak.Gameplay
 
         public void Tick(float deltaTime)
         {
-            if (!session.IsRunning) return;
+            if (!session.IsRunning || session.IsHarvest) return;
 
-            schedule.Advance(session.Elapsed, deltaTime * RateMultiplier, counts);
+            schedule.Advance(session.WaveClock, deltaTime * RateMultiplier, counts);
             for (int i = 0; i < counts.Length; i++)
             {
                 SpawnWave wave = waves.Waves[i];

@@ -109,7 +109,8 @@ namespace Hordebreak.Gameplay
 
         private void OnEnemyKilled(Enemy enemy)
         {
-            // The burst's own kills land during slow time, which the meter ignores.
+            // The burst's own kills land during slow time, which the meter ignores. A broken lantern is no kill.
+            if (enemy.Definition.IsProp) return;
             if (enemy.Definition.IsBoss) meter.FillUp();
             else meter.AddPoints(enemy.Elite ? config.ElitePoints : config.KillPoints, session.Elapsed / SecondsPerMinute);
         }

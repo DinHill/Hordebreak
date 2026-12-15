@@ -1,0 +1,11 @@
+{
+  "name": "Sexton_Head",
+  "slices": 21,
+  "width": 10,
+  "depth": 9,
+  "pixelsPerVoxel": 1,
+  "voxels": 1084,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1358,6 +1358,101 @@ def keeper_break(rng):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# 0.0.10: dawn, endless mode, the Sexton, lanterns and their drops (GDD: End of run and endless mode, Planned pickups)
+# ----------------------------------------------------------------------------------------------------------------------
+
+CHURCH_PARTIALS = (
+    (0.5, 0.5, 2.4), (1.0, 0.8, 2.0), (1.19, 0.5, 1.4), (1.5, 0.35, 1.0), (2.0, 0.6, 1.1),
+    (2.51, 0.28, 0.6), (3.01, 0.22, 0.45), (4.1, 0.15, 0.3),
+)
+
+
+@sfx("Dawn_Bell", -2.0, "Dawn breaks: a bright major church bell (C4) rung twice over a warm rising swell, the night over.")
+def dawn_bell(rng):
+    buf = track(3.6)
+    add(buf, bell(hz("C4"), 3.0, 1.0, CHURCH_PARTIALS, beat=0.3), 0.0, 0.8)
+    add(buf, bell(hz("G4"), 2.6, 0.8, CHURCH_PARTIALS, beat=0.4), 0.55, 0.45)
+    n = ns(2.8)
+    f = hz("C3")
+    swell = lowpass(triangle(f, n) + 0.6 * triangle(f * 1.25, n) + 0.5 * triangle(f * 1.5, n), 1800)
+    add(buf, swell * env_points(n, [(0.0, 0.0), (1.0, 0.5), (2.8, 0.0)], 1.2), 0.2, 0.35)
+    for i, name in enumerate(["C6", "E6", "G6", "C7"]):
+        add(buf, tink(hz(name), 0.3, 0.1), 0.9 + i * 0.09, 0.2)
+    return reverb(buf, 0.6, rt60=2.4, mix=0.35)
+
+
+@sfx("Loop_Bell", -4.0, "A new loop of the night: one low minor toll (A2), duller than dawn's, with a cold beating.")
+def loop_bell(rng):
+    n = ns(2.6)
+    toll = bell(hz("A2"), 2.6, 0.9, CHURCH_PARTIALS, beat=0.6)
+    thud = norm(lowpass(noise(n, rng), 900)) * env_exp(n, 0.02, 0.001)
+    return reverb(toll + 0.2 * thud, 0.4, rt60=2.0, mix=0.3)
+
+
+@sfx("Sexton_Toll", -1.0, "The Sexton comes: a huge cracked bell (D2) tolled three times, the last one left to ring out.")
+def sexton_toll(rng):
+    buf = track(5.0)
+    for i, at in enumerate((0.0, 1.1, 2.2)):
+        toll = bell(hz("D2"), 2.8, 1.1, CHURCH_PARTIALS, beat=1.2)
+        m = ns(2.8)
+        crack = norm(svf(noise(m, rng), 1600, 3.0, "bp")) * env_exp(m, 0.05, 0.001)
+        add(buf, toll + 0.25 * crack, at, 0.7 if i < 2 else 0.9)
+    n = ns(4.5)
+    drone = lowpass(saw(hz("D1"), n) + 0.7 * saw(hz("D1") * 1.012, n), 300)
+    add(buf, drone * env_points(n, [(0.0, 0.0), (1.5, 0.6), (4.5, 0.0)], 1.2), 0.0, 0.35)
+    return reverb(buf, 0.8, rt60=3.0, mix=0.4)
+
+
+@sfx("Sexton_Bell", -6.0, "The Sexton's hand bell: a small dry brass ring (E5), quick and close, heard as it walks.")
+def sexton_bell(rng):
+    metal = ((1.0, 1.0, 1.0), (2.32, 0.6, 0.55), (3.86, 0.35, 0.35), (5.1, 0.2, 0.2))
+    n = ns(0.7)
+    x = bell(hz("E5"), 0.7, 0.22, metal, beat=2.0)
+    clap = norm(highpass(noise(n, rng), 3000)) * env_exp(n, 0.006, 0.0005)
+    return lowpass(x + 0.15 * clap, 9000)
+
+
+@sfx("Lantern_Break", -4.0, "A lantern breaks: glass shatters with a bright tinkle and the flame gutters out in a soft whoosh.")
+def lantern_break(rng):
+    buf = track(0.8)
+    n = ns(0.35)
+    smash = norm(highpass(noise(n, rng), 2500)) * env_exp(n, 0.06, 0.001)
+    add(buf, smash, 0.0, 0.7)
+    for i in range(6):
+        add(buf, tink(rng.uniform(2600, 4800), 0.12, 0.04), 0.02 + i * rng.uniform(0.02, 0.05), 0.3)
+    m = ns(0.6)
+    whoosh = norm(svf(noise(m, rng), sweep_exp(1200, 250, m), 1.0, "bp")) * env_points(m, [(0.0, 0.0), (0.05, 1.0), (0.6, 0.0)], 1.5)
+    add(buf, whoosh, 0.05, 0.5)
+    return lowpass(buf, 11000)
+
+
+@sfx("Pickup_Eat", -5.0, "Eating floor food: two quick crunchy bites and a warm rising heal tone.")
+def pickup_eat(rng):
+    buf = track(0.6)
+    for at in (0.0, 0.12):
+        n = ns(0.08)
+        bite = norm(svf(noise(n, rng), 1800, 1.2, "bp")) * env_exp(n, 0.02, 0.001)
+        add(buf, bite, at, 0.7)
+    n = ns(0.35)
+    f = sweep_exp(392, 784, n, 0.6)
+    add(buf, (triangle(f, n) + 0.4 * sine(f * 1.5, n)) * env_points(n, [(0.0, 0.0), (0.05, 1.0), (0.35, 0.0)]), 0.22, 0.5)
+    return buf
+
+
+@sfx("Pickup_Vacuum", -3.0, "The Vacuum: a deep rising suction sweep that pulls in, ending in a bright spirit chime.")
+def pickup_vacuum(rng):
+    buf = track(1.4)
+    n = ns(1.0)
+    suck = norm(svf(noise(n, rng), sweep_exp(200, 3200, n, 1.5), 2.5, "bp")) * env_points(n, [(0.0, 0.0), (0.7, 1.0), (1.0, 0.0)], 1.2)
+    add(buf, suck, 0.0, 0.7)
+    rise = sine(sweep_exp(110, 440, n, 1.4), n) * env_points(n, [(0.0, 0.0), (0.8, 0.8), (1.0, 0.0)])
+    add(buf, rise, 0.0, 0.4)
+    for i, name in enumerate(["E6", "B6", "E7"]):
+        add(buf, tink(hz(name), 0.3, 0.12), 0.95 + i * 0.05, 0.35)
+    return reverb(buf, 0.3, rt60=1.2, mix=0.25)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------------------------------------------------------
 

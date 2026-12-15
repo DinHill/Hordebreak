@@ -173,12 +173,17 @@ namespace Hordebreak.Core
         public float GraceTime;
         /// <summary>Trial lengths, in seconds.</summary>
         public float LightTrialTime, HeavyTrialTime;
+        /// <summary>Endless mode: seconds into each loop where that loop's keeper window opens (GDD 1.19).</summary>
+        public float EndlessWindowStart;
+        /// <summary>Endless mode: seconds the loop's window stays open.</summary>
+        public float EndlessWindowLength;
 
         /// <summary>The GDD's starting numbers.</summary>
         public static KeeperTimings Default => new KeeperTimings
         {
             WindowStarts = new[] { 60f, 240f, 420f }, WindowLengths = new[] { 120f, 120f, 60f },
-            RiseTime = 1.5f, WaitTime = 45f, RingRadius = 6f, GraceTime = 1.5f, LightTrialTime = 45f, HeavyTrialTime = 60f
+            RiseTime = 1.5f, WaitTime = 45f, RingRadius = 6f, GraceTime = 1.5f, LightTrialTime = 45f, HeavyTrialTime = 60f,
+            EndlessWindowStart = 60f, EndlessWindowLength = 120f
         };
 
         /// <summary>The trial length of <paramref name="tier"/>.</summary>
@@ -221,12 +226,31 @@ namespace Hordebreak.Core
         public float TimeOf(int k) => times[k];
 
         /// <summary>Rolls one rise time per window from <paramref name="random"/>: the same seed gives the same times.</summary>
-        public static KeeperSchedule Roll(Random random, KeeperTimings timings)
+        public static KeeperSchedule Roll(Random random, KeeperTimings timings) => Roll(random, timings, 0, default);
+
+        /// <summary>
+        /// Rolls the main run's keepers, then one keeper for each endless loop before the Sexton (GDD 1.19: one per loop,
+        /// from <see cref="KeeperTimings.EndlessWindowStart"/> into the loop). Every time is rolled up front, so a seeded
+        /// run meets the same keepers however it is played; the main run's times come first and match
+        /// <see cref="Roll(Random, KeeperTimings)"/> for the same seed. A run that leaves at dawn never reaches the rest.
+        /// <code>
+        /// var schedule = KeeperSchedule.Roll(session.Random, timings, endless);
+        /// </code>
+        /// </summary>
+        public static KeeperSchedule Roll(Random random, KeeperTimings timings, in EndlessTimings endless) =>
+            Roll(random, timings, EndlessLoop.LoopsBeforeSexton(endless), endless);
+
+        private static KeeperSchedule Roll(Random random, KeeperTimings timings, int loops, in EndlessTimings endless)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             float[] windows = timings.WindowStarts ?? Array.Empty<float>();
-            var rolled = new float[windows.Length];
+            var rolled = new float[windows.Length + loops];
             for (int k = 0; k < windows.Length; k++) rolled[k] = windows[k] + (float)random.NextDouble() * timings.LengthOf(k);
+            for (int n = 1; n <= loops; n++)
+            {
+                float opens = EndlessLoop.StartOf(n, endless) + Math.Max(0f, timings.EndlessWindowStart);
+                rolled[windows.Length + n - 1] = opens + (float)random.NextDouble() * Math.Max(0f, timings.EndlessWindowLength);
+            }
             return new KeeperSchedule(rolled);
         }
 

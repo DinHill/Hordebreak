@@ -107,6 +107,12 @@ namespace Hordebreak.Gameplay
             Register(run.Terrain != null ? run.Terrain.BoneFall?.LandVfx : null);
             if (run.Break != null) Register(run.Break.BurstVfx);
             if (run.Weather != null) Register(run.Weather.EmberLandVfx); // the ash storm's ember landing
+            if (run.Endless != null)
+            {
+                Register(run.Endless.AshVfx);
+                Register(run.Endless.SextonArriveVfx);
+            }
+            if (run.Lanterns != null) Register(run.Lanterns.VacuumVfx);
 
             var enemies = services.Get<EnemyService>();
             enemies.OnEnemyKilled += OnEnemyKilled;

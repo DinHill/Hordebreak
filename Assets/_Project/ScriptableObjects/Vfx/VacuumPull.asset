@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5a3fa683090434685781934e1d0a00, type: 3}
+  m_Name: VacuumPull
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.VoxelEffect
+  layers:
+  - model: {fileID: 11400000, guid: f585ffd03602dd647a1f6c2f9703bcf9, type: 2}
+    motion:
+      Kind: 1
+      Count: 1
+      Delay: 0
+      Duration: 0.7
+      SpeedMin: 0
+      SpeedMax: 0
+      Lift: 0
+      Gravity: 0
+      Drag: 0
+      Spread: 0
+      Spin: 0
+      Height: 0.2
+      StartSize: 0.6
+      EndSize: 2.2
+      StartReach: 14
+      EndReach: 0.6
+  - model: {fileID: 11400000, guid: e3c2ce1c40cc0e84fba14b9f5fb5012a, type: 2}
+    motion:
+      Kind: 1
+      Count: 1
+      Delay: 0.15
+      Duration: 0.8
+      SpeedMin: 0
+      SpeedMax: 0
+      Lift: 0
+      Gravity: 0
+      Drag: 0
+      Spread: 0
+      Spin: 0
+      Height: 0.15
+      StartSize: 0.4
+      EndSize: 1.6
+      StartReach: 10
+      EndReach: 0.4
+  - model: {fileID: 11400000, guid: a403741cf93b54944a04f600d9762362, type: 2}
+    motion:
+      Kind: 0
+      Count: 10
+      Delay: 0.5
+      Duration: 0.6
+      SpeedMin: 1
+      SpeedMax: 3
+      Lift: 2.5
+      Gravity: -1
+      Drag: 0
+      Spread: 360
+      Spin: 360
+      Height: 0.4
+      StartSize: 0.9
+      EndSize: 0
+      StartReach: 0
+      EndReach: 0

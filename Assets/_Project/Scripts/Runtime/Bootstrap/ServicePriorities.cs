@@ -54,6 +54,10 @@ namespace Hordebreak.Bootstrap
 
         /// <summary>Graveyard keepers (KeeperService): after the services its curses and rewards reach (Break, chests, spawner).</summary>
         public const int StartKeepers = 158;
+        /// <summary>Breakable lanterns (LanternService): after the enemies they are, the pickups they pull and the player.</summary>
+        public const int StartLanterns = 154;
+        /// <summary>The Sexton (SextonService): after the player it hunts.</summary>
+        public const int StartSexton = 159;
         /// <summary>The lobby's gates (LobbyService), after the player it watches.</summary>
         public const int StartLobby = 160;
 
@@ -105,6 +109,10 @@ namespace Hordebreak.Bootstrap
 
         /// <summary>Graveyard keepers: after this frame's movement and kills, before pickups (Dim lantern) and chests (its pay).</summary>
         public const int TickKeepers = 149;
+        /// <summary>Lanterns and their drops: after this frame's kills and the gems' pull, before chests.</summary>
+        public const int TickLanterns = 152;
+        /// <summary>The Sexton: after the player and the horde have moved this frame.</summary>
+        public const int TickSexton = 125;
         /// <summary>The lobby's gates, after the player has moved this frame.</summary>
         public const int TickLobby = 170;
 

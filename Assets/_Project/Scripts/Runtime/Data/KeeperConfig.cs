@@ -22,6 +22,9 @@ namespace Hordebreak.Data
         [SerializeField] private float[] windowStarts = { 60f, 240f, 420f };
         [Tooltip("Seconds each window stays open: the keeper rises at a random moment inside it.")]
         [SerializeField] private float[] windowLengths = { 120f, 120f, 60f };
+        [Tooltip("Endless mode: seconds into each loop its keeper's window opens, and how long it stays open (one keeper a loop).")]
+        [SerializeField, Min(0f)] private float endlessWindowStart = 60f;
+        [SerializeField, Min(0f)] private float endlessWindowLength = 120f;
         [Tooltip("Seconds a keeper takes to rise out of the ground (and to sink back).")]
         [SerializeField, Min(0.1f)] private float riseTime = 1.5f;
 
@@ -127,7 +130,8 @@ namespace Hordebreak.Data
         public KeeperTimings Timings => new KeeperTimings
         {
             WindowStarts = windowStarts, WindowLengths = windowLengths, RiseTime = riseTime, WaitTime = waitTime,
-            RingRadius = ringRadius, GraceTime = graceTime, LightTrialTime = lightTrialTime, HeavyTrialTime = heavyTrialTime
+            RingRadius = ringRadius, GraceTime = graceTime, LightTrialTime = lightTrialTime, HeavyTrialTime = heavyTrialTime,
+            EndlessWindowStart = endlessWindowStart, EndlessWindowLength = endlessWindowLength
         };
     }
 }

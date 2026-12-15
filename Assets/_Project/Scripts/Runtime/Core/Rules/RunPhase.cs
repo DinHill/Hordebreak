@@ -9,6 +9,7 @@ namespace Hordebreak.Core
     /// <item>Playing or LevelUp -> Lost: the player's health reaches zero.</item>
     /// <item>Playing -> Chest: the player walks onto a chest; Chest -> Playing once its reveal is closed.</item>
     /// <item>Playing -> Deal: the player reaches a graveyard keeper; Deal -> Playing once a deal is taken or refused.</item>
+    /// <item>Playing -> Dawn: the harvest after dawn ends; Dawn -> Won (Leave) or Dawn -> Playing (Stay the night, endless).</item>
     /// </list>
     /// Won and Lost are final: only a restart leaves them. Time is frozen in every phase but Playing.
     /// </summary>
@@ -21,7 +22,9 @@ namespace Hordebreak.Core
         /// <summary>A chest's reveal: the world frozen while its items show (GDD, "Chests and rewards").</summary>
         Chest,
         /// <summary>A graveyard keeper's deal panel: the world frozen while the player picks (GDD, "Graveyard keepers").</summary>
-        Deal
+        Deal,
+        /// <summary>The dawn choice: Leave (the win) or Stay the night, the world frozen (GDD, "End of run and endless mode").</summary>
+        Dawn
     }
 
     /// <summary>Which phase changes are allowed. Kept apart from the session so tests cover it without a scene.</summary>
@@ -37,6 +40,7 @@ namespace Hordebreak.Core
                 case RunPhase.LevelUp: return true;
                 case RunPhase.Chest: return true;
                 case RunPhase.Deal: return true;
+                case RunPhase.Dawn: return to == RunPhase.Won || to == RunPhase.Playing;
                 default: return false; // Won and Lost are final.
             }
         }

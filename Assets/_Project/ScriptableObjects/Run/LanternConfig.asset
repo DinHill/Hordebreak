@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61922bb4b795f9a4aa5ae85fe79e739d, type: 3}
+  m_Name: LanternConfig
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.LanternConfig
+  maxLanterns: 6
+  interval: 20
+  lightMinDistance: 16
+  lightMaxDistance: 22
+  removeDistance: 45
+  spotTries: 6
+  foodWeight: 0.6
+  goldWeight: 0.3
+  vacuumWeight: 0.1
+  vacuumEarliest: 180
+  vacuumCooldown: 180
+  foodHeal: 30
+  gold: 5
+  maxDrops: 12
+  touchRadius: 0.5
+  foodModel: {fileID: 11400000, guid: c78234431a3848e45878db4e9926f456, type: 2}
+  goldModel: {fileID: 11400000, guid: c8d7fb8189644014fbe3849113ba66b2, type: 2}
+  vacuumModel: {fileID: 11400000, guid: bb5aa341b8d8b674aa4fd6d93a50a82f, type: 2}
+  hoverHeight: 0.15
+  bobHeight: 0.08
+  spinSpeed: 90
+  dropScale: 1.6
+  eatSfx:
+    clips:
+    - {fileID: 8300000, guid: 486fe656cda295146bfb7af6fc8fee63, type: 3}
+    volume: 0.8
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.1
+    maxVoices: 2
+  goldSfx:
+    clips:
+    - {fileID: 8300000, guid: 988f180fd14967b4798eaa1d4ca62db7, type: 3}
+    volume: 0.7
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.05
+    maxVoices: 2
+  vacuumSfx:
+    clips:
+    - {fileID: 8300000, guid: 8593c787fd4a13e4b99f5ae82b59aaf9, type: 3}
+    volume: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    minInterval: 0.5
+    maxVoices: 1
+  vacuumVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 378f538075ee9164dada5f1064f93324, type: 2}
+    scale: 1
+    followPlayer: 1
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0

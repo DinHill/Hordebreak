@@ -145,3 +145,34 @@ and the git log.
   (`AssetPreviews.Portrait`, `Art/Pixel/Portraits`); a locked hero shows as a dark shape with a lock. The cards
   are narrower so four fit.
 - 358 EditMode tests.
+
+## 0.0.10: Dawn, endless mode and lanterns (2026-12-15)
+
+- **Dawn**: at the run length (10:00), once no boss is alive, the dawn bell rings and every monster turns to ash
+  and drops its XP; for 10 seconds of harvest the clock stops, nothing spawns, the hero takes no damage and every
+  gem on the map flies in. Then the Dawn panel: **Leave** (1) ends the run with the win, **Stay the night** (2)
+  banks the win (best time, gold, cleared) and goes on in endless mode. `RunPhase.Dawn`.
+- **Endless mode**: the wave table from 5:00 to 10:00 plays again every five minutes, bursts and elites re-armed;
+  each loop adds 50% enemy health and 25% gold (loop 1 x1.5, loop 2 x2). The HUD shows HARVEST and LOOP under
+  the timer and banners each new loop. One graveyard keeper rises per loop (inside 1:00 to 3:00 of the loop);
+  the weather keeps coming with its endless gaps. The night's gold (picked up since dawn plus the end-of-run
+  gold for the night's kills and time) takes the last loop's multiplier, with Greed on top.
+- **The Sexton**: at 20:00 a gaunt bell-ringer with a stovepipe hat, a hand bell and a lantern appears 24 units
+  away under THE SEXTON COMES and an arrow at the screen edge. He walks straight at the hero at 1.5 times the
+  hero's base speed, through everything; nothing hurts, slows or Breaks him, his bell rings faster as he nears,
+  and his touch ends the night, revives or not. The end screen reads THE NIGHT IS OVER with the loop reached.
+- **Longest night**: each stage keeps its longest endless run; the stage card in the lobby shows it under the
+  best time. Old saves read it as 0.
+- **Lanterns**: up to six lit lanterns stand 16 to 22 units from the hero, one more every 20 seconds, in each
+  stage's style (lamp posts in the graveyard and the Drowned Chapel, braziers in the Ashen Abbey, torches in the
+  Ossuary Hills and the Frostfell Barrows). They are props with 1 health: any weapon breaks one, it is no kill
+  and gives no XP, and weapons aim at monsters first. Each drops floor food (60%, heals 30 on touch, stays if the
+  hero is at full health), 5 gold (30%) or the Vacuum (10%, not before 3:00 and once every 3:00), which pulls in
+  every gem on the map.
+- Rules in `EndlessLoop`, `LanternRules`, the keeper schedule's endless window and `SaveData.longestNight`
+  (34 tests, 399 in all); tuning in `EndlessConfig` and `LanternConfig`; `LanternService` and `SextonService` in
+  every stage; the voxel `Sexton` rig, three lantern rigs, the roast, coins and Vacuum models; DawnAsh,
+  LanternBreak, VacuumPull and SextonArrive effects; seven sounds. The cheat panel skips the clock to dawn, the
+  next loop or the Sexton, brings the Sexton now, lights a lantern and drops food, gold or the Vacuum.
+- Fixed: the cheat panel's kill-all overflowed the HUD's damage numbers (they are capped now).
+- Moved to 0.1 (Vertical slice): tuning the loops, the Sexton's time and the lantern drops in real runs.

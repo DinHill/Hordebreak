@@ -54,6 +54,21 @@ namespace Hordebreak.Core
             }
         }
 
+        /// <summary>
+        /// Lets every wave that opens at or after <paramref name="fromTime"/> fire its burst again: endless mode calls it
+        /// as each loop starts, so the loop's bosses and elite packs come back (GDD 1.19). Earlier waves keep theirs spent.
+        /// <code>
+        /// if (EndlessLoop.StartedLoop(previous, session.Elapsed, timings)) schedule.RearmBursts(timings.LoopStart);
+        /// </code>
+        /// </summary>
+        public void RearmBursts(float fromTime)
+        {
+            for (int i = 0; i < waves.Count; i++)
+            {
+                if (waves[i] != null && waves[i].StartTime >= fromTime) burstDone[i] = false;
+            }
+        }
+
         /// <summary>True while <paramref name="time"/> is inside the wave's window. An end time of 0 or less never closes.</summary>
         public static bool IsOpen(SpawnWave wave, float time) =>
             time >= wave.StartTime && (wave.EndTime <= 0f || time < wave.EndTime);

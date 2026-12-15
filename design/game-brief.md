@@ -1,6 +1,6 @@
 # Game Brief: Hordebreak
 
-> Status: 0.0.9 done; 0.0.10 (endless mode, floor food and the Vacuum) next. This brief is the starting pitch from 0.0.1: the full,
+> Status: 0.0.10 done; 0.1 (the vertical slice) next. This brief is the starting pitch from 0.0.1: the full,
 > current design is the GDD Google Doc and the numbers are the balance sheet. The numbers below are the starter
 > tuning in `Assets/_Project/ScriptableObjects/`; change them there, not in code.
 

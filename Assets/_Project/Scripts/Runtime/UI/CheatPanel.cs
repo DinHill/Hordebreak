@@ -39,6 +39,8 @@ namespace Hordebreak.UI
         private BreakService breakService;
         private WeatherService weather;
         private KeeperService keepers;
+        private LanternService lanterns;
+        private SextonService sexton;
         private VisualElement panel;
         private Button godButton;
         private Button resetButton;
@@ -67,6 +69,8 @@ namespace Hordebreak.UI
             services.TryGet(out breakService);
             services.TryGet(out weather);
             services.TryGet(out keepers);
+            services.TryGet(out lanterns);
+            services.TryGet(out sexton);
             if (document == null) document = GetComponent<UIDocument>();
         }
 
@@ -216,6 +220,26 @@ namespace Hordebreak.UI
                 AddButton(scroll, "Keeper rises now", keepers.CheatRiseNow);
                 AddButton(scroll, "Pass the trial", keepers.CheatPass);
                 AddButton(scroll, "Break the trial", keepers.CheatBreak);
+            }
+
+            if (session.Config != null && session.Config.Endless != null && InRun)
+            {
+                Header(scroll, "Dawn and endless");
+                float length = session.Config.RunDuration;
+                AddButton(scroll, "Clock to 10 s before dawn", () => session.CheatSkipTo(length - 10f));
+                AddButton(scroll, "Clock to 10 s before the next loop", () =>
+                    session.CheatSkipTo(EndlessLoop.StartOf(session.Loop + 1, session.EndlessTimings) - 10f));
+                AddButton(scroll, "Clock to 10 s before the Sexton", () => session.CheatSkipTo(session.EndlessTimings.SextonTime - 10f));
+                if (sexton != null && sexton.Enabled) AddButton(scroll, "The Sexton comes now", sexton.CheatComeNow);
+            }
+
+            if (lanterns != null && lanterns.Enabled)
+            {
+                Header(scroll, "Lanterns");
+                AddButton(scroll, "Light a lantern near", lanterns.CheatLightNow);
+                AddButton(scroll, "Drop food", () => lanterns.CheatDrop(LanternDrop.Food));
+                AddButton(scroll, "Drop gold", () => lanterns.CheatDrop(LanternDrop.Gold));
+                AddButton(scroll, "Drop the Vacuum", () => lanterns.CheatDrop(LanternDrop.Vacuum));
             }
 
             Header(scroll, "Speed");

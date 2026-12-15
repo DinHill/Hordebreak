@@ -1,0 +1,11 @@
+{
+  "name": "Sexton_Leg",
+  "slices": 14,
+  "width": 4,
+  "depth": 6,
+  "pixelsPerVoxel": 1,
+  "voxels": 232,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

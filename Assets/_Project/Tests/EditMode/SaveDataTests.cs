@@ -149,5 +149,34 @@ namespace Hordebreak.Tests.EditMode
             Assert.AreEqual(1f, settings.flashes);
             Assert.AreEqual("", settings.keyBindings);
         }
+
+        [Test]
+        public void RecordNight_KeepsTheLongestNight_BanksGoldWithoutCountingARun()
+        {
+            var save = new SaveData();
+            save.RecordRun("Graveyard", 600f, won: true, gold: 100, kills: 2000);
+
+            Assert.IsTrue(save.RecordNight("Graveyard", 1062f, gold: 80, kills: 900));
+            Assert.IsFalse(save.RecordNight("Graveyard", 900f, gold: 10, kills: 100), "a shorter night is not a record");
+
+            Assert.AreEqual(1062f, save.LongestNight("Graveyard"));
+            Assert.AreEqual(600f, save.BestSeconds("Graveyard"), "the best time stays the main run's");
+            Assert.AreEqual(190, save.gold);
+            Assert.AreEqual(3000, save.totalKills);
+            Assert.AreEqual(1, save.totalRuns);
+            Assert.AreEqual(1, save.Find("Graveyard").runs);
+        }
+
+        [Test]
+        public void LongestNight_OldSaveWithoutIt_ReadsZero()
+        {
+            const string version2 = "{\"version\":2,\"gold\":5,\"stages\":[{\"stage\":\"Graveyard\",\"bestSeconds\":611.8,\"cleared\":true,\"runs\":3}]}";
+
+            SaveData save = SaveData.FromJson(version2);
+
+            Assert.IsNotNull(save);
+            Assert.AreEqual(0f, save.LongestNight("Graveyard"));
+            Assert.AreEqual(611.8f, save.BestSeconds("Graveyard"), 1e-3f);
+        }
     }
 }
