@@ -16,3 +16,9 @@ MonoBehaviour:
   linearGrowth: 6
   exponentialGrowth: 1.03
   choicesPerLevel: 3
+  weaponSlots: 5
+  passiveSlots: 5
+  passiveMaxLevel: 5
+  weaponLevelWeight: 1.3
+  skipGold: 10
+  choiceInputDelay: 0.25
