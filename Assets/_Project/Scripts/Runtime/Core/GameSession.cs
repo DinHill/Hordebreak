@@ -9,7 +9,11 @@ namespace Hordebreak.Core
     /// <summary>
     /// The session: the first service to start and to update. It owns the run: its config, its phase
     /// (<see cref="RunPhase"/>), the run clock, the kill count, the run's random numbers and pausing.
-    /// Time is frozen (time scale 0) while paused and in every phase but <see cref="RunPhase.Playing"/>.
+    /// Time is frozen (time scale 0) while paused and in every phase but <see cref="RunPhase.Playing"/>. With an
+    /// <see cref="RunConfig.Endless"/>, the run's length brings dawn instead of the win (GDD, "End of run and endless mode"):
+    /// <see cref="OnDawn"/> and a harvest with the clock stopped, then <see cref="RunPhase.Dawn"/>, where the hero leaves
+    /// (<see cref="Leave"/>: the win) or stays the night (<see cref="Stay"/>: <see cref="Endless"/>, the wave table looping
+    /// from <see cref="WaveClock"/> until the hero falls).
     /// It is also the reference example of a service: priorities editable in the Inspector, no Awake,
     /// Start or Update, and other services fetched in <see cref="Initialize"/>.
     /// </summary>
@@ -42,6 +46,33 @@ namespace Hordebreak.Core
 
         public int Kills { get; private set; }
 
+        /// <summary>True once the hero stayed the night: endless mode, which only ends when the hero falls.</summary>
+        public bool Endless { get; private set; }
+
+        /// <summary>Seconds of the dawn harvest left: the clock is stopped, nothing spawns. 0 outside it.</summary>
+        public float HarvestLeft { get; private set; }
+
+        /// <summary>True during the dawn harvest.</summary>
+        public bool IsHarvest => HarvestLeft > 0f;
+
+        /// <summary>The endless loop numbers for this run (from its EndlessConfig; the defaults without one).</summary>
+        public EndlessTimings EndlessTimings { get; private set; } = EndlessTimings.Default;
+
+        /// <summary>The endless loop the night is in (1, 2, ...); 0 before the night.</summary>
+        public int Loop => Endless ? EndlessLoop.LoopOf(Elapsed, EndlessTimings) : 0;
+
+        /// <summary>The wave table's clock: the run clock, or in endless mode the loop's place in the table's second half.</summary>
+        public float WaveClock => Endless ? EndlessLoop.WaveTime(Elapsed, EndlessTimings) : Elapsed;
+
+        /// <summary>Raised when dawn breaks at the run's length: the horde turns to ash and the harvest starts.</summary>
+        public event Action OnDawn;
+
+        /// <summary>Raised when the hero stays the night, after the win is recorded.</summary>
+        public event Action OnNightBegan;
+
+        /// <summary>Raised with the loop number when an endless loop starts (the first as the night begins).</summary>
+        public event Action<int> OnLoopStarted;
+
         /// <summary>Gold picked up this run (chests, Gold cards); banked into the save when the run ends.</summary>
         public int Gold { get; private set; }
 
@@ -71,6 +102,9 @@ namespace Hordebreak.Core
             Kills = 0;
             Gold = 0;
             BossesAlive = 0;
+            Endless = false;
+            HarvestLeft = 0f;
+            EndlessTimings = config != null && config.Endless != null ? config.Endless.TimingsFor(config.RunDuration) : EndlessTimings.Default;
             int seed = config != null && config.RandomSeed != 0 ? config.RandomSeed : Environment.TickCount;
             Random = new System.Random(seed);
             ApplyTimeScale();
@@ -90,12 +124,78 @@ namespace Hordebreak.Core
                 return;
             }
 
+            if (Phase == RunPhase.Dawn)
+            {
+                if (Time.unscaledTime - dawnOpenedAt < DawnInputDelay) return;
+                if (GameInput.ChoicePressed(0)) Leave();
+                else if (GameInput.ChoicePressed(1)) Stay();
+                return;
+            }
+
             if (Phase == RunPhase.Playing && (config == null || config.AllowPause) && GameInput.PausePressed && !GameInput.IsRebinding)
                 SetPaused(!IsPaused);
             if (!IsRunning) return;
 
+            if (IsHarvest)
+            {
+                // The clock stands still while the hero gathers the ash's XP.
+                HarvestLeft = Mathf.Max(0f, HarvestLeft - deltaTime);
+                if (HarvestLeft <= 0f) OpenDawn();
+                return;
+            }
+
+            float before = Elapsed;
             Elapsed += deltaTime;
-            if (config != null && config.RunDuration > 0f && Elapsed >= config.RunDuration && BossesAlive <= 0) EndRun(true);
+            if (Endless)
+            {
+                if (EndlessLoop.StartedLoop(before, Elapsed, EndlessTimings)) OnLoopStarted?.Invoke(Loop);
+                return;
+            }
+            if (config != null && config.RunDuration > 0f && Elapsed >= config.RunDuration && BossesAlive <= 0)
+            {
+                if (config.Endless != null) BreakDawn();
+                else EndRun(true);
+            }
+        }
+
+        /// <summary>Seconds the dawn choice ignores keys after it opens, so a held key does not choose.</summary>
+        private const float DawnInputDelay = 0.35f;
+        private float dawnOpenedAt;
+
+        // Dawn: the run's length is reached with no boss alive. The horde turns to ash (EnemyService), then the harvest.
+        private void BreakDawn()
+        {
+            HarvestLeft = Mathf.Max(0f, config.Endless.HarvestSeconds);
+            Debug.Log($"[Hordebreak] Dawn at {Elapsed:0.0}s: {HarvestLeft:0} s of harvest.", this);
+            OnDawn?.Invoke();
+            if (HarvestLeft <= 0f) OpenDawn();
+        }
+
+        private void OpenDawn()
+        {
+            HarvestLeft = 0f;
+            if (!SetPhase(RunPhase.Dawn)) return;
+            dawnOpenedAt = Time.unscaledTime;
+        }
+
+        /// <summary>At the dawn choice: leave with the win. Ignored elsewhere.</summary>
+        public void Leave()
+        {
+            if (Phase == RunPhase.Dawn) EndRun(true);
+        }
+
+        /// <summary>
+        /// At the dawn choice: stay the night. The win is banked first (SaveService, on <see cref="OnNightBegan"/>), then the
+        /// first loop starts. Ignored elsewhere.
+        /// </summary>
+        public void Stay()
+        {
+            if (Phase != RunPhase.Dawn) return;
+            Endless = true;
+            if (!SetPhase(RunPhase.Playing)) return;
+            Debug.Log($"[Hordebreak] The hero stays the night at {Elapsed:0.0}s.", this);
+            OnNightBegan?.Invoke();
+            OnLoopStarted?.Invoke(Loop);
         }
 
         /// <summary>Pauses or resumes. Does nothing if already in that state.</summary>
@@ -116,12 +216,25 @@ namespace Hordebreak.Core
             ApplyTimeScale();
             OnPhaseChanged?.Invoke(phase);
             if (RunPhaseRules.IsOver(phase))
-                Debug.Log($"[Hordebreak] Run {(phase == RunPhase.Won ? "won" : "lost")} at {Elapsed:0.0}s with {Kills} kills.", this);
+                Debug.Log($"[Hordebreak] Run {(phase == RunPhase.Won ? "won" : Endless ? "ended in the night" : "lost")} at {Elapsed:0.0}s with {Kills} kills.", this);
             return true;
         }
 
         /// <summary>Ends the run, won or lost. Ignored once the run is over.</summary>
         public void EndRun(bool won) => SetPhase(won ? RunPhase.Won : RunPhase.Lost);
+
+        /// <summary>
+        /// Testing only (the cheat panel): moves the run clock forward to <paramref name="seconds"/> (never back), to reach
+        /// dawn or the Sexton quickly. Example: <c>session.CheatSkipTo(590f);</c>
+        /// </summary>
+        public void CheatSkipTo(float seconds)
+        {
+            if (seconds <= Elapsed || IsHarvest || !RunPhaseRules.CanChange(Phase, RunPhase.Won)) return;
+            float before = Elapsed;
+            Elapsed = seconds;
+            Debug.Log($"[Hordebreak] Cheat: clock moved to {seconds:0.0}s.", this);
+            if (Endless && EndlessLoop.StartedLoop(before, Elapsed, EndlessTimings)) OnLoopStarted?.Invoke(Loop);
+        }
 
         /// <summary>Adds gold to this run's total.</summary>
         public void AddGold(int amount)

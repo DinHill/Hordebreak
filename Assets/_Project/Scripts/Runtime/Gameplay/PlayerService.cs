@@ -246,10 +246,25 @@ namespace Hordebreak.Gameplay
             batch.Draw();
         }
 
-        /// <summary>Applies a hit unless the player is invulnerable, dead or the run is not running.</summary>
+        /// <summary>The hero's speed before any upgrade, hero kit or shop bonus: the Sexton's speed is set against it.</summary>
+        public float BaseMoveSpeed => config.MoveSpeed;
+
+        /// <summary>
+        /// The Sexton's touch (GDD: End of run and endless mode): the run ends at once, whatever health or Second wind is
+        /// left. Only the cheat panel's god mode stops it. Example: <c>player.Fall();</c>
+        /// </summary>
+        public void Fall()
+        {
+            if (GodMode || Health.IsDead || !session.IsRunning) return;
+            Health.TakeDamage(Health.Current + Health.Max);
+            OnDamaged?.Invoke(Health.Max);
+            session.EndRun(false);
+        }
+
+        /// <summary>Applies a hit unless the player is invulnerable, dead, harvesting at dawn, or the run is not running.</summary>
         public void TakeDamage(float amount)
         {
-            if (amount <= 0f || GodMode || BreakGuard || invulnerableFor > 0f || Health.IsDead || !session.IsRunning) return;
+            if (amount <= 0f || GodMode || BreakGuard || invulnerableFor > 0f || Health.IsDead || !session.IsRunning || session.IsHarvest) return;
 
             amount = DamageTakenMultiplier == 1f ? Stats.Mitigate(amount) : KeeperRules.CursedHit(amount, DamageTakenMultiplier, Stats.Armour);
             bool died = Health.TakeDamage(amount);

@@ -17,6 +17,8 @@
             </ui:VisualElement>
             <ui:VisualElement class="top-center" picking-mode="Ignore">
                 <ui:Label name="time-label" text="00:00" class="timer" picking-mode="Ignore" />
+                <!-- Dawn's harvest countdown, then the endless loop ("LOOP 2"); hidden before dawn. -->
+                <ui:Label name="loop-label" text="" class="loop-label hidden" picking-mode="Ignore" />
                 <!-- The weather (WeatherService): icon and countdown while it warns, its name while it blows. -->
                 <ui:VisualElement name="weather-box" class="weather-box hidden" picking-mode="Ignore">
                     <ui:VisualElement name="weather-icon" class="weather-icon" picking-mode="Ignore" />
@@ -87,6 +89,19 @@
             <ui:VisualElement name="deals" class="choices" />
             <ui:VisualElement class="end-buttons charge-row">
                 <ui:Button name="refuse-button" text="Refuse" class="choice choice--restart" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Dawn (GDD: End of run and endless mode): leave with the win, or stay the night. -->
+        <ui:VisualElement name="dawn-panel" class="overlay hidden">
+            <ui:VisualElement name="dawn-box" class="panel">
+                <ui:Label text="DAWN" class="overlay-title dawn-title" />
+                <ui:Label name="dawn-text" text="" class="overlay-hint dawn-text" />
+                <ui:Label name="dawn-gold" text="" class="end-gold" />
+                <ui:VisualElement class="end-buttons">
+                    <ui:Button name="leave-button" text="Leave (1)" class="choice choice--restart" />
+                    <ui:Button name="stay-button" text="Stay the night (2)" class="choice choice--restart choice--night" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

@@ -64,6 +64,13 @@ namespace Hordebreak.Gameplay
                 enemies.OnEnemyKilled += OnEnemyKilled;
                 enemies.OnEnemySpawned += OnEnemySpawned;
             }
+            EndlessConfig endless = session.Config.Endless;
+            if (endless != null)
+            {
+                // Dawn's bell as the horde turns to ash; a bell at each new loop of the night.
+                session.OnDawn += () => Play(endless.DawnSfx);
+                session.OnLoopStarted += loop => Play(endless.LoopSfx);
+            }
             if (services.TryGet(out HostileShotService hostile)) hostile.OnFired += (shot, at) => Play(shot.FireSfx);
             if (services.TryGet(out TelegraphService telegraphs)) telegraphs.OnLanded += (cue, at) => Play(cue);
             if (services.TryGet(out BossService bosses))

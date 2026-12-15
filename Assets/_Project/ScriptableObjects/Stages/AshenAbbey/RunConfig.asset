@@ -30,6 +30,9 @@ MonoBehaviour:
   breakConfig: {fileID: 11400000, guid: 24f54e90a44c58c429e4477d64b0271b, type: 2}
   weatherConfig: {fileID: 11400000, guid: 90c4143c84e12084a80b97b98b7dbb93, type: 2}
   keeperConfig: {fileID: 11400000, guid: 5bb01eaa34f746a478e1d11f69b25808, type: 2}
+  endless: {fileID: 11400000, guid: 2c3badda45c5e6145a8a79098d9c65d3, type: 2}
+  lanterns: {fileID: 11400000, guid: 6e5c1d55fa2e3914383defa35811f1c7, type: 2}
+  lanternEnemy: {fileID: 11400000, guid: 637868cbaeff42446bb6d4b021b70372, type: 2}
   shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
   startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
   upgrades:

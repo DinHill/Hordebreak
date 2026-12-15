@@ -30,6 +30,9 @@ MonoBehaviour:
   breakConfig: {fileID: 0}
   weatherConfig: {fileID: 0}
   keeperConfig: {fileID: 0}
+  endless: {fileID: 0}
+  lanterns: {fileID: 0}
+  lanternEnemy: {fileID: 0}
   shadow: {fileID: 11400000, guid: d1921229ff76f2f479a8c6cdfe805196, type: 2}
   startingWeapon: {fileID: 0}
   upgrades: []

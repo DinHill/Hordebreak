@@ -336,6 +336,8 @@ GameObject:
   - component: {fileID: 193478066}
   - component: {fileID: 193478067}
   - component: {fileID: 193478068}
+  - component: {fileID: 193478070}
+  - component: {fileID: 193478069}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -692,6 +694,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.KeeperService
   startPriority: 158
   tickPriority: 149
+--- !u!114 &193478069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 193478043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d43cbbf559fb64f9d5e13abf8e492d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.SextonService
+  startPriority: 159
+  tickPriority: 125
+--- !u!114 &193478070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 193478043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53c5c28255642e542b91c72c6d791ab5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.LanternService
+  startPriority: 154
+  tickPriority: 152
 --- !u!1 &289996089
 GameObject:
   m_ObjectHideFlags: 0

@@ -838,3 +838,39 @@
 .keeper-arrow {
     background-image: url("../Art/Pixel/Ui/Arrow_Keeper.png");
 }
+
+/* ---- Dawn and endless mode (GDD: End of run and endless mode, HUD) ---- */
+.loop-label {
+    font-size: 20px;
+    color: rgb(166, 242, 226);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(6, 20, 24);
+}
+
+.loop-label--harvest {
+    color: rgb(255, 216, 74);
+    -unity-text-outline-color: rgb(42, 20, 5);
+}
+
+.dawn-title {
+    color: rgb(255, 226, 170);
+}
+
+.dawn-text {
+    max-width: 620px;
+}
+
+.choice--night {
+    color: rgb(190, 200, 255);
+}
+
+/* The Sexton's banner and the arrow to it: bone white on black, the church's colours. */
+.boss-banner--sexton {
+    color: rgb(240, 234, 216);
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.sexton-arrow {
+    -unity-background-image-tint-color: rgb(240, 234, 216);
+}

@@ -94,6 +94,12 @@ namespace Hordebreak.UI
         private BreakService breakService;
         private WeatherService weather;
         private KeeperService keepers;
+        private SextonService sexton;
+        private LanternService lanterns;
+        private VisualElement dawnPanel;
+        private Label loopLabel, dawnText, dawnGold;
+        // What the loop label shows: the harvest's seconds left (0 none) and the loop (0 before the night).
+        private int shownHarvest = -1, shownLoop = -1;
         private VisualElement dealPanel, dealsRoot, keeperBox, keeperFill;
         private Label dealHint, keeperLabel;
         private Button refuseButton;
@@ -154,6 +160,8 @@ namespace Hordebreak.UI
             services.TryGet(out breakService);
             services.TryGet(out weather);
             services.TryGet(out keepers);
+            services.TryGet(out sexton);
+            services.TryGet(out lanterns);
             if (document == null) document = GetComponent<UIDocument>();
 
             progression.OnChoicesOffered += _ => choicesDirty = true;
@@ -170,6 +178,10 @@ namespace Hordebreak.UI
                 keepers.OnTrialEnded += OnTrialEnded;
                 keepers.OnPaidNews += OnKeeperNews;
             }
+            session.OnDawn += OnDawn;
+            session.OnLoopStarted += OnLoopStarted;
+            if (sexton != null) sexton.OnArrived += OnSextonArrived;
+            if (lanterns != null) lanterns.OnPickedUp += OnLanternPickedUp;
         }
 
         public void Tick(float deltaTime)
@@ -183,6 +195,7 @@ namespace Hordebreak.UI
             TickBreak();
             TickWeather();
             TickTrial();
+            TickLoop();
 
             SetIfChanged(ref shownLevel, progression.Level, levelLabel, "LV ");
             SetIfChanged(ref shownKills, session.Kills, killsLabel, "");
@@ -250,6 +263,12 @@ namespace Hordebreak.UI
             keeperFill = r.Q("keeper-fill");
             keeperLabel = r.Q<Label>("keeper-label");
             dealPanel = r.Q("deal-panel");
+            dawnPanel = r.Q("dawn-panel");
+            dawnText = r.Q<Label>("dawn-text");
+            dawnGold = r.Q<Label>("dawn-gold");
+            loopLabel = r.Q<Label>("loop-label");
+            Wire(r.Q<Button>("leave-button"), session.Leave);
+            Wire(r.Q<Button>("stay-button"), session.Stay);
             dealsRoot = r.Q("deals");
             dealHint = r.Q<Label>("deal-hint");
             refuseButton = r.Q<Button>("refuse-button");
@@ -313,6 +332,52 @@ namespace Hordebreak.UI
             shownBoss = null;
             shownBreak = -1;
             shownWeather = shownWeatherSeconds = -1;
+            shownHarvest = shownLoop = -1;
+        }
+
+        // ---- Dawn and endless mode (GDD: End of run and endless mode, HUD) ----
+
+        // Under the timer: dawn's harvest counting down, then the night's loop.
+        private void TickLoop()
+        {
+            if (loopLabel == null) return;
+            int harvest = session.IsHarvest ? Mathf.CeilToInt(session.HarvestLeft) : 0;
+            int loop = session.Loop;
+            if (harvest == shownHarvest && loop == shownLoop) return;
+            shownHarvest = harvest;
+            shownLoop = loop;
+            loopLabel.EnableInClassList("hidden", harvest <= 0 && loop <= 0);
+            loopLabel.EnableInClassList("loop-label--harvest", harvest > 0);
+            loopLabel.text = harvest > 0 ? "HARVEST " + harvest : "LOOP " + loop;
+        }
+
+        private void FillDawn()
+        {
+            dawnText.text = "The horde is ash. Leave with the win, or stay the night: the waves come round again, tougher " +
+                            "and richer each loop, until the Sexton comes for you.";
+            bool banks = save != null && stages != null && !stages.IsLobby;
+            Show(dawnGold, banks);
+            if (banks) dawnGold.text = $"The win banks +{save.WinGoldNow()} gold either way";
+        }
+
+        private void OnDawn()
+        {
+            if (bound) ShowBanner("DAWN BREAKS", true);
+        }
+
+        private void OnLoopStarted(int loop)
+        {
+            if (bound && loop > 1) ShowBanner("LOOP " + loop + ": THE DEAD GROW STRONGER", false);
+        }
+
+        private void OnSextonArrived()
+        {
+            if (bound) ShowBanner("THE SEXTON COMES", false, sextonNews: true);
+        }
+
+        private void OnLanternPickedUp(LanternDrop drop)
+        {
+            if (bound && drop == LanternDrop.Vacuum) ShowBanner("THE VACUUM!", true);
         }
 
         // The weather under the timer (GDD: Weather system, HUD): during the warning its icon and a countdown, pulsing
@@ -561,11 +626,12 @@ namespace Hordebreak.UI
             Show(levelUpPanel, session.Phase == RunPhase.LevelUp);
             Show(chestPanel, session.Phase == RunPhase.Chest);
             if (dealPanel != null) Show(dealPanel, session.Phase == RunPhase.Deal);
+            if (dawnPanel != null) Show(dawnPanel, session.Phase == RunPhase.Dawn);
             Show(pausePanel, isPaused);
             Show(endPanel, RunPhaseRules.IsOver(session.Phase));
 
             if (session.Phase == RunPhase.LevelUp) FillChoices();
-            if (session.Phase == RunPhase.Chest || session.Phase == RunPhase.Deal)
+            if (session.Phase == RunPhase.Chest || session.Phase == RunPhase.Deal || session.Phase == RunPhase.Dawn)
             {
                 // These panels carry their own titles: a banner still fading (a keeper rising, a trial passed) would show
                 // through them.
@@ -574,6 +640,7 @@ namespace Hordebreak.UI
             }
             if (session.Phase == RunPhase.Chest) FillChest();
             if (session.Phase == RunPhase.Deal) FillDeals();
+            if (session.Phase == RunPhase.Dawn && dawnPanel != null) FillDawn();
             if (RunPhaseRules.IsOver(session.Phase)) FillEnd();
         }
 
@@ -686,15 +753,22 @@ namespace Hordebreak.UI
         private void FillEnd()
         {
             bool won = session.Phase == RunPhase.Won;
-            endTitle.text = won ? "YOU SURVIVED" : "YOU FELL";
+            bool night = session.Endless;
+            endTitle.text = night ? "THE NIGHT IS OVER" : won ? "YOU SURVIVED" : "YOU FELL";
             bool onStage = stages != null && stages.Stage != null && !stages.IsLobby;
             if (onStage) endTitle.text += "\n<size=26>" + stages.Stage.DisplayName + "</size>";
-            endStats.text = $"Time {FormatTime(Mathf.FloorToInt(session.Elapsed))}   ·   Level {progression.Level}   ·   Kills {session.Kills}   ·   Gold {session.Gold}";
+            endStats.text = night
+                ? $"Time {FormatTime(Mathf.FloorToInt(session.Elapsed))}   ·   Loop {session.Loop}   ·   Level {progression.Level}   ·   Kills {session.Kills}"
+                : $"Time {FormatTime(Mathf.FloorToInt(session.Elapsed))}   ·   Level {progression.Level}   ·   Kills {session.Kills}   ·   Gold {session.Gold}";
 
             bool hasRecord = onStage && save != null;
             endRecord.EnableInClassList("hidden", !hasRecord);
             endRecord.EnableInClassList("end-record--new", hasRecord && save.NewBest);
-            if (hasRecord)
+            if (hasRecord && night)
+            {
+                endRecord.text = save.NewBest ? "NEW LONGEST NIGHT!" : $"Longest night {FormatTime(Mathf.FloorToInt(save.LongestNight(stages.Stage)))}";
+            }
+            else if (hasRecord)
             {
                 endRecord.text = save.NewBest ? "NEW BEST TIME!" : $"Best {FormatTime(Mathf.FloorToInt(save.BestSeconds(stages.Stage)))}";
             }
@@ -702,7 +776,11 @@ namespace Hordebreak.UI
             // Gold banked for the shop: what was picked up, plus the run's kills and time (SaveService.LastRunBonus).
             bool banked = onStage && save != null && save.LastRunGold > 0;
             Show(endGold, banked);
-            if (banked)
+            if (banked && night)
+            {
+                endGold.text = $"+{save.LastRunGold} gold banked for the night  (the win's was banked at dawn)";
+            }
+            else if (banked)
             {
                 endGold.text = save.LastRunBonus > 0
                     ? $"+{save.LastRunGold} gold banked for the shop  ({save.LastRunBonus} for the run)"
@@ -829,9 +907,10 @@ namespace Hordebreak.UI
             if (bound) ShowBanner("SECOND WIND!", true);
         }
 
-        private void ShowBanner(string message, bool good, bool weatherNews = false, bool keeperNews = false)
+        private void ShowBanner(string message, bool good, bool weatherNews = false, bool keeperNews = false, bool sextonNews = false)
         {
             bossBanner.text = message;
+            bossBanner.EnableInClassList("boss-banner--sexton", sextonNews);
             bossBanner.EnableInClassList("boss-banner--good", good);
             bossBanner.EnableInClassList("boss-banner--weather", weatherNews);
             bossBanner.EnableInClassList("boss-banner--keeper", keeperNews);
@@ -918,18 +997,20 @@ namespace Hordebreak.UI
             if (cam != null && area.width > 0f && session.Phase == RunPhase.Playing)
             {
                 // A calling keeper first (GDD: Graveyard keepers), in violet; then the chests.
-                if (keepers != null && keepers.IsCalling) PlaceArrow(cam, area, keepers.Altar, true, ref used);
+                // The Sexton above all (GDD: End of run and endless mode), in bone white.
+                if (sexton != null && sexton.IsComing) PlaceArrow(cam, area, sexton.Position, false, true, ref used);
+                if (keepers != null && keepers.IsCalling) PlaceArrow(cam, area, keepers.Altar, true, false, ref used);
                 for (int i = 0; chests != null && i < chests.Count && used < MaxArrows; i++)
                 {
                     Chest chest = chests.ChestAt(i);
-                    if (!chest.Opened) PlaceArrow(cam, area, chest.Position, false, ref used);
+                    if (!chest.Opened) PlaceArrow(cam, area, chest.Position, false, false, ref used);
                 }
             }
             for (int i = used; i < MaxArrows; i++) arrows[i].style.display = DisplayStyle.None;
         }
 
         // An arrow at the screen's edge toward a ground point off screen; nothing while the point is on screen.
-        private void PlaceArrow(Camera cam, Rect area, Vector2 ground, bool keeper, ref int used)
+        private void PlaceArrow(Camera cam, Rect area, Vector2 ground, bool keeper, bool sextonArrow, ref int used)
         {
             Vector3 vp = cam.WorldToViewportPoint(GroundPlane.ToWorld(ground, 0.5f));
             bool behind = vp.z < 0f;
@@ -947,6 +1028,7 @@ namespace Hordebreak.UI
             VisualElement arrow = arrows[used++];
             arrow.style.display = DisplayStyle.Flex;
             arrow.EnableInClassList("keeper-arrow", keeper);
+            arrow.EnableInClassList("sexton-arrow", sextonArrow);
             arrow.style.left = at.x;
             arrow.style.top = at.y;
             arrow.style.rotate = new Rotate(Angle.Degrees(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg));
@@ -1002,6 +1084,13 @@ namespace Hordebreak.UI
                 keepers.OnTrialEnded -= OnTrialEnded;
                 keepers.OnPaidNews -= OnKeeperNews;
             }
+            if (session != null)
+            {
+                session.OnDawn -= OnDawn;
+                session.OnLoopStarted -= OnLoopStarted;
+            }
+            if (sexton != null) sexton.OnArrived -= OnSextonArrived;
+            if (lanterns != null) lanterns.OnPickedUp -= OnLanternPickedUp;
         }
     }
 }

@@ -64,7 +64,11 @@ namespace Hordebreak.Gameplay
     /// <see cref="Enemy.HoldStill"/> and <see cref="Enemy.ForcedVelocity"/>. Enemies come from a pool filled before play.
     /// Its spatial grid answers "which enemies are near here" for weapons and projectiles. The stage's ground
     /// (<see cref="TerrainService"/>) slows them in water, slides them on ice, burns them in ash, and turns them round
-    /// cliffs along its flow field. Design: GDD, "Enemies", "Elites and bosses" and "Stages".
+    /// cliffs along its flow field. Breakable lanterns are enemies too (<see cref="EnemyBehaviour.Prop"/>): they stand still,
+    /// never hurt, drop no XP and are not kills, so every weapon breaks them with no new hit code. At dawn every monster
+    /// turns to ash and leaves its XP (<see cref="GameSession.OnDawn"/>); in endless mode the spawner raises
+    /// <see cref="HealthMultiplier"/> each loop. Design: GDD, "Enemies", "Elites and bosses", "Stages", "Planned pickups" and
+    /// "End of run and endless mode".
     /// </summary>
     public sealed class EnemyService : MonoBehaviour, IGameService, ITickService
     {
@@ -89,6 +93,8 @@ namespace Hordebreak.Gameplay
         private WeatherService weather;
         private HostileShotService hostile;
         private TelegraphService telegraphs;
+        private VfxService vfx;
+        private CameraFollow view;
         private WaveConfig waves;
         private float hitSeconds, hitWhiteShare, hitSquash;
 
@@ -125,6 +131,15 @@ namespace Hordebreak.Gameplay
         /// </summary>
         public float Toughness { get; set; } = 1f;
 
+        /// <summary>
+        /// Set by the spawner as each endless loop starts (<see cref="EndlessLoop.HealthMultiplier"/>): monsters spawned from
+        /// then on have this much more health. Lanterns keep theirs. 1 before the night.
+        /// </summary>
+        public float HealthMultiplier { get; set; } = 1f;
+
+        /// <summary>Raised at dawn with how many monsters turned to ash.</summary>
+        public event Action<int> OnAshed;
+
         /// <summary>Raised when an enemy dies, before it returns to the pool.</summary>
         public event Action<Enemy> OnEnemyKilled;
 
@@ -139,17 +154,19 @@ namespace Hordebreak.Gameplay
             session = services.Get<GameSession>();
             player = services.Get<PlayerService>();
             pickups = services.Get<PickupService>();
-            SpeedMultiplier = Toughness = 1f;
+            SpeedMultiplier = Toughness = HealthMultiplier = 1f;
             services.TryGet(out terrain);
+            services.TryGet(out vfx);
+            services.TryGet(out view);
             services.TryGet(out weather);
             services.TryGet(out hostile);
             services.TryGet(out telegraphs);
             waves = session.Config.Waves;
             if (waves == null) throw new InvalidOperationException("[Hordebreak] The RunConfig has no WaveConfig.");
-            VfxConfig vfx = session.Config.Vfx;
-            hitSeconds = vfx != null ? vfx.HitSeconds : DefaultHitSeconds;
-            hitWhiteShare = vfx != null ? vfx.HitWhiteShare : 0.35f;
-            hitSquash = vfx != null ? vfx.HitSquash : 0.2f;
+            VfxConfig look = session.Config.Vfx;
+            hitSeconds = look != null ? look.HitSeconds : DefaultHitSeconds;
+            hitWhiteShare = look != null ? look.HitWhiteShare : 0.35f;
+            hitSquash = look != null ? look.HitSquash : 0.2f;
 
             int capacity = waves.MaxAliveEnemies;
             pool = new ObjectPool<Enemy>(() => new Enemy(), null, e => { e.Alive = false; e.Definition = null; },
@@ -162,6 +179,12 @@ namespace Hordebreak.Gameplay
             nextOffset = 0f;
 
             foreach (EnemyDefinition definition in RunEnemies.All(session.Config)) EnsureBatch(definition);
+            session.OnDawn += AshAll;
+        }
+
+        private void OnDestroy()
+        {
+            if (session != null) session.OnDawn -= AshAll;
         }
 
         /// <summary>
@@ -178,10 +201,11 @@ namespace Hordebreak.Gameplay
             enemy.Definition = definition;
             enemy.Position = position;
             enemy.Velocity = Vector2.zero;
-            enemy.Elite = elite && !definition.IsBoss;
+            enemy.Elite = elite && !definition.IsBoss && !definition.IsProp;
             enemy.Scale = enemy.Elite ? waves.EliteScale : 1f;
             enemy.Radius = definition.Radius * enemy.Scale;
-            enemy.MaxHealth = definition.MaxHealth * (enemy.Elite ? waves.EliteHealthMultiplier : 1f);
+            enemy.MaxHealth = definition.MaxHealth * (enemy.Elite ? waves.EliteHealthMultiplier : 1f) *
+                (definition.IsProp ? 1f : HealthMultiplier);
             enemy.Health = enemy.MaxHealth;
             enemy.ContactDamage = definition.ContactDamage * (enemy.Elite ? waves.EliteDamageMultiplier : 1f);
             enemy.XpDrop = Mathf.RoundToInt(definition.XpDrop * (enemy.Elite ? waves.EliteXpMultiplier : 1f));
@@ -280,20 +304,29 @@ namespace Hordebreak.Gameplay
         public Enemy FindNearest(Vector2 center, float range, Enemy except = null)
         {
             grid.Query(center, range, neighbours);
-            Enemy best = null;
-            float bestSq = range * range;
+            Enemy best = null, bestProp = null;
+            float bestSq = range * range, bestPropSq = bestSq;
             for (int i = 0; i < neighbours.Count; i++)
             {
                 Enemy e = neighbours[i];
                 if (!e.Alive || e == except) continue;
                 float sq = (e.Position - center).sqrMagnitude;
-                if (sq < bestSq)
+                if (e.Definition.IsProp)
+                {
+                    if (sq < bestPropSq)
+                    {
+                        bestPropSq = sq;
+                        bestProp = e;
+                    }
+                }
+                else if (sq < bestSq)
                 {
                     bestSq = sq;
                     best = e;
                 }
             }
-            return best;
+            // Aim at a monster first; a lantern only when no monster is in range.
+            return best ?? bestProp;
         }
 
         public void Tick(float deltaTime)
@@ -317,6 +350,12 @@ namespace Hordebreak.Gameplay
             {
                 Enemy e = active[i];
                 EnemyDefinition def = e.Definition;
+                if (def.IsProp)
+                {
+                    // A lantern stands where it was lit (LanternService takes it away when the hero is far).
+                    if (e.HitPulse > 0f) e.HitPulse -= deltaTime;
+                    continue;
+                }
                 Vector2 toPlayer = target - e.Position;
                 float distSq = toPlayer.sqrMagnitude;
                 float dist = Mathf.Sqrt(distSq);
@@ -449,7 +488,7 @@ namespace Hordebreak.Gameplay
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 Enemy e = active[i];
-                if (terrain.KindAt(e.Position) == TerrainKind.Ash) Damage(e, burn, false, false, Vector2.zero);
+                if (!e.Definition.IsProp && terrain.KindAt(e.Position) == TerrainKind.Ash) Damage(e, burn, false, false, Vector2.zero);
             }
         }
 
@@ -462,6 +501,7 @@ namespace Hordebreak.Gameplay
 
             Vector2 playerAt = player.Position;
             float playerX = playerAt.x;
+            float propYaw = view != null ? view.Yaw : 0f; // lanterns face the camera
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy e = active[i];
@@ -472,7 +512,7 @@ namespace Hordebreak.Gameplay
                     float squash = HitReaction.SquashAt(e.HitPulse, hitSeconds, hitSquash);
                     if (e.Lunge == LungeState.Windup) squash -= LungeCrouch;
                     Vector2 facing = e.Lunge != LungeState.None ? e.LungeDirection : e.ForcedTimer > 0f ? e.ForcedVelocity : playerAt - e.Position;
-                    rigBatch.Add(e.Position, RigPose.YawToward(facing), animClock + e.AnimOffset, 1f,
+                    rigBatch.Add(e.Position, def.IsProp ? propYaw : RigPose.YawToward(facing), animClock + e.AnimOffset, 1f,
                         HitReaction.TintAt(e.HitPulse, hitSeconds, hitWhiteShare), squash, def.SpriteScale * e.Scale);
                     continue;
                 }
@@ -493,20 +533,13 @@ namespace Hordebreak.Gameplay
         {
             EnemyDefinition def = enemy.Definition;
             Vector2 at = enemy.Position;
-            pickups.DropXp(at, enemy.XpDrop);
-            session.AddKill();
-            OnEnemyKilled?.Invoke(enemy);
-
-            // Swap-remove: O(1). Nothing iterates the active list while projectiles hit.
-            int index = enemy.Index;
-            int last = active.Count - 1;
-            if (index != last)
+            if (!def.IsProp)
             {
-                active[index] = active[last];
-                active[index].Index = index;
+                pickups.DropXp(at, enemy.XpDrop);
+                session.AddKill(); // a lantern broken is not a kill
             }
-            active.RemoveAt(last);
-            pool.Release(enemy);
+            OnEnemyKilled?.Invoke(enemy);
+            Release(enemy);
 
             // After the parent is gone, so its slot is free for a child.
             for (int s = 0; s < def.SplitCount; s++)
@@ -527,7 +560,7 @@ namespace Hordebreak.Gameplay
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy e = active[i];
-                if (e.Definition.IsBoss || e.Elite) continue;
+                if (e.Definition.IsBoss || e.Elite || e.Definition.IsProp) continue;
                 float sq = (e.Position - at).sqrMagnitude;
                 if (sq > best)
                 {
@@ -536,7 +569,22 @@ namespace Hordebreak.Gameplay
                 }
             }
             if (farthest == null) return false;
-            int index = farthest.Index;
+            Release(farthest);
+            return true;
+        }
+
+        /// <summary>
+        /// Takes an enemy off the field with no death: no drop, no kill, no event (a lantern the hero left far behind).
+        /// </summary>
+        public void Remove(Enemy enemy)
+        {
+            if (enemy != null && enemy.Alive) Release(enemy);
+        }
+
+        // Swap-remove: O(1). Nothing iterates the active list while projectiles hit.
+        private void Release(Enemy enemy)
+        {
+            int index = enemy.Index;
             int last = active.Count - 1;
             if (index != last)
             {
@@ -544,8 +592,27 @@ namespace Hordebreak.Gameplay
                 active[index].Index = index;
             }
             active.RemoveAt(last);
-            pool.Release(farthest);
-            return true;
+            pool.Release(enemy);
+        }
+
+        // Dawn (GDD: End of run and endless mode): every monster turns to ash where it stands and leaves its XP, which flies
+        // to the hero for the harvest. Not kills: no Break points, no chests. Lanterns stand.
+        private void AshAll()
+        {
+            VfxCue ash = session.Config.Endless != null ? session.Config.Endless.AshVfx : null;
+            int ashed = 0;
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                Enemy e = active[i];
+                if (e.Definition.IsProp) continue;
+                pickups.DropXp(e.Position, e.XpDrop);
+                vfx?.Play(ash, e.Position, 0f);
+                Release(e);
+                ashed++;
+            }
+            pickups.MagnetizeAll();
+            Debug.Log($"[Hordebreak] Dawn: {ashed} monsters turned to ash.");
+            OnAshed?.Invoke(ashed);
         }
 
         private void EnsureBatch(EnemyDefinition definition)

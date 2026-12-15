@@ -148,7 +148,10 @@ namespace Hordebreak.Gameplay
             services.TryGet(out view);
 
             timings = config.Timings;
-            schedule = KeeperSchedule.Roll(session.Random, timings);
+            // With endless mode, one more keeper per loop before the Sexton, rolled now so a seeded run meets the same keepers.
+            schedule = session.Config.Endless != null
+                ? KeeperSchedule.Roll(session.Random, timings, session.EndlessTimings)
+                : KeeperSchedule.Roll(session.Random, timings);
             // The keepers keep their own generator, seeded once from the run's, so their spots and deals never shift the rest.
             random = new System.Random(session.Random.Next());
             next = takenCurses = 0;

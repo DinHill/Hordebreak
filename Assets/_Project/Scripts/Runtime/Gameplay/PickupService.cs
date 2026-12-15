@@ -79,6 +79,15 @@ namespace Hordebreak.Gameplay
             gems[mergeCursor].Value += value;
         }
 
+        /// <summary>
+        /// Every gem on the map flies to the hero at once: the Vacuum (GDD: "Planned pickups") and the dawn harvest.
+        /// Example: <c>pickups.MagnetizeAll();</c>
+        /// </summary>
+        public void MagnetizeAll()
+        {
+            for (int i = 0; i < count; i++) gems[i].Magnetized = true;
+        }
+
         public void Tick(float deltaTime)
         {
             if (session.IsRunning)

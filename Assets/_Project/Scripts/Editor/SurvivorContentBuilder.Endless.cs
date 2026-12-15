@@ -51,7 +51,7 @@ namespace Hordebreak.EditorTools
                 ("vacuumModel", TryModel("Pickup_Vacuum")));
             SetCue(config, "vacuumVfx", new VfxCue(Fx("VacuumPull"), 1f, followPlayer: true));
             Put(config, "eatSfx", Sfx(0.8f, 0.1f, 2, "Pickup_Eat"));
-            Put(config, "goldSfx", Sfx(0.7f, 0.05f, 2, "Pickup_Coins"));
+            Put(config, "goldSfx", Sfx(0.7f, 0.05f, 2, "Gold_Pickup"));
             Put(config, "vacuumSfx", Sfx(0.9f, 0.5f, 1, "Pickup_Vacuum"));
             EditorUtility.SetDirty(config);
             return config;

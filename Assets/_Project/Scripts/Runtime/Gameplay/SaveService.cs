@@ -17,8 +17,10 @@ namespace Hordebreak.Gameplay
     /// finished run on its stage (gold banked, best time, cleared), and says which stages are open. It also keeps the
     /// profile between runs: the shop (<see cref="TryBuy"/>, <see cref="RefundAll"/>, and the <see cref="Bonuses"/> every
     /// run starts with), the chosen hero (<see cref="Hero"/>) and the boss kills that unlock heroes. A finished run banks
-    /// the gold it picked up plus its end-of-run gold, raised by Greed. Design: GDD "Save data", "Meta-progression" and
-    /// "Characters".
+    /// the gold it picked up plus its end-of-run gold, raised by Greed. Staying the night banks the win first; when the night
+    /// ends its own gold (picked up since dawn plus the night's end-of-run gold, times the last loop's gold multiplier, with
+    /// Greed) is banked and the stage's Longest night kept. Design: GDD "Save data", "Meta-progression", "Characters" and
+    /// "End of run and endless mode".
     /// <code>
     /// var save = services.Get&lt;SaveService&gt;();
     /// if (!save.IsUnlocked(stage)) return;            // a locked lobby gate
@@ -57,6 +59,8 @@ namespace Hordebreak.Gameplay
         private EnemyService enemies;
         private string path;
         private bool recorded;
+        private int goldAtDawn, killsAtDawn;
+        private float nightFrom;
         private readonly List<string> order = new List<string>(8);
 
         public int StartPriority => startPriority;
@@ -66,7 +70,9 @@ namespace Hordebreak.Gameplay
 
         public GameSettings Settings => Data.settings;
 
-        /// <summary>True when this run beat its stage's best time (set when the run ends).</summary>
+        /// <summary>
+        /// True when this run beat its stage's best time (set when the run ends); for an endless night, its Longest night.
+        /// </summary>
         public bool NewBest { get; private set; }
 
         /// <summary>Raised after the options change, so audio and the camera pick them up.</summary>
@@ -119,6 +125,7 @@ namespace Hordebreak.Gameplay
                 foreach (StageDefinition stage in stages.Catalog.Stages) order.Add(stage != null ? stage.name : "");
             }
             session.OnPhaseChanged += OnPhaseChanged;
+            session.OnNightBegan += OnNightBegan;
             if (enemies != null) enemies.OnEnemyKilled += OnEnemyKilled;
         }
 
@@ -204,6 +211,18 @@ namespace Hordebreak.Gameplay
 
         public bool IsCleared(StageDefinition stage) => stage != null && Data.IsCleared(stage.name);
 
+        /// <summary>The latest time reached on <paramref name="stage"/> in endless mode, in seconds (0: never stayed the night).</summary>
+        public float LongestNight(StageDefinition stage) => stage != null ? Data.LongestNight(stage.name) : 0f;
+
+        /// <summary>
+        /// The gold the win banks if the run ended now: picked up plus the end-of-run gold, with Greed (the dawn panel).
+        /// </summary>
+        public int WinGoldNow()
+        {
+            int earned = shop != null ? shop.EndOfRunGold(session.Kills, session.Elapsed, true) : 0;
+            return MetaShop.WithGreed(session.Gold + earned, Bonuses.GoldPercent);
+        }
+
         /// <summary>
         /// Tells listeners the options changed without writing the file: for live sliders. Call <see cref="SaveSettings"/>
         /// once when the player is done.
@@ -222,17 +241,48 @@ namespace Hordebreak.Gameplay
             OnSettingsChanged?.Invoke(Settings);
         }
 
+        private string StageId => stages != null && stages.Stage != null ? stages.Stage.name : "";
+
         private void OnPhaseChanged(RunPhase phase)
         {
             if (recorded || !RunPhaseRules.IsOver(phase)) return;
             if (stages != null && stages.IsLobby) return;
             recorded = true;
-            string id = stages != null && stages.Stage != null ? stages.Stage.name : "";
-            bool won = phase == RunPhase.Won;
+            if (session.Endless) RecordNightEnd();
+            else RecordRunEnd(phase == RunPhase.Won);
+        }
+
+        private void RecordRunEnd(bool won)
+        {
             int earned = shop != null ? shop.EndOfRunGold(session.Kills, session.Elapsed, won) : 0;
             LastRunGold = MetaShop.WithGreed(session.Gold + earned, Bonuses.GoldPercent);
             LastRunBonus = LastRunGold - session.Gold;
-            NewBest = Data.RecordRun(id, session.Elapsed, won, LastRunGold, session.Kills);
+            NewBest = Data.RecordRun(StageId, session.Elapsed, won, LastRunGold, session.Kills);
+            Save();
+        }
+
+        // Staying the night: the win is banked now, so falling in the night never costs it.
+        private void OnNightBegan()
+        {
+            if (stages != null && stages.IsLobby) return;
+            RecordRunEnd(true);
+            goldAtDawn = session.Gold;
+            killsAtDawn = session.Kills;
+            nightFrom = session.Elapsed;
+            Debug.Log($"[Hordebreak] The win is banked before the night: +{LastRunGold} gold.");
+        }
+
+        // The night's own gold and kills (the win's were banked at dawn), its gold raised by the last loop reached.
+        private void RecordNightEnd()
+        {
+            int picked = Mathf.Max(0, session.Gold - goldAtDawn);
+            int kills = Mathf.Max(0, session.Kills - killsAtDawn);
+            int earned = shop != null ? shop.EndOfRunGold(kills, session.Elapsed - nightFrom, false) : 0;
+            float multiplier = EndlessLoop.GoldMultiplier(session.Loop, session.EndlessTimings);
+            LastRunGold = MetaShop.WithGreed(Mathf.RoundToInt((picked + earned) * multiplier), Bonuses.GoldPercent);
+            LastRunBonus = LastRunGold - picked;
+            NewBest = Data.RecordNight(StageId, session.Elapsed, LastRunGold, kills);
+            Debug.Log($"[Hordebreak] Night over at loop {session.Loop}: +{LastRunGold} gold (x{multiplier:0.##}), {kills} kills.");
             Save();
         }
 
@@ -338,6 +388,7 @@ namespace Hordebreak.Gameplay
         {
             if (session != null) session.OnPhaseChanged -= OnPhaseChanged;
             if (enemies != null) enemies.OnEnemyKilled -= OnEnemyKilled;
+            if (session != null) session.OnNightBegan -= OnNightBegan;
         }
     }
 }

@@ -20,6 +20,8 @@ MonoBehaviour:
   - 120
   - 120
   - 60
+  endlessWindowStart: 60
+  endlessWindowLength: 120
   riseTime: 1.5
   spotMinDistance: 15
   spotMaxDistance: 25
