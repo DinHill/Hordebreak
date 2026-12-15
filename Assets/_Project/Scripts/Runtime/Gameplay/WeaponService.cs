@@ -211,7 +211,9 @@ namespace Hordebreak.Gameplay
             if (weather != null && weapon.Element == WeaponElement.Fire) damage *= weather.FireDamage;
             float speed = weapon.ProjectileSpeed * stats.ProjectileSpeedMultiplier;
             int pierce = weapon.Pierce + boost.Pierce + stats.ExtraPierce;
-            float area = weapon.AreaRadius * boost.Area;
+            // Area (the Ashwitch, Breadth) grows only what has an area: weapons with no radius stay at 0 (GDD, "Characters").
+            float areaBoost = boost.Area * stats.AreaMultiplier;
+            float area = weapon.AreaRadius * areaBoost;
             float lifetime = weapon.ProjectileLifetime * boost.Duration;
             Vector2 origin = player.Position;
             float baseAngle;
@@ -253,7 +255,7 @@ namespace Hordebreak.Gameplay
                 case WeaponPattern.Sweep:
                     baseAngle = GroundPlane.Angle(player.Facing) + turn;
                     // Extra projectiles add sweeps evenly round the player: a second one swings behind.
-                    for (int i = 0; i < count; i++) Sweep(baseAngle + 360f * i / count, weapon, origin, damage, boost.Area);
+                    for (int i = 0; i < count; i++) Sweep(baseAngle + 360f * i / count, weapon, origin, damage, areaBoost);
                     break;
                 case WeaponPattern.Aura:
                     baseAngle = 0f;

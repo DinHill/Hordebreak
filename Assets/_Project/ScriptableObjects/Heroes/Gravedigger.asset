@@ -21,6 +21,7 @@ MonoBehaviour:
   moveSpeedPercent: -10
   regenerationBonus: 0
   rerolls: 0
+  areaPercent: 0
   goal: 1
   goalAmount: 1
   goalText: Defeat a Warden

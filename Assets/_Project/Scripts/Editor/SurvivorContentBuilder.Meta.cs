@@ -14,7 +14,8 @@ namespace Hordebreak.EditorTools
         private static MetaShopConfig metaShop;
         private static HeroCatalog heroCatalog;
 
-        private static void BuildMeta(WeaponDefinition hunterWeapon, WeaponDefinition gravediggerWeapon)
+        private static void BuildMeta(WeaponDefinition hunterWeapon, WeaponDefinition gravediggerWeapon,
+            WeaponDefinition acolyteWeapon, WeaponDefinition ashwitchWeapon)
         {
             EnsureFolder(DataDir + "/Meta");
             EnsureFolder(DataDir + "/Heroes");
@@ -39,7 +40,7 @@ namespace Hordebreak.EditorTools
 
             HeroDefinition hunter = Asset<HeroDefinition>("Heroes/Hunter", a => Set(a,
                 ("displayName", "The Hunter"), ("description", "A red-hooded hunter of the dead, quick on her feet, with a storm in her staff."),
-                ("bonusText", "No weaknesses"), ("maxHealthBonus", 0f), ("moveSpeedPercent", 0f), ("regenerationBonus", 0f), ("rerolls", 0),
+                ("bonusText", "+10% move speed"), ("maxHealthBonus", 0f), ("moveSpeedPercent", 10f), ("regenerationBonus", 0f), ("rerolls", 0),
                 ("goal", HeroGoal.None), ("goalAmount", 1), ("goalText", "")));
             Set(hunter, ("startingWeapon", hunterWeapon), ("rig", Rig("Hero")));
 
@@ -49,8 +50,21 @@ namespace Hordebreak.EditorTools
                 ("rerolls", 0), ("goal", HeroGoal.DefeatBosses), ("goalAmount", 1), ("goalText", "Defeat a Warden")));
             Set(gravedigger, ("startingWeapon", gravediggerWeapon), ("rig", Rig("Gravedigger")));
 
+            // 0.0.9 (GDD "Characters"): the last two heroes.
+            HeroDefinition acolyte = Asset<HeroDefinition>("Heroes/Acolyte", a => Set(a,
+                ("displayName", "The Acolyte"), ("description", "Sworn to the chapel on the hill. Her censer burns away the dead and keeps her on her feet."),
+                ("bonusText", "+0.5 health per second, 1 reroll"), ("maxHealthBonus", 0f), ("moveSpeedPercent", 0f), ("regenerationBonus", 0.5f),
+                ("rerolls", 1), ("areaPercent", 0f), ("goal", HeroGoal.SurviveSeconds), ("goalAmount", 300), ("goalText", "Survive to 5:00")));
+            Set(acolyte, ("startingWeapon", acolyteWeapon), ("rig", Rig("Acolyte")));
+
+            HeroDefinition ashwitch = Asset<HeroDefinition>("Heroes/Ashwitch", a => Set(a,
+                ("displayName", "The Ashwitch"), ("description", "She was burnt once and walked out of the fire. Everything she casts burns wider."),
+                ("bonusText", "+15% area"), ("maxHealthBonus", 0f), ("moveSpeedPercent", 0f), ("regenerationBonus", 0f),
+                ("rerolls", 0), ("areaPercent", 15f), ("goal", HeroGoal.TotalKills), ("goalAmount", 1000), ("goalText", "Kill 1,000 enemies")));
+            Set(ashwitch, ("startingWeapon", ashwitchWeapon), ("rig", Rig("Ashwitch")));
+
             heroCatalog = Asset<HeroCatalog>("Heroes/HeroCatalog", _ => { });
-            SetObjects(heroCatalog, "heroes", new Object[] { hunter, gravedigger });
+            SetObjects(heroCatalog, "heroes", new Object[] { hunter, gravedigger, acolyte, ashwitch });
         }
 
         private static MetaUpgradeDefinition Meta(string file, string title, string effect, MetaStat stat, float amount, int levels,

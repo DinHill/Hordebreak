@@ -51,6 +51,33 @@ namespace Hordebreak.Tests
         }
 
         [Test]
+        public void Apply_Area_StartsAtOneAndAddsPercents()
+        {
+            var stats = new PlayerStats(MoveSpeed, PickupRadius);
+            Assert.AreEqual(1f, stats.AreaMultiplier, 1e-5f, "No area bonus until a hero or a card gives one.");
+
+            // The Ashwitch's +15% and two Breadth stacks add: 1 + 0.15 + 0.10 x 2 (GDD, "Characters").
+            Assert.IsTrue(stats.Apply(UpgradeKind.Area, 15f));
+            stats.Apply(UpgradeKind.Area, 10f);
+            stats.Apply(UpgradeKind.Area, 10f);
+
+            Assert.AreEqual(1.35f, stats.AreaMultiplier, 1e-5f);
+        }
+
+        [Test]
+        public void Apply_Area_LeavesEveryOtherStatAlone()
+        {
+            var stats = new PlayerStats(MoveSpeed, PickupRadius);
+
+            stats.Apply(UpgradeKind.Area, 50f);
+
+            Assert.AreEqual(MoveSpeed, stats.MoveSpeed, 1e-5f);
+            Assert.AreEqual(PickupRadius, stats.PickupRadius, 1e-5f);
+            Assert.AreEqual(1f, stats.DamageMultiplier, 1e-5f);
+            Assert.AreEqual(1f, stats.ProjectileSpeedMultiplier, 1e-5f);
+        }
+
+        [Test]
         public void Apply_KindsOwnedElsewhere_ReturnFalseAndChangeNothing()
         {
             var stats = new PlayerStats(MoveSpeed, PickupRadius);

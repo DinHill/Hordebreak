@@ -27,6 +27,8 @@ namespace Hordebreak.Data
         [Tooltip("Health regenerated per second.")]
         [SerializeField, Min(0f)] private float regenerationBonus;
         [SerializeField, Min(0)] private int rerolls;
+        [Tooltip("Whole percents of extra size for the area weapons only (the Ashwitch: 15). Adds with Breadth cards.")]
+        [SerializeField] private float areaPercent;
 
         [Header("Unlock")]
         [SerializeField] private HeroGoal goal = HeroGoal.None;
@@ -44,6 +46,7 @@ namespace Hordebreak.Data
         public float MoveSpeedPercent => moveSpeedPercent;
         public float RegenerationBonus => regenerationBonus;
         public int Rerolls => rerolls;
+        public float AreaPercent => areaPercent;
         public HeroGoal Goal => goal;
         public int GoalAmount => goalAmount;
         public string GoalText => goalText;

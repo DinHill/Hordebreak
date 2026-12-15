@@ -213,6 +213,7 @@ namespace Hordebreak.EditorTools
                 Upgrade("Velocity", "Velocity", "+15% projectile speed.", UpgradeKind.ProjectileSpeed, 15f, 4, 0.6f),
                 Upgrade("Wisdom", "Wisdom", "+10% XP from gems.", UpgradeKind.XpGain, 10f, 5, 0.6f),
                 Upgrade("Regeneration", "Regeneration", "Regenerate 0.5 health per second.", UpgradeKind.Regeneration, 0.5f, 4, 0.6f),
+                Upgrade("Breadth", "Breadth", "+10% area for area weapons.", UpgradeKind.Area, 10f, 5, 1f), // 0.0.9
                 Upgrade("Unlock_NovaRing", "Nova Ring", "New weapon: a burst of bolts all around you.", UpgradeKind.NewWeapon, 0f, 1, 1.5f, nova),
                 Upgrade("Unlock_ShardFan", "Shard Fan", "New weapon: shards fanned where you move.", UpgradeKind.NewWeapon, 0f, 1, 1.5f, fan),
             };
@@ -294,7 +295,7 @@ namespace Hordebreak.EditorTools
             BuildStructure(run, new[] { bolt, nova, fan, fireball, orbs, strike, aura, scythe, missiles, cloud },
                 new[] { shambler, runner, brute, warden });
             BuildFallingBones();
-            BuildMeta(bolt, scythe); // 0.0.5: the shop and the heroes (SurvivorContentBuilder.Meta.cs)
+            BuildMeta(bolt, scythe, aura, fireball); // 0.0.5 and 0.0.9: the shop and the heroes (SurvivorContentBuilder.Meta.cs)
             UiFontBuilder.Build();
             AssetDatabase.SaveAssets();
             RememberLooks();

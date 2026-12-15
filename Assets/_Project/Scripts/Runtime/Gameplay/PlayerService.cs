@@ -140,6 +140,7 @@ namespace Hordebreak.Gameplay
                 if (Hero.MaxHealthBonus > 0f) Health.IncreaseMax(Hero.MaxHealthBonus);
                 if (!Mathf.Approximately(Hero.MoveSpeedPercent, 0f)) Stats.Apply(UpgradeKind.MoveSpeed, Hero.MoveSpeedPercent);
                 if (Hero.RegenerationBonus > 0f) Stats.Apply(UpgradeKind.Regeneration, Hero.RegenerationBonus);
+                if (!Mathf.Approximately(Hero.AreaPercent, 0f)) Stats.Apply(UpgradeKind.Area, Hero.AreaPercent);
             }
             revives = 0;
             if (shop == null) return;
