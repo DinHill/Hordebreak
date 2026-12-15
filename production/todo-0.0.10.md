@@ -25,11 +25,14 @@ x(1 + 0.25n); the Sexton at 20:00; harvest 10 s. Lanterns: at most 6 standing, a
 drops food 60% (heals 30), gold 30% (5 gold), Vacuum 10%, at most one Vacuum every 3 minutes and none before 3:00.
 
 ## 2. Rules in plain C# (Core/Rules, EditMode tests first)
-- [ ] `EndlessLoop`: from the clock, the loop index, the wave-table time to play (5:00 onward, repeating), the health and
+- [x] `EndlessLoop`: from the clock, the loop index, the wave-table time to play (5:00 onward, repeating), the health and
       gold multipliers, and whether the Sexton is due
-- [ ] Lantern drops: a weighted pick of food, gold or the Vacuum, with the Vacuum's earliest time and cooldown
-- [ ] Keeper schedule: one keeper per loop after 10:00 (extends `KeeperRules`; a seeded run meets the same keepers)
-- [ ] `SaveData`: a per-stage `longestNight`; old saves read it as 0, no migration
+- [x] Lantern drops: a weighted pick of food, gold or the Vacuum, with the Vacuum's earliest time and cooldown
+- [x] Keeper schedule: one keeper per loop after 10:00 (extends `KeeperRules`; a seeded run meets the same keepers)
+- [x] `SaveData`: a per-stage `longestNight`; old saves read it as 0, no migration
+      Done: `EndlessLoop` + `EndlessTimings`, `LanternRules` + `LanternOdds`, `KeeperTimings.EndlessWindow*` and
+      `KeeperSchedule.Roll(random, timings, endless)`, `SpawnSchedule.RearmBursts` (each loop's bosses come back),
+      `SaveData.RecordNight` / `LongestNight`; 34 new EditMode tests, 392/392 pass
 
 ## 3. Data
 - [ ] `RunConfig` endless fields: loop start 300 s, loop length 300 s, health and gold per loop, Sexton time 1200 s,

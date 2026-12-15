@@ -448,5 +448,58 @@ namespace Hordebreak.Tests.EditMode
             Assert.IsFalse(e.BreakSealed);
             Assert.IsFalse(e.Silence);
         }
+
+        // ---- Endless mode (GDD 1.19) ----
+
+        [Test]
+        public void ScheduleEndless_MainRunTimesMatchTheMainRoll()
+        {
+            KeeperSchedule main = KeeperSchedule.Roll(new Random(42), Timings);
+            KeeperSchedule endless = KeeperSchedule.Roll(new Random(42), Timings, EndlessTimings.Default);
+
+            Assert.AreEqual(main.Count + 2, endless.Count, "one keeper for each of the two loops before the Sexton");
+            for (int k = 0; k < main.Count; k++) Assert.AreEqual(main.TimeOf(k), endless.TimeOf(k), 1e-5f);
+        }
+
+        [Test]
+        public void ScheduleEndless_OneKeeperPerLoop_FromOneToThreeMinutesIn()
+        {
+            EndlessTimings endless = EndlessTimings.Default;
+            for (int seed = 0; seed < Seeds; seed++)
+            {
+                KeeperSchedule schedule = KeeperSchedule.Roll(new Random(seed), Timings, endless);
+                for (int n = 1; n <= 2; n++)
+                {
+                    float rise = schedule.TimeOf(Timings.WindowStarts.Length + n - 1);
+                    float loopStart = EndlessLoop.StartOf(n, endless);
+                    Assert.GreaterOrEqual(rise, loopStart + Timings.EndlessWindowStart);
+                    Assert.LessOrEqual(rise, loopStart + Timings.EndlessWindowStart + Timings.EndlessWindowLength);
+                    Assert.AreEqual(n, EndlessLoop.LoopOf(rise, endless), "the keeper rises inside its own loop");
+                }
+            }
+        }
+
+        [Test]
+        public void ScheduleEndless_WorstCase_EveryTrialEndsBeforeTheSexton()
+        {
+            EndlessTimings endless = EndlessTimings.Default;
+            float longest = Timings.WaitTime + Timings.HeavyTrialTime;
+            for (int seed = 0; seed < Seeds; seed++)
+            {
+                KeeperSchedule schedule = KeeperSchedule.Roll(new Random(seed), Timings, endless);
+                float gone = 0f;
+                for (int k = 0; k < schedule.Count; k++) gone = schedule.RiseTime(k, gone) + longest;
+                Assert.Less(gone, endless.SextonTime, $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void ScheduleEndless_SameSeed_SameKeepers()
+        {
+            KeeperSchedule a = KeeperSchedule.Roll(new Random(9), Timings, EndlessTimings.Default);
+            KeeperSchedule b = KeeperSchedule.Roll(new Random(9), Timings, EndlessTimings.Default);
+
+            for (int k = 0; k < a.Count; k++) Assert.AreEqual(a.TimeOf(k), b.TimeOf(k), 1e-5f);
+        }
     }
 }

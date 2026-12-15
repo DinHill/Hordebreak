@@ -15,6 +15,8 @@ namespace Hordebreak.Core
         /// <summary>Survived to the end (and beat its last boss) at least once: the next stage opens.</summary>
         public bool cleared;
         public int runs;
+        /// <summary>The latest clock time reached in endless mode, in seconds (0: never stayed the night). Added in 0.0.10.</summary>
+        public float longestNight;
     }
 
     /// <summary>The player's options, kept in the save file.</summary>
@@ -126,6 +128,9 @@ namespace Hordebreak.Core
 
         public float BestSeconds(string stage) => Find(stage)?.bestSeconds ?? 0f;
 
+        /// <summary>The latest time reached in endless mode on <paramref name="stage"/>, in seconds (0: never).</summary>
+        public float LongestNight(string stage) => Find(stage)?.longestNight ?? 0f;
+
         /// <summary>True if stage <paramref name="index"/> in <paramref name="order"/> is open: the first, or the one after a cleared stage.</summary>
         public bool IsUnlocked(IReadOnlyList<string> order, int index)
         {
@@ -157,11 +162,38 @@ namespace Hordebreak.Core
             return true;
         }
 
+        /// <summary>
+        /// Records the endless part of a run that stayed the night on <paramref name="stage"/> (GDD 1.19): banks the gold
+        /// and adds the kills earned after the win, which <see cref="RecordRun"/> already counted as a run, and keeps the
+        /// stage's Longest night. Returns true when <paramref name="seconds"/> is a new Longest night.
+        /// <code>
+        /// save.RecordRun(stage, 600f, won: true, gold: winGold, kills: killsAtDawn);   // at dawn
+        /// bool record = save.RecordNight(stage, session.Elapsed, endlessGold, endlessKills); // when the run ends
+        /// </code>
+        /// </summary>
+        public bool RecordNight(string stage, float seconds, int gold, int kills)
+        {
+            this.gold += Math.Max(0, gold);
+            totalKills += Math.Max(0, kills);
+            if (string.IsNullOrEmpty(stage)) return false;
+
+            StageRecord record = Find(stage);
+            if (record == null)
+            {
+                record = new StageRecord { stage = stage };
+                stages.Add(record);
+            }
+            if (seconds <= record.longestNight) return false;
+            record.longestNight = seconds;
+            return true;
+        }
+
         /// <summary>Fills in what an older or hand-edited file left out, and clamps the options.</summary>
         public void Repair()
         {
             if (stages == null) stages = new List<StageRecord>();
             stages.RemoveAll(s => s == null || string.IsNullOrEmpty(s.stage));
+            foreach (StageRecord record in stages) record.longestNight = Math.Max(0f, record.longestNight);
             if (shop == null) shop = new List<ShopLevel>();
             shop.RemoveAll(s => s == null || string.IsNullOrEmpty(s.id));
             foreach (ShopLevel record in shop)

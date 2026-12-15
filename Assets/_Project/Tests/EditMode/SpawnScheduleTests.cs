@@ -82,5 +82,28 @@ namespace Hordebreak.Tests
 
             CollectionAssert.AreEqual(new[] { 10, 2 }, counts);
         }
+
+        [Test]
+        public void RearmBursts_LoopStart_BossesComeAgain_EarlierWavesDoNot()
+        {
+            // A rush at 4:00, a boss at 5:00 and a pair at 9:00, as in the wave table (GDD: Spawning and waves).
+            var schedule = new SpawnSchedule(new[]
+            {
+                new SpawnWave(null, 240f, 250f, 0f, 0f, 30),
+                new SpawnWave(null, 300f, 0f, 0f, 0f, 1),
+                new SpawnWave(null, 540f, 0f, 0f, 0f, 2)
+            });
+            var counts = new int[3];
+            for (float t = 0f; t < 600f; t += 1f) schedule.Advance(t, 1f, counts);
+
+            schedule.RearmBursts(300f);
+            schedule.Advance(300f, 0.02f, counts);
+
+            CollectionAssert.AreEqual(new[] { 0, 1, 0 }, counts, "the loop replays from 5:00: its boss again, no rush");
+            schedule.Advance(540f, 0.02f, counts);
+            CollectionAssert.AreEqual(new[] { 0, 0, 2 }, counts);
+            schedule.Advance(541f, 0.02f, counts);
+            CollectionAssert.AreEqual(new[] { 0, 0, 0 }, counts, "once a loop");
+        }
     }
 }
