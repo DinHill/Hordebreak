@@ -1,5 +1,7 @@
 # Hordebreak 0.0.10: Run content
 
+**Closed 2026-12-15** (GDD 1.20): built, checked in play and documented; merged into `main`.
+
 Status: [ ] to do, [~] in progress, [x] done, [>] moved to a later version. Branch `Version_0.0.10` (from `main` after the 0.0.9
 checks `c2f8d55`); each finished group is committed and pushed, and the branch merges into `main` when the version closes.
 

@@ -1,12 +1,13 @@
 # Hordebreak
 
 A survivor-like roguelite made in Unity 6.6. You move; your weapons fire on their own. Kill the horde, collect XP
-gems, level up, pick upgrades, and survive ten minutes. When your kills fill the Break meter, press Space to break
+gems, level up, pick upgrades, and survive ten minutes until dawn; then leave with the win or stay the night in
+endless mode until the Sexton comes for you. When your kills fill the Break meter, press Space to break
 the horde. Each run rolls a weather that sweeps in three times as the night deepens: fog, rain, wind, an ash storm
 or a blizzard. Three times a run a graveyard keeper offers a deal: hold its ring under a curse for a reward.
 
-**Status:** v0.0.9: a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, a meta shop, reroll,
-skip and banish, four heroes, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
+**Status:** v0.0.10: a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, dawn and
+endless mode, breakable lanterns with food and the Vacuum, a meta shop, reroll, skip and banish, four heroes, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
 
@@ -29,6 +30,7 @@ short version.
 | Shop, heroes, options (lobby) | Tab, H, O | Select, North, West |
 | Move through a lobby menu | Movement keys, then Enter | D-pad, then South |
 | Pause, options | Esc | Start |
+| At dawn: leave, or stay the night | 1, 2 | West, North |
 | Restart after a run | Enter or Space | South |
 | Back to the lobby after a run | Esc, or the Lobby button | Start |
 | Cheat panel (Editor and debug builds) | F1 | |
@@ -42,7 +44,18 @@ with the Hordebreak page template. Serve the folder over HTTP to play it, for ex
 `python -m http.server 8077 --directory Builds/Web`, then open `http://127.0.0.1:8077`. In the browser the save
 goes to the browser's storage (IndexedDB), so it stays on that browser and device.
 
-## What is in it (0.0.9)
+## What is in it (0.0.10)
+
+- **Dawn:** at 10:00, once no boss is left, a bell rings and the horde turns to ash. Every gem flies to the hero
+  for 10 seconds of harvest, then the hero leaves with the win or stays the night.
+- **Endless mode:** staying banks the win first. The waves from 5:00 come round again every five minutes, each
+  loop tougher (+50% enemy health) and richer (+25% gold), with one graveyard keeper a loop and the weather still
+  blowing. At 20:00 the Sexton, a gaunt bell-ringer, walks in straight at the hero; nothing stops him, and his
+  touch ends the night. Each stage card in the lobby keeps the Longest night.
+- **Lanterns:** lamp posts, braziers and torches stand lit round the hero, in each stage's style. Any weapon
+  breaks one, and it drops floor food (heals 30), gold, or now and then the Vacuum, which pulls in every gem.
+
+From 0.0.9:
 
 - **Four heroes:** the Hunter, the Gravedigger, the Acolyte (Holy Aura, health regeneration) and the Ashwitch
   (Fireball, +15% area), each with a starting weapon and a bonus, unlocked by goals and picked on the lobby's
@@ -114,6 +127,9 @@ Every gameplay number lives in a ScriptableObject under `Assets/_Project/Scripta
 | `Run/ChestConfig`, `Run/AudioConfig`, `Run/VfxConfig` | Chest rolls and gold, sound cues, effect cues |
 | `Run/BreakConfig` | Break the horde: the meter, the burst and the slow time |
 | `Run/WeatherConfig` | The weather's schedule, strengths, speed floor, and each weather's numbers, colours and loop |
+| `Run/KeeperConfig` | Graveyard keepers: their windows, deals, curses, rewards and ring, and the endless window |
+| `Run/EndlessConfig` | Dawn's harvest, the endless loops' timing, health and gold, and the Sexton |
+| `Run/LanternConfig` | Lantern count and spacing, drop odds, food heal, gold, the Vacuum's timing, drop look |
 | `Run/CameraConfig`, `Run/MapConfig` | The shared isometric camera, map decor and ambient drift |
 | `Stages/*` | The stage catalog and one definition per stage (waves, mood, terrain, roster) |
 | `Enemies/*`, `Weapons/*`, `Upgrades/*` | One asset per enemy, weapon and upgrade |
