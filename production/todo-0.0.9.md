@@ -35,6 +35,9 @@ play; tuning waits for 0.1 (`production/todo-0.1.md`), where all four heroes are
 ## 4. Look and sound
 - [x] Voxel rigs `Acolyte` and `Ashwitch` in `tools/voxelart/build.py` (censer and staff glow), hero select cards
       (narrowed to 272 px so four fit)
+- [x] Hero select cards show the hero, not the starting weapon (owner, 2026-12-15): `HeroDefinition.portrait`, drawn
+      from each rig at one shared scale by Build Survivor Content (`AssetPreviews.Portrait`) into Art/Pixel/Portraits;
+      a locked hero shows as a dark shape with a lock. GDD: note it in "Characters" / HUD at the close
 - [x] Breadth card icon in `tools/pixelart` (build the named group only)
 
 ## 5. Remake the Hunter and the Gravedigger (owner, 2026-12-15: "not quite matching")

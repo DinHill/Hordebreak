@@ -65,6 +65,34 @@ namespace Hordebreak.EditorTools
 
             heroCatalog = Asset<HeroCatalog>("Heroes/HeroCatalog", _ => { });
             SetObjects(heroCatalog, "heroes", new Object[] { hunter, gravedigger, acolyte, ashwitch });
+            BakePortraits(new[] { hunter, gravedigger, acolyte, ashwitch });
+        }
+
+        private const string PortraitDir = Root + "/Art/Pixel/Portraits";
+        private const int PortraitWidth = 56, PortraitHeight = 64;
+
+        // The hero select cards' pictures (0.0.9): each hero's rig drawn small at one shared scale, saved as pixel art
+        // and set on the hero. Needs a graphics device: a build without one keeps the pictures already there.
+        private static void BakePortraits(HeroDefinition[] heroes)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                Debug.LogWarning("[Hordebreak] No graphics device: hero portraits not redrawn.");
+                return;
+            }
+            EnsureFolder(PortraitDir);
+            float view = 0f;
+            foreach (HeroDefinition hero in heroes) view = Mathf.Max(view, AssetPreviews.ViewHeight(hero.Rig));
+            foreach (HeroDefinition hero in heroes)
+            {
+                Texture2D picture = AssetPreviews.Portrait(hero.Rig, PortraitWidth, PortraitHeight, view);
+                if (picture == null) continue;
+                string path = $"{PortraitDir}/Portrait_{hero.name}.png";
+                System.IO.File.WriteAllBytes(path, picture.EncodeToPNG());
+                Object.DestroyImmediate(picture);
+                UnityEditor.AssetDatabase.ImportAsset(path, UnityEditor.ImportAssetOptions.ForceUpdate);
+                Set(hero, ("portrait", UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path)));
+            }
         }
 
         private static MetaUpgradeDefinition Meta(string file, string title, string effect, MetaStat stat, float amount, int levels,

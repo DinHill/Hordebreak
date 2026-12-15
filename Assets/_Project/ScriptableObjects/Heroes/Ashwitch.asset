@@ -17,6 +17,7 @@ MonoBehaviour:
   bonusText: +15% area
   startingWeapon: {fileID: 11400000, guid: 07e90112f613d0d439f156968cc22cc8, type: 2}
   rig: {fileID: 11400000, guid: 0588ec3cef366ea4aba26bfdc8e078c5, type: 2}
+  portrait: {fileID: 2800000, guid: 66f62a85c3712ea40a613b8100af1022, type: 3}
   maxHealthBonus: 0
   moveSpeedPercent: 0
   regenerationBonus: 0
