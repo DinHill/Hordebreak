@@ -1,6 +1,6 @@
 # Game Brief: Hordebreak
 
-> Status: 0.0.7 done; 0.0.8 (Graveyard keepers) next. This brief is the starting pitch from 0.0.1: the full,
+> Status: 0.0.8 done; 0.0.9 (the Acolyte and the Ashwitch) next. This brief is the starting pitch from 0.0.1: the full,
 > current design is the GDD Google Doc and the numbers are the balance sheet. The numbers below are the starter
 > tuning in `Assets/_Project/ScriptableObjects/`; change them there, not in code.
 
