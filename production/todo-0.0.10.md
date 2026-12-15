@@ -35,16 +35,17 @@ drops food 60% (heals 30), gold 30% (5 gold), Vacuum 10%, at most one Vacuum eve
       `SaveData.RecordNight` / `LongestNight`; 34 new EditMode tests, 392/392 pass
 
 ## 3. Data
-- [ ] `RunConfig` endless fields: loop start 300 s, loop length 300 s, health and gold per loop, Sexton time 1200 s,
+- [x] `RunConfig` endless fields: loop start 300 s, loop length 300 s, health and gold per loop, Sexton time 1200 s,
       harvest 10 s
-- [ ] `LanternConfig` (count, interval, drops, food heal, Vacuum rules) and a lantern `EnemyDefinition` per stage style
-- [ ] The Sexton `EnemyDefinition`; `KeeperConfig` endless window; `SurvivorContentBuilder` builds all of them
+- [x] `LanternConfig` (count, interval, drops, food heal, Vacuum rules) and a lantern `EnemyDefinition` per stage style
+- [x] The Sexton's numbers and rig (in `EndlessConfig`: it is not a horde enemy, so nothing can hurt or Break it);
+      `KeeperConfig` endless window; `SurvivorContentBuilder` builds all of them (`SurvivorContentBuilder.Endless.cs`)
 
-## 4. Build
-- [ ] Dawn at 10:00 with no boss alive: a bell, the horde turns to ash and drops its XP, 10 s of harvest, then the win
+## 4. Build (code done, not yet checked in play)
+- [~] Dawn at 10:00 with no boss alive: a bell, the horde turns to ash and drops its XP, 10 s of harvest, then the win
       screen with Leave and Stay the night; the win's gold is banked before endless starts
 - [ ] Endless: the spawner loops the wave table with the loop's health; the run's gold takes the loop's multiplier;
-      the HUD shows the loop ("Night 2"); weather keeps coming with its endless gaps; one keeper per loop
+      the HUD shows the loop ("LOOP 2"); weather keeps coming with its endless gaps; one keeper per loop
 - [ ] The Sexton at 20:00: a banner, an edge arrow, unkillable, untouched by Break, ends the run on touch (god mode
       only stops it in the cheat panel's test builds); an endless end screen with the time reached and the record
 - [ ] Lanterns: a stationary enemy type with 1 health, so every weapon (shots, auras, strikes, sweeps) breaks them with
@@ -52,13 +53,25 @@ drops food 60% (heals 30), gold 30% (5 gold), Vacuum 10%, at most one Vacuum eve
 - [ ] Pickups: floor food heals 30 on touch; the Vacuum magnetises every gem on the map at once
 - [ ] Stage cards in the lobby show the Longest night next to the best time
 
-## 5. Look and sound
-- [ ] Voxel rig `Sexton` in `tools/voxelart/build.py` (gaunt bell-ringer, hand bell, lantern glow), in the four heroes' kit style
-- [ ] Breakable lanterns in each stage's style (lamp post, brazier, torch) and their break effect
-- [ ] Models for the roast and the Vacuum; the ash at dawn
-- [ ] Sounds: the dawn bell, the Sexton's bell, eating, the Vacuum's pull
+      Built (2026-12-15, `e89fec8`): `RunPhase.Dawn`; `GameSession` harvest, `Leave`/`Stay`, `Endless`, `Loop`,
+      `WaveClock`, `CheatSkipTo`; spawner loops with `RearmBursts` and `EnemyService.HealthMultiplier`; dawn ash pulls
+      every gem in (`PickupService.MagnetizeAll`, a call made without the owner: say so at close); lanterns as
+      `EnemyBehaviour.Prop` (weapons aim at monsters first); `LanternService`; `SextonService` (`PlayerService.Fall`);
+      `SaveService` banks the win at Stay and the night's gold x the last loop's multiplier at the end; HUD dawn panel,
+      loop label, Sexton banner and arrow, endless end screen; lobby Longest night; cheat panel "Dawn and endless" and
+      "Lanterns". 399/399 EditMode tests pass, console clean.
 
-## 6. Check in play
+## 5. Look and sound (made, not yet seen in play)
+- [~] Voxel rig `Sexton` in `tools/voxelart/build.py` (gaunt bell-ringer, hand bell, lantern glow), in the four heroes' kit style
+- [~] Breakable lanterns in each stage's style (lamp post, brazier, torch) and their break effect
+- [~] Models for the roast and the Vacuum; the ash at dawn
+- [~] Sounds: the dawn bell, the Sexton's bell, eating, the Vacuum's pull
+
+      Made (`6d60b82`): `Sexton` rig (stovepipe hat, hand bell, lantern), `Lantern_LampPost/Brazier/Torch` rigs,
+      `Pickup_Roast/Coins/Vacuum`; effects DawnAsh, LanternBreak, VacuumPull, SextonArrive; sounds Dawn_Bell,
+      Loop_Bell, Sexton_Toll, Sexton_Bell, Lantern_Break, Pickup_Eat, Pickup_Vacuum (gold reuses Gold_Pickup).
+
+## 6. Check in play (next: stopped here at a safe point on 2026-12-15)
 - [ ] A run through dawn to Leave and to Stay; a loop with tougher enemies and more gold; lanterns and their drops;
       the Sexton at 20:00 (cheat speed); a keeper in a loop; the Longest night on the stage card; shots in
       `production/qa/evidence/0.0.10-*.png`; all EditMode tests pass
