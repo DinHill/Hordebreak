@@ -38,6 +38,10 @@ namespace Hordebreak.EditorTools
             BreakConfig breakConfig = BuildBreak();
             WeatherConfig weather = BuildWeather();
             KeeperConfig keepers = BuildKeepers();
+            EndlessConfig endless = BuildEndless();
+            LanternConfig lanternConfig = BuildLanterns();
+            var lanterns = new Dictionary<string, EnemyDefinition>();
+            var lanternOf = new Dictionary<RunConfig, EnemyDefinition> { [graveRun] = LanternFor(null, lanterns) };
             UpgradeDefinition gold = Upgrade("Gold", "Gold Pouch", "+25 gold.", UpgradeKind.Gold, 25f, 99, 0.4f);
             Put(gold, "icon", Icon("Gold"));
             BuildWeapons(graveRun, weapons);
@@ -55,17 +59,18 @@ namespace Hordebreak.EditorTools
                 RunConfig run = AssetDatabase.LoadAssetAtPath<RunConfig>($"{DataDir}/Stages/{recipe.Id}/RunConfig.asset");
                 if (run == null) continue;
                 runs.Add(run);
+                lanternOf[run] = LanternFor(recipe.Id, lanterns);
                 BuildStageMonsters(recipe, run);
             }
             foreach (RunConfig run in runs)
             {
                 Set(run, ("chests", chests), ("audio", audio), ("breakConfig", breakConfig), ("weatherConfig", weather),
-                    ("keeperConfig", keepers));
+                    ("keeperConfig", keepers), ("endless", endless), ("lanterns", lanternConfig), ("lanternEnemy", lanternOf[run]));
                 AddMissing(run, "upgrades", new List<Object> { gold });
             }
             var lobbyRun = AssetDatabase.LoadAssetAtPath<RunConfig>(DataDir + "/Stages/Lobby/RunConfig.asset");
             if (lobbyRun != null) Set(lobbyRun, ("audio", audio), ("chests", null), ("breakConfig", null), ("weatherConfig", null),
-                ("keeperConfig", null));
+                ("keeperConfig", null), ("endless", null), ("lanterns", null), ("lanternEnemy", null));
         }
 
         // ---------------- Weapons: icons, sounds, levels, evolutions ----------------

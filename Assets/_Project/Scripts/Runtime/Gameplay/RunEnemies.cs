@@ -4,7 +4,8 @@ using Hordebreak.Data;
 namespace Hordebreak.Gameplay
 {
     /// <summary>
-    /// Every enemy type a run can put on the field: its waves' enemies, what they split into, and what its bosses summon.
+    /// Every enemy type a run can put on the field: its waves' enemies, what they split into, what its bosses summon, and its
+    /// breakable lantern.
     /// Services make their batches and pools for all of them at start, so nothing allocates mid-run. Allocates: call it
     /// once, in Initialize.
     /// <code>foreach (EnemyDefinition e in RunEnemies.All(session.Config)) EnsureBatch(e);</code>
@@ -16,6 +17,7 @@ namespace Hordebreak.Gameplay
             var found = new List<EnemyDefinition>();
             if (run == null || run.Waves == null) return found;
             foreach (SpawnWave wave in run.Waves.Waves) Add(wave?.Enemy, found);
+            Add(run.LanternEnemy, found);
             return found;
         }
 

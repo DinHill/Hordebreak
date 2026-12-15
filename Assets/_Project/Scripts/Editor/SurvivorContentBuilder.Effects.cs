@@ -126,6 +126,22 @@ namespace Hordebreak.EditorTools
                 Layer("Fx_Cinder", Burst(14, 0.75f, 2f, 5.5f, lift: 4.5f, gravity: 14f, spin: 720f, height: 0.3f, startSize: 1.8f, endSize: 0.5f)),
                 Layer("Fx_AshPuff", Burst(4, 0.7f, 0.8f, 1.8f, lift: 1.8f, drag: 2.5f, spin: 40f, height: 0.2f, startSize: 0.8f, endSize: 0.05f, delay: 0.05f)),
                 Layer("Fx_Scorch", Burst(1, 2.8f, 0f, 0f, spin: 0f, height: 0.03f, startSize: 0.85f, endSize: 0f)));
+            // 0.0.10: dawn turns the horde to ash; a lantern shatters in sparks; the Vacuum's pull is a ring closing on the
+            // hero; the Sexton steps out of grave smoke.
+            Effect("DawnAsh",
+                Layer("Fx_AshPuff", Burst(4, 1.1f, 0.4f, 1.2f, lift: 2.2f, gravity: -0.4f, drag: 1.5f, spin: 60f, height: 0.5f, startSize: 1.2f, endSize: 0.1f)),
+                Layer("Fx_Cinder", Burst(5, 0.9f, 0.5f, 2f, lift: 2.5f, gravity: 1f, spin: 360f, height: 0.6f, startSize: 0.7f, endSize: 0f)));
+            Effect("LanternBreak",
+                Layer("Fx_Flash_Fire", Flash(1.6f, 0.15f, 0.9f)),
+                Layer("Fx_Shard_Fire", Burst(9, 0.6f, 2f, 4.5f, lift: 3f, gravity: 9f, spin: 540f, height: 0.9f, startSize: 0.8f, endSize: 0.2f)),
+                Layer("Fx_AshPuff", Burst(3, 0.8f, 0.4f, 1.2f, lift: 1.5f, drag: 2f, spin: 40f, height: 0.6f, startSize: 0.9f, endSize: 0.05f)));
+            Effect("VacuumPull",
+                Layer("Fx_Ring_Teal", Ring(0.7f, 14f, 0.6f, startSize: 0.6f, endSize: 2.2f, height: 0.2f)),
+                Layer("Fx_Ring_Gold", Ring(0.8f, 10f, 0.4f, startSize: 0.4f, endSize: 1.6f, height: 0.15f, delay: 0.15f)),
+                Layer("Fx_Shard_Teal", Burst(10, 0.6f, 1f, 3f, lift: 2.5f, gravity: -1f, startSize: 0.9f, height: 0.4f, delay: 0.5f)));
+            Effect("SextonArrive",
+                Layer("Fx_WispSmoke", Burst(8, 1.4f, 0.4f, 1.4f, lift: 1.6f, drag: 1.5f, spin: 40f, height: 0.3f, startSize: 1.6f, endSize: 0.2f)),
+                Layer("Fx_Ring_Violet", Ring(0.9f, 0.5f, 4f, startSize: 1.8f, endSize: 0.3f, height: 0.1f)));
             Effect("CollectBurst",
                 Layer("Fx_Shard_Teal", Burst(3, 0.3f, 1f, 2f, lift: 2f, gravity: -2f, startSize: 0.8f, height: 0.5f)));
         }

@@ -42,6 +42,12 @@ namespace Hordebreak.Data
         [SerializeField] private WeatherConfig weatherConfig;
         [Tooltip("Graveyard keepers: three deals a run, each a trial. Empty: no keepers (the lobby).")]
         [SerializeField] private KeeperConfig keeperConfig;
+        [Tooltip("Dawn and endless mode: the harvest, the loops and the Sexton. Empty: the run is won at its length (the lobby).")]
+        [SerializeField] private EndlessConfig endless;
+        [Tooltip("Breakable lanterns with floor food, gold and the Vacuum. Empty: no lanterns (the lobby).")]
+        [SerializeField] private LanternConfig lanterns;
+        [Tooltip("The stage's lantern (lamp post, brazier or torch): a stationary enemy with 1 health and the Prop behaviour.")]
+        [SerializeField] private EnemyDefinition lanternEnemy;
         [Tooltip("The soft shadow under the player and every enemy.")]
         [SerializeField] private SpriteSheet shadow;
         [SerializeField] private WeaponDefinition startingWeapon;
@@ -65,6 +71,9 @@ namespace Hordebreak.Data
         public BreakConfig Break => breakConfig;
         public WeatherConfig Weather => weatherConfig;
         public KeeperConfig Keepers => keeperConfig;
+        public EndlessConfig Endless => endless;
+        public LanternConfig Lanterns => lanterns;
+        public EnemyDefinition LanternEnemy => lanternEnemy;
         public SpriteSheet Shadow => shadow;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public IReadOnlyList<UpgradeDefinition> Upgrades => upgrades;

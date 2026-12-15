@@ -12,6 +12,11 @@ namespace Hordebreak.Data
         Ranged = 1,
         /// <summary>Chases; near the hero it stops, crouches for the windup, then dashes at its lunge speed.</summary>
         Lunger = 2,
+        /// <summary>
+        /// Stands still and never hurts: a breakable lantern (GDD: "Planned pickups"). Not counted as a kill, no XP, never
+        /// fills the Break meter, never moved back round the hero, and weapons aim at a monster first.
+        /// </summary>
+        Prop = 3,
     }
 
     /// <summary>One enemy type: its stats, its drop, its pixel art and its effects (drawn instanced, no GameObject).</summary>
@@ -91,6 +96,8 @@ namespace Hordebreak.Data
         public VfxCue DeathVfx => deathVfx;
         public SfxCue DeathSfx => deathSfx;
         public EnemyBehaviour Behaviour => behaviour;
+        /// <summary>A breakable lantern: see <see cref="EnemyBehaviour.Prop"/>.</summary>
+        public bool IsProp => behaviour == EnemyBehaviour.Prop;
         public float PreferredRange => preferredRange;
         public float FireInterval => fireInterval;
         public HostileShot Shot => shot;
