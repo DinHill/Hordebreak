@@ -1,0 +1,24 @@
+{
+  "name": "Lantern_Torch",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 40,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "Torch",
+      "parent": -1,
+      "joint": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": []
+    }
+  ]
+}

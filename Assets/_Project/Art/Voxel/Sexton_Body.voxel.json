@@ -1,0 +1,11 @@
+{
+  "name": "Sexton_Body",
+  "slices": 25,
+  "width": 14,
+  "depth": 11,
+  "pixelsPerVoxel": 1,
+  "voxels": 1851,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Pickup_Vacuum",
+  "slices": 13,
+  "width": 12,
+  "depth": 4,
+  "pixelsPerVoxel": 1,
+  "voxels": 272,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

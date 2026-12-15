@@ -1,0 +1,24 @@
+{
+  "name": "Lantern_LampPost",
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "pixelsPerVoxel": 1,
+  "height": 46,
+  "parts": [
+    {
+      "name": "Body",
+      "model": "LampPost",
+      "parent": -1,
+      "joint": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "motions": []
+    }
+  ]
+}

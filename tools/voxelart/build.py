@@ -4875,6 +4875,162 @@ def hero_kit_rigs() -> dict:
 RIGS.update(hero_kit_rigs())
 
 
+# ---------------------------------------------------------------- 0.0.10: the Sexton, breakable lanterns and their drops
+# The Sexton comes for a hero who stays too long in the night: a tall gaunt bell-ringer in the heroes' kit, a long black
+# coat with a white band at the throat, a stovepipe hat, a hand bell raised in the right hand and a lantern in the left.
+SEXTON_COAT = ramp("#4c4856", "#302c38", "#201d26", "#131118")
+SEXTON_SKIN = ramp("#d8d4cc", "#aea8a0", "#827c76", "#58524e")       # grey and bloodless
+SEXTON_EYE = hexc("#c8dcf0")                                         # pale cold light in the sockets; deep, the glow lifts it
+BELL_BRASS = ramp("#f0d080", "#c89a40", "#8a6420", "#54380e")
+
+
+def sexton_body(seed: int) -> VoxelVolume:
+    p = Part(-12, 12, -LEG, 16, -10, 10)
+    kit_skirt(p, SEXTON_COAT, seed, -LEG + 1.4, 2.2, slit=True)
+    kit_torso(p, SEXTON_COAT, seed + 1)
+    p.put(p.v.occ & p.surface() & (np.abs(p.x) < 0.6) & (p.z < 0) & (p.y < 11), SEXTON_COAT[3])   # the front seam
+    for by in (1.5, 3.5, 5.5, 7.5, 9.5):
+        p.face(-1.5, by, BONE_DARK[1])                                  # a column of bone buttons
+    collar = p.ball((0, 12.2, 0.3), (3.6, 1.2, 3.0)) & ~p.ball((0, 12.2, 0.3), (2.0, 1.6, 1.8))
+    p.put(collar, WAX[0])                                               # the white band at the throat
+    kit_belt(p, BOOTS[3], 0.5)
+    p.put(p.chain([(2.4, 0.5, -3.6), (2.8, -3.5, -4.0), (2.4, -6.0, -3.8)], 0.5), BONE_DARK[2])   # the bell rope's loop
+    return p.v
+
+
+def sexton_head(seed: int) -> VoxelVolume:
+    p = kit_head(seed, SEXTON_SKIN, SEXTON_EYE, glow=True)
+    face = p.ball((0, 5.6, -0.2), (4.8, 5.2, 4.6))
+    for sx in (-1, 1):                                                  # hollow cheeks
+        p.put(face & p.surface() & (np.abs(p.x - sx * 3.2) < 1.0) & (p.y > 2.4) & (p.y < 4.2) & (p.z < -1.0), SEXTON_SKIN[2])
+    for ex in (-1.5, 1.5):                                              # sunken sockets round the eyes
+        p.face(ex, 6.5, SEXTON_SKIN[3])
+    y, r = p.y, np.hypot(p.x, p.z + 0.2)
+    brim = (r <= 6.8) & (y >= 8.6) & (y <= 9.4)
+    p.put(brim, HAT[1])
+    p.tone(brim, HAT, seed + 2)
+    crown = (r <= 4.6 - 0.04 * np.clip(y - 9.4, 0, None)) & (y > 9.4) & (y <= 18.5)
+    p.put(crown, HAT[1])
+    p.tone(crown, HAT, seed + 3)
+    p.put(crown & (y < 11.2), SEXTON_COAT[0])                           # a faded band
+    for ex in (-2.5, -1.5, -0.5, 0.5, 1.5, 2.5):                        # the brim's shadow on the brow
+        p.face(ex, 7.5, SEXTON_SKIN[3])
+    return p.v
+
+
+def sexton_bell(seed: int) -> VoxelVolume:
+    """A brass hand bell held by its wooden handle (the joint), the mouth down, an iron clapper hanging in it."""
+    p = Part(-6, 6, -12, 4, -6, 6)
+    handle = p.rod((0, 3.0, 0), (0, -1.6, 0), 0.9)
+    p.put(handle, WOOD[1])
+    p.tone(handle, WOOD, seed)
+    y = p.y
+    t = np.clip((-2.0 - y) / 7.0, 0, 1)
+    r = 1.4 + 3.4 * t ** 1.4
+    shell = (np.hypot(p.x, p.z) <= r) & (y <= -2.0) & (y >= -9.0)
+    shell &= ~((np.hypot(p.x, p.z) <= r - 1.1) & (y < -3.2))            # hollow under the crown
+    p.put(shell, BELL_BRASS[1])
+    p.tone(shell, BELL_BRASS, seed + 1)
+    p.put(shell & (y < -8.2), BELL_BRASS[0])                            # the worn bright lip
+    p.put(p.ball((0, -9.4, 0), 0.9) | p.rod((0, -3.0, 0), (0, -9.0, 0), 0.4), IRON[2])
+    return p.v
+
+
+def sexton_models() -> dict:
+    return {
+        "Sexton_Body": (lambda: sexton_body(941), 1),
+        "Sexton_Head": (lambda: sexton_head(942), 1),
+        "Sexton_ArmL": (lambda: kit_arm(943, -1, SEXTON_COAT, SEXTON_COAT[1:], SEXTON_SKIN), 1),
+        "Sexton_ArmR": (lambda: kit_arm(944, 1, SEXTON_COAT, SEXTON_COAT[1:], SEXTON_SKIN, forward=True), 1),
+        "Sexton_Leg": (lambda: kit_leg(945, SEXTON_COAT, HAT), 1),
+        "Sexton_Bell": (lambda: sexton_bell(946), 1),
+    }
+
+
+MODELS.update(sexton_models())
+
+
+def sexton_rigs() -> dict:
+    """The Sexton stalks: a slow, long stride (0.7x the hero's), stooped, its head still and fixed on the hero, the bell
+    raised before it and rung in a steady swing, the lantern swaying at its side."""
+    sb, sl, sr = "Sexton_Body", "Sexton_ArmL", "Sexton_ArmR"
+    return {"Sexton": {"height": 48, "parts": hero_walk(sb, "Sexton_Leg", STRIDE * 0.7, 22, -6, -6) + [
+        rp("Head", "Sexton_Head", 0, sock(sb, "head"), [wave("Roll", 4, STRIDE * 0.7, 0.25), wave("Pitch", 2, STRIDE * 1.4, 0.25)]),
+        rp("ArmL", sl, 0, sock(sb, "armL"), [held("Roll", -8), wave("Pitch", 10, STRIDE * 0.7, 0.5)]),
+        rp("ArmR", sr, 0, sock(sb, "armR"), [held("Roll", 12), held("Pitch", -30), wave("Pitch", 8, 1.3)]),
+        rp("Bell", "Sexton_Bell", 4, sock(sr, "grip"), [held("Pitch", 20), wave("Pitch", 34, 1.3, 0.1), wave("Roll", 6, 0.65)]),
+        rp("Lantern", "GD_Lantern", 3, sock(sl, "grip"), [wave("Pitch", 18, STRIDE * 0.7, 0.25), wave("Roll", 8, STRIDE * 0.7)]),
+    ]}}
+
+
+RIGS.update(sexton_rigs())
+
+
+def lantern_rigs() -> dict:
+    """The breakable lanterns (GDD: Planned pickups): the stages' own lamp post, brazier and torch, standing still as a
+    one-part rig so the horde's renderer draws them and every weapon can break them."""
+    rigs = {}
+    for style in ("LampPost", "Brazier", "Torch"):
+        zs = np.nonzero(built(style).occ)[0]
+        rigs["Lantern_" + style] = {"height": int(zs.max() + 1), "parts": [part("Body", style, -1, (0, 0, 0))]}
+    return rigs
+
+
+RIGS.update(lantern_rigs())
+
+
+def roast(seed: int) -> VoxelVolume:
+    """Floor food: a roast haunch, crackled brown, a bone handle sticking out."""
+    p = Part(-7, 7, 0, 9, -5, 5)
+    meat = p.boulder((-1.0, 3.6, 0), (4.6, 3.4, 3.8), 2.4)
+    p.put(meat, ROAST[1])
+    p.tone(meat, ROAST, seed)
+    p.put(meat & (p.y > 5.4), ROAST[0])                                 # the glazed top
+    p.put(meat & p.surface() & (noise(meat.shape, seed + 1, 1) < 0.12), ROAST[3])   # char flecks
+    bone = p.rod((3.0, 3.6, 0), (6.4, 4.6, 0), 0.9) | p.ball((6.4, 4.8, 0.7), 1.1) | p.ball((6.4, 4.8, -0.7), 1.1)
+    p.put(bone, BONE[0])
+    return p.v
+
+
+def coins(seed: int) -> VoxelVolume:
+    """Gold from a lantern: a little stack of coins and one leaning on it."""
+    v = VoxelVolume(10, 10, 6)
+    for i, (cx, cy) in enumerate(((4.5, 4.5), (4.8, 4.4), (4.4, 4.7))):
+        v.cyl_z(cx, cy, 3.2, i, i, GILT[0] if i % 2 else GILT[1])
+    v.cyl_z(4.6, 4.6, 2.2, 3, 3, GILT[0])
+    v.box(7, 8, 2, 7, 1, 4, GILT[1])                                    # one on edge against the stack
+    paint(v, v.occ.copy(), GILT, seed)
+    return v
+
+
+def vacuum(seed: int) -> VoxelVolume:
+    """The Vacuum: an iron lodestone horseshoe, its tips glowing spirit-teal, that pulls every gem on the map in."""
+    p = Part(-7, 7, 0, 13, -3, 3)
+    ang = np.arctan2(p.y - 7.0, p.x)
+    rr = np.hypot(p.x, p.y - 7.0)
+    arc = (rr >= 3.2) & (rr <= 5.6) & (p.y >= 7.0) & (np.abs(p.z) <= 1.6)
+    legs = (np.abs(np.abs(p.x) - 4.4) <= 1.2) & (p.y >= 1.0) & (p.y < 7.0) & (np.abs(p.z) <= 1.6)
+    body = arc | legs
+    p.put(body, IRON[2])
+    p.tone(body, IRON, seed)
+    p.put(body & (p.y < 3.0), SPIRIT_TEAL, True)                        # the glowing poles
+    return p.v
+
+
+ROAST = ramp("#e0985a", "#b8683a", "#86442a", "#542a1c")
+
+
+def drop_models() -> dict:
+    return {
+        "Pickup_Roast": (lambda: roast(951), 1),
+        "Pickup_Coins": (lambda: coins(952), 1),
+        "Pickup_Vacuum": (lambda: vacuum(953), 1),
+    }
+
+
+MODELS.update(drop_models())
+
+
 def export_rig(name: str, rig: dict) -> None:
     for i, p in enumerate(rig["parts"]):
         if p["model"] not in MODELS:

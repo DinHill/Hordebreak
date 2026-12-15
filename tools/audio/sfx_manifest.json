@@ -522,6 +522,55 @@
       "duration_s": 1.6,
       "peak_dbfs": -2.0,
       "description": "A trial broken: a hard stone crack, crumbling rubble and a falling hollow groan."
+    },
+    {
+      "name": "Dawn_Bell",
+      "file": "Assets/_Project/Audio/Sfx/Dawn_Bell.wav",
+      "duration_s": 4.2,
+      "peak_dbfs": -2.0,
+      "description": "Dawn breaks: a bright major church bell (C4) rung twice over a warm rising swell, the night over."
+    },
+    {
+      "name": "Loop_Bell",
+      "file": "Assets/_Project/Audio/Sfx/Loop_Bell.wav",
+      "duration_s": 3.0,
+      "peak_dbfs": -4.0,
+      "description": "A new loop of the night: one low minor toll (A2), duller than dawn's, with a cold beating."
+    },
+    {
+      "name": "Sexton_Toll",
+      "file": "Assets/_Project/Audio/Sfx/Sexton_Toll.wav",
+      "duration_s": 5.8,
+      "peak_dbfs": -1.0,
+      "description": "The Sexton comes: a huge cracked bell (D2) tolled three times, the last one left to ring out."
+    },
+    {
+      "name": "Sexton_Bell",
+      "file": "Assets/_Project/Audio/Sfx/Sexton_Bell.wav",
+      "duration_s": 0.7,
+      "peak_dbfs": -6.0,
+      "description": "The Sexton's hand bell: a small dry brass ring (E5), quick and close, heard as it walks."
+    },
+    {
+      "name": "Lantern_Break",
+      "file": "Assets/_Project/Audio/Sfx/Lantern_Break.wav",
+      "duration_s": 0.8,
+      "peak_dbfs": -4.0,
+      "description": "A lantern breaks: glass shatters with a bright tinkle and the flame gutters out in a soft whoosh."
+    },
+    {
+      "name": "Pickup_Eat",
+      "file": "Assets/_Project/Audio/Sfx/Pickup_Eat.wav",
+      "duration_s": 0.6,
+      "peak_dbfs": -5.0,
+      "description": "Eating floor food: two quick crunchy bites and a warm rising heal tone."
+    },
+    {
+      "name": "Pickup_Vacuum",
+      "file": "Assets/_Project/Audio/Sfx/Pickup_Vacuum.wav",
+      "duration_s": 1.7,
+      "peak_dbfs": -3.0,
+      "description": "The Vacuum: a deep rising suction sweep that pulls in, ending in a bright spirit chime."
     }
   ]
 }

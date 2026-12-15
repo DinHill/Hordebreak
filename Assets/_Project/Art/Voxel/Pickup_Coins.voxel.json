@@ -1,0 +1,11 @@
+{
+  "name": "Pickup_Coins",
+  "slices": 5,
+  "width": 7,
+  "depth": 6,
+  "pixelsPerVoxel": 1,
+  "voxels": 150,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}
