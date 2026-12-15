@@ -24,7 +24,7 @@ namespace Hordebreak.EditorTools
         {
             EndlessConfig config = Asset<EndlessConfig>("Run/EndlessConfig", a => Set(a,
                 ("harvestSeconds", 10f), ("loopStart", 300f), ("loopLength", 300f), ("healthPerLoop", 0.5f), ("goldPerLoop", 0.25f),
-                ("sextonTime", 1200f), ("sextonSpeed", 1.5f), ("sextonRadius", 0.6f), ("sextonDistance", 24f), ("sextonScale", 1f),
+                ("sextonTime", 1200f), ("sextonSpeed", 1.5f), ("sextonRadius", 0.6f), ("sextonDistance", 24f), ("sextonScale", 1.3f),
                 ("bellGapFar", 2.4f), ("bellGapNear", 0.7f), ("bellNearDistance", 6f)));
 
             // Looks and sounds: refreshed on every build.
@@ -45,7 +45,7 @@ namespace Hordebreak.EditorTools
                 ("maxLanterns", 6), ("interval", 20f), ("lightMinDistance", 16f), ("lightMaxDistance", 22f), ("removeDistance", 45f),
                 ("spotTries", 6), ("foodWeight", 0.6f), ("goldWeight", 0.3f), ("vacuumWeight", 0.1f), ("vacuumEarliest", 180f),
                 ("vacuumCooldown", 180f), ("foodHeal", 30f), ("gold", 5), ("maxDrops", 12), ("touchRadius", 0.5f),
-                ("hoverHeight", 0.15f), ("bobHeight", 0.08f), ("spinSpeed", 90f)));
+                ("hoverHeight", 0.15f), ("bobHeight", 0.08f), ("spinSpeed", 90f), ("dropScale", 1.6f)));
 
             Set(config, ("foodModel", TryModel("Pickup_Roast")), ("goldModel", TryModel("Pickup_Coins")),
                 ("vacuumModel", TryModel("Pickup_Vacuum")));

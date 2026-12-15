@@ -90,7 +90,7 @@ namespace Hordebreak.Gameplay
             float reach = config.SextonRadius + player.Radius;
             if ((player.Position - Position).sqrMagnitude <= reach * reach)
             {
-                Debug.Log($"[Hordebreak] The Sexton takes the hero at {session.Elapsed:0.0}s.");
+                if (!player.GodMode) Debug.Log($"[Hordebreak] The Sexton takes the hero at {session.Elapsed:0.0}s.");
                 player.Fall();
                 return;
             }

@@ -41,17 +41,17 @@ drops food 60% (heals 30), gold 30% (5 gold), Vacuum 10%, at most one Vacuum eve
 - [x] The Sexton's numbers and rig (in `EndlessConfig`: it is not a horde enemy, so nothing can hurt or Break it);
       `KeeperConfig` endless window; `SurvivorContentBuilder` builds all of them (`SurvivorContentBuilder.Endless.cs`)
 
-## 4. Build (code done, not yet checked in play)
-- [~] Dawn at 10:00 with no boss alive: a bell, the horde turns to ash and drops its XP, 10 s of harvest, then the win
+## 4. Build
+- [x] Dawn at 10:00 with no boss alive: a bell, the horde turns to ash and drops its XP, 10 s of harvest, then the win
       screen with Leave and Stay the night; the win's gold is banked before endless starts
-- [ ] Endless: the spawner loops the wave table with the loop's health; the run's gold takes the loop's multiplier;
+- [x] Endless: the spawner loops the wave table with the loop's health; the run's gold takes the loop's multiplier;
       the HUD shows the loop ("LOOP 2"); weather keeps coming with its endless gaps; one keeper per loop
-- [ ] The Sexton at 20:00: a banner, an edge arrow, unkillable, untouched by Break, ends the run on touch (god mode
+- [x] The Sexton at 20:00: a banner, an edge arrow, unkillable, untouched by Break, ends the run on touch (god mode
       only stops it in the cheat panel's test builds); an endless end screen with the time reached and the record
-- [ ] Lanterns: a stationary enemy type with 1 health, so every weapon (shots, auras, strikes, sweeps) breaks them with
+- [x] Lanterns: a stationary enemy type with 1 health, so every weapon (shots, auras, strikes, sweeps) breaks them with
       no new hit code; not counted as a kill; drops food, gold or the Vacuum; not in the lobby
-- [ ] Pickups: floor food heals 30 on touch; the Vacuum magnetises every gem on the map at once
-- [ ] Stage cards in the lobby show the Longest night next to the best time
+- [x] Pickups: floor food heals 30 on touch; the Vacuum magnetises every gem on the map at once
+- [x] Stage cards in the lobby show the Longest night next to the best time
 
       Built (2026-12-15, `e89fec8`): `RunPhase.Dawn`; `GameSession` harvest, `Leave`/`Stay`, `Endless`, `Loop`,
       `WaveClock`, `CheatSkipTo`; spawner loops with `RearmBursts` and `EnemyService.HealthMultiplier`; dawn ash pulls
@@ -61,17 +61,31 @@ drops food 60% (heals 30), gold 30% (5 gold), Vacuum 10%, at most one Vacuum eve
       loop label, Sexton banner and arrow, endless end screen; lobby Longest night; cheat panel "Dawn and endless" and
       "Lanterns". 399/399 EditMode tests pass, console clean.
 
-## 5. Look and sound (made, not yet seen in play)
-- [~] Voxel rig `Sexton` in `tools/voxelart/build.py` (gaunt bell-ringer, hand bell, lantern glow), in the four heroes' kit style
-- [~] Breakable lanterns in each stage's style (lamp post, brazier, torch) and their break effect
-- [~] Models for the roast and the Vacuum; the ash at dawn
-- [~] Sounds: the dawn bell, the Sexton's bell, eating, the Vacuum's pull
+## 5. Look and sound
+- [x] Voxel rig `Sexton` in `tools/voxelart/build.py` (gaunt bell-ringer, hand bell, lantern glow), in the four heroes' kit style
+- [x] Breakable lanterns in each stage's style (lamp post, brazier, torch) and their break effect
+- [x] Models for the roast and the Vacuum; the ash at dawn
+- [x] Sounds: the dawn bell, the Sexton's bell, eating, the Vacuum's pull
 
       Made (`6d60b82`): `Sexton` rig (stovepipe hat, hand bell, lantern), `Lantern_LampPost/Brazier/Torch` rigs,
       `Pickup_Roast/Coins/Vacuum`; effects DawnAsh, LanternBreak, VacuumPull, SextonArrive; sounds Dawn_Bell,
       Loop_Bell, Sexton_Toll, Sexton_Bell, Lantern_Break, Pickup_Eat, Pickup_Vacuum (gold reuses Gold_Pickup).
 
-## 6. Check in play (next: stopped here at a safe point on 2026-12-15)
-- [ ] A run through dawn to Leave and to Stay; a loop with tougher enemies and more gold; lanterns and their drops;
+## 6. Check in play
+- [x] A run through dawn to Leave and to Stay; a loop with tougher enemies and more gold; lanterns and their drops;
       the Sexton at 20:00 (cheat speed); a keeper in a loop; the Longest night on the stage card; shots in
       `production/qa/evidence/0.0.10-*.png`; all EditMode tests pass
+
+      Checked (2026-12-15, graveyard, Hunter and Ashwitch, cheat panel hooks): lanterns break with no kill and drop
+      food (heals, stays at full health), gold (+5) and the Vacuum (every gem flies in); dawn waits for the bosses,
+      then 10 s of harvest and the Dawn panel; Stay banks the win (best time, gold, cleared) and starts loop 1 at
+      x1.5 health, loop 2 at x2 with the warden back; one keeper per loop inside its window; the Sexton comes at
+      20:00 and ends the night: "THE NIGHT IS OVER", NEW LONGEST NIGHT, +174 gold at loop 3's x1.75; Leave gives
+      the win; the stage card shows "Longest night 20:05". Shots: `0.0.10-lanterns-and-drops`, `-dawn-harvest`,
+      `-dawn-choice`, `-sexton-comes`, `-sexton`, `-night-end`, `-lobby-longest-night`. 399/399 EditMode tests pass;
+      the save was restored byte for byte. The sounds play in the run; the owner listens for the mix.
+
+      Fixed from the check: the Sexton's banner was covered by the loop, warden and weather banners that come in the
+      same second at 20:00 (it now holds while it shows); the Sexton drawn at 1.3x and the drops at 1.6x so they
+      read in the crowd; the Sexton logs once, not every frame under god mode; damage numbers capped so the cheat's
+      kill-all (float.MaxValue) no longer overflows the HUD (a bug from before 0.0.10).

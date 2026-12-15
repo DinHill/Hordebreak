@@ -218,7 +218,7 @@ namespace Hordebreak.Gameplay
                 if (batch == null) continue;
                 float bob = Mathf.Sin((clock * BobRate + d.Phase) * Mathf.PI * 2f) * config.BobHeight;
                 float yaw = clock * config.SpinSpeed + d.Phase * FullTurn;
-                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(d.Position, config.HoverHeight + bob), Quaternion.Euler(0f, yaw, 0f), Vector3.one));
+                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(d.Position, config.HoverHeight + bob), Quaternion.Euler(0f, yaw, 0f), Vector3.one * config.DropScale));
             }
             foodBatch?.Draw();
             goldBatch?.Draw();

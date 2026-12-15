@@ -909,6 +909,8 @@ namespace Hordebreak.UI
 
         private void ShowBanner(string message, bool good, bool weatherNews = false, bool keeperNews = false, bool sextonNews = false)
         {
+            // The Sexton comes as loop 3 starts, with its warden and maybe weather: his banner is not covered while it shows.
+            if (!sextonNews && bannerTimer > 0f && bossBanner.ClassListContains("boss-banner--sexton")) return;
             bossBanner.text = message;
             bossBanner.EnableInClassList("boss-banner--sexton", sextonNews);
             bossBanner.EnableInClassList("boss-banner--good", good);
@@ -947,6 +949,8 @@ namespace Hordebreak.UI
 
         // ---- Damage numbers ----
 
+        private const float MaxShownDamage = 999999f;
+
         private void OnEnemyDamaged(Enemy enemy, float amount)
         {
             if (!bound || floaters.Length == 0 || enemy == null || amount < 0.5f) return;
@@ -954,7 +958,8 @@ namespace Hordebreak.UI
 
             ref Floater f = ref floaters[nextFloater];
             nextFloater = (nextFloater + 1) % floaters.Length;
-            int value = Mathf.RoundToInt(amount);
+            // Capped: a cheat's kill-all hits for float.MaxValue, which would overflow an int.
+            int value = Mathf.RoundToInt(Mathf.Min(amount, MaxShownDamage));
             f.Label.text = value < CachedNumbers ? numbers[value] : value.ToString();
             f.Label.EnableInClassList("damage-number--big", amount >= bigHit);
             f.World = GroundPlane.ToWorld(enemy.Position, damageHeight * Mathf.Max(0.5f, enemy.Scale));

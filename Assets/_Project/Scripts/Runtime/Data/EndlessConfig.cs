@@ -48,7 +48,7 @@ namespace Hordebreak.Data
         [Tooltip("The gaunt bell-ringer (a voxel rig).")]
         [SerializeField] private VoxelRig sextonRig;
         [Tooltip("The rig's scale.")]
-        [SerializeField, Min(0.1f)] private float sextonScale = 1f;
+        [SerializeField, Min(0.1f)] private float sextonScale = 1.3f;
         [Tooltip("The toll as the Sexton comes.")]
         [SerializeField] private SfxCue sextonArriveSfx = new SfxCue();
         [Tooltip("The hand bell as it walks: rung every bell gap, faster as it nears.")]

@@ -33,6 +33,7 @@ MonoBehaviour:
   hoverHeight: 0.15
   bobHeight: 0.08
   spinSpeed: 90
+  dropScale: 1.6
   eatSfx:
     clips:
     - {fileID: 8300000, guid: 486fe656cda295146bfb7af6fc8fee63, type: 3}
