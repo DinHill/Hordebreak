@@ -19,6 +19,8 @@ namespace Hordebreak.Data
         [SerializeField] private WeaponDefinition startingWeapon;
         [Tooltip("The 3D voxel hero. Empty: the PlayerConfig's rig.")]
         [SerializeField] private VoxelRig rig;
+        [Tooltip("The hero select card's picture: the rig, drawn by Build Survivor Content into Art/Pixel/Portraits. Empty: the starting weapon's icon.")]
+        [SerializeField] private Texture2D portrait;
 
         [Header("Bonus")]
         [SerializeField] private float maxHealthBonus;
@@ -27,6 +29,8 @@ namespace Hordebreak.Data
         [Tooltip("Health regenerated per second.")]
         [SerializeField, Min(0f)] private float regenerationBonus;
         [SerializeField, Min(0)] private int rerolls;
+        [Tooltip("Whole percents of extra size for the area weapons only (the Ashwitch: 15). Adds with Breadth cards.")]
+        [SerializeField] private float areaPercent;
 
         [Header("Unlock")]
         [SerializeField] private HeroGoal goal = HeroGoal.None;
@@ -40,10 +44,12 @@ namespace Hordebreak.Data
         public string BonusText => bonusText;
         public WeaponDefinition StartingWeapon => startingWeapon;
         public VoxelRig Rig => rig;
+        public Texture2D Portrait => portrait;
         public float MaxHealthBonus => maxHealthBonus;
         public float MoveSpeedPercent => moveSpeedPercent;
         public float RegenerationBonus => regenerationBonus;
         public int Rerolls => rerolls;
+        public float AreaPercent => areaPercent;
         public HeroGoal Goal => goal;
         public int GoalAmount => goalAmount;
         public string GoalText => goalText;

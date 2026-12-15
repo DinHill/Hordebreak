@@ -1,10 +1,10 @@
 {
   "name": "Hero_Body",
-  "slices": 14,
+  "slices": 26,
   "width": 14,
-  "depth": 9,
+  "depth": 11,
   "pixelsPerVoxel": 1,
-  "voxels": 1490,
+  "voxels": 1402,
   "source": "tools/voxelart/build.py (sprite-stacking skill)",
   "motion": "",
   "shadow": true

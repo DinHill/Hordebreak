@@ -21,6 +21,8 @@ namespace Hordebreak.EditorTools
         private const float Pitch = 30f;
         /// <summary>A three-quarter turn, so a model shows its face and a side.</summary>
         private const float StartYaw = 150f;
+        /// <summary>A hero card's turn: the face to the camera, a little of the right side.</summary>
+        private const float PortraitYaw = -25f;
         private const float Margin = 1.08f;
         private static readonly int FocusId = Shader.PropertyToID("_HordebreakFocus");
         private static readonly Color Background = new Color(0.12f, 0.13f, 0.16f, 1f);
@@ -74,6 +76,49 @@ namespace Hordebreak.EditorTools
             u.BeginStaticPreview(new Rect(0f, 0f, width, height));
             RenderParts(u, StartYaw, width / (float)height);
             return u.EndStaticPreview();
+        }
+
+        /// <summary>
+        /// A hero card's picture: <paramref name="rig"/> at rest from the stage camera's angle on a clear background, at
+        /// a fixed scale (<paramref name="viewHeight"/> world units fill the picture's height, see <see cref="ViewHeight"/>)
+        /// so heroes keep their sizes side by side, feet at the bottom. Null if there is nothing to draw.
+        /// </summary>
+        public static Texture2D Portrait(VoxelRig rig, int width, int height, float viewHeight)
+        {
+            parts.Clear();
+            AddRig(rig);
+            if (parts.Count == 0) return null;
+            PreviewRenderUtility u = Utility();
+            Color background = u.camera.backgroundColor;
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            u.BeginStaticPreview(new Rect(0f, 0f, width, height));
+            u.camera.backgroundColor = Color.clear;
+            u.camera.targetTexture = target;
+            RenderParts(u, PortraitYaw, width / (float)height, viewHeight);
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = target;
+            var picture = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            picture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            picture.Apply();
+            RenderTexture.active = previous;
+            u.camera.targetTexture = null;
+            u.camera.backgroundColor = background;
+            Object.DestroyImmediate(u.EndStaticPreview());
+            RenderTexture.ReleaseTemporary(target);
+            return picture;
+        }
+
+        /// <summary>How tall <paramref name="rig"/> at rest looks to the stage camera, in world units: the tallest hero's
+        /// value given to <see cref="Portrait"/> draws every hero at one scale.</summary>
+        public static float ViewHeight(VoxelRig rig)
+        {
+            parts.Clear();
+            AddRig(rig);
+            if (parts.Count == 0) return 0f;
+            Camera camera = Utility().camera;
+            camera.transform.rotation = Quaternion.Euler(Pitch, 0f, 0f);
+            Extent(Matrix4x4.Rotate(Quaternion.Euler(0f, PortraitYaw, 0f)), camera, out Vector3 min, out Vector3 max);
+            return max.y - min.y;
         }
 
         // ---------------- What each asset shows ----------------
@@ -152,15 +197,12 @@ namespace Hordebreak.EditorTools
             utility = null;
         }
 
-        private static void RenderParts(PreviewRenderUtility u, float yaw, float aspect)
+        // Every part's own corners as the camera sees them: x right, y up, z into the view.
+        private static void Extent(Matrix4x4 turn, Camera camera, out Vector3 min, out Vector3 max)
         {
-            // The model turns on the spot; the camera keeps the stage's angle. The frame fits every part's own corners
-            // as the camera sees them, so a tall model fills the height and a wide one the width.
-            Matrix4x4 turn = Matrix4x4.Rotate(Quaternion.Euler(0f, yaw, 0f));
-            Camera camera = u.camera;
-            camera.transform.rotation = Quaternion.Euler(Pitch, 0f, 0f);
             Vector3 right = camera.transform.right, up = camera.transform.up, forward = camera.transform.forward;
-            Vector3 min = Vector3.one * float.MaxValue, max = Vector3.one * float.MinValue;
+            min = Vector3.one * float.MaxValue;
+            max = Vector3.one * float.MinValue;
             foreach ((Mesh mesh, Matrix4x4 matrix, Material _) in parts)
             {
                 Bounds local = mesh.bounds;
@@ -174,14 +216,31 @@ namespace Hordebreak.EditorTools
                     max = Vector3.Max(max, onView);
                 }
             }
+        }
+
+        // viewHeight above 0: a fixed scale, feet at the bottom (Portrait); else the frame fits the model.
+        private static void RenderParts(PreviewRenderUtility u, float yaw, float aspect, float viewHeight = 0f)
+        {
+            // The model turns on the spot; the camera keeps the stage's angle. The frame fits every part's own corners
+            // as the camera sees them, so a tall model fills the height and a wide one the width.
+            Matrix4x4 turn = Matrix4x4.Rotate(Quaternion.Euler(0f, yaw, 0f));
+            Camera camera = u.camera;
+            camera.transform.rotation = Quaternion.Euler(Pitch, 0f, 0f);
+            Vector3 right = camera.transform.right, up = camera.transform.up, forward = camera.transform.forward;
+            Extent(turn, camera, out Vector3 min, out Vector3 max);
             Vector3 middle = (min + max) * 0.5f;
+            float halfWidth = (max.x - min.x) * 0.5f, halfHeight = (max.y - min.y) * 0.5f;
+            if (viewHeight > 0f)
+            {
+                camera.orthographicSize = viewHeight * 0.5f * Margin;
+                middle.y = min.y - viewHeight * (Margin - 1f) * 0.25f + camera.orthographicSize;
+            }
+            else camera.orthographicSize = Mathf.Max(0.05f, Mathf.Max(halfHeight, halfWidth / Mathf.Max(0.1f, aspect))) * Margin;
             Vector3 centre = right * middle.x + up * middle.y + forward * middle.z;
             float depth = Mathf.Max(0.1f, max.z - min.z);
             camera.transform.position = centre - forward * depth * 2f;
             camera.nearClipPlane = 0.01f;
             camera.farClipPlane = depth * 4f;
-            float halfWidth = (max.x - min.x) * 0.5f, halfHeight = (max.y - min.y) * 0.5f;
-            camera.orthographicSize = Mathf.Max(0.05f, Mathf.Max(halfHeight, halfWidth / Mathf.Max(0.1f, aspect))) * Margin;
 
             foreach ((Mesh mesh, Matrix4x4 matrix, Material material) in parts)
                 for (int s = 0; s < mesh.subMeshCount; s++) u.DrawMesh(mesh, turn * matrix, material, s);

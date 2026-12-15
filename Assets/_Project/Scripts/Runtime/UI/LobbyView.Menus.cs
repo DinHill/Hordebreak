@@ -292,7 +292,8 @@ namespace Hordebreak.UI
             card.Root.AddToClassList("choice");
             card.Root.AddToClassList("choice--card");
             card.Root.AddToClassList("hero-card");
-            card.Icon = NewPart<VisualElement>("card-icon");
+            card.Icon = NewPart<VisualElement>("hero-portrait");
+            card.Icon.Add(NewPart<VisualElement>("hero-lock"));
             card.Name = NewPart<Label>("card-title");
             card.Name.text = hero.DisplayName;
             card.Text = NewPart<Label>("card-text");
@@ -358,9 +359,9 @@ namespace Hordebreak.UI
                 bool isChosen = hero == chosen;
                 card.Root.EnableInClassList("hero-card--locked", !unlocked);
                 card.Root.EnableInClassList("hero-card--chosen", isChosen);
-                Texture2D icon = hero.StartingWeapon != null ? hero.StartingWeapon.Icon : null;
-                // A locked hero shows the stylesheet's lock instead of the weapon.
-                card.Icon.style.backgroundImage = unlocked && icon != null ? new StyleBackground(icon) : new StyleBackground(StyleKeyword.Null);
+                // The hero's picture; a locked hero shows as a dark shape with a lock (the stylesheet).
+                Texture2D picture = hero.Portrait != null ? hero.Portrait : hero.StartingWeapon != null ? hero.StartingWeapon.Icon : null;
+                card.Icon.style.backgroundImage = picture != null ? new StyleBackground(picture) : new StyleBackground(StyleKeyword.Null);
                 if (isChosen) card.Status.text = "CHOSEN";
                 else if (unlocked) card.Status.text = "Pick";
                 else

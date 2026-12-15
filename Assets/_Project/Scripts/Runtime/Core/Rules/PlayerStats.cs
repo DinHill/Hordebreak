@@ -21,6 +21,13 @@ namespace Hordebreak.Core
         public int ExtraPierce { get; private set; }
         public float Regeneration { get; private set; }
 
+        /// <summary>
+        /// Size of the area weapons only (blasts, strikes, auras, clouds and the sweep's reach), 1 = unchanged. Percents
+        /// add: the Ashwitch's +15% and two Breadth stacks give 1 + 0.15 + 0.2 = 1.35 (GDD, "Characters"). Projectiles
+        /// and Nova Ring have no area, so it never touches them.
+        /// </summary>
+        public float AreaMultiplier { get; private set; } = 1f;
+
         /// <summary>Damage taken off every hit (the shop's Armour). A hit never falls below 1 damage.</summary>
         public float Armour { get; private set; }
 
@@ -67,6 +74,7 @@ namespace Hordebreak.Core
                 case UpgradeKind.ExtraProjectile: ExtraProjectiles += (int)Math.Round(amount); return true;
                 case UpgradeKind.Pierce: ExtraPierce += (int)Math.Round(amount); return true;
                 case UpgradeKind.Regeneration: Regeneration += amount; return true;
+                case UpgradeKind.Area: AreaMultiplier += percent; return true;
                 default: return false;
             }
         }

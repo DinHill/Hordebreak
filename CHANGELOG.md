@@ -128,3 +128,20 @@ and the git log.
 - Editor: 3D Inspector previews and Project thumbnails for the game's voxel models, rigs and sprite sheets
   (`AssetPreviews`).
 - Moved to 0.1 (Vertical slice): tuning every curse and reward in real runs, and a Break burst with more impact.
+
+## 0.0.9: The Acolyte and the Ashwitch (2026-12-15)
+
+- **Two new heroes**: the Acolyte (Holy Aura, +0.5 health per second and 1 reroll; unlocked by surviving to 5:00)
+  and the Ashwitch (Fireball, +15% area; unlocked by 1,000 kills in total). The Hunter gets the +10% move speed
+  the design always gave it.
+- **Area**: a new stat that grows only the area weapons (Fireball's blast, Holy Aura, Scythe Reap's sweep,
+  Lightning Strike, Poison Cloud and their evolutions); projectiles and Nova Ring keep their size.
+  `PlayerStats.AreaMultiplier`, `UpgradeKind.Area`, `HeroDefinition.areaPercent`.
+- **Breadth**: a new level-up card, +10% area per stack, up to 5. The pool has twenty-one cards.
+- **Heroes remade**: all four heroes are drawn from one sculpted voxel kit in `tools/voxelart` (rounded, shaded
+  limbs and a readable face, like the monsters). The Acolyte swings a censer of holy light; the Ashwitch wears a
+  singed hat and carries a burning staff; the Gravedigger's lantern now swings at the hip.
+- **Heroes screen**: each card shows a portrait of the hero, drawn from its rig when the content is built
+  (`AssetPreviews.Portrait`, `Art/Pixel/Portraits`); a locked hero shows as a dark shape with a lock. The cards
+  are narrower so four fit.
+- 358 EditMode tests.

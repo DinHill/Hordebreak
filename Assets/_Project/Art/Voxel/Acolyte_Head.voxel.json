@@ -1,0 +1,11 @@
+{
+  "name": "Acolyte_Head",
+  "slices": 15,
+  "width": 12,
+  "depth": 13,
+  "pixelsPerVoxel": 1,
+  "voxels": 1028,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

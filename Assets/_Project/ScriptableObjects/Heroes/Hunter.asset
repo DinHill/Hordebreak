@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.HeroDefinition
   displayName: The Hunter
   description: A red-hooded hunter of the dead, quick on her feet, with a storm in her staff.
-  bonusText: No weaknesses
+  bonusText: +10% move speed
   startingWeapon: {fileID: 11400000, guid: cc4204c35b570b3428c522d8dc8c5e0a, type: 2}
   rig: {fileID: 11400000, guid: 99577f4e6c2ee574fb236746e656be38, type: 2}
+  portrait: {fileID: 2800000, guid: 735a114a5f0a8cf4bbdb3ae51d32d21b, type: 3}
   maxHealthBonus: 0
-  moveSpeedPercent: 0
+  moveSpeedPercent: 10
   regenerationBonus: 0
   rerolls: 0
+  areaPercent: 0
   goal: 0
   goalAmount: 1
   goalText: 

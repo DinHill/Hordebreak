@@ -1,0 +1,11 @@
+{
+  "name": "Ashwitch_Staff",
+  "slices": 38,
+  "width": 6,
+  "depth": 4,
+  "pixelsPerVoxel": 1,
+  "voxels": 186,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": true
+}

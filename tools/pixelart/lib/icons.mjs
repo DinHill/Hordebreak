@@ -825,6 +825,22 @@ const weatherBlizzard = () => map("weatherBlizzard", [
   "................",
 ]);
 
+/** Breadth (0.0.9): a spirit ring with four bone arrows pointing out of its corners, for +area. */
+function breadth() {
+  const img = new Img(S, S), c = 7.5;
+  ring(img, c, c, 3.3, 1.5, (dx, dy) => lit(["t", "s", "z"], dx / 3.3, dy / 3.3));
+  pts(img, [[7, 7], [8, 8]], "y");
+  pts(img, [[8, 7], [7, 8]], "o");
+  // Each corner: an L-shaped head on the edge and a diagonal shaft back to the ring; lit from the top-left.
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const X = (v) => (sx > 0 ? v : 15 - v), Y = (v) => (sy > 0 ? v : 15 - v);
+    const head = sx > 0 && sy > 0 ? "W" : sx < 0 && sy < 0 ? "q" : "w", shaft = sx < 0 && sy < 0 ? "Q" : "q";
+    pts(img, [[X(1), Y(1)], [X(2), Y(1)], [X(3), Y(1)], [X(4), Y(1)], [X(1), Y(2)], [X(1), Y(3)], [X(1), Y(4)]], head);
+    pts(img, [[X(2), Y(2)], [X(3), Y(3)]], shaft);
+  }
+  return img;
+}
+
 /** Every icon, as [name, Img], in the order the contact sheet shows them. */
 export function icons() {
   const list = [
@@ -837,7 +853,7 @@ export function icons() {
     ["Icon_BlightMire", blightMire(), "gold"],
     ["Icon_Vitality", vitality()], ["Icon_Swiftness", swiftness()], ["Icon_Magnet", magnet()], ["Icon_Power", power()],
     ["Icon_Haste", haste()], ["Icon_Multishot", multishot()], ["Icon_Piercing", piercing()], ["Icon_Velocity", velocity()],
-    ["Icon_Wisdom", wisdom()], ["Icon_Regeneration", regeneration()],
+    ["Icon_Wisdom", wisdom()], ["Icon_Regeneration", regeneration()], ["Icon_Breadth", breadth()],
     ["Icon_Mend", mend()], ["Icon_Gold", goldCoins()], ["Icon_Chest", chest()], ["Icon_Skull", skull()], ["Icon_Lock", lock()],
     ["Icon_Clock", clock()],
     ["Icon_Shield", shield()], ["Icon_Reroll", reroll()], ["Icon_Skip", skipArrows()], ["Icon_Banish", banishCard()],

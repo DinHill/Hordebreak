@@ -30,6 +30,8 @@ namespace Hordebreak.Core
         /// <summary>Adds the upgrade's weapon to the player's arsenal.</summary>
         NewWeapon,
         /// <summary>+amount gold (a fallback card).</summary>
-        Gold
+        Gold,
+        /// <summary>+% size for the area weapons (Breadth, the Ashwitch). Last, so saved kinds keep their numbers.</summary>
+        Area
     }
 }

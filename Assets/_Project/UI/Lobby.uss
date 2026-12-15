@@ -266,14 +266,27 @@
 }
 
 .hero-card {
-    width: 340px;
+    width: 272px;
     min-height: 300px;
     align-items: center;
 }
 
-.hero-card .card-icon {
-    width: 80px;
-    height: 80px;
+.hero-portrait {
+    width: 168px;
+    height: 192px;
+    align-self: center;
+    margin: 0 0 4px 0;
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-lock {
+    width: 32px;
+    height: 32px;
+    background-image: url("../Art/Pixel/Icons/Icon_Lock.png");
+    -unity-background-scale-mode: scale-to-fit;
+    display: none;
 }
 
 .hero-bonus {
@@ -300,8 +313,12 @@
     background-color: rgba(10, 12, 16, 0.6);
 }
 
-.hero-card--locked .card-icon {
-    background-image: url("../Art/Pixel/Icons/Icon_Lock.png");
+.hero-card--locked .hero-portrait {
+    -unity-background-image-tint-color: rgb(14, 14, 20);
+}
+
+.hero-card--locked .hero-lock {
+    display: flex;
 }
 
 .hero-card--locked .hero-status {
