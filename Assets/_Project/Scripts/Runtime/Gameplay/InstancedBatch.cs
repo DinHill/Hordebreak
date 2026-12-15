@@ -20,6 +20,7 @@ namespace Hordebreak.Gameplay
 
         private readonly Mesh mesh;
         private static MaterialPropertyBlock effectProperties;
+        private static MaterialPropertyBlock threatProperties;
         private RenderParams renderParams;
         private readonly Matrix4x4[] matrices;
         private readonly bool canDraw;
@@ -66,6 +67,22 @@ namespace Hordebreak.Gameplay
                 effectProperties.SetFloat("_IsEffect", 1f);
             }
             renderParams.matProps = effectProperties;
+        }
+
+        /// <summary>
+        /// Draws this batch as a threat: the colour-blind and high-contrast options recolour and boost it (the shaders'
+        /// <c>_IsThreat</c>). For telegraphs and enemy shots: what can hurt the hero.
+        /// <code>marks = new SpriteBatch(config.Telegraph, capacity); marks.MarkAsThreat();</code>
+        /// </summary>
+        public void MarkAsThreat()
+        {
+            if (!canDraw) return;
+            if (threatProperties == null)
+            {
+                threatProperties = new MaterialPropertyBlock();
+                threatProperties.SetFloat("_IsThreat", 1f);
+            }
+            renderParams.matProps = threatProperties;
         }
 
         public void Clear() => Count = 0;

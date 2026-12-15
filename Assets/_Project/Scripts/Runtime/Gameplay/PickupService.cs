@@ -45,6 +45,9 @@ namespace Hordebreak.Gameplay
         public int TickPriority => tickPriority;
         public int GemCount => count;
 
+        /// <summary>Where gem <paramref name="index"/> (0 to <see cref="GemCount"/> - 1) lies. Example: <c>pickups.GemPosition(0)</c>.</summary>
+        public Vector2 GemPosition(int index) => gems[index].Position;
+
         /// <summary>Raised when the player collects a gem, with where it was and its XP.</summary>
         public event Action<Vector2, int> OnCollected;
 

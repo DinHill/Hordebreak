@@ -198,7 +198,7 @@ namespace Hordebreak.Gameplay
                 case BossAttackKind.Slam:
                     // The ring lands by itself after the windup, hurting the hero if still inside.
                     telegraphs.Strike(boss.Position, attack.Radius + boss.Radius, attack.Windup, attack.Damage, attack.LandVfx,
-                        attack.LandSfx, attack.FallModel);
+                        attack.LandSfx, attack.FallModel, false, boss.Definition.DisplayName);
                     break;
                 case BossAttackKind.Charge:
                     slot.ChargeDirection = toHero.sqrMagnitude > 1e-6f ? toHero.normalized : Vector2.right;
@@ -206,7 +206,7 @@ namespace Hordebreak.Gameplay
                     break;
                 case BossAttackKind.Rain:
                     // Each spot lands after its own windup, the first under the hero.
-                    telegraphs.Rain(attack, player.Position, session.Random);
+                    telegraphs.Rain(attack, player.Position, session.Random, boss.Definition.DisplayName);
                     break;
             }
         }
@@ -235,7 +235,7 @@ namespace Hordebreak.Gameplay
                     boss.ForcedTimer = attack.Duration;
                     break;
                 case BossAttackKind.Volley:
-                    if (attack.Shot != null && attack.Shot.IsSet) hostile.Fire(attack.Shot, boss.Position, toHero);
+                    if (attack.Shot != null && attack.Shot.IsSet) hostile.Fire(attack.Shot, boss.Position, toHero, boss.Definition.DisplayName);
                     break;
             }
         }

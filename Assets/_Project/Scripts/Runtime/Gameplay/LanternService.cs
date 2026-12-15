@@ -67,6 +67,12 @@ namespace Hordebreak.Gameplay
         /// <summary>Drops lying on the ground now.</summary>
         public int DropCount => dropCount;
 
+        /// <summary>Where drop <paramref name="index"/> (0 to <see cref="DropCount"/> - 1) lies, and what it is.</summary>
+        public Vector2 DropPosition(int index) => drops[index].Position;
+
+        /// <summary>What drop <paramref name="index"/> is. Example: <c>lanterns.DropKind(0) == LanternDrop.Food</c>.</summary>
+        public LanternDrop DropKind(int index) => drops[index].Kind;
+
         /// <summary>Raised when the hero picks a drop up, with its kind.</summary>
         public event Action<LanternDrop> OnPickedUp;
 

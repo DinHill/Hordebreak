@@ -59,6 +59,21 @@ namespace Hordebreak.Gameplay
             }
         }
 
+        /// <summary>
+        /// How far the view's corners reach on the ground from the focus, for this screen's shape
+        /// (<see cref="CameraRig.VisibleGroundRadius"/>). 0 with no camera.
+        /// </summary>
+        public float VisibleGroundRadius
+        {
+            get
+            {
+                Camera camera = View;
+                if (camera == null) return 0f;
+                CameraConfig rig = Settings;
+                return CameraRig.VisibleGroundRadius(rig.Pitch, rig.VisibleHeight, camera.aspect);
+            }
+        }
+
         /// <summary>Screen-relative input (x right, y up the screen) as a direction on the ground.</summary>
         public Vector2 ScreenToGround(Vector2 input) => CameraRig.ScreenToGround(input, Settings.Yaw);
 

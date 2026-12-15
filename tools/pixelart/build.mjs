@@ -105,6 +105,8 @@ const EFFECTS = [
 
   // One-shots for evolutions, chests and elites. skip: seconds of the effect dropped from its start (the firework's
   // climbing shell). under: a second effect drawn beneath, its origin `at` from this one's.
+  // Break the horde's blast at the hero (0.1): the plasma explosion in ice and white.
+  { group: "Vfx", name: "BreakCore", id: "explosions/plasma-explosion", render: "blend", speed: 1.3, until: 1.1, opts: { palette: ICE.slice(1), accent: ["#162c5c", "#58b4ec", "#9bdcff", "#d8f4ff", "#ffffff"] } },
   { group: "Vfx", name: "EvolutionBurst", id: "explosions/plasma-explosion", render: "blend", speed: 1.2, until: 1.25, opts: { palette: M.GOLD_UP, accent: M.VIOLET_UP } },
   { group: "Vfx", name: "ChestOpen", id: "explosions/firework-burst", render: "blend", speed: 1.6, skip: 0.42, until: 2.5, opts: { palette: M.GOLD_UP.slice(1), core: M.GOLD_UP } },
   { group: "Vfx", name: "EliteDeath", id: "spawn/poof", render: "blend", speed: 1.3, opts: { palette: M.ELITE_SMOKE, stars: ["#d42a30", "#ffe066", "#ffffff"] },
@@ -201,6 +203,7 @@ if (wanted("Vfx")) {
   cue("Vfx", "ChestBeam", C.chestBeam());
   cue("Vfx", "SlamImpact", C.slamImpact());
   cue("Vfx", "EmberImpact", C.emberImpact());
+  cue("Vfx", "BreakWave", C.breakWave()); // Break the horde's shockwave front (0.1)
   // the floors of the standing effects, flat on the ground (0.0.7)
   cue("Vfx", "StrikeGround", GR.strikeGround({ skip: STRIKE_LANDS }));
   cue("Vfx", "BlastGround", GR.blastGround());
@@ -215,6 +218,7 @@ const plain = (group, items, scale) => {
   results.push(`${group}  ${items.length} images`);
 };
 if (wanted("Icons")) plain("Icons", I.icons(), 4);
+if (wanted("Hud")) plain("Hud", [["ImpactLines", C.impactLines()]], 2); // Break the horde's impact frame (0.1)
 if (wanted("Ui")) {
   const ui = U.frames();
   plain("Ui", ui, 4);

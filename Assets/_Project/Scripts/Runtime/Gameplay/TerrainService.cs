@@ -32,6 +32,9 @@ namespace Hordebreak.Gameplay
         private FlowField flow;
         private float fallTimer;
 
+        /// <summary>What the run log names a falling bone that hurt the hero.</summary>
+        public const string FallingBonesSource = "Falling bones";
+
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
 
@@ -78,7 +81,7 @@ namespace Hordebreak.Gameplay
                 fallTimer -= deltaTime;
                 if (fallTimer <= 0f)
                 {
-                    telegraphs.Rain(Config.BoneFall, player.Position, session.Random);
+                    telegraphs.Rain(Config.BoneFall, player.Position, session.Random, FallingBonesSource);
                     fallTimer = Config.BoneFall.Cooldown;
                 }
             }

@@ -44,6 +44,9 @@ namespace Hordebreak.Gameplay
         /// <summary>Draws these sprites as an effect, faded by the effect opacity option (see <see cref="InstancedBatch.MarkAsEffect"/>).</summary>
         public void MarkAsEffect() => batch.MarkAsEffect();
 
+        /// <summary>Draws this batch as a threat (see <see cref="InstancedBatch.MarkAsThreat"/>).</summary>
+        public void MarkAsThreat() => batch.MarkAsThreat();
+
         public void Clear() => batch.Clear();
 
         /// <summary>

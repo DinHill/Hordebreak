@@ -4,7 +4,8 @@ namespace Hordebreak.Data
 {
     /// <summary>
     /// The game's own sounds (those no weapon, monster or chest carries), the voice budget, the XP gem's rising pitch,
-    /// and the music slots (empty until the music is made: the hooks play nothing). Shared by every stage's RunConfig.
+    /// the lobby and boss music and when a stage's music layers come in (a slot left empty plays nothing). Shared by every
+    /// stage's RunConfig.
     /// Design: GDD, "Audio".
     /// </summary>
     [CreateAssetMenu(menuName = "Hordebreak/Audio Config", fileName = "AudioConfig")]
@@ -54,6 +55,12 @@ namespace Hordebreak.Data
         [SerializeField] private AudioClip bossMusic;
         [Tooltip("Seconds to cross-fade between tracks.")]
         [SerializeField, Min(0f)] private float musicFade = 1.5f;
+        [Tooltip("A stage's drum stem fades in from this point in the run, in seconds (each stage's StageDefinition holds its stems).")]
+        [SerializeField, Min(0f)] private float drumsFrom = 180f;
+        [Tooltip("A stage's full stem fades in from this point in the run, in seconds.")]
+        [SerializeField, Min(0f)] private float fullFrom = 480f;
+        [Tooltip("Seconds a stage's later layer takes to rise to full volume.")]
+        [SerializeField, Min(0f)] private float layerFade = 8f;
 
         public int Voices => voices;
         public SfxCue PlayerHurt => playerHurt;
@@ -82,5 +89,8 @@ namespace Hordebreak.Data
         public AudioClip StageMusic => stageMusic;
         public AudioClip BossMusic => bossMusic;
         public float MusicFade => musicFade;
+        public float DrumsFrom => drumsFrom;
+        public float FullFrom => fullFrom;
+        public float LayerFade => layerFade;
     }
 }

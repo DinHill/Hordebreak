@@ -1,0 +1,138 @@
+[
+  {
+    "name": "Music_AshenAbbey_Calm",
+    "seconds": 34.286,
+    "bpm": 112,
+    "bars": 16,
+    "peak_db": -7.2,
+    "description": "Ashen Abbey: C harmonic minor, a choir pad, a saw lead and heavier drums."
+  },
+  {
+    "name": "Music_AshenAbbey_Drums",
+    "seconds": 34.286,
+    "bpm": 112,
+    "bars": 16,
+    "peak_db": -8.94,
+    "description": "Ashen Abbey: C harmonic minor, a choir pad, a saw lead and heavier drums."
+  },
+  {
+    "name": "Music_AshenAbbey_Full",
+    "seconds": 34.286,
+    "bpm": 112,
+    "bars": 16,
+    "peak_db": -11.29,
+    "description": "Ashen Abbey: C harmonic minor, a choir pad, a saw lead and heavier drums."
+  },
+  {
+    "name": "Music_Boss_Full",
+    "seconds": 27.429,
+    "bpm": 140,
+    "bars": 16,
+    "peak_db": -3.0,
+    "description": "Boss: D harmonic minor at 140, driving bass, toms and a pulse lead."
+  },
+  {
+    "name": "Music_DrownedChapel_Calm",
+    "seconds": 49.231,
+    "bpm": 78,
+    "bars": 16,
+    "peak_db": -7.16,
+    "description": "Drowned Chapel: E dorian, a drowned organ and slow bells, the slowest of the stages."
+  },
+  {
+    "name": "Music_DrownedChapel_Drums",
+    "seconds": 49.231,
+    "bpm": 78,
+    "bars": 16,
+    "peak_db": -11.15,
+    "description": "Drowned Chapel: E dorian, a drowned organ and slow bells, the slowest of the stages."
+  },
+  {
+    "name": "Music_DrownedChapel_Full",
+    "seconds": 49.231,
+    "bpm": 78,
+    "bars": 16,
+    "peak_db": -10.2,
+    "description": "Drowned Chapel: E dorian, a drowned organ and slow bells, the slowest of the stages."
+  },
+  {
+    "name": "Music_FrostfellBarrows_Calm",
+    "seconds": 45.714,
+    "bpm": 84,
+    "bars": 16,
+    "peak_db": -7.42,
+    "description": "Frostfell Barrows: F# minor, glassy bells and a cold triangle melody."
+  },
+  {
+    "name": "Music_FrostfellBarrows_Drums",
+    "seconds": 45.714,
+    "bpm": 84,
+    "bars": 16,
+    "peak_db": -10.0,
+    "description": "Frostfell Barrows: F# minor, glassy bells and a cold triangle melody."
+  },
+  {
+    "name": "Music_FrostfellBarrows_Full",
+    "seconds": 45.714,
+    "bpm": 84,
+    "bars": 16,
+    "peak_db": -9.66,
+    "description": "Frostfell Barrows: F# minor, glassy bells and a cold triangle melody."
+  },
+  {
+    "name": "Music_GraveyardForest_Calm",
+    "seconds": 41.739,
+    "bpm": 92,
+    "bars": 16,
+    "peak_db": -8.62,
+    "description": "Graveyard Forest: D minor, plucked lute over a slow pad, a bell every other bar."
+  },
+  {
+    "name": "Music_GraveyardForest_Drums",
+    "seconds": 41.739,
+    "bpm": 92,
+    "bars": 16,
+    "peak_db": -10.83,
+    "description": "Graveyard Forest: D minor, plucked lute over a slow pad, a bell every other bar."
+  },
+  {
+    "name": "Music_GraveyardForest_Full",
+    "seconds": 41.739,
+    "bpm": 92,
+    "bars": 16,
+    "peak_db": -10.83,
+    "description": "Graveyard Forest: D minor, plucked lute over a slow pad, a bell every other bar."
+  },
+  {
+    "name": "Music_Lobby_Calm",
+    "seconds": 27.429,
+    "bpm": 70,
+    "bars": 8,
+    "peak_db": -3.0,
+    "description": "The lobby and title screen: A minor, a quiet lute and pad by the campfire."
+  },
+  {
+    "name": "Music_OssuaryHills_Calm",
+    "seconds": 36.923,
+    "bpm": 104,
+    "bars": 16,
+    "peak_db": -9.08,
+    "description": "Ossuary Hills: A phrygian, a bone marimba and a quick lute."
+  },
+  {
+    "name": "Music_OssuaryHills_Drums",
+    "seconds": 36.923,
+    "bpm": 104,
+    "bars": 16,
+    "peak_db": -12.1,
+    "description": "Ossuary Hills: A phrygian, a bone marimba and a quick lute."
+  },
+  {
+    "name": "Music_OssuaryHills_Full",
+    "seconds": 36.923,
+    "bpm": 104,
+    "bars": 16,
+    "peak_db": -9.66,
+    "description": "Ossuary Hills: A phrygian, a bone marimba and a quick lute."
+  }
+]

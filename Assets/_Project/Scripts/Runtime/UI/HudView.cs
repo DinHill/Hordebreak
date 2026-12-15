@@ -117,7 +117,8 @@ namespace Hordebreak.UI
         private bool breakPulse;
 
         private VisualElement root, hudRoot, xpFill, healthFill, levelUpPanel, pausePanel, endPanel, chestPanel, choicesRoot;
-        private VisualElement bossBox, bossFill, chestItemsRoot, damageLayer, arrowLayer;
+        private VisualElement bossBox, bossFill, chestItemsRoot, damageLayer, arrowLayer, impactFlash, impactLines;
+        private float impactLeft;
         private Label levelLabel, timeLabel, killsLabel, goldLabel, healthLabel, endTitle, endStats, endRecord;
         private Label bossName, bossBanner, chestTitle, chestReward, levelUpHint, endGold;
         private Button collectButton, rerollButton, skipButton, banishButton;
@@ -182,6 +183,7 @@ namespace Hordebreak.UI
             session.OnLoopStarted += OnLoopStarted;
             if (sexton != null) sexton.OnArrived += OnSextonArrived;
             if (lanterns != null) lanterns.OnPickedUp += OnLanternPickedUp;
+            if (breakService != null) breakService.OnBurstStarted += OnBurstStarted;
         }
 
         public void Tick(float deltaTime)
@@ -193,6 +195,7 @@ namespace Hordebreak.UI
             xpFill.style.width = Length.Percent(progression.XpFraction * 100f);
             healthFill.style.width = Length.Percent(player.Health.Fraction * 100f);
             TickBreak();
+            TickImpact();
             TickWeather();
             TickTrial();
             TickLoop();
@@ -248,6 +251,8 @@ namespace Hordebreak.UI
             chestItemsRoot = r.Q("chest-items");
             damageLayer = r.Q("damage-layer");
             arrowLayer = r.Q("arrow-layer");
+            impactFlash = r.Q("impact-flash");
+            impactLines = r.Q("impact-lines");
             levelLabel = r.Q<Label>("level-label");
             timeLabel = r.Q<Label>("time-label");
             killsLabel = r.Q<Label>("kills-label");
@@ -448,6 +453,36 @@ namespace Hordebreak.UI
             if (pulse == breakPulse) return;
             breakPulse = pulse;
             breakBar.EnableInClassList("break-bar--pulse", pulse);
+        }
+
+        private void OnBurstStarted()
+        {
+            BreakConfig config = breakService != null ? breakService.Config : null;
+            impactLeft = config != null ? config.ImpactSeconds : 0f;
+        }
+
+        // The Break's impact frame (0.1): white speed lines round the screen's edge for a third of a second of real time,
+        // and a white flash over its first half only. Reduce flashing scales the flash down to nothing and halves the lines.
+        private void TickImpact()
+        {
+            if (impactFlash == null || impactLines == null) return;
+            BreakConfig config = breakService != null ? breakService.Config : null;
+            if (impactLeft <= 0f || config == null || config.ImpactSeconds <= 0f)
+            {
+                impactFlash.style.display = DisplayStyle.None;
+                impactLines.style.display = DisplayStyle.None;
+                return;
+            }
+            impactLeft -= Time.unscaledDeltaTime;
+            float left = Mathf.Clamp01(impactLeft / config.ImpactSeconds);
+            float flashes = save != null ? save.Settings.flashes : 1f;
+            impactFlash.style.display = DisplayStyle.Flex;
+            impactLines.style.display = DisplayStyle.Flex;
+            float flash = Mathf.Clamp01(left * 2f - 1f);
+            impactFlash.style.opacity = config.ImpactFlash * flashes * flash * flash;
+            impactLines.style.opacity = Mathf.Lerp(0.5f, 1f, flashes) * left;
+            float grow = 1f + 0.12f * (1f - left);
+            impactLines.style.scale = new Scale(new Vector2(grow, grow));
         }
 
         private void Wire(Button button, System.Action action)
@@ -1096,6 +1131,7 @@ namespace Hordebreak.UI
             }
             if (sexton != null) sexton.OnArrived -= OnSextonArrived;
             if (lanterns != null) lanterns.OnPickedUp -= OnLanternPickedUp;
+            if (breakService != null) breakService.OnBurstStarted -= OnBurstStarted;
         }
     }
 }

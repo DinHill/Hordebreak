@@ -33,7 +33,7 @@ MonoBehaviour:
     cooldown: 7
     windup: 1.2
     radius: 1.1
-    damage: 12
+    damage: 8
     count: 4
     speedMultiplier: 3
     duration: 0.8
@@ -85,7 +85,7 @@ MonoBehaviour:
       pitchMax: 1.06
       minInterval: 0.06
       maxVoices: 4
-  fallingHazardStart: 30
+  fallingHazardStart: 45
   looks:
   - kind: 1
     tiles:

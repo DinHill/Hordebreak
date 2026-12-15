@@ -24,3 +24,7 @@ MonoBehaviour:
     moonAngles: {x: 56, y: 32, z: 0}
     moonIntensity: 1.25
     accent: {r: 0.5411765, g: 0.76862746, b: 0.9411765, a: 1}
+  music:
+    calm: {fileID: 8300000, guid: dcd62a50a317b2f44bc21c4bd7f978ee, type: 3}
+    drums: {fileID: 8300000, guid: b8785e093951f054cbe2f78643a87ff9, type: 3}
+    full: {fileID: 8300000, guid: d67420f21e4eea74e961a7fc0407e843, type: 3}

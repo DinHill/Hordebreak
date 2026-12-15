@@ -1,34 +1,45 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <!-- The options, shared by the lobby (Lobby.uxml) and the pause screen (Hud.uxml); OptionsPanel binds them to the
-         save file's settings. Three tabs keep it inside a 720-high screen. -->
+         save file's settings. Four tabs keep it inside a 720-high screen. Rows marked desktop-only hide in the browser. -->
     <ui:VisualElement name="options" class="options">
         <ui:VisualElement class="option-tabs">
-            <ui:Button name="tab-general" text="Sound and screen" class="choice choice--restart option-tab" />
+            <ui:Button name="tab-sound" text="Sound" class="choice choice--restart option-tab" />
+            <ui:Button name="tab-display" text="Display" class="choice choice--restart option-tab" />
             <ui:Button name="tab-access" text="Accessibility" class="choice choice--restart option-tab" />
             <ui:Button name="tab-keys" text="Keys" class="choice choice--restart option-tab" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="page-general" class="option-page">
+        <ui:VisualElement name="page-sound" class="option-page">
             <ui:Slider name="opt-master" label="Master volume" low-value="0" high-value="1" class="option" />
             <ui:Slider name="opt-sfx" label="Sound effects" low-value="0" high-value="1" class="option" />
             <ui:Slider name="opt-music" label="Music" low-value="0" high-value="1" class="option" />
-            <ui:Toggle name="opt-fullscreen" label="Fullscreen" class="option" />
-            <ui:Toggle name="opt-low" label="Low quality (faster)" class="option" />
             <ui:Toggle name="opt-focus" label="Pause when the window loses focus" class="option" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="page-display" class="option-page hidden">
+            <ui:Toggle name="opt-fullscreen" label="Fullscreen" class="option" />
+            <ui:DropdownField name="opt-resolution" label="Resolution" class="option option--desktop" />
+            <ui:Toggle name="opt-vsync" label="VSync" class="option option--desktop" />
+            <ui:DropdownField name="opt-framecap" label="Frame cap (VSync off)" class="option option--desktop" />
+            <ui:Toggle name="opt-low" label="Low quality (faster)" class="option" />
+            <ui:Slider name="opt-render" label="Render scale" low-value="0.5" high-value="1" class="option" />
         </ui:VisualElement>
 
         <ui:VisualElement name="page-access" class="option-page hidden">
             <ui:Slider name="opt-shake" label="Screen shake" low-value="0" high-value="1" class="option" />
             <ui:Slider name="opt-flashes" label="Hit flashes" low-value="0" high-value="1" class="option" />
             <ui:Slider name="opt-effects" label="Effect opacity" low-value="0.25" high-value="1" class="option" />
+            <ui:Slider name="opt-interface" label="Text and menu size" low-value="0.85" high-value="1.15" class="option" />
+            <ui:Toggle name="opt-contrast" label="High contrast" class="option" />
+            <ui:Toggle name="opt-colorsafe" label="Colour-blind safe marks" class="option" />
             <ui:Toggle name="opt-damage" label="Damage numbers" class="option" />
             <ui:Toggle name="opt-slow" label="Slow mode (75% speed)" class="option" />
         </ui:VisualElement>
 
         <ui:VisualElement name="page-keys" class="option-page hidden">
-            <ui:Label name="keys-hint" text="Click a key, then press the new one (Esc cancels). Gamepad buttons stay as they are." class="option-hint" />
+            <ui:Label name="keys-hint" text="Click a key or a button, then press the new one. Esc cancels; a gamepad wait gives up after a few seconds." class="option-hint" />
             <ui:VisualElement name="key-list" class="key-list" />
-            <ui:Button name="keys-reset" text="Reset keys" class="choice choice--restart option-reset" />
+            <ui:Button name="keys-reset" text="Reset keys and buttons" class="choice choice--restart option-reset" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

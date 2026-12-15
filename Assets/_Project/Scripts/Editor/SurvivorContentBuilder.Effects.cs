@@ -115,11 +115,13 @@ namespace Hordebreak.EditorTools
             Effect("HurtFlash",
                 Layer("Fx_Shard_Red", Burst(6, 0.3f, 3f, 5f, lift: 1.5f, gravity: 8f, startSize: 1f, height: 0.6f)));
             // Break the horde (0.0.6): a white flash, two shock rings racing out to the burst's 20-unit reach, and sparks.
+            // Break the horde (0.1): a white flash, an arc pillar and a spray of ice and white shards at the hero; the
+            // shockwave ring is drawn by BreakService at the front that kills, and the ice plasma blast is the cue's sheet.
             Effect("BreakBurst",
                 Layer("Fx_Flash_White", Flash(3f, 0.18f)),
-                Layer("Fx_Ring_Ice", Ring(0.6f, 1f, 20f, startSize: 2.4f, endSize: 0.6f, height: 0.2f)),
-                Layer("Fx_Ring_Gold", Ring(0.7f, 0.5f, 14f, startSize: 1.6f, endSize: 0.3f, height: 0.15f, delay: 0.08f)),
-                Layer("Fx_Shard_White", Burst(24, 0.8f, 6f, 14f, lift: 3f, gravity: 8f, spin: 540f, startSize: 1.2f, endSize: 0.2f)));
+                Layer("Fx_Column_Arc", Column(0.45f, 0f, 6f, startSize: 2.2f, endSize: 0.4f)),
+                Layer("Fx_Shard_White", Burst(40, 0.9f, 7f, 16f, lift: 4f, gravity: 8f, spin: 540f, startSize: 1.3f, endSize: 0.2f)),
+                Layer("Fx_Shard_Ice", Burst(32, 1f, 5f, 12f, lift: 5f, gravity: 9f, spin: 720f, startSize: 1.1f, endSize: 0.1f, delay: 0.05f)));
             // The ash storm's ember landing (0.0.7): the EmberImpact sheet is the fire; burning cinders splash out and
             // bounce, a little ash puffs up and thins, and a scorch is left on the ground, its cracks glowing as it shrinks away.
             Effect("EmberImpact",

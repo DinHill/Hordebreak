@@ -161,7 +161,10 @@ MonoBehaviour:
     pitchMax: 1.06
     minInterval: 0.1
     maxVoices: 1
-  lobbyMusic: {fileID: 0}
+  lobbyMusic: {fileID: 8300000, guid: 842105af096f4774f8d1265985b404c1, type: 3}
   stageMusic: {fileID: 0}
-  bossMusic: {fileID: 0}
+  bossMusic: {fileID: 8300000, guid: dde91e656866f8b489a28275a23547ea, type: 3}
   musicFade: 1.5
+  drumsFrom: 180
+  fullFrom: 480
+  layerFade: 8

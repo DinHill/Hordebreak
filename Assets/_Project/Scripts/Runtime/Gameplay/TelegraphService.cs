@@ -23,11 +23,15 @@ namespace Hordebreak.Gameplay
         private const float FallHeight = 7f;
         private const float FallSeconds = 0.45f;
 
+        /// <summary>The run log's names for a landed mark: an ash storm ember or a boss attack.</summary>
+        private const string EmberSource = "Falling ember", BossSource = "Boss attack";
+
         private struct Mark
         {
             public Vector2 Position;
             public float Radius, Delay, Age, Damage, EnemyDamage;
             public bool HurtsEnemies, Ember;
+            public string Source;
             public VfxCue Land;
             public SfxCue Sound;
             public VoxelModel Fall;
@@ -62,6 +66,24 @@ namespace Hordebreak.Gameplay
         public int TickPriority => tickPriority;
         public int ActiveCount => strikeCount + lineCount;
 
+        /// <summary>Testing only (the Editor autopilot): how many ground marks are waiting to land.</summary>
+        public int StrikeCount => strikeCount;
+
+        /// <summary>Testing only: mark <paramref name="index"/>'s centre (x, y) and radius (z). Example: <c>Vector3 m = telegraphs.StrikeAt(0);</c></summary>
+        public Vector3 StrikeAt(int index) => new Vector3(strikes[index].Position.x, strikes[index].Position.y, strikes[index].Radius);
+
+        /// <summary>Testing only: how many charge lines are showing.</summary>
+        public int LineCount => lineCount;
+
+        /// <summary>Testing only: charge line <paramref name="index"/>, from its start along its unit direction.</summary>
+        public void LineAt(int index, out Vector2 from, out Vector2 direction, out float length, out float halfWidth)
+        {
+            from = lines[index].From;
+            direction = lines[index].Direction;
+            length = lines[index].Length;
+            halfWidth = lines[index].HalfWidth;
+        }
+
         /// <summary>Raised when a strike lands, with its sound (may be empty) and where.</summary>
         public event Action<SfxCue, Vector2> OnLanded;
 
@@ -79,6 +101,9 @@ namespace Hordebreak.Gameplay
             bars = config != null && config.TelegraphLine != null ? new SpriteBatch(config.TelegraphLine, MaxLines) : null;
             weather = session.Config.Weather;
             embers = weather != null && weather.EmberMark != null ? new SpriteBatch(weather.EmberMark, MaxStrikes) : null;
+            circles?.MarkAsThreat();
+            bars?.MarkAsThreat();
+            embers?.MarkAsThreat();
             VoxelModel fall = weather != null ? weather.EmberFallModel : null;
             emberFalls = fall != null ? new InstancedBatch(fall.Mesh, fall.Material, MaxStrikes) : null;
             VoxelModel cinder = weather != null ? weather.EmberTrailModel : null;
@@ -93,16 +118,17 @@ namespace Hordebreak.Gameplay
         /// <summary>
         /// Marks a circle of <paramref name="radius"/> at <paramref name="at"/>; after <paramref name="delay"/> seconds it
         /// hurts the hero if inside (and the horde too when <paramref name="hurtsEnemies"/>), plays <paramref name="land"/>
-        /// and raises <see cref="OnLanded"/>. <paramref name="fall"/> drops onto it as it lands. False when the pool is full.
+        /// and raises <see cref="OnLanded"/>. <paramref name="fall"/> drops onto it as it lands. <paramref name="source"/> names
+        /// what hurt the hero, for the run log ("Boss attack" when null). False when the pool is full.
         /// </summary>
         public bool Strike(Vector2 at, float radius, float delay, float damage, VfxCue land, SfxCue sound, VoxelModel fall = null,
-            bool hurtsEnemies = false)
+            bool hurtsEnemies = false, string source = null)
         {
             if (strikeCount >= MaxStrikes || radius <= 0f) return false;
             strikes[strikeCount++] = new Mark
             {
                 Position = at, Radius = radius, Delay = Mathf.Max(0.05f, delay), Age = 0f, Damage = damage, EnemyDamage = damage,
-                HurtsEnemies = hurtsEnemies, Land = land, Sound = sound, Fall = fall,
+                HurtsEnemies = hurtsEnemies, Land = land, Sound = sound, Fall = fall, Source = source,
             };
             return true;
         }
@@ -127,7 +153,7 @@ namespace Hordebreak.Gameplay
         /// A Rain attack: marks <see cref="BossAttack.Count"/> spots, the first under the hero and the rest at random within
         /// its range of <paramref name="around"/>, each struck after its windup with its fall model dropping onto it.
         /// </summary>
-        public void Rain(BossAttack attack, Vector2 around, System.Random random)
+        public void Rain(BossAttack attack, Vector2 around, System.Random random, string source = null)
         {
             if (attack == null || random == null) return;
             for (int i = 0; i < attack.Count; i++)
@@ -140,7 +166,8 @@ namespace Hordebreak.Gameplay
                     at += GroundPlane.Direction(angle) * distance;
                 }
                 // A short stagger, so a rain lands as a patter instead of one thud.
-                Strike(at, attack.Radius, attack.Windup + i * 0.12f, attack.Damage, attack.LandVfx, attack.LandSfx, attack.FallModel);
+                Strike(at, attack.Radius, attack.Windup + i * 0.12f, attack.Damage, attack.LandVfx, attack.LandSfx, attack.FallModel,
+                    false, source);
             }
         }
 
@@ -170,7 +197,7 @@ namespace Hordebreak.Gameplay
                 s.Age += deltaTime;
                 if (s.Age < s.Delay) continue;
                 float reach = s.Radius + player.Radius;
-                if ((player.Position - s.Position).sqrMagnitude <= reach * reach) player.TakeDamage(s.Damage);
+                if ((player.Position - s.Position).sqrMagnitude <= reach * reach) player.TakeDamage(s.Damage, s.Ember ? EmberSource : s.Source ?? BossSource);
                 if (s.HurtsEnemies && enemies != null) enemies.DamageInRadius(s.Position, s.Radius, s.EnemyDamage);
                 vfx?.Play(s.Land, s.Position, 0f);
                 OnLanded?.Invoke(s.Sound, s.Position);

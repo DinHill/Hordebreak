@@ -539,6 +539,7 @@ namespace Hordebreak.EditorTools
                 GetOrAdd<KeeperService>(game);
                 GetOrAdd<LanternService>(game);
                 GetOrAdd<SextonService>(game);
+                GetOrAdd<RunLogService>(game);
             }
 
             // Player: the root moves and PlayerService draws the hero sprite; the 0.0.1 capsule model goes.

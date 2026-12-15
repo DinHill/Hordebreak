@@ -176,3 +176,31 @@ and the git log.
   next loop or the Sexton, brings the Sexton now, lights a lantern and drops food, gold or the Vacuum.
 - Fixed: the cheat panel's kill-all overflowed the HUD's damage numbers (they are capped now).
 - Moved to 0.1 (Vertical slice): tuning the loops, the Sexton's time and the lantern drops in real runs.
+
+## 0.1: Vertical slice (in progress)
+
+Phases A (Tune) and B (Polish), built on `Version_0.1`; C (outside playtest) and D (publish) come next.
+
+- **Run log**: every run writes a JSON log (hero, stage, weather, result and cause of death, level-ups, Break
+  ready times and bursts, damage by source and by minute, bosses, the crowd every 30 seconds, keepers, lanterns
+  and the build) to the save folder's `runlogs`. Damage names its source: an enemy, its shot, a boss's attack by
+  name, Falling bones, Ash ground. In the Editor, **Tools > Hordebreak > Autopilot** plays runs to fill it.
+- **Tuning from the run log** (sheet Changelog rows 41 to 43): stage shooters' shot damage about -20% (Lantern
+  Wisp 6, Bone Archer 7, Ash Wraith 8, Frost Wraith 6); the Ossuary's falling bones 8 damage (was 12), first fall
+  at 0:45 (was 0:30). The graveyard already matched the GDD curve and is unchanged.
+- **Break the horde** redesigned: a shockwave runs out to 20 units in half a second and kills as its front passes;
+  elites and bosses are hit once as it reaches them; a white-hot plasma blast with an arc pillar and shards at the
+  hero, a high-resolution ring on the ground, and a HUD impact frame (speed lines and a short white flash, scaled
+  by Reduce flashing).
+- **Title screen**: the game opens on it once per session: Start, Options, Quit (hidden in the browser), the
+  version.
+- **Music**: seventeen generated tracks (`tools/audio/build_music.py`); each stage plays calm, drums and full
+  layers in sync, the drums fading in at 3:00 and the full layer at 8:00; the lobby and boss fights have their own.
+- **Options** in four tabs: Sound, Display (resolution, VSync and a frame cap for Windows; a render scale for the
+  web), Accessibility (text and menu size 85% to 115%, high contrast, colour-blind safe magenta marks for enemy
+  shots, warnings and embers) and Keys (keyboard and gamepad rebinding; prompts show the glyph of the device last
+  used).
+- Fixed: a boss burst on a frame at the 600 enemy cap was lost (the rest of a full wave is skipped, and a boss
+  replaces the farthest ordinary enemy; regression test). The spawn ring follows the camera's reach, so enemies no
+  longer spawn in sight on 32:9 screens.
+- Version 0.1 in the player settings. 442 EditMode tests.

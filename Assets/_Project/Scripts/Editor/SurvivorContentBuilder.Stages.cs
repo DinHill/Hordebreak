@@ -229,6 +229,7 @@ namespace Hordebreak.EditorTools
                 WaveConfig src = graveRun.Waves;
                 Set(a, ("maxAliveEnemies", src.MaxAliveEnemies), ("spawnDistanceMin", src.SpawnDistanceMin),
                     ("spawnDistanceMax", src.SpawnDistanceMax), ("despawnDistance", src.DespawnDistance),
+                    ("spawnViewMargin", src.SpawnViewMargin),
                     ("separation", src.Separation), ("gridCellSize", src.GridCellSize));
                 var list = new List<SpawnWave>();
                 foreach (SpawnWave w in src.Waves)

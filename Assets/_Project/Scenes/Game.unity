@@ -1037,6 +1037,7 @@ GameObject:
   - component: {fileID: 279588499}
   - component: {fileID: 279588501}
   - component: {fileID: 279588500}
+  - component: {fileID: 279588502}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -1351,6 +1352,7 @@ MonoBehaviour:
   startPriority: 7
   slowSpeed: 0.75
   lowRenderScale: 0.75
+  colorSafeThreat: {r: 1, g: 0.32, b: 0.86, a: 1}
 --- !u!114 &279588497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1421,6 +1423,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.LanternService
   startPriority: 154
   tickPriority: 152
+--- !u!114 &279588502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279588474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 639adf33cd6fdd8408e9b38a8ae18201, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Gameplay.RunLogService
+  startPriority: 165
+  tickPriority: 175
 --- !u!1 &327869780
 GameObject:
   m_ObjectHideFlags: 0

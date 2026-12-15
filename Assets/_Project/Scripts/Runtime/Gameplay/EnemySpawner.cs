@@ -120,7 +120,9 @@ namespace Hordebreak.Gameplay
                     bool elite = elitesLeft[i] > 0;
                     if (elite) elitesLeft[i]--;
                     Vector2 at = pack ? PackPoint(centre, n, enemy.Radius) : SpawnPoint(enemy.Radius);
-                    if (!enemies.Spawn(enemy, at, elite, enemy.IsBoss || elite) && !enemy.IsBoss) return; // The horde is full.
+                    // The horde is full: skip the rest of this wave, not the frame, so a boss burst later in the table
+                    // still comes this frame (it makes room for itself).
+                    if (!enemies.Spawn(enemy, at, elite, enemy.IsBoss || elite) && !enemy.IsBoss) break;
                 }
             }
         }
@@ -133,7 +135,7 @@ namespace Hordebreak.Gameplay
             return centre + GroundPlane.Direction(angle) * (radius * 2.2f * Mathf.Sqrt(n));
         }
 
-        // A random point on the ring; on a stage with cliffs, a few more tries for open ground (the last try stands: the
+        // A random point on the ring (pushed out past the camera's reach, EnemyService.Ring); on a stage with cliffs, a few more tries for open ground (the last try stands: the
         // body may start in the rock, and TerrainMap.Move lets it walk out).
         private Vector2 SpawnPoint(float radius)
         {
@@ -141,7 +143,8 @@ namespace Hordebreak.Gameplay
             for (int attempt = 0; attempt < SpawnAttempts; attempt++)
             {
                 float angle = (float)(session.Random.NextDouble() * 360.0);
-                float distance = Mathf.Lerp(waves.SpawnDistanceMin, waves.SpawnDistanceMax, (float)session.Random.NextDouble());
+                SpawnRing ring = enemies.Ring;
+                float distance = Mathf.Lerp(ring.Min, ring.Max, (float)session.Random.NextDouble());
                 point = player.Position + GroundPlane.Direction(angle) * distance;
                 if (terrain == null || terrain.IsOpen(point, radius)) break;
             }

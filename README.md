@@ -6,8 +6,8 @@ endless mode until the Sexton comes for you. When your kills fill the Break mete
 the horde. Each run rolls a weather that sweeps in three times as the night deepens: fog, rain, wind, an ash storm
 or a blizzard. Three times a run a graveyard keeper offers a deal: hold its ring under a curse for a reward.
 
-**Status:** v0.0.10: a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, dawn and
-endless mode, breakable lanterns with food and the Vacuum, a meta shop, reroll, skip and banish, four heroes, an options screen, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
+**Status:** v0.1 in progress (the vertical slice; tuned and polished, outside playtest next): a title screen, a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, dawn and
+endless mode, breakable lanterns with food and the Vacuum, a meta shop, reroll, skip and banish, four heroes, layered music, full options with gamepad rebinding and readability settings, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
 
@@ -44,7 +44,19 @@ with the Hordebreak page template. Serve the folder over HTTP to play it, for ex
 `python -m http.server 8077 --directory Builds/Web`, then open `http://127.0.0.1:8077`. In the browser the save
 goes to the browser's storage (IndexedDB), so it stays on that browser and device.
 
-## What is in it (0.0.10)
+## What is in it (0.1, in progress)
+
+- **Title screen** with Start, Options and Quit, and **music**: each stage's track builds from calm to drums (3:00)
+  to full (8:00); the lobby and the bosses have their own.
+- **Break the horde** hits harder: a shockwave runs out from the hero and the horde dies as it passes, with a
+  white-hot blast, a ring on the ground and a flash of speed lines.
+- **Options** in four tabs: resolution, VSync and a frame cap on Windows, a render scale on the web, text and menu
+  size, high contrast, colour-blind safe marks, and keyboard and gamepad rebinding with button glyphs.
+- **Run log:** every run writes a short JSON log of its level-ups, damage by source and cause of death to the save
+  folder's `runlogs`, the data the 0.1 tuning used.
+
+From 0.0.10:
+
 
 - **Dawn:** at 10:00, once no boss is left, a bell rings and the horde turns to ash. Every gem flies to the hero
   for 10 seconds of harvest, then the hero leaves with the win or stays the night.

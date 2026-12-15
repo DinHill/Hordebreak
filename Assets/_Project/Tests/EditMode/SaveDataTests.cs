@@ -151,6 +151,33 @@ namespace Hordebreak.Tests.EditMode
         }
 
         [Test]
+        public void Clamp_DisplayAndReadabilityOptions_StayInRange()
+        {
+            var settings = new GameSettings
+            {
+                frameCap = 5, resolutionWidth = 1920, resolutionHeight = 0, renderScale = 0.1f, interfaceScale = 9f,
+            };
+
+            settings.Clamp();
+
+            Assert.AreEqual(GameSettings.MinFrameCap, settings.frameCap, "A cap that is on never drops below its floor.");
+            Assert.AreEqual(0, settings.resolutionWidth, "A half-set resolution falls back to the screen's own.");
+            Assert.AreEqual(0, settings.resolutionHeight);
+            Assert.AreEqual(GameSettings.MinRenderScale, settings.renderScale);
+            Assert.AreEqual(GameSettings.MaxInterfaceScale, settings.interfaceScale);
+        }
+
+        [Test]
+        public void Clamp_NoFrameCap_StaysOff()
+        {
+            var settings = new GameSettings { frameCap = -3 };
+
+            settings.Clamp();
+
+            Assert.AreEqual(0, settings.frameCap);
+        }
+
+        [Test]
         public void RecordNight_KeepsTheLongestNight_BanksGoldWithoutCountingARun()
         {
             var save = new SaveData();

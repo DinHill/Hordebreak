@@ -21,7 +21,7 @@ namespace Hordebreak.UI
         private const int MaxPips = 8;
         private const int ShopColumns = 4;
 
-        private enum Menu { None, Shop, Heroes, Options }
+        private enum Menu { None, Shop, Heroes, Options, Title }
 
         private sealed class ShopCard
         {
@@ -90,6 +90,7 @@ namespace Hordebreak.UI
             optionsButton.EnableInClassList("hidden", save == null);
             root.Q("lobby-gold-box").EnableInClassList("hidden", save == null);
 
+            BindTitle(root);
             BuildShop(root.Q<Button>("shop-close"));
             BuildHeroes(root.Q<Button>("heroes-close"));
             if (save != null) save.OnShopChanged += RefreshMenus;
@@ -108,7 +109,7 @@ namespace Hordebreak.UI
 
             if (menu == Menu.None)
             {
-                if (!session.IsRunning) return;
+                if (!session.IsRunning || TryShowTitle()) return;
                 if (GameInput.ShopPressed && HasShop) Open(Menu.Shop);
                 else if (GameInput.HeroesPressed && HasHeroes) Open(Menu.Heroes);
                 else if (GameInput.OptionsPressed && save != null) Open(Menu.Options);
@@ -119,7 +120,8 @@ namespace Hordebreak.UI
 
             bool ownKey = (menu == Menu.Shop && GameInput.ShopPressed) || (menu == Menu.Heroes && GameInput.HeroesPressed)
                 || (menu == Menu.Options && GameInput.OptionsPressed);
-            if (GameInput.PausePressed || ownKey)
+            // Esc does not dismiss the title: Start does.
+            if ((GameInput.PausePressed && menu != Menu.Title) || ownKey)
             {
                 Close();
                 return;
@@ -133,15 +135,23 @@ namespace Hordebreak.UI
         private void Open(Menu next)
         {
             if (menu != Menu.None || !session.IsRunning) return;
+            session.SetPaused(true);
+            Show(next);
+        }
+
+        // Shows one panel and hides the rest; the lobby is already paused.
+        private void Show(Menu next)
+        {
             menu = next;
             refundArmed = false;
-            session.SetPaused(true);
             RefreshMenus();
             shopPanel.EnableInClassList("hidden", menu != Menu.Shop);
             heroesPanel.EnableInClassList("hidden", menu != Menu.Heroes);
             optionsPanel.EnableInClassList("hidden", menu != Menu.Options);
+            titlePanel?.EnableInClassList("hidden", menu != Menu.Title);
+            titlePanel?.parent?.EnableInClassList("title-open", menu == Menu.Title);
             // The options use UI Toolkit's own focus (sliders and toggles take the arrow keys); the shop and heroes a cursor.
-            nav = menu == Menu.Shop ? shopNav : menu == Menu.Heroes ? heroNav : null;
+            nav = menu == Menu.Shop ? shopNav : menu == Menu.Heroes ? heroNav : menu == Menu.Title ? titleNav : null;
             if (menu == Menu.Options) options.Open();
             else SetCursor(menu == Menu.Heroes ? Mathf.Max(0, ChosenHeroIndex()) : 0);
         }
@@ -161,12 +171,21 @@ namespace Hordebreak.UI
             {
                 options.Commit();
                 LabelMenuButtons();
+                if (optionsFromTitle)
+                {
+                    optionsFromTitle = false;
+                    Show(Menu.Title);
+                    SetCursor(1);
+                    return;
+                }
             }
             menu = Menu.None;
             nav = null;
             shopPanel.AddToClassList("hidden");
             heroesPanel.AddToClassList("hidden");
             optionsPanel.AddToClassList("hidden");
+            titlePanel?.AddToClassList("hidden");
+            titlePanel?.parent?.RemoveFromClassList("title-open");
             unpauseNext = true;
         }
 

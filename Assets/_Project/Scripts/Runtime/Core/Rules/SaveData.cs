@@ -43,9 +43,29 @@ namespace Hordebreak.Core
         public bool pauseOnFocusLoss = true;
         /// <summary>Rebound keys, as the Input System's override JSON (GameInput.SaveOverrides); empty for the defaults.</summary>
         public string keyBindings = "";
+        /// <summary>Waits for the screen's refresh before showing a frame (the Windows build; a browser always does).</summary>
+        public bool vSync = true;
+        /// <summary>Frames per second at most with VSync off; 0 for no cap (the Windows build).</summary>
+        public int frameCap;
+        /// <summary>The window's or fullscreen size in pixels; 0 for the screen's own (the Windows build).</summary>
+        public int resolutionWidth, resolutionHeight;
+        /// <summary>How much of the screen's pixels the world draws at, <see cref="MinRenderScale"/>..1 (builds only).</summary>
+        public float renderScale = 1f;
+        /// <summary>The size of the text and menus, <see cref="MinInterfaceScale"/>..<see cref="MaxInterfaceScale"/>.</summary>
+        public float interfaceScale = 1f;
+        /// <summary>Firmer text outlines and solid panels; telegraphs and enemy shots drawn bolder.</summary>
+        public bool highContrast;
+        /// <summary>Telegraphs and enemy shots in a colour that reads with every common colour blindness.</summary>
+        public bool colorSafe;
 
         /// <summary>The faintest the effect opacity option goes, so weapons never vanish entirely.</summary>
         public const float MinEffectOpacity = 0.25f;
+        /// <summary>The lowest render scale: half the screen's pixels each way.</summary>
+        public const float MinRenderScale = 0.5f;
+        /// <summary>The interface size option's range.</summary>
+        public const float MinInterfaceScale = 0.85f, MaxInterfaceScale = 1.15f;
+        /// <summary>The frame cap's range when it is on.</summary>
+        public const int MinFrameCap = 30, MaxFrameCap = 360;
 
         /// <summary>Keeps every value in its range (a hand-edited file).</summary>
         public void Clamp()
@@ -57,6 +77,10 @@ namespace Hordebreak.Core
             flashes = Mathf.Clamp01(flashes);
             effectOpacity = Mathf.Clamp(effectOpacity, MinEffectOpacity, 1f);
             if (keyBindings == null) keyBindings = "";
+            frameCap = frameCap <= 0 ? 0 : Mathf.Clamp(frameCap, MinFrameCap, MaxFrameCap);
+            if (resolutionWidth <= 0 || resolutionHeight <= 0) resolutionWidth = resolutionHeight = 0;
+            renderScale = Mathf.Clamp(renderScale, MinRenderScale, 1f);
+            interfaceScale = Mathf.Clamp(interfaceScale, MinInterfaceScale, MaxInterfaceScale);
         }
     }
 

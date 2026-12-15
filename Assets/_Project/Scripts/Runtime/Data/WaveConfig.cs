@@ -15,6 +15,8 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float spawnDistanceMax = 22f;
         [Tooltip("Enemies farther than this from the player are moved back onto the spawn ring.")]
         [SerializeField, Min(1f)] private float despawnDistance = 40f;
+        [Tooltip("On a screen that sees past the ring (ultrawide), the ring moves out to the view's reach plus this.")]
+        [SerializeField, Min(0f)] private float spawnViewMargin = 2f;
         [Tooltip("How hard enemies push apart (0 = they stack).")]
         [SerializeField, Min(0f)] private float separation = 4f;
         [Tooltip("Spatial grid cell size; about twice the common enemy radius.")]
@@ -42,6 +44,7 @@ namespace Hordebreak.Data
         public float SpawnDistanceMin => spawnDistanceMin;
         public float SpawnDistanceMax => Mathf.Max(spawnDistanceMin, spawnDistanceMax);
         public float DespawnDistance => despawnDistance;
+        public float SpawnViewMargin => spawnViewMargin;
         public float Separation => separation;
         public float GridCellSize => gridCellSize;
         public float EliteHealthMultiplier => eliteHealthMultiplier;

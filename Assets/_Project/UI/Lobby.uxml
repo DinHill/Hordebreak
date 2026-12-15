@@ -73,5 +73,17 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <!-- The title screen: once per launch, over the lobby (LobbyView.Title). -->
+        <ui:VisualElement name="title-panel" class="overlay title-overlay hidden">
+            <ui:VisualElement class="title-logo" picking-mode="Ignore" />
+            <ui:Label text="Survive the night. Break the horde." class="overlay-hint title-tagline" picking-mode="Ignore" />
+            <ui:VisualElement class="title-buttons">
+                <ui:Button name="title-start" text="Start" class="choice choice--restart menu-wide" />
+                <ui:Button name="title-options" text="Options" class="choice choice--restart menu-wide" />
+                <ui:Button name="title-quit" text="Quit" class="choice choice--restart menu-wide" />
+            </ui:VisualElement>
+            <ui:Label name="title-version" text="" class="title-version" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
