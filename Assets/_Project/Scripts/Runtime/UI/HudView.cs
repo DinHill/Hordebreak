@@ -658,12 +658,17 @@ namespace Hordebreak.UI
             shownPaused = session.IsPaused;
             choicesDirty = false;
 
-            Show(levelUpPanel, session.Phase == RunPhase.LevelUp);
-            Show(chestPanel, session.Phase == RunPhase.Chest);
-            if (dealPanel != null) Show(dealPanel, session.Phase == RunPhase.Deal);
-            if (dawnPanel != null) Show(dawnPanel, session.Phase == RunPhase.Dawn);
-            Show(pausePanel, isPaused);
-            Show(endPanel, RunPhaseRules.IsOver(session.Phase));
+            ShowPopup(levelUpPanel, session.Phase == RunPhase.LevelUp);
+            ShowPopup(chestPanel, session.Phase == RunPhase.Chest);
+            if (dealPanel != null) ShowPopup(dealPanel, session.Phase == RunPhase.Deal);
+            if (dawnPanel != null) ShowPopup(dawnPanel, session.Phase == RunPhase.Dawn);
+            ShowPopup(pausePanel, isPaused);
+            ShowPopup(endPanel, RunPhaseRules.IsOver(session.Phase));
+            // Under an open overlay the timer, trial, weather and boss bar step aside (Hud.uss .hud-root--menu): seen
+            // through the dim backdrop they collided with the overlay's own title.
+            hudRoot?.EnableInClassList("hud-root--menu", isPaused || session.Phase == RunPhase.LevelUp
+                || session.Phase == RunPhase.Chest || session.Phase == RunPhase.Deal || session.Phase == RunPhase.Dawn
+                || RunPhaseRules.IsOver(session.Phase));
 
             if (session.Phase == RunPhase.LevelUp) FillChoices();
             if (session.Phase == RunPhase.Chest || session.Phase == RunPhase.Deal || session.Phase == RunPhase.Dawn)
@@ -1108,6 +1113,9 @@ namespace Hordebreak.UI
         }
 
         private static void Show(VisualElement element, bool visible) => element.EnableInClassList("hidden", !visible);
+
+        // The overlays open and close with a short fade and scale (PopupMotion).
+        private static void ShowPopup(VisualElement overlay, bool visible) => PopupMotion.Set(overlay, visible);
 
         private static string FormatTime(int seconds) => $"{seconds / 60:00}:{seconds % 60:00}";
 

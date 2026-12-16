@@ -51,8 +51,7 @@
     width: 160px;
     font-size: 22px;
     color: rgb(236, 232, 212);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(10, 10, 18);
+    text-shadow: 1px 1px 0 rgb(10, 10, 18);
 }
 
 .stat--right {
@@ -63,8 +62,7 @@
     font-size: 34px;
     color: rgb(255, 224, 102);
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(30, 18, 6);
+    text-shadow: 2px 2px 0 rgb(30, 18, 6);
 }
 
 /* ---- Weapons and health along the bottom ---- */
@@ -76,8 +74,7 @@
 .weapons {
     font-size: 18px;
     color: rgb(226, 244, 232);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(10, 10, 18);
+    text-shadow: 1px 1px 0 rgb(10, 10, 18);
 }
 
 .health-bar {
@@ -110,11 +107,10 @@
     top: 0;
     right: 0;
     bottom: 0;
-    font-size: 14px;
+    font-size: 16px;
     color: rgb(255, 244, 230);
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(40, 6, 14);
+    text-shadow: 1px 1px 0 rgb(40, 6, 14);
 }
 
 /* ---- Break meter, above the health bar (BreakService) ---- */
@@ -149,18 +145,17 @@
     top: 0;
     right: 0;
     bottom: 0;
-    font-size: 12px;
+    font-size: 15px;
     color: rgb(214, 240, 255);
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(8, 20, 40);
+    text-shadow: 1px 1px 0 rgb(8, 20, 40);
 }
 
 /* Dark text on the light gold fill: the call to press is the one line that must read at a glance. */
 .break-bar--ready .break-label {
-    font-size: 14px;
+    font-size: 16px;
     color: rgb(48, 24, 6);
-    -unity-text-outline-width: 0;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
 .break-bar--ready .break-fill {
@@ -188,8 +183,7 @@
     font-size: 56px;
     -unity-text-align: middle-center;
     color: rgb(255, 216, 74);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(42, 20, 5);
+    text-shadow: 2px 2px 0 rgb(42, 20, 5);
 }
 
 .overlay-hint {
@@ -198,8 +192,7 @@
     margin-bottom: 24px;
     -unity-text-align: middle-center;
     white-space: normal;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(10, 10, 18);
+    text-shadow: 1px 1px 0 rgb(10, 10, 18);
 }
 
 .choices {
@@ -222,11 +215,10 @@
     border-width: 0;
     border-radius: 0;
     color: rgb(236, 240, 220);
-    font-size: 17px;
+    font-size: 18px;
     white-space: normal;
     -unity-text-align: upper-left;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(6, 12, 12);
+    text-shadow: 1px 1px 0 rgb(6, 12, 12);
 }
 
 .choice:hover {
@@ -277,7 +269,7 @@
 
 /* Pause options: volume, screen shake and damage numbers (HudView binds them to the save file's settings). */
 .options {
-    width: 680px;
+    width: 760px;
     margin-bottom: 14px;
 }
 
@@ -285,7 +277,7 @@
 .option-tabs {
     flex-direction: row;
     justify-content: center;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
 }
 
 .option-tab {
@@ -302,11 +294,11 @@
 }
 
 .option-page {
-    min-height: 250px;
+    min-height: 316px;
 }
 
 .option-hint {
-    font-size: 15px;
+    font-size: 17px;
     color: rgb(214, 220, 200);
     white-space: normal;
     margin-bottom: 6px;
@@ -329,29 +321,29 @@
 
 .key-label {
     flex-grow: 1;
-    font-size: 15px;
+    font-size: 17px;
     color: rgb(226, 232, 214);
 }
 
 .key-button {
-    width: 92px;
-    min-height: 28px;
+    width: 106px;
+    min-height: 26px;
     margin: 1px 0;
     padding: 2px 6px;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .option-reset {
     align-self: center;
-    width: 200px;
+    width: 280px;
     min-height: 38px;
     margin-top: 6px;
     font-size: 16px;
 }
 
 .key-head {
-    width: 92px;
-    font-size: 13px;
+    width: 106px;
+    font-size: 16px;
     color: rgb(166, 242, 226);
     -unity-text-align: middle-center;
 }
@@ -384,8 +376,7 @@
 .high-contrast .choice,
 .high-contrast .option > .unity-label {
     color: rgb(255, 255, 255);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(0, 0, 0);
+    text-shadow: 1px 1px 0 rgb(0, 0, 0);
 }
 
 .high-contrast .panel,
@@ -406,7 +397,10 @@
 }
 
 .option > .unity-label {
-    min-width: 200px;
+    min-width: 270px;
+    width: 270px;
+    flex-shrink: 0;
+    white-space: normal;
     color: rgb(226, 232, 214);
 }
 
@@ -534,10 +528,12 @@
 }
 
 .boss-name {
-    font-size: 18px;
-    color: rgb(255, 150, 130);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(30, 6, 10);
+    font-size: 20px;
+    color: rgb(255, 190, 172);
+    text-shadow: 1px 1px 0 rgb(30, 6, 10);
+    /* A dark plate: the name sits over the world, often over the boss itself. */
+    background-color: rgba(10, 6, 12, 0.62);
+    padding: 0 10px;
 }
 
 .boss-bar {
@@ -565,13 +561,12 @@
     font-size: 44px;
     color: rgb(255, 120, 96);
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(30, 6, 10);
+    text-shadow: 2px 2px 0 rgb(30, 6, 10);
 }
 
 /* Level-up cards: kind tag, icon, title, text and level pips. */
 .card-tag {
-    font-size: 13px;
+    font-size: 16px;
     color: rgb(166, 242, 226);
     letter-spacing: 2px;
     -unity-text-align: middle-center;
@@ -590,12 +585,11 @@
     color: rgb(255, 216, 74);
     white-space: normal;
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(30, 18, 6);
+    text-shadow: 1px 1px 0 rgb(30, 18, 6);
 }
 
 .card-text {
-    font-size: 15px;
+    font-size: 17px;
     color: rgb(226, 232, 214);
     white-space: normal;
     margin-top: 6px;
@@ -647,14 +641,14 @@
 }
 
 .chest-item-name {
-    font-size: 15px;
+    font-size: 17px;
     color: rgb(236, 240, 220);
     white-space: normal;
     -unity-text-align: middle-center;
 }
 
 .chest-item-level {
-    font-size: 13px;
+    font-size: 16px;
     color: rgb(166, 242, 226);
 }
 
@@ -678,15 +672,14 @@
 /* Floating damage numbers and chest arrows, placed by HudView each frame. */
 .damage-number {
     position: absolute;
-    font-size: 18px;
+    font-size: 20px;
     color: rgb(255, 244, 230);
     translate: -50% -100%;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(20, 8, 10);
+    text-shadow: 1px 1px 0 rgb(20, 8, 10);
 }
 
 .damage-number--big {
-    font-size: 24px;
+    font-size: 26px;
     color: rgb(255, 216, 74);
 }
 
@@ -734,19 +727,18 @@
     color: rgb(255, 216, 74);
     margin-bottom: 18px;
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(42, 20, 5);
+    text-shadow: 1px 1px 0 rgb(42, 20, 5);
 }
 
 /* A happy banner (a hero unlocked, second wind) reuses the boss banner's place in gold. */
 .boss-banner--good {
     color: rgb(255, 216, 74);
-    -unity-text-outline-color: rgb(42, 20, 5);
+    text-shadow: 2px 2px 0 rgb(42, 20, 5);
 }
 
 .boss-banner--weather {
     color: rgb(178, 214, 255);
-    -unity-text-outline-color: rgb(8, 16, 34);
+    text-shadow: 2px 2px 0 rgb(8, 16, 34);
 }
 
 /* ---- The weather under the timer (GDD: Weather system, HUD) ---- */
@@ -767,13 +759,12 @@
 .weather-label {
     font-size: 22px;
     color: rgb(178, 214, 255);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(8, 16, 34);
+    text-shadow: 1px 1px 0 rgb(8, 16, 34);
 }
 
 .weather-box--warning .weather-label {
     color: rgb(255, 200, 120);
-    -unity-text-outline-color: rgb(42, 20, 5);
+    text-shadow: 1px 1px 0 rgb(42, 20, 5);
 }
 
 .weather-box--pulse {
@@ -783,7 +774,7 @@
 /* ---- Graveyard keepers (GDD: Graveyard keepers, HUD) ---- */
 .boss-banner--keeper {
     color: rgb(214, 176, 240);
-    -unity-text-outline-color: rgb(18, 10, 30);
+    text-shadow: 2px 2px 0 rgb(18, 10, 30);
 }
 
 .keeper-box {
@@ -795,8 +786,7 @@
 .keeper-label {
     font-size: 20px;
     color: rgb(214, 176, 240);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(18, 10, 30);
+    text-shadow: 1px 1px 0 rgb(18, 10, 30);
 }
 
 .keeper-bar {
@@ -819,7 +809,7 @@
 
 .keeper-box--outside .keeper-label {
     color: rgb(255, 120, 96);
-    -unity-text-outline-color: rgb(30, 6, 10);
+    text-shadow: 1px 1px 0 rgb(30, 6, 10);
 }
 
 .keeper-box--outside .keeper-fill {
@@ -827,8 +817,10 @@
 }
 
 .deal-title {
+    /* Smaller than the other overlay titles: at 56 px it ran under the weapon slots and the gold. */
+    font-size: 44px;
     color: rgb(214, 176, 240);
-    -unity-text-outline-color: rgb(18, 10, 30);
+    text-shadow: 2px 2px 0 rgb(18, 10, 30);
 }
 
 .choice--deal {
@@ -839,7 +831,7 @@
 }
 
 .deal-tag {
-    font-size: 14px;
+    font-size: 16px;
     color: rgb(214, 176, 240);
     letter-spacing: 2px;
     -unity-text-align: middle-center;
@@ -847,8 +839,8 @@
 }
 
 .deal-heading {
-    font-size: 13px;
-    color: rgb(160, 150, 176);
+    font-size: 16px;
+    color: rgb(200, 190, 218);
     letter-spacing: 2px;
     -unity-text-align: middle-center;
     margin-top: 8px;
@@ -859,8 +851,7 @@
     color: rgb(255, 120, 96);
     white-space: normal;
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(30, 6, 10);
+    text-shadow: 1px 1px 0 rgb(30, 6, 10);
 }
 
 .deal-reward {
@@ -868,12 +859,11 @@
     color: rgb(255, 216, 74);
     white-space: normal;
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(30, 18, 6);
+    text-shadow: 1px 1px 0 rgb(30, 18, 6);
 }
 
 .deal-text {
-    font-size: 15px;
+    font-size: 17px;
     color: rgb(226, 232, 214);
     white-space: normal;
     margin-top: 4px;
@@ -889,13 +879,12 @@
     font-size: 20px;
     color: rgb(166, 242, 226);
     -unity-text-align: middle-center;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(6, 20, 24);
+    text-shadow: 1px 1px 0 rgb(6, 20, 24);
 }
 
 .loop-label--harvest {
     color: rgb(255, 216, 74);
-    -unity-text-outline-color: rgb(42, 20, 5);
+    text-shadow: 1px 1px 0 rgb(42, 20, 5);
 }
 
 .dawn-title {
@@ -913,7 +902,7 @@
 /* The Sexton's banner and the arrow to it: bone white on black, the church's colours. */
 .boss-banner--sexton {
     color: rgb(240, 234, 216);
-    -unity-text-outline-color: rgb(0, 0, 0);
+    text-shadow: 2px 2px 0 rgb(0, 0, 0);
 }
 
 .sexton-arrow {
@@ -932,4 +921,79 @@
     background-image: url("../Art/Pixel/Hud/ImpactLines.png");
     -unity-background-scale-mode: stretch-to-fill;
     opacity: 0;
+}
+
+/* ---- An overlay is open (HudView puts the class on hud-root) ---- */
+/* The timer, loop, weather, trial and boss bar sit where the overlays put their titles; seen through the dim backdrop
+   they collided with them, so they step aside until the overlay closes. */
+.hud-root--menu .top-center,
+.hud-root--menu .boss-banner,
+.hud-root--menu .break-bar {
+    visibility: hidden;
+}
+
+/* ---- Popups (0.1): one window for every popup ---- */
+/* Pause, options, shop, heroes, level-up, the keeper's deal, chest, dawn and end of run all open in one window, the
+   size of the pause screen on its Display tab (840 x 640 at the 1280 x 720 reference). The content sits in the middle;
+   the options keep their tabs at the top and their buttons at the bottom, so switching tabs moves nothing. */
+.popup {
+    width: 840px;
+    height: 640px;
+    max-width: 96%;
+    max-height: 96%;
+    justify-content: center;
+    padding: 20px 28px 24px 28px;
+}
+
+.popup--options {
+    justify-content: flex-start;
+}
+
+.popup--options .options {
+    margin-bottom: 0;
+}
+
+.popup .overlay-title {
+    font-size: 44px;
+    margin-bottom: 4px;
+}
+
+/* The level-up cards, three across inside the window. */
+#choices > .choice {
+    width: 236px;
+    margin: 0 6px;
+}
+
+/* Open and close (PopupMotion): the backdrop fades and the window grows into place; closing is a quicker fade. */
+.overlay {
+    transition-property: opacity;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.popup {
+    transition-property: scale, translate;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out-back;
+}
+
+.popup--enter {
+    opacity: 0;
+}
+
+.popup--enter > .popup {
+    scale: 0.9 0.9;
+    translate: 0 14px;
+}
+
+.popup--leave {
+    opacity: 0;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-in-cubic;
+}
+
+.popup--leave > .popup {
+    scale: 0.95 0.95;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-in-cubic;
 }

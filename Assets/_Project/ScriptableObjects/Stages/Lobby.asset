@@ -28,3 +28,4 @@ MonoBehaviour:
     calm: {fileID: 0}
     drums: {fileID: 0}
     full: {fileID: 0}
+  cameraLead: 6

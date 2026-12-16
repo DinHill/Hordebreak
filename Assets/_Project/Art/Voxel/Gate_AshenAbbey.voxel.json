@@ -1,0 +1,11 @@
+{
+  "name": "Gate_AshenAbbey",
+  "slices": 64,
+  "width": 62,
+  "depth": 26,
+  "pixelsPerVoxel": 2,
+  "voxels": 9355,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "flicker",
+  "shadow": true
+}

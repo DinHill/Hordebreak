@@ -53,5 +53,17 @@ namespace Hordebreak.Core
             Max += amount;
             Heal(amount * Math.Max(0f, healShare));
         }
+
+        /// <summary>
+        /// Lowers the maximum by <paramref name="amount"/>, never below 1, and trims current health to it (the cheat
+        /// panel's passive removal).
+        /// <code>health.DecreaseMax(20f);   // max 120 -> 100, current 115 -> 100</code>
+        /// </summary>
+        public void DecreaseMax(float amount)
+        {
+            if (amount <= 0f) return;
+            Max = Math.Max(1f, Max - amount);
+            if (Current > Max) Current = Max;
+        }
     }
 }

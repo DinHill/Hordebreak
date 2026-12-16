@@ -236,6 +236,31 @@ namespace Hordebreak.Core
             if (Endless && EndlessLoop.StartedLoop(before, Elapsed, EndlessTimings)) OnLoopStarted?.Invoke(Loop);
         }
 
+        /// <summary>
+        /// Testing (the cheat panel): starts endless mode from anywhere in a run, as if the hero had reached dawn and
+        /// stayed. At the dawn choice it stays; while playing it skips the rest of the night and the harvest, moves the
+        /// clock to the run's length and begins the night, the win banked as staying banks it. True once the run is
+        /// endless; false in a run with no endless mode, or paused, in a level-up or over.
+        /// </summary>
+        public bool CheatStartNight()
+        {
+            if (Endless) return true;
+            if (config == null || config.Endless == null) return false;
+            if (Phase == RunPhase.Dawn)
+            {
+                Stay();
+                return Endless;
+            }
+            if (!IsRunning) return false;
+            HarvestLeft = 0f;
+            if (Elapsed < config.RunDuration) Elapsed = config.RunDuration;
+            Endless = true;
+            Debug.Log($"[Hordebreak] Cheat: the night begins at {Elapsed:0.0}s.", this);
+            OnNightBegan?.Invoke();
+            OnLoopStarted?.Invoke(Loop);
+            return true;
+        }
+
         /// <summary>Adds gold to this run's total.</summary>
         public void AddGold(int amount)
         {

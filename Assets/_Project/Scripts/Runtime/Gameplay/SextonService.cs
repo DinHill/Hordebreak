@@ -125,10 +125,15 @@ namespace Hordebreak.Gameplay
             batch.Draw();
         }
 
-        /// <summary>Testing only: the Sexton comes now (in endless mode).</summary>
+        /// <summary>
+        /// Testing only: the Sexton comes now. Before dawn it starts the night first (see
+        /// <see cref="GameSession.CheatStartNight"/>), so one press brings him from anywhere in a run.
+        /// </summary>
         public void CheatComeNow()
         {
-            if (config != null && !IsComing && session.Endless && session.IsRunning) Arrive();
+            if (config == null || IsComing) return;
+            if (!session.CheatStartNight()) return;
+            if (session.IsRunning) Arrive();
         }
     }
 }

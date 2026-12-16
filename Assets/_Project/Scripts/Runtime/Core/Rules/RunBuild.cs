@@ -199,6 +199,45 @@ namespace Hordebreak.Core
             return true;
         }
 
+        /// <summary>
+        /// Testing (the cheat panel): replaces <paramref name="from"/> with its evolution whatever its level and passives.
+        /// False if it is not owned, has no evolution or the evolution is already owned.
+        /// </summary>
+        public bool EvolveNow(WeaponDefinition from)
+        {
+            int i = from != null ? weapons.IndexOf(from) : -1;
+            if (i < 0 || from.Evolution == null || HasWeapon(from.Evolution)) return false;
+            weapons[i] = from.Evolution;
+            weaponLevels[i] = 1;
+            return true;
+        }
+
+        /// <summary>Testing (the cheat panel): takes an owned weapon out, freeing its slot. False if it is not owned.</summary>
+        public bool RemoveWeapon(WeaponDefinition weapon)
+        {
+            int i = weapon != null ? weapons.IndexOf(weapon) : -1;
+            if (i < 0) return false;
+            weapons.RemoveAt(i);
+            weaponLevels.RemoveAt(i);
+            return true;
+        }
+
+        /// <summary>
+        /// Testing (the cheat panel): takes one stack off an owned passive; its last stack frees the slot. False if it
+        /// is not owned.
+        /// </summary>
+        public bool RemoveStack(UpgradeDefinition passive)
+        {
+            int i = passive != null ? passives.IndexOf(passive) : -1;
+            if (i < 0) return false;
+            if (--passiveStacks[i] <= 0)
+            {
+                passives.RemoveAt(i);
+                passiveStacks.RemoveAt(i);
+            }
+            return true;
+        }
+
         /// <summary>Formula (GDD): weapon level = top level and partner passive stacks >= 1, and it has an evolution not yet owned.</summary>
         public bool IsReadyToEvolve(WeaponDefinition weapon) =>
             weapon != null && weapon.Evolution != null && !HasWeapon(weapon.Evolution) && LevelOf(weapon) >= MaxLevelOf(weapon) &&

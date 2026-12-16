@@ -89,5 +89,23 @@ namespace Hordebreak.Tests
             health.Revive(0.5f);
             Assert.AreEqual(70f, health.Current);
         }
+
+        [Test]
+        public void DecreaseMax_TrimsCurrentAndNeverGoesBelowOne()
+        {
+            var health = new Health(Max);
+            health.IncreaseMax(20f);
+            health.DecreaseMax(20f);
+            Assert.AreEqual(Max, health.Max);
+            Assert.AreEqual(Max, health.Current, "trimmed to the new max");
+
+            health.TakeDamage(60f);
+            health.DecreaseMax(20f);
+            Assert.AreEqual(40f, health.Current, "below the new max: unchanged");
+
+            health.DecreaseMax(1000f);
+            Assert.AreEqual(1f, health.Max);
+            Assert.AreEqual(1f, health.Current);
+        }
     }
 }

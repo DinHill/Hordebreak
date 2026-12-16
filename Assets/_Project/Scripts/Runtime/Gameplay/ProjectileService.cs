@@ -254,6 +254,15 @@ namespace Hordebreak.Gameplay
             p.Position += (p.Velocity + (weather != null ? weather.ShotPush : Vector2.zero)) * deltaTime;
         }
 
+        /// <summary>Removes every projectile of <paramref name="weapon"/> in flight (a weapon taken out by the cheat panel).</summary>
+        public void RemoveAll(WeaponDefinition weapon)
+        {
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                if (active[i].Weapon == weapon) Remove(i);
+            }
+        }
+
         private void Remove(int index)
         {
             Projectile p = active[index];

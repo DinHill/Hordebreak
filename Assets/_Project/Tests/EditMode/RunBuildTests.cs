@@ -142,6 +142,47 @@ namespace Hordebreak.Tests.EditMode
         }
 
         [Test]
+        public void EvolveNow_SkipsTheLevelAndPartnerButNeedsAnEvolution()
+        {
+            var build = new RunBuild(5, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            build.AddWeapon(nova);
+            Assert.IsFalse(build.IsReadyToEvolve(bolt), "level 1, no partner");
+            Assert.IsTrue(build.EvolveNow(bolt));
+            Assert.AreSame(lance, build.Weapons[0], "same slot");
+            Assert.AreEqual(1, build.LevelOf(lance));
+            Assert.IsFalse(build.EvolveNow(nova), "Nova has no evolution");
+            Assert.IsFalse(build.EvolveNow(lance), "an evolution never evolves again");
+        }
+
+        [Test]
+        public void RemoveWeapon_FreesItsSlotAndItCanComeBack()
+        {
+            var build = new RunBuild(1, 5, 5, 1f);
+            build.AddWeapon(bolt);
+            Assert.IsTrue(build.RemoveWeapon(bolt));
+            Assert.IsFalse(build.HasWeapon(bolt));
+            Assert.IsFalse(build.RemoveWeapon(bolt), "not owned");
+            Assert.IsTrue(build.AddWeapon(nova), "the slot is free");
+            Assert.AreEqual(1, build.LevelOf(nova));
+        }
+
+        [Test]
+        public void RemoveStack_TakesOneStackAndTheLastFreesTheSlot()
+        {
+            var build = new RunBuild(5, 1, 5, 1f);
+            build.AddStack(power);
+            build.AddStack(power);
+            Assert.IsTrue(build.RemoveStack(power));
+            Assert.AreEqual(1, build.StacksOf(power));
+            Assert.IsTrue(build.RemoveStack(power));
+            Assert.AreEqual(0, build.StacksOf(power));
+            Assert.IsFalse(build.PassiveSlotsFull);
+            Assert.IsFalse(build.RemoveStack(power), "not owned");
+            Assert.IsTrue(build.AddStack(haste), "the slot is free");
+        }
+
+        [Test]
         public void WeaponLevel_UsesTheBuildsWeaponLevelWeight()
         {
             var build = new RunBuild(5, 5, 5, 1.3f);

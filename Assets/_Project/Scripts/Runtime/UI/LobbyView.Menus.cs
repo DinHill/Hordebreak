@@ -48,7 +48,7 @@ namespace Hordebreak.UI
         }
 
         private Menu menu;
-        private VisualElement shopPanel, heroesPanel, optionsPanel, shopGrid, heroRow;
+        private VisualElement shopPanel, heroesPanel, optionsPanel, shopGrid, heroRow, lobbyRoot;
         private Label goldLabel, heroLabel, shopGold, shopNote;
         private Button shopButton, heroesButton, optionsButton, refundButton;
         private OptionsPanel options;
@@ -65,6 +65,7 @@ namespace Hordebreak.UI
 
         private void BindMenus(VisualElement root)
         {
+            lobbyRoot = root.Q("lobby-root");
             goldLabel = root.Q<Label>("lobby-gold");
             heroLabel = root.Q<Label>("lobby-hero");
             shopButton = root.Q<Button>("shop-button");
@@ -145,11 +146,13 @@ namespace Hordebreak.UI
             menu = next;
             refundArmed = false;
             RefreshMenus();
-            shopPanel.EnableInClassList("hidden", menu != Menu.Shop);
-            heroesPanel.EnableInClassList("hidden", menu != Menu.Heroes);
-            optionsPanel.EnableInClassList("hidden", menu != Menu.Options);
-            titlePanel?.EnableInClassList("hidden", menu != Menu.Title);
+            PopupMotion.Set(shopPanel, menu == Menu.Shop);
+            PopupMotion.Set(heroesPanel, menu == Menu.Heroes);
+            PopupMotion.Set(optionsPanel, menu == Menu.Options);
+            PopupMotion.Set(titlePanel, menu == Menu.Title);
             titlePanel?.parent?.EnableInClassList("title-open", menu == Menu.Title);
+            // Any open menu hides the lobby's own logo, hint, buttons, gold and stage card behind it (Lobby.uss .menu-open).
+            lobbyRoot?.EnableInClassList("menu-open", menu != Menu.None);
             // The options use UI Toolkit's own focus (sliders and toggles take the arrow keys); the shop and heroes a cursor.
             nav = menu == Menu.Shop ? shopNav : menu == Menu.Heroes ? heroNav : menu == Menu.Title ? titleNav : null;
             if (menu == Menu.Options) options.Open();
@@ -181,11 +184,12 @@ namespace Hordebreak.UI
             }
             menu = Menu.None;
             nav = null;
-            shopPanel.AddToClassList("hidden");
-            heroesPanel.AddToClassList("hidden");
-            optionsPanel.AddToClassList("hidden");
-            titlePanel?.AddToClassList("hidden");
+            PopupMotion.Set(shopPanel, false);
+            PopupMotion.Set(heroesPanel, false);
+            PopupMotion.Set(optionsPanel, false);
+            PopupMotion.Set(titlePanel, false);
             titlePanel?.parent?.RemoveFromClassList("title-open");
+            lobbyRoot?.RemoveFromClassList("menu-open");
             unpauseNext = true;
         }
 
@@ -329,11 +333,14 @@ namespace Hordebreak.UI
             return card;
         }
 
-        // A hero's look and weapon are set when the scene starts, so picking one reloads the lobby.
+        // 0.1: picking a hero closes the window (its own close animation) and the hero changes on the spot
+        // (PlayerService, on SaveService.OnHeroSelected), with no reload; the run scene starts with them.
         private void PickHero(HeroDefinition hero)
         {
-            if (hero == save.Hero || !save.SelectHero(hero)) return;
-            session.Restart();
+            if (hero == save.Hero || !save.IsUnlocked(hero)) return;
+            Close();
+            save.SelectHero(hero);
+            RefreshMenus();
         }
 
         private int ChosenHeroIndex()

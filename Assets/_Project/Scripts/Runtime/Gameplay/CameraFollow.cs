@@ -34,6 +34,7 @@ namespace Hordebreak.Gameplay
         private CameraConfig settings;
         private Camera view;
         private Vector2 smoothed;
+        private Vector2 lead;
         private float shakeStrength;
         private float shakeLeft;
         private uint shakeSeed = 1u;
@@ -82,6 +83,7 @@ namespace Hordebreak.Gameplay
             player = services.Get<PlayerService>();
             services.TryGet(out save);
             settings = Settings;
+            lead = services.TryGet(out StageService stage) && stage.Stage != null ? Lead(stage.Stage, settings) : Vector2.zero;
             Frame(View, settings);
             transform.rotation = CameraRig.Rotation(settings.Pitch, settings.Yaw);
             smoothed = player.Position;
@@ -127,9 +129,16 @@ namespace Hordebreak.Gameplay
             camera.farClipPlane = settings.Distance + settings.DrawDistance;
         }
 
+        /// <summary>
+        /// Where the camera looks past the hero on the ground: the stage's <see cref="StageDefinition.CameraLead"/> up the
+        /// screen. The builder uses it too, so the scene opens framed as the run starts.
+        /// </summary>
+        public static Vector2 Lead(StageDefinition stage, CameraConfig settings) =>
+            CameraRig.ScreenToGround(Vector2.up, settings.Yaw) * stage.CameraLead;
+
         private void Place(Vector2 ground, Vector3 shake)
         {
-            transform.position = GroundPlane.ToWorld(ground, 0f) + CameraRig.Offset(settings.Pitch, settings.Yaw, settings.Distance) + shake;
+            transform.position = GroundPlane.ToWorld(ground + lead, 0f) +CameraRig.Offset(settings.Pitch, settings.Yaw, settings.Distance) + shake;
         }
 
         // A tiny xorshift: shake needs jitter, not quality, and must not touch UnityEngine.Random's shared state.

@@ -54,6 +54,9 @@ namespace Hordebreak.Gameplay
         private float rigClock, gait, yaw;
         private float slowTimer, slowTo = 1f;
         private int revives;
+        private SaveService save;
+        private HeroDefinition swapTo;
+        private float swapLeft;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -136,17 +139,47 @@ namespace Hordebreak.Gameplay
             animClock = 0f;
             moving = false;
             faceLeft = false;
-            services.TryGet(out SaveService save);
+            services.TryGet(out save);
             Hero = save != null ? save.Hero : null;
             ApplyHeroAndShop(save != null ? save.Bonuses : null);
-            VoxelRig rig = Hero != null && Hero.Rig != null ? Hero.Rig : config.Rig;
-            rigBatch = rig != null ? new RigBatch(rig, 1) : null;
+            rigBatch = NewRig();
+            swapTo = null;
+            swapLeft = 0f;
+            // Both live and die with the scene, so the handler needs no removing.
+            if (save != null) save.OnHeroSelected += OnHeroSelected;
             rigClock = 0f;
             gait = 0f;
             yaw = view != null ? view.Yaw : 0f; // facing the camera
             slowTimer = 0f;
             slowTo = 1f;
             DamageTakenMultiplier = HealingMultiplier = PickupRadiusMultiplier = 1f;
+        }
+
+        private RigBatch NewRig()
+        {
+            VoxelRig rig = Hero != null && Hero.Rig != null ? Hero.Rig : config.Rig;
+            return rig != null ? new RigBatch(rig, 1) : null;
+        }
+
+        // 0.1: another hero picked in the lobby changes on the spot (HeroSwap: shrink, flash, spring back) instead of
+        // reloading the scene, so the hero stays where they stand.
+        private void OnHeroSelected(HeroDefinition hero)
+        {
+            if (hero == null || hero == Hero && swapTo == null) return;
+            swapTo = hero;
+            swapLeft = config.HeroSwapSeconds;
+            if (swapLeft <= 0f || rigBatch == null) BecomeHero();
+        }
+
+        // The new hero's stats and look, as if the scene had started with them.
+        private void BecomeHero()
+        {
+            Hero = swapTo;
+            swapTo = null;
+            Stats = new PlayerStats(config.MoveSpeed, config.PickupRadius, config.Regeneration);
+            Health = new Health(config.MaxHealth);
+            ApplyHeroAndShop(save != null ? save.Bonuses : null);
+            rigBatch = NewRig();
         }
 
         // The hero's bonus, then the shop's, on top of the base stats.
@@ -189,6 +222,11 @@ namespace Hordebreak.Gameplay
         public void Tick(float deltaTime)
         {
             if (session.IsRunning) Simulate(deltaTime);
+            if (swapLeft > 0f)
+            {
+                swapLeft = Mathf.Max(0f, swapLeft - deltaTime);
+                if (swapTo != null && HeroSwap.IsSwapped(swapLeft, config.HeroSwapSeconds)) BecomeHero();
+            }
             if (rigBatch != null) AnimateRig(session.IsRunning ? deltaTime / session.BreakSlow : 0f);
             Render();
         }
@@ -251,8 +289,10 @@ namespace Hordebreak.Gameplay
                 // A hit: white, then red, then the invulnerability blink for the rest of it.
                 HitTint tint = HitReaction.TintAt(hurtFor, HurtSeconds, HurtWhiteShare);
                 if (tint == HitTint.None && blink) tint = HitTint.White;
+                if (HeroSwap.IsWhite(swapLeft, config.HeroSwapSeconds)) tint = HitTint.White;
+                float scale = swapLeft > 0f ? HeroSwap.ScaleAt(swapLeft, config.HeroSwapSeconds) : 1f;
                 rigBatch.Clear();
-                rigBatch.Add(Position, yaw, rigClock, gait, tint, 0f);
+                rigBatch.Add(Position, yaw, rigClock, gait, tint, 0f, scale);
                 rigBatch.Draw();
                 return;
             }
@@ -320,6 +360,20 @@ namespace Hordebreak.Gameplay
                 case UpgradeKind.Gold: session.AddGold(Mathf.RoundToInt(amount)); return true;
                 default: return Stats.Apply(kind, amount);
             }
+        }
+
+        /// <summary>
+        /// Testing (the cheat panel): takes back one passive stack applied by <see cref="ApplyUpgrade"/>. Max health
+        /// falls and current health is trimmed to it. False for kinds that are not passives (Heal, Gold).
+        /// </summary>
+        public bool RemoveUpgrade(UpgradeKind kind, float amount)
+        {
+            if (kind == UpgradeKind.MaxHealth)
+            {
+                Health.DecreaseMax(amount);
+                return true;
+            }
+            return Stats.Remove(kind, amount);
         }
     }
 }
