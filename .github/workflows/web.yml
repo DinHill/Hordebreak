@@ -1,0 +1,189 @@
+# Test, build and deploy Hordebreak's web build to itch.io.
+# Plan and setup steps: production/publish-plan-0.1.md
+#
+# Needs, under Settings > Secrets and variables > Actions:
+#   secrets   UNITY_LICENSE (contents of Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD, BUTLER_API_KEY
+#   variable  ITCH_GAME, the itch page as "itch-user/game-slug"
+# The itch page stays in Draft until 0.1 is done; switching it to Public needs no new upload.
+
+name: Test, build and deploy web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:            # "Run workflow" button, e.g. to rehearse from Version_0.1
+    inputs:
+      deploy:
+        description: "Also push the build to the itch.io page"
+        type: boolean
+        default: false
+
+concurrency:                    # one run at a time per branch; a newer push waits, a deploy is never cut off
+  group: web-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: EditMode tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      checks: write             # lets the test runner post the test results check
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Free disk space (the runner has 14 GB)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          large-packages: false
+          tool-cache: false
+
+      - name: Checkout (no LFS yet)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: List LFS objects
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Restore LFS cache
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+
+      - name: Pull LFS files (only missing ones download)
+        run: |
+          git lfs pull
+          git add .
+          git reset --hard
+
+      - name: Restore Library cache (EditMode)
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-EditMode-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-EditMode-
+
+      - name: Run EditMode tests
+        id: tests
+        uses: game-ci/unity-test-runner@v4.3.2   # first release with Unity 6.6's 1 GiB shared memory
+        with:
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: EditMode test results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ${{ steps.tests.outputs.artifactsPath }}
+          retention-days: 7
+
+  build:
+    name: Web build
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          large-packages: false
+          tool-cache: false
+
+      - name: Checkout (no LFS yet)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: List LFS objects
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Restore LFS cache (saved by the test job)
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+
+      - name: Pull LFS files
+        run: |
+          git lfs pull
+          git add .
+          git reset --hard
+
+      - name: Restore Library cache (WebGL)
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-WebGL-
+
+      - name: Build web player
+        uses: game-ci/unity-builder@v4.8.2        # first v4 release with Unity 6.6's 1 GiB shared memory
+        with:
+          targetPlatform: WebGL
+          buildMethod: Hordebreak.EditorTools.WebBuild.BuildFromCommandLine
+          versioning: None          # WebBuild.cs sets the version
+          allowDirtyBuild: true     # the import can rewrite some assets (e.g. the font asset)
+
+      - name: Check the build exists
+        run: |
+          test -f Builds/Web/index.html
+          du -sh Builds/Web
+          ls -la Builds/Web/Build
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: Builds/Web
+          retention-days: 7         # keeps the free 500 MB artifact space clear
+
+  deploy-itch:
+    name: Deploy to itch.io
+    needs: build
+    if: github.event_name == 'push' || inputs.deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the itch settings
+        env:
+          ITCH_GAME: ${{ vars.ITCH_GAME }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$ITCH_GAME" ]; then echo "::error::Set the repository variable ITCH_GAME to itch-user/game-slug."; exit 1; fi
+          if [ -z "$BUTLER_API_KEY" ]; then echo "::error::Add the BUTLER_API_KEY secret."; exit 1; fi
+
+      - name: Download the web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: web
+
+      - name: Install butler
+        uses: remarkablegames/setup-butler@v3
+        with:
+          butler-version: 15.32.0   # pinned; LATEST was 15.32.0 on 2026-12-15
+
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_GAME: ${{ vars.ITCH_GAME }}
+        run: >
+          butler push web "$ITCH_GAME:html5"
+          --userversion "0.1.${{ github.run_number }}"
+          --if-changed
