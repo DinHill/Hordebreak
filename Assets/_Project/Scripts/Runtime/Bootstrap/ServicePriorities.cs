@@ -60,6 +60,8 @@ namespace Hordebreak.Bootstrap
         public const int StartSexton = 159;
         /// <summary>The lobby's gates (LobbyService), after the player it watches.</summary>
         public const int StartLobby = 160;
+        /// <summary>The run log (RunLogService): after every service whose events it records.</summary>
+        public const int StartRunLog = 165;
 
         /// <summary>Presentation last (camera, UI, audio): it only reads what the systems above set up.</summary>
         public const int StartPresentation = 200;
@@ -115,6 +117,8 @@ namespace Hordebreak.Bootstrap
         public const int TickSexton = 125;
         /// <summary>The lobby's gates, after the player has moved this frame.</summary>
         public const int TickLobby = 170;
+        /// <summary>The run log's crowd count: after this frame's spawns and kills.</summary>
+        public const int TickRunLog = 175;
 
         /// <summary>UI last, so it shows this frame's numbers.</summary>
         public const int TickPresentation = 200;

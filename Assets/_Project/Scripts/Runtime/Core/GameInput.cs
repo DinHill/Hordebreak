@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 
 namespace Hordebreak.Core
 {
@@ -12,10 +13,11 @@ namespace Hordebreak.Core
 
     /// <summary>
     /// Every key and button the game reads, in one place, as Input System actions built in code (Project Settings >
-    /// Player > Active Input Handling is the new Input System only). Each action's first binding is its keyboard key,
-    /// which the options screen can rebind (<see cref="StartRebind"/>); the overrides are kept in the save file as JSON
-    /// (<see cref="SaveOverrides"/>, <see cref="LoadOverrides"/>). Gamepad buttons are fixed. The lobby's gates 4 to 9
-    /// read the number keys directly.
+    /// Player > Active Input Handling is the new Input System only). Each action's first binding is its keyboard key and
+    /// its last its gamepad button; the options screen can rebind both (<see cref="StartRebind"/>), and the overrides are
+    /// kept in the save file as JSON (<see cref="SaveOverrides"/>, <see cref="LoadOverrides"/>). Prompts follow the device
+    /// last pressed: <see cref="KeyName"/> gives the key, or the button as that pad names it (<see cref="ButtonGlyphs"/>:
+    /// "A" on an Xbox pad, "Cross" on a PlayStation one). The lobby's gates 4 to 9 read the number keys directly.
     /// <code>
     /// if (GameInput.ConfirmPressed) Collect();
     /// string key = GameInput.KeyName(GameAction.Reroll);   // "R"
@@ -38,6 +40,15 @@ namespace Hordebreak.Core
         private static InputAction stick;
         private static InputActionRebindingExtensions.RebindingOperation rebinding;
         private static int rebindEndFrame = -10;
+        private static bool usingGamepad;
+        private static PadFamily padFamily = PadFamily.Xbox;
+        private static IDisposable anyButton;
+
+        /// <summary>Seconds a gamepad rebind waits for a button before it gives up (a pad has no Esc).</summary>
+        private const float PadRebindTimeout = 6f;
+
+        /// <summary>Raised when the player switches between the keyboard and a gamepad, or to a pad of another family, so prompts can change.</summary>
+        public static event Action OnDeviceChanged;
 
         /// <summary>The action names the options screen shows.</summary>
         public static string Label(GameAction action)
@@ -91,6 +102,39 @@ namespace Hordebreak.Core
             Add(GameAction.Options, "<Keyboard>/o", "<Gamepad>/buttonWest");
             stick = map.AddAction("Stick", InputActionType.Value, "<Gamepad>/leftStick");
             map.Enable();
+            anyButton?.Dispose();
+            anyButton = InputSystem.onAnyButtonPress.Call(OnAnyButton);
+        }
+
+        // The device of the last button press decides the prompts.
+        private static void OnAnyButton(InputControl control)
+        {
+            bool pad = control.device is Gamepad;
+            PadFamily family = pad ? ButtonGlyphs.FamilyOf(control.device.layout) : padFamily;
+            if (pad == usingGamepad && family == padFamily) return;
+            usingGamepad = pad;
+            padFamily = family;
+            OnDeviceChanged?.Invoke();
+        }
+
+        /// <summary>True when the last button pressed was on a gamepad: prompts show its buttons.</summary>
+        public static bool UsingGamepad
+        {
+            get
+            {
+                if (actions == null) Build();
+                return usingGamepad;
+            }
+        }
+
+        // The index of an action's gamepad binding: its last one on a <Gamepad> path, or -1.
+        private static int PadBinding(InputAction action)
+        {
+            for (int i = action.bindings.Count - 1; i >= 0; i--)
+            {
+                if (action.bindings[i].path.StartsWith("<Gamepad>", StringComparison.Ordinal)) return i;
+            }
+            return -1;
         }
 
         private static void Add(GameAction action, params string[] bindings)
@@ -177,8 +221,22 @@ namespace Hordebreak.Core
             return keyboard != null && (keyboard[DigitKeys[index]].wasPressedThisFrame || keyboard[NumpadKeys[index]].wasPressedThisFrame);
         }
 
-        /// <summary>The key an action's keyboard binding shows as ("R", "Space").</summary>
-        public static string KeyName(GameAction action) => Actions[(int)action].GetBindingDisplayString(0);
+        /// <summary>
+        /// The prompt for an action on the device in use: its key ("R", "Space") or, after a gamepad press, its button as
+        /// that pad names it ("LB", "L1"). Example: <c>button.text = $"Reroll ({GameInput.KeyName(GameAction.Reroll)})";</c>
+        /// </summary>
+        public static string KeyName(GameAction action) => UsingGamepad ? PadName(action) : KeyboardName(action);
+
+        /// <summary>The key an action's keyboard binding shows as ("R", "Space"), whatever the device in use.</summary>
+        public static string KeyboardName(GameAction action) => Actions[(int)action].GetBindingDisplayString(0);
+
+        /// <summary>The button an action's gamepad binding shows as on the last pad used ("A", "Cross"); "" with none.</summary>
+        public static string PadName(GameAction action)
+        {
+            InputAction a = Actions[(int)action];
+            int index = PadBinding(a);
+            return index < 0 ? "" : ButtonGlyphs.Name(a.bindings[index].effectivePath, padFamily);
+        }
 
         /// <summary>
         /// True while a rebind waits for a key, and for the frame after it ends, so the key that finished or cancelled it
@@ -187,21 +245,36 @@ namespace Hordebreak.Core
         public static bool IsRebinding => rebinding != null || Time.frameCount - rebindEndFrame <= 1;
 
         /// <summary>
-        /// Waits for the next key and makes it <paramref name="action"/>'s keyboard binding. Escape cancels. Calls
-        /// <paramref name="done"/> either way, with true when the key changed.
+        /// Waits for the next key, or with <paramref name="gamepad"/> the next gamepad button, and makes it
+        /// <paramref name="action"/>'s keyboard or gamepad binding. Escape cancels, and a gamepad wait gives up after a few
+        /// seconds. Calls <paramref name="done"/> either way, with true when the binding changed.
+        /// Example: <c>GameInput.StartRebind(GameAction.Break, changed => Refresh(), gamepad: true);</c>
         /// </summary>
-        public static void StartRebind(GameAction action, Action<bool> done)
+        public static void StartRebind(GameAction action, Action<bool> done, bool gamepad = false)
         {
             CancelRebind();
             InputAction a = Actions[(int)action];
+            int index = gamepad ? PadBinding(a) : 0;
+            if (index < 0)
+            {
+                done?.Invoke(false);
+                return;
+            }
             a.Disable();
-            rebinding = a.PerformInteractiveRebinding(0)
-                .WithControlsHavingToMatchPath("<Keyboard>")
+            var operation = a.PerformInteractiveRebinding(index)
+                .WithControlsHavingToMatchPath(gamepad ? "<Gamepad>" : "<Keyboard>")
                 .WithCancelingThrough("<Keyboard>/escape")
                 .OnMatchWaitForAnother(0.05f)
                 .OnComplete(op => Finish(a, done, true))
-                .OnCancel(op => Finish(a, done, false))
-                .Start();
+                .OnCancel(op => Finish(a, done, false));
+            if (gamepad)
+            {
+                operation = operation.WithExpectedControlType("Button")
+                    .WithControlsExcluding("<Gamepad>/leftStick/*")
+                    .WithControlsExcluding("<Gamepad>/rightStick/*")
+                    .WithTimeout(PadRebindTimeout);
+            }
+            rebinding = operation.Start();
         }
 
         /// <summary>Stops a rebind that is waiting for a key.</summary>

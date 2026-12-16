@@ -10,8 +10,9 @@ namespace Hordebreak.Gameplay
     /// <summary>
     /// Break the horde, the lead hook (GDD: "Break the horde"; numbers: balance sheet, Break tab). Kills fill the Break
     /// meter (<see cref="BreakMeter"/>): an ordinary kill a point, an elite more, a boss fills it. When it is full the
-    /// player fires it with <see cref="GameInput.BreakPressed"/>: every ordinary enemy near the hero dies, elites and bosses
-    /// lose a share of their health and are pushed back, and the world runs slow for a moment (<see cref="GameSession.SetBreakSlow"/>)
+    /// player fires it with <see cref="GameInput.BreakPressed"/>: a shockwave runs out from the hero (<see cref="BreakWave"/>,
+    /// 0.1) and every ordinary enemy dies as its front reaches them, while elites and bosses it reaches lose a share of their
+    /// health and are pushed back; the world runs slow for a moment (<see cref="GameSession.SetBreakSlow"/>)
     /// while the hero moves at full speed and takes no damage (<see cref="PlayerService.BreakGuard"/>). The slow time counts
     /// real seconds of play, so a pause or a level-up stops it. Off in a run with no <see cref="RunConfig.Break"/> (the lobby).
     /// </summary>
@@ -35,6 +36,12 @@ namespace Hordebreak.Gameplay
         private BreakMeter meter;
         private bool wasFull;
         private readonly List<Enemy> hits = new List<Enemy>(1024);
+        private readonly HashSet<Enemy> struck = new HashSet<Enemy>();
+        private SpriteBatch waveRing;
+        private bool waving;
+        private float waveAge, waveFront;
+        private Vector2 waveAt;
+        private int waveKills;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -54,8 +61,17 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised once when the meter fills.</summary>
         public event Action OnReady;
 
-        /// <summary>Raised when the burst goes off, with how many enemies it killed.</summary>
+        /// <summary>Raised when the burst goes off, before its wave has hit anything (the HUD's impact frame).</summary>
+        public event Action OnBurstStarted;
+
+        /// <summary>Raised when the burst's wave has run its course, with how many enemies it killed.</summary>
         public event Action<int> OnBurst;
+
+        /// <summary>The Break tuning (the HUD reads the impact frame's timing from it); null before a run is set up.</summary>
+        public BreakConfig Config => config;
+
+        /// <summary>The wave is running out from the hero.</summary>
+        public bool IsWaving => waving;
 
         public void Initialize(ServiceRegistry services)
         {
@@ -73,12 +89,20 @@ namespace Hordebreak.Gameplay
             Sealed = false;
             session.SetBreakSlow(1f);
             player.BreakGuard = false;
+            waving = false;
+            struck.Clear();
+            waveRing = config.WaveSheet != null ? new SpriteBatch(config.WaveSheet, 1) : null;
+            waveRing?.MarkAsEffect();
             enemies.OnEnemyKilled += OnEnemyKilled;
         }
 
         public void Tick(float deltaTime)
         {
-            if (meter == null || !session.IsRunning) return;
+            if (meter == null) return;
+            if (waving) DrawWave();
+            if (!session.IsRunning) return;
+            // The wave runs on game time at full speed: slow time does not slow it, a pause or a level-up holds it.
+            if (waving) StepWave(deltaTime / Mathf.Max(0.05f, session.BreakSlow));
 
             if (meter.IsSlowing && meter.TickSlow(Mathf.Min(Time.unscaledDeltaTime, MaxRealStep))) EndSlowTime();
 
@@ -90,9 +114,23 @@ namespace Hordebreak.Gameplay
             }
             wasFull = meter.IsFull;
 
-            if (!GameInput.BreakPressed) return;
-            if (!Sealed && meter.TryFire()) Burst();
-            else audioService?.Play(config.NotReadySfx);
+            if (GameInput.BreakPressed) Fire();
+        }
+
+        /// <summary>
+        /// Releases the burst if the meter is full and not sealed (the Break press; the Editor autopilot calls it too);
+        /// otherwise plays the not-ready sound. Returns whether it fired. Example: <c>if (breaker.IsReady) breaker.Fire();</c>
+        /// </summary>
+        public bool Fire()
+        {
+            if (meter == null || !session.IsRunning) return false;
+            if (!Sealed && meter.TryFire())
+            {
+                Burst();
+                return true;
+            }
+            audioService?.Play(config.NotReadySfx);
+            return false;
         }
 
         /// <summary>Testing only (the cheat panel): fills the meter.</summary>
@@ -117,45 +155,62 @@ namespace Hordebreak.Gameplay
 
         private void Burst()
         {
-            Vector2 at = player.Position;
+            waveAt = player.Position;
             session.SetBreakSlow(config.SlowSpeed);
             player.BreakGuard = true;
+            waving = true;
+            waveAge = 0f;
+            waveKills = 0;
+            struck.Clear();
 
-            // Two passes: a splitter's children land where it died, inside the burst, and go too.
-            int killed = Sweep(at, true) + Sweep(at, false);
-
-            vfx?.Play(config.BurstVfx, at, 0f);
+            vfx?.Play(config.BurstVfx, waveAt, 0f);
             audioService?.Play(config.BurstSfx);
             view?.Shake(config.BurstShake);
-            OnBurst?.Invoke(killed);
+            OnBurstStarted?.Invoke();
+            StepWave(0f);
         }
 
-        // Kills the ordinary enemies in range; on the first pass also wounds and pushes back elites and bosses.
-        private int Sweep(Vector2 at, bool hitTough)
+        // Moves the front on and hits what it has reached: every ordinary enemy inside it dies (a splitter's children,
+        // born where it died, go on the next step), and each elite or boss is wounded and pushed back once.
+        private void StepWave(float deltaTime)
         {
-            float radius = config.BurstRadius;
-            enemies.QueryNear(at, radius + enemies.MaxRadius, hits);
-            int killed = 0;
+            waveAge += deltaTime;
+            waveFront = BreakWave.Front(waveAge, config.WaveSeconds, config.BurstRadius);
+            enemies.QueryNear(waveAt, waveFront + enemies.MaxRadius, hits);
             for (int i = 0; i < hits.Count; i++)
             {
                 Enemy e = hits[i];
                 if (!e.Alive) continue;
-                Vector2 away = e.Position - at;
-                float reach = radius + e.Radius;
-                if (away.sqrMagnitude > reach * reach) continue;
+                Vector2 away = e.Position - waveAt;
+                if (!BreakWave.Reached(away.magnitude, e.Radius, waveFront)) continue;
 
                 if (e.Elite || e.Definition.IsBoss)
                 {
-                    if (!hitTough) continue;
+                    if (!struck.Add(e)) continue;
                     if (away.sqrMagnitude > 1e-6f) e.Position += away.normalized * config.Knockback;
                     enemies.Damage(e, e.MaxHealth * config.BossDamageShare);
                     continue;
                 }
                 enemies.Slay(e);
-                killed++;
+                waveKills++;
             }
             hits.Clear();
-            return killed;
+
+            if (!BreakWave.Done(waveAge, config.WaveSeconds)) return;
+            waving = false;
+            struck.Clear();
+            OnBurst?.Invoke(waveKills);
+        }
+
+        // The ring at the front, flat on the ground, thinning and cooling through its frames as it spreads.
+        private void DrawWave()
+        {
+            if (waveRing == null) return;
+            waveRing.Clear();
+            float scale = WeaponMath.ScaleToRadius(Mathf.Max(0.1f, waveFront), waveRing.Sheet.WorldWidth);
+            waveRing.Add(waveAt, PixelGrid.LightLayer, BreakWave.Frame(waveAge, config.WaveSeconds, waveRing.Sheet.FrameCount),
+                false, false, 0f, scale);
+            waveRing.Draw();
         }
 
         private void EndSlowTime()

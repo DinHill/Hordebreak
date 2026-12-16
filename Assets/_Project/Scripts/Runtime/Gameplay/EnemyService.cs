@@ -116,6 +116,12 @@ namespace Hordebreak.Gameplay
         public int AliveCount => active.Count;
         public IReadOnlyList<Enemy> Active => active;
 
+        /// <summary>
+        /// Where enemies spawn and stragglers come back: the wave table's ring, moved out past the camera's reach on a
+        /// wide screen (<see cref="SpawnRing"/>). Updated every frame.
+        /// </summary>
+        public SpawnRing Ring { get; private set; }
+
         /// <summary>The largest radius of any enemy type (elites included), for padding hit queries.</summary>
         public float MaxRadius { get; private set; } = 0.5f;
 
@@ -173,6 +179,7 @@ namespace Hordebreak.Gameplay
                 null, false, capacity, capacity);
             PoolPrewarm.Fill(pool, capacity);
             grid = new SpatialHashGrid<Enemy>(waves.GridCellSize);
+            UpdateRing();
             shadows = new SpriteBatch(session.Config.Shadow, capacity);
             auras = waves.EliteAura != null ? new SpriteBatch(waves.EliteAura, 64) : null;
             animClock = 0f;
@@ -331,6 +338,7 @@ namespace Hordebreak.Gameplay
 
         public void Tick(float deltaTime)
         {
+            UpdateRing();
             if (session.IsRunning)
             {
                 Simulate(deltaTime);
@@ -339,10 +347,17 @@ namespace Hordebreak.Gameplay
             Render();
         }
 
+        // The ring for this frame's screen shape (a resized window or a 32:9 monitor sees further across).
+        private void UpdateRing()
+        {
+            float reach = view != null ? view.VisibleGroundRadius : 0f;
+            Ring = SpawnRing.For(waves.SpawnDistanceMin, waves.SpawnDistanceMax, waves.DespawnDistance, reach, waves.SpawnViewMargin);
+        }
+
         private void Simulate(float deltaTime)
         {
             Vector2 target = player.Position;
-            float despawnSq = waves.DespawnDistance * waves.DespawnDistance;
+            float despawnSq = Ring.Despawn * Ring.Despawn;
             bool hazards = terrain != null && terrain.Map != null;
             Vector2 drift = weather != null ? weather.Drift : Vector2.zero;
 
@@ -364,7 +379,7 @@ namespace Hordebreak.Gameplay
                 // Stragglers left far behind come back around the player instead of being lost.
                 if (distSq > despawnSq && !def.IsBoss)
                 {
-                    e.Position = target - toward * waves.SpawnDistanceMin;
+                    e.Position = target - toward * Ring.Min;
                     e.Velocity = Vector2.zero;
                     continue;
                 }
@@ -420,7 +435,7 @@ namespace Hordebreak.Gameplay
                 e.Position = hazards ? terrain.Move(e.Position, travel * deltaTime, e.Radius) : e.Position + travel * deltaTime;
 
                 float touch = e.Radius + player.Radius;
-                if ((target - e.Position).sqrMagnitude <= touch * touch) player.TakeDamage(e.ContactDamage);
+                if ((target - e.Position).sqrMagnitude <= touch * touch) player.TakeDamage(e.ContactDamage, e.Definition.DisplayName);
             }
 
             if (hazards) Burn(deltaTime);
@@ -437,7 +452,7 @@ namespace Hordebreak.Gameplay
                     e.ActionTimer -= deltaTime;
                     if (e.ActionTimer <= 0f && dist <= def.PreferredRange * 1.4f && hostile != null)
                     {
-                        hostile.Fire(def.Shot, e.Position, toward);
+                        hostile.Fire(def.Shot, e.Position, toward, def.DisplayName);
                         e.ActionTimer = def.FireInterval;
                     }
                     // Close in, then hold the range: back off a little when the hero comes too near.
@@ -548,7 +563,8 @@ namespace Hordebreak.Gameplay
                 Spawn(def.SplitInto, at + GroundPlane.Direction(angle) * SplitScatter);
             }
             if (def.DeathBlastRadius > 0f && def.DeathBlastDamage > 0f && telegraphs != null)
-                telegraphs.Strike(at, def.DeathBlastRadius, def.DeathBlastDelay, def.DeathBlastDamage, def.DeathBlastVfx, null);
+                telegraphs.Strike(at, def.DeathBlastRadius, def.DeathBlastDelay, def.DeathBlastDamage, def.DeathBlastVfx, null, null, false,
+                    def.DisplayName + " blast");
         }
 
         // The farthest ordinary (not boss, not elite) enemy leaves the field to make room for a forced spawn.

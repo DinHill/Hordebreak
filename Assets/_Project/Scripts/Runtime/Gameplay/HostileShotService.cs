@@ -12,7 +12,7 @@ namespace Hordebreak.Gameplay
     /// slow the hero on touch, and vanish when they run out of time. Drawn instanced, their pixel art energy rolled on
     /// screen to where they fly, with an optional voxel body. A fixed pool, filled before play; past it, shots are skipped.
     /// Design: GDD, "Stages" (ranged enemies need their own pool) and "Elites and bosses".
-    /// <code>hostile.Fire(definition.Shot, enemy.Position, toHero);</code>
+    /// <code>hostile.Fire(definition.Shot, enemy.Position, toHero, definition.DisplayName);</code>
     /// </summary>
     public sealed class HostileShotService : MonoBehaviour, IGameService, ITickService
     {
@@ -21,6 +21,8 @@ namespace Hordebreak.Gameplay
         private struct Shot
         {
             public HostileShot Data;
+            /// <summary>What fired it, for the run log.</summary>
+            public string Source;
             public Vector2 Position;
             public Vector2 Velocity;
             public float Age;
@@ -49,6 +51,12 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised when a volley is fired, with the shot and where from: sounds.</summary>
         public event Action<HostileShot, Vector2> OnFired;
 
+        /// <summary>Testing only (the Editor autopilot): how many shots are in the air.</summary>
+        public int ShotCount => count;
+
+        /// <summary>Testing only: shot <paramref name="index"/>'s position (x, y) and radius (z). Example: <c>Vector3 s = hostile.ShotAt(0);</c></summary>
+        public Vector3 ShotAt(int index) => new Vector3(shots[index].Position.x, shots[index].Position.y, shots[index].Data.Radius);
+
         /// <summary>Raised when a shot hits the hero.</summary>
         public event Action<HostileShot, Vector2> OnHitPlayer;
 
@@ -70,7 +78,7 @@ namespace Hordebreak.Gameplay
         /// Fires <paramref name="shot"/>'s volley from <paramref name="from"/> toward <paramref name="direction"/>, fanned
         /// across its spread (a full ring at 360). Returns how many shots flew.
         /// </summary>
-        public int Fire(HostileShot shot, Vector2 from, Vector2 direction)
+        public int Fire(HostileShot shot, Vector2 from, Vector2 direction, string source = null)
         {
             if (shot == null || !shot.IsSet || direction.sqrMagnitude < 1e-8f) return 0;
             float baseAngle = GroundPlane.Angle(direction);
@@ -80,7 +88,7 @@ namespace Hordebreak.Gameplay
             for (int i = 0; i < n && count < Capacity; i++)
             {
                 float angle = baseAngle + (ring ? 360f * i / n : WeaponMath.FanOffset(i, n, shot.Spread));
-                shots[count++] = new Shot { Data = shot, Position = from, Velocity = GroundPlane.Direction(angle) * shot.Speed, Age = 0f };
+                shots[count++] = new Shot { Data = shot, Source = source, Position = from, Velocity = GroundPlane.Direction(angle) * shot.Speed, Age = 0f };
                 fired++;
             }
             if (fired > 0) OnFired?.Invoke(shot, from);
@@ -109,7 +117,7 @@ namespace Hordebreak.Gameplay
                 bool hit = (s.Position - hero).sqrMagnitude <= reach * reach;
                 if (hit)
                 {
-                    player.TakeDamage(s.Data.Damage);
+                    player.TakeDamage(s.Data.Damage, s.Source);
                     if (s.Data.SlowTo < 1f) player.Slow(s.Data.SlowTo, s.Data.SlowSeconds);
                     OnHitPlayer?.Invoke(s.Data, s.Position);
                 }
@@ -147,12 +155,14 @@ namespace Hordebreak.Gameplay
             if (shot.Sprite != null && !sprites.ContainsKey(shot.Sprite))
             {
                 var batch = new SpriteBatch(shot.Sprite, Capacity);
+                batch.MarkAsThreat();
                 sprites.Add(shot.Sprite, batch);
                 spriteList.Add(batch);
             }
             if (shot.Model != null && !models.ContainsKey(shot.Model))
             {
                 var batch = new InstancedBatch(shot.Model.Mesh, shot.Model.Material, Capacity, shot.Model.CastsShadow);
+                batch.MarkAsThreat();
                 models.Add(shot.Model, batch);
                 modelList.Add(batch);
             }

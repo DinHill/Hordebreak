@@ -1,0 +1,15 @@
+{
+  "name": "BreakCore",
+  "source": "pixelfx:explosions/plasma-explosion",
+  "frameWidth": 203,
+  "frameHeight": 189,
+  "columns": 5,
+  "rows": 6,
+  "frameCount": 26,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 104,
+  "pivotY": 94,
+  "render": "blend",
+  "animate": false
+}

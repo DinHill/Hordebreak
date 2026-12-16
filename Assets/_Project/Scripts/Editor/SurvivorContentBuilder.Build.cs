@@ -34,6 +34,7 @@ namespace Hordebreak.EditorTools
         {
             EnsureFolder(DataDir + "/Weapons/Evolved");
             AudioConfig audio = BuildAudio();
+            BuildMusic(audio);
             ChestConfig chests = BuildChests();
             BreakConfig breakConfig = BuildBreak();
             WeatherConfig weather = BuildWeather();
@@ -264,9 +265,12 @@ namespace Hordebreak.EditorTools
             BreakConfig config = Asset<BreakConfig>("Run/BreakConfig", a => Set(a,
                 ("basePoints", 30f), ("pointsPerMinute", 35f), ("killPoints", 1f), ("elitePoints", 10f), ("drainDelay", 3f),
                 ("drainPerSecond", 0.06f), ("burstRadius", 20f), ("bossDamageShare", 0.15f), ("knockback", 4f),
-                ("slowDuration", 1.5f), ("slowSpeed", 0.3f), ("burstShake", 8f)));
-            // The world runs slow after the burst: its shockwave plays on real time so it stays sharp.
-            SetCue(config, "burstVfx", new VfxCue(Fx("BreakBurst"), 1f, unscaledTime: true));
+                ("slowDuration", 1.5f), ("slowSpeed", 0.3f), ("burstShake", 8f), ("waveSeconds", 0.5f), ("impactSeconds", 0.35f),
+                ("impactFlash", 0.35f)));
+            // The world runs slow after the burst: its blast plays on real time so it stays sharp. The shockwave's ring is
+            // BreakService's own (the BreakWave sheet), drawn at the front that kills.
+            SetCue(config, "burstVfx", new VfxCue(Fx("BreakBurst"), 1f, unscaledTime: true, sheet: Sheet("BreakCore"), sheetScale: 2f));
+            Put(config, "waveSheet", Sheet("BreakWave"));
             Put(config, "burstSfx", Sfx(1f, 0.5f, 1, "Break_Burst"));
             Put(config, "readySfx", Sfx(0.8f, 0.5f, 1, "Break_Ready"));
             Put(config, "notReadySfx", Sfx(0.5f, 0.12f, 1, "Break_NotReady"));
@@ -458,7 +462,7 @@ namespace Hordebreak.EditorTools
                 {
                     new Monster { File = "LanternWisp", Name = "Lantern Wisp", Rig = "LanternWisp", Sprite = "Bat_Drowned",
                         Stats = Stats(10f, 2.6f, 4f, 0.4f, 2, ("behaviour", EnemyBehaviour.Ranged), ("preferredRange", 7f), ("fireInterval", 2.8f)),
-                        Extra = (e, s) => Put(e, "shot", Shot("EnemyOrb", 0.45f, 6f, 8f)) },
+                        Extra = (e, s) => Put(e, "shot", Shot("EnemyOrb", 0.45f, 6f, 6f)) }, // shot damage 8 to 6 in 0.1 (sheet Changelog)
                     new Monster { File = "BogSpawn", Name = "Bog Spawn", Rig = "BogCrawler", Sprite = "Slime_Drowned", Scale = 0.6f,
                         Stats = Stats(6f, 3.2f, 3f, 0.3f, 1) },
                     new Monster { File = "BogCrawler", Name = "Bog Crawler", Rig = "BogCrawler", Sprite = "Slime_Drowned", Scale = 1.2f,
@@ -483,7 +487,7 @@ namespace Hordebreak.EditorTools
                 {
                     new Monster { File = "BoneArcher", Name = "Bone Archer", Rig = "BoneArcher", Sprite = "Bat_Ossuary",
                         Stats = Stats(12f, 2.4f, 4f, 0.4f, 2, ("behaviour", EnemyBehaviour.Ranged), ("preferredRange", 8f), ("fireInterval", 2.4f)),
-                        Extra = (e, s) => Put(e, "shot", Shot(null, 1f, 9f, 9f, model: "BoneArrow")) },
+                        Extra = (e, s) => Put(e, "shot", Shot(null, 1f, 9f, 7f, model: "BoneArrow")) }, // 9 to 7 in 0.1
                     new Monster { File = "ShieldGhoul", Name = "Shield Ghoul", Rig = "ShieldGhoul", Sprite = "Slime_Ossuary", Scale = 1.3f,
                         Stats = Stats(45f, 1.9f, 10f, 0.55f, 4, ("shieldArc", 120f), ("shieldFactor", 0.3f)) },
                     new Monster { File = "CarrionCrow", Name = "Carrion Crow", Rig = "CarrionCrow", Sprite = "Bat_Ossuary", Scale = 0.8f,
@@ -509,7 +513,7 @@ namespace Hordebreak.EditorTools
                         Stats = Stats(9f, 3f, 6f, 0.35f, 2, ("behaviour", EnemyBehaviour.Lunger), ("lungeRange", 4.5f), ("lungeSpeed", 12f)) },
                     new Monster { File = "AshWraith", Name = "Ash Wraith", Rig = "AshWraith", Sprite = "Eyeball_Ashen",
                         Stats = Stats(14f, 2.4f, 5f, 0.45f, 2, ("behaviour", EnemyBehaviour.Ranged), ("preferredRange", 7.5f), ("fireInterval", 2.6f)),
-                        Extra = (e, s) => Put(e, "shot", Shot("EnemyFire", 0.5f, 7f, 10f)) },
+                        Extra = (e, s) => Put(e, "shot", Shot("EnemyFire", 0.5f, 7f, 8f)) }, // 10 to 8 in 0.1
                     new Monster { File = "PyreGolem", Name = "Pyre Golem", Rig = "PyreGolem", Sprite = "Eyeball_Ashen", Scale = 2f,
                         Stats = Stats(110f, 1.4f, 14f, 0.8f, 7, ("deathBlastRadius", 2.2f), ("deathBlastDamage", 20f), ("deathBlastDelay", 0.8f)),
                         Extra = (e, s) => SetCue(e, "deathBlastVfx", new VfxCue(Fx("FireBlast"), 2f, minInterval: 0.05f, sheet: Sheet("FireBlast"), sheetScale: 1.6f)) },
@@ -534,7 +538,7 @@ namespace Hordebreak.EditorTools
                         Stats = Stats(14f, 3.6f, 7f, 0.45f, 2, ("behaviour", EnemyBehaviour.Lunger), ("lungeRange", 5f), ("lungeSpeed", 14f)) },
                     new Monster { File = "FrostWraith", Name = "Frost Wraith", Rig = "FrostWraith", Sprite = "Eyeball_Frost",
                         Stats = Stats(14f, 2.3f, 5f, 0.45f, 2, ("behaviour", EnemyBehaviour.Ranged), ("preferredRange", 7.5f), ("fireInterval", 2.8f)),
-                        Extra = (e, s) => Put(e, "shot", Shot("EnemyIce", 0.5f, 8f, 7f, slowTo: 0.6f, slowSeconds: 1.5f)) },
+                        Extra = (e, s) => Put(e, "shot", Shot("EnemyIce", 0.5f, 8f, 6f, slowTo: 0.6f, slowSeconds: 1.5f)) }, // 7 to 6 in 0.1
                     new Monster { File = "BarrowGuard", Name = "Barrow Guard", Rig = "BarrowGuard", Sprite = "Slime_Frost", Scale = 1.4f,
                         Stats = Stats(60f, 1.7f, 12f, 0.6f, 5, ("shieldArc", 140f), ("shieldFactor", 0.3f)) },
                     new Monster { File = "BarrowWightBoss", Name = "The Barrow Wight", Rig = "BarrowWight", Sprite = "FlameSkull_Frost", Scale = 3.2f,
@@ -616,7 +620,7 @@ namespace Hordebreak.EditorTools
         {
             var terrain = AssetDatabase.LoadAssetAtPath<TerrainConfig>(DataDir + "/Stages/OssuaryHills/TerrainConfig.asset");
             if (terrain == null) return;
-            if (!terrain.FallingHazard || overwriteTuning) Set(terrain, ("fallingHazard", true), ("fallingHazardStart", 30f));
+            if (!terrain.FallingHazard || overwriteTuning) Set(terrain, ("fallingHazard", true), ("fallingHazardStart", 45f));
             BossAttack fall = terrain.BoneFall;
             Put(fall, "fallModel", TryModel("FallingBone"));
             Attack(fall);

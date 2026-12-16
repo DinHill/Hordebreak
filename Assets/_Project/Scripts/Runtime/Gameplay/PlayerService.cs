@@ -20,6 +20,9 @@ namespace Hordebreak.Gameplay
     /// </summary>
     public sealed class PlayerService : MonoBehaviour, IGameService, ITickService
     {
+        /// <summary>The run log's names for the hits that have no enemy.</summary>
+        public const string AshSource = "Ash ground", SextonSource = "The Sexton";
+
         /// <summary>Seconds per on/off step of the invulnerability blink.</summary>
         private const float BlinkSeconds = 0.06f;
 
@@ -85,6 +88,15 @@ namespace Hordebreak.Gameplay
 
         /// <summary>Raised with the damage taken, after it is applied.</summary>
         public event Action<float> OnDamaged;
+
+        /// <summary>
+        /// Testing only (the Editor autopilot, Tools > Hordebreak > Autopilot): a ground-plane move that replaces the
+        /// player's input while set. Null (the default) for the player's own input.
+        /// </summary>
+        public Vector2? SteerOverride { get; set; }
+
+        /// <summary>What dealt the last hit (an enemy's name, "Ash ground", "The Sexton"), for the run log's cause of death.</summary>
+        public string LastDamageSource { get; private set; } = "";
 
         /// <summary>Raised when Second wind brings the hero back.</summary>
         public event Action OnRevived;
@@ -180,7 +192,7 @@ namespace Hordebreak.Gameplay
         {
             // During a Break's slow time the world runs slow but the hero moves at full speed (GDD: Break the horde).
             float moveDelta = deltaTime / session.BreakSlow;
-            Vector2 move = view != null ? view.ScreenToGround(GameInput.Move) : GameInput.Move;
+            Vector2 move = SteerOverride ?? (view != null ? view.ScreenToGround(GameInput.Move) : GameInput.Move);
             bool wasMoving = moving;
             moving = move.sqrMagnitude > 0.0001f;
             if (moving != wasMoving) animClock = 0f;
@@ -209,7 +221,7 @@ namespace Hordebreak.Gameplay
                 next.y = Mathf.Clamp(next.y, -arenaHalfSize, arenaHalfSize);
                 Position = next;
             }
-            if (ground == TerrainKind.Ash) TakeDamage(terrain.Config.AshPlayerDamage); // the invulnerability after a hit spaces the burns
+            if (ground == TerrainKind.Ash) TakeDamage(terrain.Config.AshPlayerDamage, AshSource); // the invulnerability after a hit spaces the burns
 
             if (invulnerableFor > 0f) invulnerableFor -= deltaTime;
             if (Stats.Regeneration > 0f && HealingMultiplier > 0f) Health.Heal(Stats.Regeneration * HealingMultiplier * deltaTime);
@@ -257,18 +269,23 @@ namespace Hordebreak.Gameplay
         {
             if (GodMode || Health.IsDead || !session.IsRunning) return;
             Health.TakeDamage(Health.Current + Health.Max);
+            LastDamageSource = SextonSource;
             OnDamaged?.Invoke(Health.Max);
             session.EndRun(false);
         }
 
-        /// <summary>Applies a hit unless the player is invulnerable, dead, harvesting at dawn, or the run is not running.</summary>
-        public void TakeDamage(float amount)
+        /// <summary>
+        /// Applies a hit unless the player is invulnerable, dead, harvesting at dawn, or the run is not running.
+        /// <paramref name="source"/> names what hit, for the run log. Example: <c>player.TakeDamage(6f, "Shambler");</c>
+        /// </summary>
+        public void TakeDamage(float amount, string source = null)
         {
             if (amount <= 0f || GodMode || BreakGuard || invulnerableFor > 0f || Health.IsDead || !session.IsRunning || session.IsHarvest) return;
 
             amount = DamageTakenMultiplier == 1f ? Stats.Mitigate(amount) : KeeperRules.CursedHit(amount, DamageTakenMultiplier, Stats.Armour);
             bool died = Health.TakeDamage(amount);
             invulnerableFor = config.InvulnerabilitySeconds;
+            LastDamageSource = string.IsNullOrEmpty(source) ? "Unknown" : source;
             OnDamaged?.Invoke(amount);
             if (!died) return;
             if (revives > 0)

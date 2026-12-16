@@ -11,8 +11,10 @@ namespace Hordebreak.Gameplay
     /// hitting, monsters dying, gems, level-ups, chests, bosses, the run's end). Each <see cref="SfxCue"/> keeps a crowd
     /// from turning into noise: a minimum interval between plays and a cap on copies at once; past the pool's size the
     /// oldest sound is cut. XP gems picked up in quick succession rise in pitch. Volumes come from the player's options
-    /// (<see cref="SaveService"/>). Music has hooks (lobby, stage, boss) that cross-fade, silent while the slots are
-    /// empty. Design: GDD "Audio".
+    /// (<see cref="SaveService"/>). Music: the lobby and boss tracks cross-fade with the stage's, which plays as three
+    /// stems started together and kept running, the later ones fading in as the run goes on (<see cref="MusicLayers"/>);
+    /// under a boss the stems fall silent but keep their place. A stage with no stems plays the shared stage track.
+    /// Design: GDD "Audio".
     /// <code>
     /// services.Get&lt;AudioService&gt;().Play(audioConfig.UiClick);
     /// </code>
@@ -31,6 +33,10 @@ namespace Hordebreak.Gameplay
         private float[] startedAt = new float[0];
         private readonly Dictionary<SfxCue, float> lastPlayed = new Dictionary<SfxCue, float>(256);
         private AudioSource musicA, musicB;
+        private readonly AudioSource[] layers = new AudioSource[LayerCount];
+        private MusicTrack stageTrack;
+        private bool layersWanted;
+        private const int LayerCount = 3;
         private AudioSource ambience;
         private AudioClip musicWanted;
         private float gemStreak, lastGemAt = float.NegativeInfinity;
@@ -52,7 +58,12 @@ namespace Hordebreak.Gameplay
             lastGemAt = float.NegativeInfinity;
             MakeSources(config != null ? config.Voices : 16);
 
-            if (services.TryGet(out StageService stages)) lobby = stages.IsLobby;
+            stageTrack = null;
+            if (services.TryGet(out StageService stages))
+            {
+                lobby = stages.IsLobby;
+                if (!lobby && stages.Stage != null && !stages.Stage.Music.IsEmpty) stageTrack = stages.Stage.Music;
+            }
             if (services.TryGet(out WeaponService weapons))
             {
                 weapons.OnFired += (w, at, angle) => Play(w.FireSfx);
@@ -79,7 +90,7 @@ namespace Hordebreak.Gameplay
                 bosses.OnBossArrived += boss => Music(config?.BossMusic);
                 bosses.OnBossDefeated += boss =>
                 {
-                    if (session.BossesAlive <= 0) Music(lobby ? config?.LobbyMusic : config?.StageMusic);
+                    if (session.BossesAlive <= 0) HomeMusic();
                 };
                 bosses.OnAttackWindup += (attack, at) => Play(attack.WindupSfx);
                 // Slams and rains land through the telegraphs, which play their own sound.
@@ -117,7 +128,7 @@ namespace Hordebreak.Gameplay
             session.OnPhaseChanged += OnPhaseChanged;
             session.OnPauseChanged += paused => Play(config?.UiPause);
 
-            Music(lobby ? config?.LobbyMusic : config?.StageMusic);
+            HomeMusic();
         }
 
         /// <summary>
@@ -247,6 +258,13 @@ namespace Hordebreak.Gameplay
             if (musicB == null) musicB = MakeSource("Music B", true);
             musicA.volume = musicB.volume = 0f;
             musicWanted = null;
+            for (int i = 0; i < LayerCount; i++)
+            {
+                if (layers[i] == null) layers[i] = MakeSource("Music layer " + i, true);
+                layers[i].volume = 0f;
+                layers[i].Stop();
+            }
+            layersWanted = false;
             if (ambience == null)
             {
                 ambience = MakeSource("Ambience", true);
@@ -268,9 +286,31 @@ namespace Hordebreak.Gameplay
             return source;
         }
 
-        // A hook: the wanted track fades in on whichever player is free while the other fades out. Null fades all out.
+        // The scene's own music: the lobby's track, or the stage's layers (the shared stage track when it has none).
+        private void HomeMusic()
+        {
+            if (lobby || stageTrack == null)
+            {
+                Music(lobby ? config?.LobbyMusic : config?.StageMusic);
+                return;
+            }
+            Music(null);
+            layersWanted = true;
+            // All three start on the same frame and loop together; they keep running under a boss to stay in step.
+            if (layers[0].isPlaying || layers[1].isPlaying || layers[2].isPlaying) return;
+            for (int i = 0; i < LayerCount; i++)
+            {
+                layers[i].clip = stageTrack.Layer(i);
+                layers[i].volume = 0f;
+                if (layers[i].clip != null) layers[i].Play();
+            }
+        }
+
+        // A hook: the wanted track fades in on whichever player is free while the other fades out. Null fades all out,
+        // the stage's layers included.
         private void Music(AudioClip clip)
         {
+            layersWanted = false;
             if (clip == musicWanted) return;
             musicWanted = clip;
             if (clip == null) return;
@@ -290,6 +330,22 @@ namespace Hordebreak.Gameplay
             float target = MusicVolume;
             Fade(musicA, step, target);
             Fade(musicB, step, target);
+            FadeLayers(step, target);
+        }
+
+        // Each stem towards its share of the music volume for this point in the run; silent (still playing) when not wanted.
+        private void FadeLayers(float step, float target)
+        {
+            if (stageTrack == null || config == null) return;
+            float seconds = session.Elapsed;
+            for (int i = 0; i < LayerCount; i++)
+            {
+                AudioSource layer = layers[i];
+                if (layer == null || layer.clip == null) continue;
+                float from = i == 0 ? 0f : i == 1 ? config.DrumsFrom : config.FullFrom;
+                float want = layersWanted ? target * MusicLayers.Gain(seconds, from, config.LayerFade) : 0f;
+                layer.volume = Mathf.MoveTowards(layer.volume, want, step * Mathf.Max(target, 0.01f));
+            }
         }
 
         private void Fade(AudioSource source, float step, float target)

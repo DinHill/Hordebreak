@@ -289,7 +289,7 @@
 }
 
 .option-tab {
-    width: 210px;
+    width: 160px;
     min-height: 40px;
     margin: 0 4px;
     padding: 6px 10px;
@@ -317,6 +317,7 @@
 .key-list {
     flex-direction: row;
     flex-wrap: wrap;
+    flex-shrink: 0;
 }
 
 .key-row {
@@ -333,7 +334,7 @@
 }
 
 .key-button {
-    width: 120px;
+    width: 92px;
     min-height: 28px;
     margin: 1px 0;
     padding: 2px 6px;
@@ -346,6 +347,50 @@
     min-height: 38px;
     margin-top: 6px;
     font-size: 16px;
+}
+
+.key-head {
+    width: 92px;
+    font-size: 13px;
+    color: rgb(166, 242, 226);
+    -unity-text-align: middle-center;
+}
+
+.key-row--head {
+    min-height: 20px;
+}
+
+/* A drop-down (resolution, frame cap) in the options' colours. */
+.option .unity-base-popup-field__input {
+    min-width: 200px;
+    font-size: 16px;
+    background-color: rgb(30, 26, 44);
+    border-color: rgb(196, 140, 52);
+    border-width: 2px;
+    border-radius: 0;
+    color: rgb(226, 232, 214);
+}
+
+.option .unity-base-popup-field__text {
+    color: rgb(226, 232, 214);
+}
+
+.option .unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: rgb(255, 216, 74);
+}
+
+/* ---- High contrast (the option; OptionsService puts the class on every document's root) ---- */
+.high-contrast Label,
+.high-contrast .choice,
+.high-contrast .option > .unity-label {
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.high-contrast .panel,
+.high-contrast .overlay {
+    background-color: rgb(4, 6, 8);
 }
 
 /* Keyboard and gamepad focus on the option controls. */
@@ -873,4 +918,18 @@
 
 .sexton-arrow {
     -unity-background-image-tint-color: rgb(240, 234, 216);
+}
+
+/* Break the horde's impact frame: shown for a moment by HudView.TickImpact, which drives opacity and scale. */
+.impact-flash {
+    display: none;
+    background-color: rgb(255, 255, 255);
+    opacity: 0;
+}
+
+.impact-lines {
+    display: none;
+    background-image: url("../Art/Pixel/Hud/ImpactLines.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
 }

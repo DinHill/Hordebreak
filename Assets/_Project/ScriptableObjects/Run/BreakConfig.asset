@@ -21,11 +21,12 @@ MonoBehaviour:
   burstRadius: 20
   bossDamageShare: 0.15
   knockback: 4
+  waveSeconds: 0.5
   slowDuration: 1.5
   slowSpeed: 0.3
   burstVfx:
-    sheet: {fileID: 0}
-    sheetScale: 1
+    sheet: {fileID: 11400000, guid: 31133e18f3a1f95498bbaa9090a63442, type: 2}
+    sheetScale: 2
     effect: {fileID: 11400000, guid: 7371bf6c5aeed2e4aba093dff43cd9af, type: 2}
     scale: 1
     followPlayer: 0
@@ -41,6 +42,9 @@ MonoBehaviour:
     pitchMax: 1.06
     minInterval: 0.5
     maxVoices: 1
+  waveSheet: {fileID: 11400000, guid: 5646420c08b1d1646b041970f34389b7, type: 2}
+  impactSeconds: 0.35
+  impactFlash: 0.35
   readySfx:
     clips:
     - {fileID: 8300000, guid: d328704cd0d208c4cba49f2a573cc992, type: 3}

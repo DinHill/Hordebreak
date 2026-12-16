@@ -324,3 +324,40 @@
 .hero-card--locked .hero-status {
     color: rgb(200, 196, 186);
 }
+
+/* ---- The title screen (0.1): the logo at 4x over the dimmed lobby, Start / Options / Quit ---- */
+/* Under the title, the lobby's own logo, hint, menu buttons and gold step aside. */
+.title-open > .lobby-logo,
+.title-open > .lobby-hint,
+.title-open > .lobby-menu,
+.title-open > .lobby-gold-box {
+    display: none;
+}
+
+.title-overlay {
+    background-color: rgba(4, 8, 10, 0.86);
+}
+
+.title-logo {
+    width: 656px;
+    height: 128px;
+    background-image: url("../Art/Pixel/Ui/Title_Logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.title-tagline {
+    margin-top: 10px;
+    margin-bottom: 28px;
+}
+
+.title-buttons {
+    align-items: center;
+}
+
+.title-version {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    font-size: 14px;
+    color: rgb(140, 150, 140);
+}

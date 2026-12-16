@@ -3,6 +3,7 @@
 // or lying flat on the ground (the ground itself, decals, shadows, light pools, auras).
 // Pipeline: URP 17 (Unity 6), Forward. Unlit (the art carries its own light), fogged. Target: desktop. Budget: 1 texture
 // sample per pixel (+1 shadow-map sample with _RECEIVE_SHADOWS); the frame and billboard math run per vertex.
+// Readability (Version_0.1): threats (_IsThreat) take the colour-blind and high-contrast options' globals.
 // Weather (Version_0.0.7): solid sprites take the sight fog and colour shift; the ground (_RECEIVE_SHADOWS) also
 // gets wet, or patched with settled snow or ash, from WeatherService's globals.
 // Keywords: _ALPHATEST_ON (cutout vs blend) and _RECEIVE_SHADOWS (ground and ground cover take the props' moon shadows),
@@ -43,6 +44,7 @@ Shader "Hordebreak/PixelSprite"
         [Toggle(_RECEIVE_SHADOWS)] _ReceiveShadows ("Receive moon shadows", Float) = 0
         _ShadowColor ("Shadow color (multiplies)", Color) = (0.45, 0.5, 0.68, 1)
         [HideInInspector] _IsEffect ("Effect (faded by the effect opacity option)", Float) = 0
+        [HideInInspector] _IsThreat ("Threat (recoloured and boosted by the readability options)", Float) = 0
         [Header(Blending)]
         [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha clip", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 1
@@ -79,6 +81,7 @@ Shader "Hordebreak/PixelSprite"
             half4 _ShadowColor;
             half _Glow;
             half _IsEffect;
+            half _IsThreat;
         CBUFFER_END
 
         // Options (Hordebreak.Gameplay.DisplayOptions sets them; unset globals read 0, the full look):
@@ -110,6 +113,26 @@ Shader "Hordebreak/PixelSprite"
             uint2 p = (uint2)pixel % 4u;
             return (bayer[p.y * 4 + p.x] + 0.5h) / 16.0h;
         }
+
+        // Readability options (OptionsService; unset globals read 0, the art as drawn), for threats only (_IsThreat, set
+        // per batch for telegraphs and enemy shots, Version_0.1): _HordebreakThreatColor.a 1 recolours them to its rgb,
+        // shaded by their own brightness (the colour-blind option), and _HordebreakThreatContrast 1 draws them brighter and
+        // more solid (high contrast). Both are uniform per draw.
+        half4 _HordebreakThreatColor;
+        half _HordebreakThreatContrast;
+        // The darkest a recoloured threat pixel goes, as a share of the safe colour, and how much brighter and more solid
+        // high contrast draws a threat.
+        #define THREAT_SHADE_FLOOR 0.55h
+        #define THREAT_CONTRAST_GAIN 1.5h
+
+        half3 ThreatColor(half3 rgb)
+        {
+            half luma = dot(rgb, half3(0.299h, 0.587h, 0.114h));
+            half3 safe = _HordebreakThreatColor.rgb * lerp(THREAT_SHADE_FLOOR, 1.0h, saturate(luma * 2.0h));
+            return lerp(rgb, safe, _IsThreat * _HordebreakThreatColor.a);
+        }
+
+        half ThreatBoost() { return lerp(1.0h, THREAT_CONTRAST_GAIN, _IsThreat * _HordebreakThreatContrast); }
 
         // The effect opacity option: a screen-door fade, so pixel art keeps hard edges at any opacity.
         void EffectFadeClip(float2 pixel)
@@ -274,6 +297,10 @@ Shader "Hordebreak/PixelSprite"
                 // Only the near-white core rises: the brightest channel past GLOW_KNEE scales up to 1 + _Glow.
                 half peak = max(color.r, max(color.g, color.b));
                 color.rgb *= 1.0 + _Glow * smoothstep(GLOW_KNEE, 1.0, peak);
+                color.rgb = ThreatColor(color.rgb);
+                half boost = ThreatBoost();
+                color.rgb *= boost;
+                color.a = saturate(color.a * boost);
                 #if defined(_RECEIVE_SHADOWS)
                 half shadow = MainLightRealtimeShadow(TransformWorldToShadowCoord(input.positionWS));
                 color.rgb *= lerp(_ShadowColor.rgb, half3(1, 1, 1), shadow);

@@ -760,6 +760,7 @@ MonoBehaviour:
   startPriority: 7
   slowSpeed: 0.75
   lowRenderScale: 0.75
+  colorSafeThreat: {r: 1, g: 0.32, b: 0.86, a: 1}
 --- !u!1 &499510296
 GameObject:
   m_ObjectHideFlags: 0

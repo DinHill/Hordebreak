@@ -94,6 +94,7 @@ MonoBehaviour:
   spawnDistanceMin: 25
   spawnDistanceMax: 29
   despawnDistance: 45
+  spawnViewMargin: 2
   separation: 4
   gridCellSize: 2
   eliteHealthMultiplier: 10

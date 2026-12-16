@@ -15,7 +15,8 @@ namespace Hordebreak.EditorTools
     public static class WebBuild
     {
         public const string OutputPath = "Builds/Web";
-        public const string Version = "0.0.5";
+        /// <summary>The player version written into PlayerSettings.bundleVersion on every web build.</summary>
+        public const string Version = "0.1.0";
         private const string Template = "PROJECT:Hordebreak";
         private const string MenuPath = "Tools/Hordebreak/Build Web";
 

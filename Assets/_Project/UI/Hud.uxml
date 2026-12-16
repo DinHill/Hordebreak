@@ -5,6 +5,9 @@
         <!-- World-anchored layers, under everything else: damage numbers and chest arrows. -->
         <ui:VisualElement name="damage-layer" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="arrow-layer" class="layer" picking-mode="Ignore" />
+        <!-- Break the horde's impact frame (HudView.TickImpact): a white flash and speed lines, hidden between bursts. -->
+        <ui:VisualElement name="impact-flash" class="layer impact-flash" picking-mode="Ignore" />
+        <ui:VisualElement name="impact-lines" class="layer impact-lines" picking-mode="Ignore" />
 
         <ui:VisualElement name="xp-bar" class="xp-bar" picking-mode="Ignore">
             <ui:VisualElement name="xp-fill" class="xp-fill" picking-mode="Ignore" />

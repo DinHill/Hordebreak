@@ -307,3 +307,58 @@ export function keeperRing(size = 96, frames = 32) {
   }
   return { frames: out, pivot: [size / 2, size / 2], fps: 1, loop: false };
 }
+
+/**
+ * Break the horde's shockwave (0.1, GDD: Break the horde): a true circle whose front is a white-hot band, ice-blue
+ * behind it, fading inward. The game scales it to the wave's front each frame (BreakService) and steps through the
+ * frames as the wave spreads, so the band thins and cools as it goes. 256 px so it stays clean at 40 world units
+ * across. Flat, blend, 8 frames, no loop.
+ */
+export function breakWave(size = 256, frames = 8) {
+  const ICE = ["#0c1430", "#162c5c", "#1f4f94", "#2f7fcc", "#58b4ec", "#9bdcff", "#d8f4ff", "#ffffff"];
+  const out = [], c = (size - 1) / 2, R = size / 2 - 1;
+  for (let f = 0; f < frames; f++) {
+    const t = f / (frames - 1), life = 1 - 0.75 * t, img = new Img(size, size);
+    const band = R * (0.2 - 0.1 * t); // the trail behind the front, in pixels
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - c, y - c), e = R - d; // e: pixels in from the front
+      if (e < -0.5) continue;
+      let px = null;
+      if (e < 1.5) px = col(ICE[7], Math.round(255 * life));                    // the white-hot front
+      else if (e < 3.5) px = col(ICE[6], Math.round(240 * life));
+      else if (e < 3.5 + band) {
+        const k = (e - 3.5) / band;                                              // 0 at the front, 1 at the band's back
+        const tone = k < 0.3 ? ICE[5] : k < 0.65 ? ICE[4] : ICE[3];
+        px = soft(tone, (1 - k) * 0.9 * life, x, y, 8);
+      } else px = soft(ICE[2], 0.1 * life * smooth(R * 0.2, R - band, d), x, y, 6); // a faint wash inside
+      if (px) img.px(x, y, px);
+    }
+    out.push(img);
+  }
+  return { frames: out, pivot: [size / 2, size / 2], fps: 12, loop: false };
+}
+
+/**
+ * The HUD's impact frame for Break the horde (0.1), after pixelfx's impacts/impact-frame: white speed lines rushing in
+ * from past the screen's edges toward the hero at the centre, each its own width and reach, leaving the middle clear.
+ * One 320 x 180 image (the HUD stretches it over the screen, nearest-neighbour, so it stays pixel art).
+ */
+export function impactLines(w = 320, h = 180, lines = 72) {
+  const img = new Img(w, h), r = rng(0xb7ea), cx = (w - 1) / 2, cy = (h - 1) / 2;
+  const far = Math.hypot(w, h) / 2;
+  const wedges = Array.from({ length: lines }, (_, i) => ({
+    a: (i / lines) * TAU + r.range(-0.03, 0.03),
+    half: r.range(0.006, 0.02),                       // half its angular width, in radians, at the outer edge
+    reach: r.range(0.38, 0.62) * Math.min(w, h) / 2,  // how close to the hero its tip comes
+  }));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (x - cx) * (h / w) * 1.6, dy = y - cy, d = Math.hypot(x - cx, y - cy);
+    const a = (Math.atan2(dy, dx) + TAU) % TAU;
+    for (const wd of wedges) {
+      let da = Math.abs(a - wd.a); if (da > Math.PI) da = TAU - da;
+      const widen = clamp01((d - wd.reach) / (far - wd.reach));   // 0 at the tip, 1 at the edge
+      if (d > wd.reach && da < wd.half * widen) { img.px(x, y, col("#ffffff", Math.round(255 * (0.55 + 0.45 * widen)))); break; }
+    }
+  }
+  return img;
+}

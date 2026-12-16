@@ -58,7 +58,7 @@ MonoBehaviour:
     spriteScale: 0.45
     model: {fileID: 0}
     speed: 6
-    damage: 8
+    damage: 6
     radius: 0.3
     lifetime: 4
     height: 0.8

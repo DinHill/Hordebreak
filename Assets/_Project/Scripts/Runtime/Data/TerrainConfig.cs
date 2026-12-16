@@ -59,9 +59,9 @@ namespace Hordebreak.Data
         [Tooltip("Things that fall from above on marked spots round the hero (a Rain attack): bones in the Ossuary Hills.")]
         [SerializeField] private bool fallingHazard;
         [Tooltip("Rain: every cooldown, count spots within range of the hero are marked for the windup, then struck.")]
-        [SerializeField] private BossAttack boneFall = new BossAttack(BossAttackKind.Rain, 7f, 1.2f, 1.1f, 12f, 4, range: 7f);
+        [SerializeField] private BossAttack boneFall = new BossAttack(BossAttackKind.Rain, 7f, 1.2f, 1.1f, 8f, 4, range: 7f);
         [Tooltip("Run time (seconds) before the first fall.")]
-        [SerializeField, Min(0f)] private float fallingHazardStart = 30f;
+        [SerializeField, Min(0f)] private float fallingHazardStart = 45f;
 
         [Header("Look")]
         [SerializeField] private List<TerrainLook> looks = new List<TerrainLook>();

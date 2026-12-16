@@ -3,6 +3,7 @@
 // Pipeline: URP 17 (Unity 6), Forward. Target: desktop. Budget: no texture samples; albedo and ambient occlusion come
 // from the vertex colour (rgb, a), so every prop shares one material and one SRP Batcher / instancing batch.
 // Lighting: wrapped Lambert from the main light with its realtime shadow, plus a flat ambient. Fog. Casts shadows.
+// Readability (Version_0.1): threats (_IsThreat: enemy shots) take the colour-blind and high-contrast options' globals.
 // Glow (Version_0.0.4): faces whose uv0.x is 1 (glowing voxels: lanterns, embers, flames, spells) skip the light and
 // shine at _GlowIntensity, above 1 so the camera's bloom picks them up. _Flash draws the whole model white: the hit
 // flash material (M_Voxel_Flash) is this shader with _Flash = 1.
@@ -33,6 +34,7 @@ Shader "Hordebreak/Voxel"
         _Flash ("Hit flash", Range(0, 1)) = 0
         _FlashColor ("Hit flash colour (HDR)", Color) = (1.4, 1.4, 1.4, 1)
         [HideInInspector] _IsEffect ("Effect (faded by the effect opacity option)", Float) = 0
+        [HideInInspector] _IsThreat ("Threat (recoloured and boosted by the readability options)", Float) = 0
         [Header(Motion)]
         _SwayAmount ("Sway (units of lean per unit of height)", Range(0, 1)) = 0
         _SwaySpeed ("Sway speed (radians per second)", Range(0, 10)) = 0
@@ -70,6 +72,7 @@ Shader "Hordebreak/Voxel"
             float _DriftBob;
             float _DriftSpeed;
             half _IsEffect;
+            half _IsThreat;
         CBUFFER_END
 
         // Options (Hordebreak.Gameplay.DisplayOptions sets them; unset globals read 0, the full look):
@@ -159,6 +162,26 @@ Shader "Hordebreak/Voxel"
             half hole = (1.0h - smoothstep(radius * SEE_THROUGH_SOFT_EDGE, radius, across)) * _SeeThrough * inFront;
             clip(BayerDither(pixel) - hole);
         }
+
+        // Readability options (OptionsService; unset globals read 0, the art as drawn), for threats only (_IsThreat, set
+        // per batch for telegraphs and enemy shots, Version_0.1): _HordebreakThreatColor.a 1 recolours them to its rgb,
+        // shaded by their own brightness (the colour-blind option), and _HordebreakThreatContrast 1 draws them brighter and
+        // more solid (high contrast). Both are uniform per draw.
+        half4 _HordebreakThreatColor;
+        half _HordebreakThreatContrast;
+        // The darkest a recoloured threat pixel goes, as a share of the safe colour, and how much brighter and more solid
+        // high contrast draws a threat.
+        #define THREAT_SHADE_FLOOR 0.55h
+        #define THREAT_CONTRAST_GAIN 1.5h
+
+        half3 ThreatColor(half3 rgb)
+        {
+            half luma = dot(rgb, half3(0.299h, 0.587h, 0.114h));
+            half3 safe = _HordebreakThreatColor.rgb * lerp(THREAT_SHADE_FLOOR, 1.0h, saturate(luma * 2.0h));
+            return lerp(rgb, safe, _IsThreat * _HordebreakThreatColor.a);
+        }
+
+        half ThreatBoost() { return lerp(1.0h, THREAT_CONTRAST_GAIN, _IsThreat * _HordebreakThreatContrast); }
 
         // The effect opacity option: a screen-door fade, so pixel art keeps hard edges at any opacity.
         void EffectFadeClip(float2 pixel)
@@ -295,6 +318,7 @@ Shader "Hordebreak/Voxel"
                 half3 color = albedo * (ambient + direct) * occlusion;
                 color = lerp(color, input.color.rgb * _GlowIntensity, input.glow);
                 color = lerp(color, _FlashColor.rgb, _Flash * (1.0h - _HordebreakFlashDim));
+                color = ThreatColor(color) * ThreatBoost();
                 color = MixFog(color, ComputeFogFactorZ0ToFar(input.fogDepth));
                 // Effects (the hero's spells) stay in sight; the world, the horde and its bodies fade into the weather.
                 if (_IsEffect < 0.5h)

@@ -61,6 +61,8 @@ namespace Hordebreak.Data
         [Tooltip("The run's tuning: player, waves, map, weapons, upgrades.")]
         [SerializeField] private RunConfig run;
         [SerializeField] private StageMood mood = new StageMood();
+        [Tooltip("The stage's music in three stems (calm, drums, full) that build as the night goes on.")]
+        [SerializeField] private MusicTrack music = new MusicTrack();
 
         public string DisplayName => displayName;
         public string Tagline => tagline;
@@ -68,5 +70,6 @@ namespace Hordebreak.Data
         public string SceneName => sceneName;
         public RunConfig Run => run;
         public StageMood Mood => mood;
+        public MusicTrack Music => music;
     }
 }

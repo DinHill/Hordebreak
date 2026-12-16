@@ -67,6 +67,7 @@ Material:
     - _DstBlend: 10
     - _Glow: 0
     - _IsEffect: 0
+    - _IsThreat: 0
     - _ReceiveShadows: 0
     - _SrcBlend: 5
     - _ZWrite: 0
