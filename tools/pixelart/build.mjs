@@ -20,6 +20,7 @@ import * as G from "./lib/graveyard.mjs";
 import * as S from "./lib/stages.mjs";
 import * as C from "./lib/cues.mjs";
 import * as GR from "./lib/ground.mjs";
+import * as GT from "./lib/gate.mjs";
 import * as I from "./lib/icons.mjs";
 import * as U from "./lib/ui.mjs";
 import * as M from "./lib/palette.mjs";
@@ -82,7 +83,8 @@ const EFFECTS = [
   { group: "Vfx", name: "ManaBurst", id: "arcane/mana-burst", render: "blend", speed: 1.6, opts: { palette: GOLD } },
   { group: "Vfx", name: "Poof", id: "spawn/poof", render: "blend", speed: 1.8 },
   { group: "Vfx", name: "BossDeath", id: "shadow/dark-explosion", render: "blend", speed: 1.2, floorCut: 14 },
-  { group: "Vfx", name: "BossPortal", id: "spawn/spawn-portal", render: "blend", speed: 1.2 },
+  // floorCut: its rift is an ellipse drawn side-on, a sliver once laid flat; the rift lies flat as PortalGround (0.1)
+  { group: "Vfx", name: "BossPortal", id: "spawn/spawn-portal", render: "blend", speed: 1.2, floorCut: 9 },
   { group: "Vfx", name: "HurtFlash", id: "impacts/hit-flash", render: "blend" },
   { group: "Vfx", name: "LevelUp", id: "ui/level-up", render: "blend", floorCut: 10 },
   { group: "Vfx", name: "FireBlast", id: "explosions/small-explosion", render: "blend", speed: 2.4, opts: { size: 0.8 }, floorCut: 4 },
@@ -95,7 +97,8 @@ const EFFECTS = [
 
   // Zones: ground loops a weapon leaves (aura, clouds). The game sizes and times them.
   { group: "Zones", name: "HolyAura", id: "arcane/rune-circle", render: "blend", opts: { palette: GOLD }, clip: [0, 58, 136, 100] },
-  { group: "Zones", name: "PoisonCloud", id: "nature/poison-cloud", render: "blend", opts: { spread: 0.5 } },
+  // floorCut: its floor band stood up as a card; the floor lies flat as CloudGround (lib/ground.mjs, 0.1)
+  { group: "Zones", name: "PoisonCloud", id: "nature/poison-cloud", render: "blend", opts: { spread: 0.5 }, floorCut: 3 },
 
   // Hostile: the enemies' projectiles. Loops that face right, like the Weapons, in colours the player's never use.
   { group: "Hostile", name: "EnemyOrb", id: "arcane/arcane-orb", render: "blend", opts: { palette: M.HOSTILE_ORB }, clip: [20, 16, 116, 86], pivot: [68, 51] },
@@ -198,6 +201,7 @@ if (wanted("Zones")) {
   cue("Zones", "TelegraphLine", C.telegraphLine());
   cue("Zones", "EmberMark", C.emberMark());
   cue("Zones", "KeeperRing", C.keeperRing());
+  cue("Zones", "CloudGround", GR.cloudGround()); // the poison cloud's floor, flat under it (0.1)
 }
 if (wanted("Vfx")) {
   cue("Vfx", "ChestBeam", C.chestBeam());
@@ -209,6 +213,12 @@ if (wanted("Vfx")) {
   cue("Vfx", "BlastGround", GR.blastGround());
   cue("Vfx", "VoidGround", GR.voidGround());
   cue("Vfx", "LevelUpGround", GR.levelUpGround());
+  cue("Vfx", "PortalGround", GR.portalGround()); // the boss portal's rift, flat under its smoke and sparks (0.1)
+}
+// ---- the lobby's stage gates (lib/gate.mjs, 0.1): greys and whites, tinted per stage in the game
+if (wanted("Map")) {
+  cue("Map", "GateVeil", GT.gateVeil());
+  cue("Map", "GateSwirl", GT.gateSwirl());
 }
 
 // ---- plain images, no sheet: the HUD's icons (lib/icons.mjs) and its 9-slice frames (lib/ui.mjs)

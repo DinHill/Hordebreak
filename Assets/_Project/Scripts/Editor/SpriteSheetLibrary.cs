@@ -29,13 +29,14 @@ namespace Hordebreak.EditorTools
         /// <summary>Sheets that lie flat on the ground; every other sheet stands up facing the camera.</summary>
         private static readonly HashSet<string> FlatSheets = new HashSet<string>
         {
-            "GroundTile", "Clearing", "LightPool", "Shadow", "BossPortal",
+            "GroundTile", "Clearing", "LightPool", "Shadow",
             "HolyAura", "ManaBurst", // rings of light on the ground
             "EliteAura", "Telegraph", "TelegraphLine", "SlamImpact", // drawn top-down: an elite's ring, attack warnings, a slam's shockwave
             "EmberMark", "EmberImpact", // the ash storm's ember: its mark on the ground and its splash of fire
             "BreakWave", // Break the horde's shockwave ring (0.1)
             "KeeperRing", // a keeper's trial ring (0.0.8)
-            "StrikeGround", "BlastGround", "VoidGround", "LevelUpGround", // the floors of standing effects (GroundSheets)
+            "GateSwirl", "GateVeil", // the lobby gates (0.1): the doorstep's ring, and the veil turned upright in its arch
+            "StrikeGround", "BlastGround", "VoidGround", "LevelUpGround", "CloudGround", "PortalGround", // the floors of standing effects (GroundSheets)
             "ScytheReap" // the scythe's sweep is level with the ground, turned to the swing
         };
 
@@ -46,7 +47,9 @@ namespace Hordebreak.EditorTools
         private static readonly Dictionary<string, string> GroundSheets = new Dictionary<string, string>
         {
             { "LightningStrike", "StrikeGround" }, { "FireBlast", "BlastGround" },
-            { "BossDeath", "VoidGround" }, { "LevelUp", "LevelUpGround" }
+            { "BossDeath", "VoidGround" }, { "LevelUp", "LevelUpGround" },
+            { "BossPortal", "PortalGround" },
+            { "PoisonCloud", "CloudGround" } // a zone's loop: ZoneService lays it under the standing cloud (0.1)
         };
 
         /// <summary>
@@ -56,7 +59,7 @@ namespace Hordebreak.EditorTools
         private static readonly HashSet<string> PerspectiveSheets = new HashSet<string> { "HolyAura" };
 
         /// <summary>Smoke and shadowy effects: pale greys and dark purples that should never bloom.</summary>
-        private static readonly HashSet<string> NoGlowSheets = new HashSet<string> { "Poof", "PoisonCloud", "BossDeath" };
+        private static readonly HashSet<string> NoGlowSheets = new HashSet<string> { "Poof", "PoisonCloud", "CloudGround", "BossDeath" };
 
         /// <summary>
         /// Sheets tinted to sit in the moonlit night: pixelfx's death poof is near-white smoke, which glares in a crowd of
@@ -129,7 +132,7 @@ namespace Hordebreak.EditorTools
             {
                 SpriteSheet ground = null;
                 if (GroundSheets.TryGetValue(pair.Key, out string groundName) && !result.TryGetValue(groundName, out ground))
-                    Debug.LogError("[Hordebreak] " + pair.Key + " has no ground sheet " + groundName + ". Run: node tools/pixelart/build.mjs Vfx");
+                    Debug.LogError("[Hordebreak] " + pair.Key + " has no ground sheet " + groundName + ". Run: node tools/pixelart/build.mjs Vfx Zones");
                 SurvivorContentBuilder.Set(pair.Value, ("groundSheet", ground));
             }
             AssetDatabase.SaveAssets();

@@ -203,4 +203,12 @@ Phases A (Tune) and B (Polish), built on `Version_0.1`; C (publish, on itch.io) 
 - Fixed: a boss burst on a frame at the 600 enemy cap was lost (the rest of a full wave is skipped, and a boss
   replaces the farthest ordinary enemy; regression test). The spawn ring follows the camera's reach, so enemies no
   longer spawn in sight on 32:9 screens.
-- Version 0.1 in the player settings. 442 EditMode tests.
+- **Polish after the first itch.io deploy**: the Poison Cloud and the boss portal get a flat floor drawn top-down
+  under the standing effect, as the lightning strike has; the hero's hurt is a white-then-red flash on the voxel
+  hero instead of a flat sprite; the lobby's stage gates get a swirling veil in the arch and a rune ring on the
+  doorstep, tinted by the stage, grey when locked and brighter when selected.
+- **Cheat panel in every build**, the web build included, opened with F1 or the backquote key (`), since F1 opens
+  the browser's help.
+- **Phones and tablets**: the web page sees a device with no mouse or trackpad and, instead of loading the game,
+  says it needs a keyboard or a gamepad (there are no touch controls), with a Load anyway button.
+- Version 0.1 in the player settings. 446 EditMode tests.

@@ -1,0 +1,15 @@
+{
+  "name": "GateVeil",
+  "source": "hordebreak:cues",
+  "frameWidth": 44,
+  "frameHeight": 86,
+  "columns": 16,
+  "rows": 8,
+  "frameCount": 120,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 22,
+  "pivotY": 0,
+  "render": "blend",
+  "animate": false
+}

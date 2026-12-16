@@ -24,6 +24,10 @@ namespace Hordebreak.EditorTools
         /// <summary>The lobby: a courtyard 32 units across, its gates on a ring round the campfire.</summary>
         private const float LobbyHalfSize = 16f;
         private const float GateRing = 10f;
+        /// <summary>World units from a gate's foot to the top of its threshold step, where the veil stands (3 voxels).</summary>
+        private const float GateThreshold = 0.25f;
+        /// <summary>The doorstep ring's height: just over the lobby plaza's flagstones (one voxel, 1/12 unit), not under them.</summary>
+        private const float DoorstepHeight = 0.1f;
         private static readonly float[] GateAngles = { 160f, 125f, 90f, 55f, 20f };
         private static readonly Vector2 LobbyStart = new Vector2(0f, -4f);
 
@@ -400,12 +404,20 @@ namespace Hordebreak.EditorTools
                 float yaw = at.sqrMagnitude > 0.01f ? Mathf.Atan2(at.x, at.z) * Mathf.Rad2Deg : 0f;
                 gate.SetPositionAndRotation(new Vector3(at.x, 0f, at.z), Quaternion.Euler(0f, yaw, 0f));
 
-                // The portal: the boss portal's swirl, tinted the stage's colour, lying on the doorstep (in front: -z).
-                GameObject portal = FindOrCreateChild(gate, "Portal");
-                portal.transform.localPosition = new Vector3(0f, PixelGrid.LightLayer, -1.1f);
+                // The doorstep: a rune ring in the stage's colour, lying where the hero stands to pick it (in front: -z).
+                GameObject portal = FindOrCreateChild(gate, Hordebreak.Gameplay.LobbyGate.DoorstepChild);
+                portal.transform.localPosition = new Vector3(0f, DoorstepHeight, -1.3f);
                 portal.transform.localRotation = Quaternion.identity;
-                SpriteSheet swirl = Sheet("BossPortal");
-                MeshVisual(portal, swirl.Mesh, PortalMaterial(stage, swirl), receiveShadows: false);
+                SpriteSheet swirl = Sheet("GateSwirl");
+                MeshVisual(portal, swirl.Mesh, PortalMaterial(stage, swirl, "M_Portal_"), receiveShadows: false);
+
+                // The veil: a sheet of light in the arch, stood upright in its plane (the flat quad turned up about x, so
+                // its art's up is world up), on the threshold step. LobbyService dims it while the stage is locked.
+                GameObject veil = FindOrCreateChild(gate, Hordebreak.Gameplay.LobbyGate.VeilChild);
+                veil.transform.localPosition = new Vector3(0f, GateThreshold, 0f);
+                veil.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                SpriteSheet light = Sheet("GateVeil");
+                MeshVisual(veil, light.Mesh, PortalMaterial(stage, light, "M_Veil_"), receiveShadows: false);
 
                 // The emblem: one of the stage's own props, behind the gate, seen through the arch.
                 string emblem = emblems.TryGetValue(stage.name, out string e) ? e : "Headstone1";
@@ -419,10 +431,13 @@ namespace Hordebreak.EditorTools
             return gates;
         }
 
-        /// <summary>A copy of the portal swirl's material in the stage's accent colour, playing on its own (Art/Stages).</summary>
-        private static Material PortalMaterial(StageDefinition stage, SpriteSheet swirl)
+        /// <summary>
+        /// A copy of a gate sheet's material (<paramref name="prefix"/> + the stage, in Art/Stages) in the stage's accent
+        /// colour, playing on its own.
+        /// </summary>
+        private static Material PortalMaterial(StageDefinition stage, SpriteSheet swirl, string prefix)
         {
-            string path = StageArtDir + "/M_Portal_" + stage.name + ".mat";
+            string path = StageArtDir + "/" + prefix + stage.name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
@@ -431,7 +446,7 @@ namespace Hordebreak.EditorTools
             }
             material.CopyPropertiesFromMaterial(swirl.Material);
             material.shader = swirl.Material.shader;
-            material.name = "M_Portal_" + stage.name;
+            material.name = prefix + stage.name;
             material.SetColor("_Tint", stage.Mood.Accent);
             material.SetFloat("_AnimateByTime", 1f);
             material.enableInstancing = true;

@@ -24,7 +24,7 @@ MonoBehaviour:
     minInterval: 0
     unscaledTime: 1
   playerHurt:
-    sheet: {fileID: 11400000, guid: c24bc2590e34d2d4da7d4a5d00149f0d, type: 2}
+    sheet: {fileID: 0}
     sheetScale: 1
     effect: {fileID: 11400000, guid: 087f9d934c612c345b6ac2a328e711dd, type: 2}
     scale: 1

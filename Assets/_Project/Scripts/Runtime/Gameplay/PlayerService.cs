@@ -25,6 +25,10 @@ namespace Hordebreak.Gameplay
 
         /// <summary>Seconds per on/off step of the invulnerability blink.</summary>
         private const float BlinkSeconds = 0.06f;
+        /// <summary>Seconds the hero's rig reacts to a hit: white, then flushed red (as a monster's does).</summary>
+        private const float HurtSeconds = 0.3f;
+        /// <summary>The share of <see cref="HurtSeconds"/> drawn white before the red.</summary>
+        private const float HurtWhiteShare = 0.25f;
 
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartPlayer;
@@ -41,6 +45,7 @@ namespace Hordebreak.Gameplay
         private PlayerConfig config;
         private float arenaHalfSize;
         private float invulnerableFor;
+        private float hurtFor;
         private SpriteBatch idleBatch, runBatch, shadowBatch;
         private bool moving, faceLeft;
         private Vector2 velocity;
@@ -224,6 +229,7 @@ namespace Hordebreak.Gameplay
             if (ground == TerrainKind.Ash) TakeDamage(terrain.Config.AshPlayerDamage, AshSource); // the invulnerability after a hit spaces the burns
 
             if (invulnerableFor > 0f) invulnerableFor -= deltaTime;
+            if (hurtFor > 0f) hurtFor -= deltaTime;
             if (Stats.Regeneration > 0f && HealingMultiplier > 0f) Health.Heal(Stats.Regeneration * HealingMultiplier * deltaTime);
 
             body.position = GroundPlane.ToWorld(Position, body.position.y);
@@ -242,8 +248,11 @@ namespace Hordebreak.Gameplay
             bool blink = invulnerableFor > 0f && Mathf.FloorToInt(invulnerableFor / BlinkSeconds) % 2 == 0;
             if (rigBatch != null)
             {
+                // A hit: white, then red, then the invulnerability blink for the rest of it.
+                HitTint tint = HitReaction.TintAt(hurtFor, HurtSeconds, HurtWhiteShare);
+                if (tint == HitTint.None && blink) tint = HitTint.White;
                 rigBatch.Clear();
-                rigBatch.Add(Position, yaw, rigClock, gait, blink);
+                rigBatch.Add(Position, yaw, rigClock, gait, tint, 0f);
                 rigBatch.Draw();
                 return;
             }
@@ -285,6 +294,7 @@ namespace Hordebreak.Gameplay
             amount = DamageTakenMultiplier == 1f ? Stats.Mitigate(amount) : KeeperRules.CursedHit(amount, DamageTakenMultiplier, Stats.Armour);
             bool died = Health.TakeDamage(amount);
             invulnerableFor = config.InvulnerabilitySeconds;
+            hurtFor = HurtSeconds;
             LastDamageSource = string.IsNullOrEmpty(source) ? "Unknown" : source;
             OnDamaged?.Invoke(amount);
             if (!died) return;

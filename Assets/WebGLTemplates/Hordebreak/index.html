@@ -18,6 +18,13 @@
       #fill { width: 0; height: 100%; background: #e6c35a; transition: width 0.15s; }
       #status { font-size: 18px; letter-spacing: 1px; color: #8a96a2; min-height: 22px; text-align: center; max-width: 80vw; }
       #status.error { color: #ff7a5c; }
+      #notice { display: none; flex-direction: column; align-items: center; gap: 18px; max-width: 80vw; text-align: center; }
+      #notice p { margin: 0; font-size: 20px; line-height: 1.4; color: #d8dcc8; }
+      #notice p.small { font-size: 15px; color: #8a96a2; }
+      #anyway { font: inherit; font-size: 16px; padding: 8px 18px; color: #e6c35a; background: #10161c;
+                border: 3px solid #3a4652; cursor: pointer; }
+      #loader.touch #bar, #loader.touch #status { display: none; }
+      #loader.touch #notice { display: flex; }
     </style>
   </head>
   <body>
@@ -26,6 +33,11 @@
       <img id="logo" src="TemplateData/logo.png" alt="{{{ PRODUCT_NAME }}}">
       <div id="bar"><div id="fill"></div></div>
       <div id="status">Loading the horde...</div>
+      <div id="notice">
+        <p>Hordebreak needs a keyboard or a gamepad.<br>Open this page on a computer to play.</p>
+        <p class="small">There are no touch controls.</p>
+        <button id="anyway" type="button">Load anyway</button>
+      </div>
     </div>
     <script src="Build/{{{ LOADER_FILENAME }}}"></script>
     <script>
@@ -38,7 +50,10 @@
         if (type === "error") { status.textContent = message; status.className = "error"; loader.classList.remove("done"); }
         else console.warn(message);
       };
-      createUnityInstance(canvas, {
+      // A phone or tablet with no mouse or trackpad gets a notice instead of the game: there are no touch controls.
+      // "Load anyway" is for one with a keyboard or a gamepad connected.
+      const touchOnly = navigator.maxTouchPoints > 0 && !window.matchMedia("(any-pointer: fine)").matches;
+      const start = () => createUnityInstance(canvas, {
         arguments: [],
 #if PROGRESSIVE_ASSET_LOADING
         primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
@@ -68,6 +83,12 @@
       }).catch((message) => {
         showBanner("The game could not start: " + message, "error");
       });
+      if (touchOnly) {
+        loader.classList.add("touch");
+        document.querySelector("#anyway").addEventListener("click", () => { loader.classList.remove("touch"); start(); });
+      } else {
+        start();
+      }
       canvas.addEventListener("pointerdown", () => canvas.focus());
     </script>
   </body>

@@ -10,11 +10,13 @@ using UnityEngine.UIElements;
 namespace Hordebreak.UI
 {
     /// <summary>
-    /// A small test panel, toggled with F1, for trying things fast. In every scene, the lobby included, it changes the
+    /// A small test panel, toggled with F1 or the backquote key (`), for trying things fast. In every scene, the lobby included, it changes the
     /// save: banked gold, open stages, hero unlocks, a full shop, a fresh start. In a stage it also drives the run: grant
     /// any weapon, level up, heal, fill the Break meter, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, start any
     /// weather (it blows until stopped) or stop it, or bring the next event's warning forward, raise a graveyard keeper and pass or
-    /// break its trial, change game speed. Exists only in the Editor and in development builds; a release build never shows it. Built in code into
+    /// break its trial, change game speed. In every build, the web one on itch.io included (owner, 2026-12-16: the demo is a
+    /// portfolio piece, so anyone may jump to the parts they want to see); hidden until the key is pressed. In a browser F1
+    /// opens the browser's help, so the backquote key opens it there. Built in code into
     /// the scene's UIDocument (the HUD, or the lobby's) on the first tick after the tree exists.
     /// </summary>
     public sealed class CheatPanel : MonoBehaviour, IGameService, ITickService
@@ -46,7 +48,6 @@ namespace Hordebreak.UI
         private Button resetButton;
         private Label note;
         private bool resetArmed;
-        private bool enabledHere;
         private readonly List<Enemy> doomed = new List<Enemy>(1024);
 
         public int StartPriority => startPriority;
@@ -57,8 +58,6 @@ namespace Hordebreak.UI
 
         public void Initialize(ServiceRegistry services)
         {
-            enabledHere = Application.isEditor || Debug.isDebugBuild;
-            if (!enabledHere) return;
             session = services.Get<GameSession>();
             services.TryGet(out save);
             services.TryGet(out lobby);
@@ -76,10 +75,10 @@ namespace Hordebreak.UI
 
         public void Tick(float deltaTime)
         {
-            if (!enabledHere || document == null) return;
+            if (document == null) return;
             if (panel == null && !Build()) return;
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f1Key.wasPressedThisFrame)
+            if (keyboard != null && (keyboard.f1Key.wasPressedThisFrame || keyboard.backquoteKey.wasPressedThisFrame))
                 panel.style.display = panel.style.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
@@ -106,7 +105,7 @@ namespace Hordebreak.UI
             var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             panel.Add(scroll);
 
-            Header(scroll, "CHEATS  (F1)");
+            Header(scroll, "CHEATS  (F1 or `)");
             if (save != null) BuildSave(scroll);
             if (InRun) BuildRun(scroll);
 

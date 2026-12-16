@@ -259,7 +259,9 @@ namespace Hordebreak.EditorTools
 
             VfxConfig vfx = Asset<VfxConfig>("Run/VfxConfig", a => Set(a, ("maxEffects", 256), ("hurtShake", 3f), ("bossShake", 6f)));
             SetCue(vfx, "levelUp", new VfxCue(Fx("LevelUp"), 1f, followPlayer: true, unscaledTime: true, sheet: Sheet("LevelUp")));
-            SetCue(vfx, "playerHurt", new VfxCue(Fx("HurtFlash"), 1f, followPlayer: true, sheet: Sheet("HurtFlash")));
+            // No sheet: pixelfx's hit flash draws its own stand-in figure, a 2D man over the voxel hero (0.1). The hero's
+            // rig flashes white then red instead (PlayerService), and the voxel shards fly off it.
+            SetCue(vfx, "playerHurt", new VfxCue(Fx("HurtFlash"), 1f, followPlayer: true));
             SetCue(vfx, "gemCollected", new VfxCue(Fx("CollectBurst"), 1f, followPlayer: true, minInterval: 0.12f,
                 sheet: Sheet("CollectBurst")));
 

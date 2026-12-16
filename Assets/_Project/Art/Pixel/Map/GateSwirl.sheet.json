@@ -1,0 +1,15 @@
+{
+  "name": "GateSwirl",
+  "source": "hordebreak:cues",
+  "frameWidth": 60,
+  "frameHeight": 60,
+  "columns": 11,
+  "rows": 11,
+  "frameCount": 120,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 30,
+  "pivotY": 30,
+  "render": "blend",
+  "animate": false
+}

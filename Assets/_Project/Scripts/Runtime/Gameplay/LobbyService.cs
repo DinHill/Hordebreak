@@ -25,6 +25,11 @@ namespace Hordebreak.Gameplay
 
         public StageDefinition Stage => stage;
         public Transform Anchor => anchor;
+
+        /// <summary>The anchor's child holding the doorstep's rune ring.</summary>
+        public const string DoorstepChild = "Portal";
+        /// <summary>The anchor's child holding the veil of light in the arch.</summary>
+        public const string VeilChild = "Veil";
     }
 
     /// <summary>
@@ -48,7 +53,16 @@ namespace Hordebreak.Gameplay
         [Tooltip("How close to a doorstep the hero must stand to pick that gate.")]
         [SerializeField, Min(0.1f)] private float reach = 1.7f;
 
+        [Header("Glow")]
+        [Tooltip("The veil and doorstep of a locked stage's gate: dim and grey (the stage's colour is not shown).")]
+        [SerializeField] private Color lockedGlow = new Color(0.32f, 0.32f, 0.38f, 0.45f);
+        [Tooltip("How much brighter the gate the hero stands at glows.")]
+        [SerializeField, Min(1f)] private float selectedBoost = 1.5f;
+
         private readonly List<Vector2> doorsteps = new List<Vector2>(8);
+        private readonly List<Renderer[]> glows = new List<Renderer[]>(8);
+        private MaterialPropertyBlock glowBlock;
+        private static readonly int TintId = Shader.PropertyToID("_Tint");
         private GameSession session;
         private SaveService save;
         private PlayerService player;
@@ -73,6 +87,7 @@ namespace Hordebreak.Gameplay
             services.TryGet(out save);
             Selected = -1;
             doorsteps.Clear();
+            glows.Clear();
             foreach (LobbyGate gate in gates)
             {
                 Vector2 at = gate.Anchor != null ? GroundPlane.FromWorld(gate.Anchor.position) : new Vector2(float.MaxValue, float.MaxValue);
@@ -80,6 +95,34 @@ namespace Hordebreak.Gameplay
                 Vector2 front = gate.Anchor != null ? -GroundPlane.FromWorld(gate.Anchor.forward).normalized : Vector2.down;
                 if (front.sqrMagnitude < 0.5f) front = Vector2.down;
                 doorsteps.Add(at + front * doorstepOffset);
+                glows.Add(GlowsOf(gate.Anchor));
+            }
+            glowBlock ??= new MaterialPropertyBlock();
+            for (int i = 0; i < gates.Count; i++) ApplyGlow(i);
+        }
+
+        private static Renderer[] GlowsOf(Transform anchor)
+        {
+            if (anchor == null) return Array.Empty<Renderer>();
+            var found = new List<Renderer>(2);
+            foreach (string child in new[] { LobbyGate.DoorstepChild, LobbyGate.VeilChild })
+            {
+                Transform t = anchor.Find(child);
+                if (t != null && t.TryGetComponent(out Renderer r)) found.Add(r);
+            }
+            return found.ToArray();
+        }
+
+        /// <summary>Tints gate <paramref name="index"/>'s veil and doorstep: its stage's colour, dimmed if locked.</summary>
+        private void ApplyGlow(int index)
+        {
+            if (index < 0 || index >= glows.Count || gates[index].Stage == null) return;
+            Color tint = GateGlow.Tint(gates[index].Stage.Mood.Accent, IsOpen(index), index == Selected, lockedGlow, selectedBoost);
+            foreach (Renderer r in glows[index])
+            {
+                r.GetPropertyBlock(glowBlock);
+                glowBlock.SetColor(TintId, tint);
+                r.SetPropertyBlock(glowBlock);
             }
         }
 
@@ -90,7 +133,10 @@ namespace Hordebreak.Gameplay
             int picked = GatePicker.Nearest(player.Position, doorsteps, reach);
             if (picked != Selected)
             {
+                int was = Selected;
                 Selected = picked;
+                ApplyGlow(was);
+                ApplyGlow(picked);
                 OnSelectionChanged?.Invoke(picked);
             }
 

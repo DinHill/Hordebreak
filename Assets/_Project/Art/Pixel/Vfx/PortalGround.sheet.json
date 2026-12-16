@@ -1,0 +1,15 @@
+{
+  "name": "PortalGround",
+  "source": "hordebreak:cues",
+  "frameWidth": 150,
+  "frameHeight": 150,
+  "columns": 10,
+  "rows": 10,
+  "frameCount": 96,
+  "fps": 30,
+  "loop": false,
+  "pivotX": 75,
+  "pivotY": 75,
+  "render": "blend",
+  "animate": false
+}
