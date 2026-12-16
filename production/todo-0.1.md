@@ -61,10 +61,10 @@ No outside playtest (owner, 2026-12-15): a portfolio demo doesn't need one; the 
 ## C. Publish (itch.io, deployed by CI on every push to main; plan: `production/publish-plan-0.1.md`)
 - [x] Choose the host: itch.io, the page kept in Draft until 0.1 is done (owner, 2026-12-16)
 - [x] CI/CD research and publish plan (`production/publish-plan-0.1.md`): GameCI tests and build, butler push
-- [ ] Repo public or private (decides Actions minutes, merge checks and deploy approval)
+- [x] Repo is public (2026-12-16): free Actions minutes on the 4-CPU runner; merge checks and deploy approval available
 - [x] Workflow `.github/workflows/web.yml` from the plan's draft; `WebBuild.Version` to 0.1.0 (2026-12-16)
-- [ ] Owner setup: Unity licence and login secrets, the itch page in Draft, the butler API key secret, the
-      `ITCH_GAME` variable (itch-user/game-slug)
+- [x] Owner setup: Unity licence and login secrets, the itch page in Draft, the butler API key secret, the
+      `ITCH_GAME` variable (itch-user/game-slug) (2026-12-16)
 - [ ] First run to the Draft page: check `Content-Encoding`, the embed size for 1280 x 800, and that a save
       survives a second deploy (fix the save key if not)
 - [ ] The page: short description, controls, screenshots, a Break the horde clip, how the game was made
