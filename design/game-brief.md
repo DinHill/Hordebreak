@@ -1,6 +1,6 @@
 # Game Brief: Hordebreak
 
-> Status: 0.0.10 done; 0.1 (the vertical slice) in progress: tune and polish built, outside playtest next. This brief is the starting pitch from 0.0.1: the full,
+> Status: 0.0.10 done; 0.1 (the vertical slice) in progress: tune and polish built, publish on itch.io next. This brief is the starting pitch from 0.0.1: the full,
 > current design is the GDD Google Doc and the numbers are the balance sheet. The numbers below are the starter
 > tuning in `Assets/_Project/ScriptableObjects/`; change them there, not in code.
 
@@ -133,5 +133,5 @@ Online multiplayer, a story campaign, procedural maps, a Steam release and a mob
 8. **v0.0.8 (done):** Graveyard keepers: shrines that offer a curse for a reward.
 9. **v0.0.9 (done):** the Acolyte and the Ashwitch, with a hero-wide Area stat.
 10. **v0.0.10 (done):** endless mode with the Sexton, floor food and the Vacuum pickup.
-11. **v0.1, the vertical slice and the end goal:** tune, polish, an outside playtest on a private link, then
-    publish the web build on itch.io or the web. Nothing is published before the polish is done.
+11. **v0.1, the vertical slice and the end goal:** tune, polish, then
+    publish the web build on itch.io. Nothing is published before the polish is done.

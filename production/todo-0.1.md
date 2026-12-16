@@ -3,8 +3,9 @@
 Status: [ ] to do, [~] in progress, [x] done. Starts after 0.0.8 (Graveyard keepers), 0.0.9 (the Acolyte and the
 Ashwitch) and 0.0.10 (endless mode, floor food, the Vacuum), so every system is in before balancing.
 
-0.1 is the finished game: a free web demo for the owner's portfolio, on itch.io or the web. No Steam, no store, nothing
-sold (owner, 2026-12-14). The phases run in order, and **nothing is published before phase B (Polish) is done**.
+0.1 is the finished game: a free web demo for the owner's portfolio, on itch.io. No Steam, no store, nothing
+sold (owner, 2026-12-14). Three phases run in order, and **nothing is published before phase B (Polish) is done**.
+No outside playtest (owner, 2026-12-15): a portfolio demo doesn't need one; the owner's play in A and B is the check.
 
 ## A. Tune (all content in, balanced together in real ten-minute runs)
 - [~] Balance and feel of Break the horde: a Break ready every 30 to 60 seconds, and a burst that feels earned, not a
@@ -57,16 +58,15 @@ sold (owner, 2026-12-14). The phases run in order, and **nothing is published be
       or fog at 50 enemies); fix the target machine in the GDD Performance budget
 - [~] Feel and bug pass: every hero, stage and hook played start to finish; screenshots in `production/qa/evidence/`
 
-## C. Outside playtest (private link)
-- [x] Run log (moved to A and built first): each run writes a short local log of level-ups, damage taken and the cause of death (GDD Balancing
-      workflow)
-- [ ] Playtest plan: who plays, what to watch, the GDD targets (a first-time player dies between 4:00 and 7:00 and
-      wins one run in three after about an hour)
-- [ ] Upload the web build to a private link; collect the run logs and notes
-- [ ] Fix what the playtest finds; retune where it calls for it
-
-## D. Publish
-- [ ] Choose the host: itch.io or the owner's site (GitHub Pages)
+## C. Publish (itch.io, deployed by CI on every push to main; plan: `production/publish-plan-0.1.md`)
+- [x] Choose the host: itch.io, the page kept in Draft until 0.1 is done (owner, 2026-12-16)
+- [x] CI/CD research and publish plan (`production/publish-plan-0.1.md`): GameCI tests and build, butler push
+- [ ] Repo public or private (decides Actions minutes, merge checks and deploy approval)
+- [x] Workflow `.github/workflows/web.yml` from the plan's draft; `WebBuild.Version` to 0.1.0 (2026-12-16)
+- [ ] Owner setup: Unity licence and login secrets, the itch page in Draft, the butler API key secret, the
+      `ITCH_GAME` variable (itch-user/game-slug)
+- [ ] First run to the Draft page: check `Content-Encoding`, the embed size for 1280 x 800, and that a save
+      survives a second deploy (fix the save key if not)
 - [ ] The page: short description, controls, screenshots, a Break the horde clip, how the game was made
 - [ ] Publish the web build; link it from the portfolio
 - [ ] Close 0.1: GDD, README, CHANGELOG

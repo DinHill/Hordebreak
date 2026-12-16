@@ -179,7 +179,7 @@ and the git log.
 
 ## 0.1: Vertical slice (in progress)
 
-Phases A (Tune) and B (Polish), built on `Version_0.1`; C (outside playtest) and D (publish) come next.
+Phases A (Tune) and B (Polish), built on `Version_0.1`; C (publish, on itch.io) comes next; the outside playtest is dropped.
 
 - **Run log**: every run writes a JSON log (hero, stage, weather, result and cause of death, level-ups, Break
   ready times and bursts, damage by source and by minute, bosses, the crowd every 30 seconds, keepers, lanterns
