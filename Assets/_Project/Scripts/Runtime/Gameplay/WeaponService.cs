@@ -143,6 +143,23 @@ namespace Hordebreak.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// Testing (the cheat panel): unequips an owned weapon. Its zones, aura and orbiting projectiles go at once, an
+        /// evolution's pickup radius bonus is taken back, and a silence on it lifts. False if it is not owned.
+        /// </summary>
+        public bool RemoveWeapon(WeaponDefinition weapon)
+        {
+            OwnedWeapon w = Find(weapon);
+            if (w == null) return false;
+            zones.RemoveAll(weapon);
+            projectiles.RemoveAll(weapon);
+            owned.Remove(w);
+            ownedDefinitions.Remove(weapon);
+            if (Silenced == weapon) Silenced = null;
+            if (weapon.PickupRadiusBonus > 0f) player.Stats.Remove(UpgradeKind.PickupRadius, weapon.PickupRadiusBonus);
+            return true;
+        }
+
         private OwnedWeapon Find(WeaponDefinition weapon)
         {
             if (weapon == null) return null;

@@ -4,7 +4,6 @@
     <Style src="Lobby.uss" />
     <ui:VisualElement name="lobby-root" class="hud-root" picking-mode="Ignore">
         <ui:VisualElement name="lobby-logo" class="lobby-logo" picking-mode="Ignore" />
-        <ui:Label name="lobby-hint" text="Walk up to a gate to choose where to fight. Or press 1 to 5." class="lobby-hint" picking-mode="Ignore" />
         <ui:VisualElement class="spacer" picking-mode="Ignore" />
         <ui:VisualElement name="stage-card" class="stage-card hidden" picking-mode="Ignore">
             <ui:VisualElement name="stage-accent" class="stage-accent" picking-mode="Ignore" />
@@ -19,6 +18,8 @@
             </ui:VisualElement>
             <ui:Button name="enter-button" text="Enter (Enter / Space / A)" class="choice choice--restart stage-enter" />
         </ui:VisualElement>
+        <!-- 0.1: the hint sits under the ring of gates, where the stage card takes its place at a gate. -->
+        <ui:Label name="lobby-hint" text="Walk up to a gate to choose where to fight. Or press 1 to 5." class="lobby-hint" picking-mode="Ignore" />
 
         <!-- Top corners: the menu buttons and the chosen hero on the left, banked gold on the right. -->
         <ui:VisualElement name="lobby-menu" class="lobby-menu">
@@ -34,7 +35,7 @@
 
         <!-- The shop: gold earned in runs buys permanent upgrades (SaveService.TryBuy). -->
         <ui:VisualElement name="shop-panel" class="overlay hidden">
-            <ui:VisualElement class="panel menu-panel">
+            <ui:VisualElement class="panel popup menu-panel">
                 <ui:Label text="SHOP" class="overlay-title menu-title" />
                 <ui:VisualElement class="menu-head">
                     <ui:Label name="shop-note" text="Gold from your runs buys upgrades that last." class="overlay-hint menu-note" />
@@ -53,7 +54,7 @@
 
         <!-- The heroes: each has a starting weapon and a bonus; the locked ones show what unlocks them. -->
         <ui:VisualElement name="heroes-panel" class="overlay hidden">
-            <ui:VisualElement class="panel menu-panel">
+            <ui:VisualElement class="panel popup menu-panel">
                 <ui:Label text="HEROES" class="overlay-title menu-title" />
                 <ui:Label text="Pick who walks into the next run." class="overlay-hint menu-note" />
                 <ui:VisualElement name="hero-row" class="hero-row" />
@@ -65,9 +66,10 @@
 
         <!-- The options: the same panel as the pause screen's (Options.uxml, OptionsPanel). -->
         <ui:VisualElement name="options-panel" class="overlay hidden">
-            <ui:VisualElement class="panel menu-panel">
+            <ui:VisualElement class="panel popup menu-panel popup--options">
                 <ui:Label text="OPTIONS" class="overlay-title menu-title" />
                 <ui:Instance template="Options" name="options-instance" />
+                <ui:VisualElement class="spacer" picking-mode="Ignore" />
                 <ui:VisualElement class="end-buttons">
                     <ui:Button name="options-close" text="Close (Esc)" class="choice choice--restart menu-wide" />
                 </ui:VisualElement>

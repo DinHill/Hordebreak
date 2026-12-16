@@ -483,7 +483,7 @@ namespace Hordebreak.EditorTools
             GameObject landmarks = FindOrCreateChild(environment.transform, "Landmarks");
             if (landmarks.transform.childCount == 0 && spec.SeedLandmarks != null) spec.SeedLandmarks(landmarks.transform);
             ConvertLandmarks(landmarks.transform);
-            List<(StageDefinition stage, Transform anchor)> gates = spec.IsLobby ? WireGates(landmarks.transform, catalog) : null;
+            List<(StageDefinition stage, Transform anchor)> gates = spec.IsLobby ? WireGates(landmarks.transform, catalog, cameraConfig.Yaw) : null;
 
             // Camera: the shared CameraConfig (isometric: orthographic, turned 45 degrees, 30 down), the same in every
             // scene; CameraFollow frames it again at run time.
@@ -499,7 +499,8 @@ namespace Hordebreak.EditorTools
             CameraFollow.Frame(camera, cameraConfig);
             camera.allowMSAA = false;
             camera.depth = -1f;
-            camera.transform.SetPositionAndRotation(start + CameraRig.Offset(cameraConfig.Pitch, cameraConfig.Yaw, cameraConfig.Distance),
+            Vector2 look = CameraFollow.Lead(stage, cameraConfig); // the stage's camera lead, as at run time
+            camera.transform.SetPositionAndRotation(start + new Vector3(look.x, 0f, look.y) + CameraRig.Offset(cameraConfig.Pitch, cameraConfig.Yaw, cameraConfig.Distance),
                 CameraRig.Rotation(cameraConfig.Pitch, cameraConfig.Yaw));
             Set(GetOrAdd<CameraFollow>(camera.gameObject), ("config", cameraConfig));
             WirePostFx(scene, camera);

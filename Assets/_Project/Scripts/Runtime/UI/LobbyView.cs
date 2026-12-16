@@ -100,6 +100,7 @@ namespace Hordebreak.UI
             shown = gate;
             StageDefinition stage = gate >= 0 && gate < lobby.Gates.Count ? lobby.Gates[gate].Stage : null;
             card.EnableInClassList("hidden", stage == null);
+            hint.EnableInClassList("hidden", stage != null); // the card takes the hint's place at the foot of the screen
             if (stage == null) return;
 
             bool open = lobby.IsOpen(gate);

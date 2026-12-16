@@ -276,6 +276,37 @@ namespace Hordebreak.Gameplay
             OnBuildChanged?.Invoke();
         }
 
+        /// <summary>Testing (the cheat panel): evolves an owned weapon now, whatever its level and passives.</summary>
+        public bool CheatEvolve(WeaponDefinition weapon)
+        {
+            WeaponDefinition to = weapon != null ? weapon.Evolution : null;
+            if (!Build.EvolveNow(weapon)) return false;
+            weapons.Evolve(weapon, to);
+            OnBuildChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Testing (the cheat panel): takes an owned weapon out of the build and off the hero, freeing its slot.</summary>
+        public bool CheatRemoveWeapon(WeaponDefinition weapon)
+        {
+            if (!Build.RemoveWeapon(weapon)) return false;
+            weapons.RemoveWeapon(weapon);
+            OnBuildChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// Testing (the cheat panel): sets a passive to <paramref name="stacks"/> (0 removes it), one stack at a time so
+        /// each applies or takes back its effect as a card would. Stops at the cap or when no passive slot is free.
+        /// </summary>
+        public void CheatSetPassive(UpgradeDefinition passive, int stacks)
+        {
+            if (passive == null || !passive.IsPassive) return;
+            while (Build.StacksOf(passive) < stacks && Build.AddStack(passive)) player.ApplyUpgrade(passive.Kind, passive.Amount);
+            while (Build.StacksOf(passive) > Mathf.Max(0, stacks) && Build.RemoveStack(passive)) player.RemoveUpgrade(passive.Kind, passive.Amount);
+            OnBuildChanged?.Invoke();
+        }
+
         /// <summary>Times <paramref name="upgrade"/> is stacked in the build (a passive's level).</summary>
         public int StacksOf(UpgradeDefinition upgrade) => Build.StacksOf(upgrade);
 

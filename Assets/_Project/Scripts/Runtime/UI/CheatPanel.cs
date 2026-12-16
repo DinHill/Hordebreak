@@ -11,13 +11,15 @@ namespace Hordebreak.UI
 {
     /// <summary>
     /// A small test panel, toggled with F1 or the backquote key (`), for trying things fast. In every scene, the lobby included, it changes the
-    /// save: banked gold, open stages, hero unlocks, a full shop, a fresh start. In a stage it also drives the run: grant
-    /// any weapon, level up, heal, fill the Break meter, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, start any
+    /// save: banked gold, open stages, hero unlocks, a full shop, a fresh start. In a stage it also drives the run: the
+    /// equipped weapons (evolve one now, whatever its level and passives, or remove it) and passives (add any, set its
+    /// stacks with -, + and Max, or remove it), grant any weapon, level up, heal, fill the Break meter, god mode, add reroll, skip and banish charges, spawn any enemy, clear the field, start any
     /// weather (it blows until stopped) or stop it, or bring the next event's warning forward, raise a graveyard keeper and pass or
     /// break its trial, change game speed. In every build, the web one on itch.io included (owner, 2026-12-16: the demo is a
     /// portfolio piece, so anyone may jump to the parts they want to see); hidden until the key is pressed. In a browser F1
-    /// opens the browser's help, so the backquote key opens it there. Built in code into
-    /// the scene's UIDocument (the HUD, or the lobby's) on the first tick after the tree exists.
+    /// opens the browser's help, so the backquote key opens it there. A badge in the bottom-left corner of every screen
+    /// names the keys (and opens the panel when clicked), glowing for the first seconds of each scene so a tester sees
+    /// it. Built in code into the scene's UIDocument (the HUD, or the lobby's) on the first tick after the tree exists.
     /// </summary>
     public sealed class CheatPanel : MonoBehaviour, IGameService, ITickService
     {
@@ -25,6 +27,12 @@ namespace Hordebreak.UI
         private const int SpawnBatch = 10;
         private const int ChargeBatch = 3;
         private static readonly int[] GoldSteps = { 100, 1000, 10000 };
+        // How long the badge glows after a scene loads, and how fast (real seconds: it glows through pauses too).
+        private const float BadgeGlowSeconds = 12f;
+        private const float BadgeGlowSpeed = 4f;
+        private static readonly Color Teal = new Color(0.34f, 0.79f, 0.75f);
+        private static readonly Color TealDark = new Color(0.07f, 0.29f, 0.33f);
+        private static readonly Color Gold = new Color(1f, 0.85f, 0.29f);
 
         [Header("Bootstrap")]
         [SerializeField] private int startPriority = ServicePriorities.StartHud + 1;
@@ -44,9 +52,13 @@ namespace Hordebreak.UI
         private LanternService lanterns;
         private SextonService sexton;
         private VisualElement panel;
+        private Button badge;
+        private float badgeAge;
         private Button godButton;
         private Button resetButton;
         private Label note;
+        private VisualElement buildSection;
+        private bool buildDirty = true;
         private bool resetArmed;
         private readonly List<Enemy> doomed = new List<Enemy>(1024);
 
@@ -79,7 +91,47 @@ namespace Hordebreak.UI
             if (panel == null && !Build()) return;
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && (keyboard.f1Key.wasPressedThisFrame || keyboard.backquoteKey.wasPressedThisFrame))
-                panel.style.display = panel.style.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
+                TogglePanel();
+            TickBadge();
+            // The equipped list is redrawn only while the panel is open, and only after the build changed.
+            if (buildDirty && buildSection != null && panel.style.display != DisplayStyle.None) RefreshBuild();
+        }
+
+        private void TogglePanel()
+        {
+            bool open = panel.style.display == DisplayStyle.None;
+            panel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            badge.text = open ? "Cheat panel open  (` or F1 to close)" : "Cheat panel  (` or F1)";
+        }
+
+        // The badge's border pulses gold for the first seconds of a scene, then rests teal; gold while the panel is open.
+        private void TickBadge()
+        {
+            if (badge == null) return;
+            bool open = panel.style.display != DisplayStyle.None;
+            if (badgeAge > BadgeGlowSeconds && !open) return;
+            badgeAge += Time.unscaledDeltaTime;
+            float glow = open ? 1f : badgeAge > BadgeGlowSeconds ? 0f : 0.5f + 0.5f * Mathf.Sin(badgeAge * BadgeGlowSpeed);
+            Color border = Color.Lerp(Teal, Gold, glow);
+            badge.style.borderTopColor = badge.style.borderBottomColor = badge.style.borderLeftColor = badge.style.borderRightColor = border;
+            badge.style.color = Color.Lerp(new Color(0.85f, 0.97f, 0.95f), Gold, glow);
+        }
+
+        // Always on screen, bottom left: says the panel exists and which keys open it; a click opens it too.
+        private void BuildBadge(VisualElement root)
+        {
+            badge = new Button(TogglePanel) { name = "cheat-badge", text = "Cheat panel  (` or F1)", focusable = false };
+            badge.style.position = Position.Absolute;
+            badge.style.left = 10;
+            badge.style.bottom = 10;
+            badge.style.fontSize = 15;
+            badge.style.paddingLeft = badge.style.paddingRight = 10;
+            badge.style.paddingTop = badge.style.paddingBottom = 4;
+            badge.style.backgroundColor = new Color(0.04f, 0.07f, 0.1f, 0.85f);
+            badge.style.borderTopWidth = badge.style.borderBottomWidth = badge.style.borderLeftWidth = badge.style.borderRightWidth = 2;
+            badge.style.borderTopLeftRadius = badge.style.borderTopRightRadius = 0;
+            badge.style.borderBottomLeftRadius = badge.style.borderBottomRightRadius = 0;
+            root.Add(badge);
         }
 
         private bool Build()
@@ -93,14 +145,15 @@ namespace Hordebreak.UI
             if (lobby != null) panel.style.right = 8;
             else panel.style.left = 8;
             panel.style.top = lobby != null ? 70 : 90;
-            panel.style.width = 230;
+            panel.style.width = 290;
+            panel.style.fontSize = 15;
             panel.style.maxHeight = new Length(80, LengthUnit.Percent);
             panel.style.paddingLeft = panel.style.paddingRight = 6;
             panel.style.paddingTop = panel.style.paddingBottom = 6;
             panel.style.backgroundColor = new Color(0.04f, 0.07f, 0.1f, 0.92f);
             panel.style.borderTopWidth = panel.style.borderBottomWidth = panel.style.borderLeftWidth = panel.style.borderRightWidth = 2;
-            panel.style.borderTopColor = panel.style.borderLeftColor = new Color(0.34f, 0.79f, 0.75f);
-            panel.style.borderBottomColor = panel.style.borderRightColor = new Color(0.07f, 0.29f, 0.33f);
+            panel.style.borderTopColor = panel.style.borderLeftColor = Teal;
+            panel.style.borderBottomColor = panel.style.borderRightColor = TealDark;
             panel.style.display = DisplayStyle.None;
             var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             panel.Add(scroll);
@@ -110,6 +163,7 @@ namespace Hordebreak.UI
             if (InRun) BuildRun(scroll);
 
             root.Add(panel);
+            BuildBadge(root);
             return true;
         }
 
@@ -120,7 +174,7 @@ namespace Hordebreak.UI
             Header(scroll, "Save");
             note = new Label(lobby != null ? "" : "Stage and hero changes show in the lobby.");
             note.style.color = new Color(0.7f, 0.8f, 0.85f);
-            note.style.fontSize = 11;
+            note.style.fontSize = 13;
             note.style.whiteSpace = WhiteSpace.Normal;
             scroll.Add(note);
 
@@ -159,6 +213,11 @@ namespace Hordebreak.UI
         // The run: weapons, the hero, charges, enemies and speed. Only in a stage.
         private void BuildRun(VisualElement scroll)
         {
+            Header(scroll, "Equipped");
+            buildSection = new VisualElement();
+            scroll.Add(buildSection);
+            progression.OnBuildChanged += () => buildDirty = true;
+
             Header(scroll, "Weapons");
             AddButton(scroll, "All weapons", () =>
             {
@@ -251,6 +310,87 @@ namespace Hordebreak.UI
                 b.style.flexGrow = 1;
             }
             scroll.Add(speeds);
+        }
+
+        // The build as it is now: each equipped weapon with Evolve and Remove, each passive with its stacks and -, +, Max and
+        // Remove, then every passive not yet owned to add. Redrawn when the build changes (a cheat, a card or a chest).
+        private void RefreshBuild()
+        {
+            buildDirty = false;
+            buildSection.Clear();
+            RunBuild build = progression.Build;
+
+            SmallLabel(buildSection, $"Weapons {build.Weapons.Count}/{build.WeaponSlots}");
+            for (int i = 0; i < build.Weapons.Count; i++)
+            {
+                WeaponDefinition weapon = build.Weapons[i];
+                int max = RunBuild.MaxLevelOf(weapon);
+                string level = weapon.IsEvolution ? "evolved" : $"Lv {build.LevelOf(weapon)}/{max}";
+                VisualElement row = Row(buildSection, $"{weapon.DisplayName}  {level}");
+                if (weapon.Evolution != null && !build.HasWeapon(weapon.Evolution))
+                    Small(row, "Evolve", () => progression.CheatEvolve(weapon));
+                Small(row, "Remove", () => progression.CheatRemoveWeapon(weapon));
+            }
+
+            SmallLabel(buildSection, $"Passives {build.Passives.Count}/{build.PassiveSlots}");
+            for (int i = 0; i < build.Passives.Count; i++)
+            {
+                UpgradeDefinition passive = build.Passives[i];
+                int stacks = build.StacksOf(passive);
+                int cap = build.PassiveCap(passive);
+                VisualElement row = Row(buildSection, $"{passive.Title}  {stacks}/{cap}");
+                Narrow(row, "-", () => progression.CheatSetPassive(passive, stacks - 1));
+                Narrow(row, "+", () => progression.CheatSetPassive(passive, stacks + 1));
+                Small(row, "Max", () => progression.CheatSetPassive(passive, cap));
+                Small(row, "Remove", () => progression.CheatSetPassive(passive, 0));
+            }
+
+            SmallLabel(buildSection, build.PassiveSlotsFull ? "Add a passive (slots full)" : "Add a passive");
+            foreach (UpgradeDefinition u in session.Config.Upgrades)
+            {
+                if (u == null || !u.IsPassive || build.StacksOf(u) > 0) continue;
+                UpgradeDefinition passive = u;
+                Button add = AddButton(buildSection, "+ " + passive.Title, () => progression.CheatSetPassive(passive, 1));
+                add.SetEnabled(!build.PassiveSlotsFull);
+            }
+        }
+
+        private static void SmallLabel(VisualElement parent, string text)
+        {
+            var label = new Label(text);
+            label.style.color = new Color(0.7f, 0.8f, 0.85f);
+            label.style.fontSize = 13;
+            label.style.marginTop = 4;
+            parent.Add(label);
+        }
+
+        // A name on its own line, with a row of small buttons under it.
+        private static VisualElement Row(VisualElement parent, string text)
+        {
+            var label = new Label(text);
+            label.style.color = new Color(0.92f, 0.95f, 0.96f);
+            label.style.whiteSpace = WhiteSpace.Normal;
+            label.style.marginTop = 2;
+            parent.Add(label);
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            parent.Add(row);
+            return row;
+        }
+
+        private static void Small(VisualElement row, string text, System.Action onClick)
+        {
+            Button b = AddButton(row, text, onClick);
+            b.style.flexGrow = 1;
+            b.style.flexBasis = 0;
+        }
+
+        // A one-character button (- or +): fixed and narrow, so the wider buttons beside it keep their text.
+        private static void Narrow(VisualElement row, string text, System.Action onClick)
+        {
+            Button b = AddButton(row, text, onClick);
+            b.style.width = 30;
+            b.style.flexShrink = 0;
         }
 
         private string GodLabel() => player.GodMode ? "God mode: ON" : "God mode: off";

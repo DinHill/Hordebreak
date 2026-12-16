@@ -63,6 +63,8 @@ namespace Hordebreak.Data
         [SerializeField] private StageMood mood = new StageMood();
         [Tooltip("The stage's music in three stems (calm, drums, full) that build as the night goes on.")]
         [SerializeField] private MusicTrack music = new MusicTrack();
+        [Tooltip("0.1: how far past the hero the camera looks, in ground units up the screen. 0 centres the hero; the lobby looks towards its ring of gates.")]
+        [SerializeField, Min(0f)] private float cameraLead;
 
         public string DisplayName => displayName;
         public string Tagline => tagline;
@@ -71,5 +73,7 @@ namespace Hordebreak.Data
         public RunConfig Run => run;
         public StageMood Mood => mood;
         public MusicTrack Music => music;
+        /// <summary>Ground units the camera looks past the hero, up the screen (0: the hero in the middle).</summary>
+        public float CameraLead => cameraLead;
     }
 }

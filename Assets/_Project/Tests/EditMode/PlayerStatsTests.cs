@@ -110,5 +110,42 @@ namespace Hordebreak.Tests
         {
             Assert.AreEqual(6f, new PlayerStats(5f, 2f).Mitigate(6f));
         }
+
+        [Test]
+        public void Remove_UndoesApplyForEveryPassiveKind()
+        {
+            var stats = new PlayerStats(MoveSpeed, PickupRadius, 1f);
+            UpgradeKind[] kinds =
+            {
+                UpgradeKind.MoveSpeed, UpgradeKind.PickupRadius, UpgradeKind.Damage, UpgradeKind.Cooldown, UpgradeKind.ProjectileSpeed,
+                UpgradeKind.XpGain, UpgradeKind.ExtraProjectile, UpgradeKind.Pierce, UpgradeKind.Regeneration, UpgradeKind.Area
+            };
+            foreach (UpgradeKind kind in kinds) Assert.IsTrue(stats.Apply(kind, 10f));
+            foreach (UpgradeKind kind in kinds) Assert.IsTrue(stats.Remove(kind, 10f));
+
+            Assert.AreEqual(MoveSpeed, stats.MoveSpeed, 1e-4f);
+            Assert.AreEqual(PickupRadius, stats.PickupRadius, 1e-4f);
+            Assert.AreEqual(1f, stats.DamageMultiplier, 1e-5f);
+            Assert.AreEqual(1f, stats.CooldownMultiplier, 1e-5f);
+            Assert.AreEqual(1f, stats.ProjectileSpeedMultiplier, 1e-5f);
+            Assert.AreEqual(1f, stats.XpMultiplier, 1e-5f);
+            Assert.AreEqual(0, stats.ExtraProjectiles);
+            Assert.AreEqual(0, stats.ExtraPierce);
+            Assert.AreEqual(1f, stats.Regeneration, 1e-5f);
+            Assert.AreEqual(1f, stats.AreaMultiplier, 1e-5f);
+        }
+
+        [Test]
+        public void Remove_Cooldown_BelowTheFloor_RestoresTheRealValue()
+        {
+            var stats = new PlayerStats(MoveSpeed, PickupRadius);
+            for (int i = 0; i < 3; i++) stats.Apply(UpgradeKind.Cooldown, 50f); // 0.125, held at the 0.25 floor
+            Assert.AreEqual(PlayerStats.MinCooldownMultiplier, stats.CooldownMultiplier, 1e-5f);
+
+            stats.Remove(UpgradeKind.Cooldown, 50f);
+            Assert.AreEqual(0.25f, stats.CooldownMultiplier, 1e-5f, "0.25 unfloored");
+            stats.Remove(UpgradeKind.Cooldown, 50f);
+            Assert.AreEqual(0.5f, stats.CooldownMultiplier, 1e-5f);
+        }
     }
 }

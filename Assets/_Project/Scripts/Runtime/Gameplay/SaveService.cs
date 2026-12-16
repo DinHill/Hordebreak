@@ -96,6 +96,9 @@ namespace Hordebreak.Gameplay
         /// <summary>Raised when a boss kill meets a hero's goal, with the hero.</summary>
         public event Action<HeroDefinition> OnHeroUnlocked;
 
+        /// <summary>Raised when the lobby picks another hero, with the hero (PlayerService changes them on the spot).</summary>
+        public event Action<HeroDefinition> OnHeroSelected;
+
         /// <summary>The hero chosen in the lobby if they are unlocked, else the catalog's first; null with no catalog.</summary>
         public HeroDefinition Hero
         {
@@ -138,6 +141,7 @@ namespace Hordebreak.Gameplay
             if (!IsUnlocked(hero)) return false;
             Data.hero = hero.Id;
             Save();
+            OnHeroSelected?.Invoke(hero);
             return true;
         }
 

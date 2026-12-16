@@ -67,7 +67,8 @@ namespace Hordebreak.Core
                 case UpgradeKind.PickupRadius: PickupRadius *= 1f + percent; return true;
                 case UpgradeKind.Damage: DamageMultiplier += percent; return true;
                 case UpgradeKind.Cooldown:
-                    CooldownMultiplier = Math.Max(MinCooldownMultiplier, CooldownMultiplier * (1f - percent));
+                    rawCooldown *= 1f - percent;
+                    CooldownMultiplier = Math.Max(MinCooldownMultiplier, rawCooldown);
                     return true;
                 case UpgradeKind.ProjectileSpeed: ProjectileSpeedMultiplier += percent; return true;
                 case UpgradeKind.XpGain: XpMultiplier += percent; return true;
@@ -78,5 +79,39 @@ namespace Hordebreak.Core
                 default: return false;
             }
         }
+
+        /// <summary>
+        /// Takes back one <see cref="Apply"/> of the same kind and amount (the cheat panel's passive removal): the exact
+        /// inverse, the cooldown floor included, since the floor is applied to an unfloored product.
+        /// <code>
+        /// stats.Apply(UpgradeKind.Damage, 10f);    // x1.1
+        /// stats.Remove(UpgradeKind.Damage, 10f);   // back to x1.0
+        /// </code>
+        /// </summary>
+        public bool Remove(UpgradeKind kind, float amount)
+        {
+            float percent = amount / 100f;
+            switch (kind)
+            {
+                case UpgradeKind.MoveSpeed: if (1f + percent > 0f) MoveSpeed /= 1f + percent; return true;
+                case UpgradeKind.PickupRadius: if (1f + percent > 0f) PickupRadius /= 1f + percent; return true;
+                case UpgradeKind.Cooldown:
+                    if (1f - percent > 0f) rawCooldown /= 1f - percent;
+                    CooldownMultiplier = Math.Max(MinCooldownMultiplier, rawCooldown);
+                    return true;
+                case UpgradeKind.Damage:
+                case UpgradeKind.ProjectileSpeed:
+                case UpgradeKind.XpGain:
+                case UpgradeKind.ExtraProjectile:
+                case UpgradeKind.Pierce:
+                case UpgradeKind.Regeneration:
+                case UpgradeKind.Area:
+                    return Apply(kind, -amount);
+                default: return false;
+            }
+        }
+
+        // The cooldown multiplier before its floor, so a removed stack restores the value exactly.
+        private float rawCooldown = 1f;
     }
 }

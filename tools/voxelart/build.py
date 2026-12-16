@@ -482,6 +482,17 @@ FLAME = hexc("#ffd27a")
 
 def stage_gate(seed: int) -> VoxelVolume:
     """The lobby's stage gate (2 art px per voxel): two square piers and a pointed arch, about 3.5 by 4 units."""
+    v = gate_frame(seed, STONE, STONE_DARK)
+    speckle(v, MOSS, 0.06, seed + 1)
+    cx = (v.W - 1) / 2
+    v.box(cx - 1, cx + 1, v.L - 1, v.L - 1, v.H - 5, v.H - 3, SPIRIT_TEAL)     # a rune on the keystone
+    return v
+
+
+def gate_frame(seed: int, stone, joint) -> VoxelVolume:
+    """The stage gate's frame (42 x 10 x 50 voxels) in any stone: the threshold step, two piers with bases and
+    capitals, the pointed arch and its keystone, with mortar joints. Its opening is the one the portal veil fills
+    (tools/pixelart/lib/gate.mjs), so every themed gate built on it keeps the veil's fit."""
     w, l, h = 42, 10, 50
     v = VoxelVolume(w, l, h)
     v.box(0, w - 1, 0, l - 1, 0, 2, STONE[2])                    # threshold step
@@ -498,12 +509,10 @@ def stage_gate(seed: int) -> VoxelVolume:
         if inner > 0.5:
             v.box(cx - inner, cx + inner, 0, l - 1, z, z, (0, 0, 0), fill=False)
     v.box(cx - 2, cx + 2, 0, l - 1, h - 6, h - 1, STONE[0])       # keystone
-    paint(v, v.occ, STONE, seed)
+    paint(v, v.occ, stone, seed)
     zz, yy, xx = np.nonzero(v.occ)
-    joint = (zz % 5 == 0) & (zz > 5) & (zz < 33)
-    v.rgb[zz[joint], yy[joint], xx[joint]] = STONE_DARK[1]
-    speckle(v, MOSS, 0.06, seed + 1)
-    v.box(cx - 1, cx + 1, l - 1, l - 1, h - 5, h - 3, SPIRIT_TEAL)     # a rune on the keystone
+    seam = (zz % 5 == 0) & (zz > 5) & (zz < 33)
+    v.rgb[zz[seam], yy[seam], xx[seam]] = joint[1]
     return v
 
 
@@ -5029,6 +5038,361 @@ def drop_models() -> dict:
 
 
 MODELS.update(drop_models())
+
+
+# ---------------------------------------------------------------- the lobby's themed gates (0.1), 2 art px per voxel
+#
+# One gate per stage, each dressed as its map: the graveyard's mossy cemetery gate, the Drowned Chapel's flooded arch
+# under a bell-cote, Ossuary Hills' arch of ribs on piers of skulls, Ashen Abbey's scorched arch with ember cracks and
+# braziers, Frostfell Barrows' snowbound dolmen with icicles and glowing runes. Each is built round the stage gate's
+# opening (gate_frame), cleared at the end so the portal veil always fits, on a wider canvas exported uncropped (PINNED)
+# so the opening stays at the model's centre in Unity, where the veil and the doorstep ring are placed.
+
+GATE_W, GATE_L, GATE_H = 42, 10, 50          # gate_frame's size
+GATE_CANVAS = (62, 26, 64)                   # W, L, H: room round the frame for each gate's dressing
+GATE_OX = (GATE_CANVAS[0] - GATE_W) // 2     # where the frame sits in the canvas (centred in width and depth)
+GATE_OY = (GATE_CANVAS[1] - GATE_L) // 2
+
+
+def paste(dst: VoxelVolume, src: VoxelVolume, ox: int, oy: int, oz: int = 0) -> None:
+    """Copies src's voxels (colour, glow, flicker) into dst with src's origin at (ox, oy, oz); what falls outside is dropped."""
+    zs, ys, xs = np.nonzero(src.occ)
+    X, Y, Z = xs + ox, ys + oy, zs + oz
+    ok = (X >= 0) & (X < dst.W) & (Y >= 0) & (Y < dst.L) & (Z >= 0) & (Z < dst.H)
+    zs, ys, xs, X, Y, Z = zs[ok], ys[ok], xs[ok], X[ok], Y[ok], Z[ok]
+    dst.occ[Z, Y, X] = True
+    dst.rgb[Z, Y, X] = src.rgb[zs, ys, xs]
+    dst.emi[Z, Y, X] = src.emi[zs, ys, xs]
+    flick = getattr(src, "flick", None)
+    if flick is not None:
+        if not hasattr(dst, "flick"):
+            dst.flick = np.full(dst.occ.shape, -1.0, np.float32)
+        dst.flick[Z, Y, X] = flick[zs, ys, xs]
+
+
+def gate_canvas(frame: VoxelVolume | None = None) -> VoxelVolume:
+    v = VoxelVolume(*GATE_CANVAS)
+    if frame is not None:
+        paste(v, frame, GATE_OX, GATE_OY)
+    return v
+
+
+def clear_opening(v: VoxelVolume) -> None:
+    """Empties the veil's room through the gate's depth (and a voxel either side): 22 voxels wide from the step to 33
+    above it, then the pointed arch, as gate_frame cuts it. Nothing a gate is dressed with may hang into the portal."""
+    cx = GATE_OX + (GATE_W - 1) / 2
+    xx = np.arange(v.W)
+    y0, y1 = GATE_OY - 1, GATE_OY + GATE_L + 1
+    for z in range(3, GATE_H):
+        if z < 36:
+            half = 10.5
+        else:
+            k = (z - 36) / (GATE_H - 37)
+            half = (GATE_W / 2 - 10) * math.sqrt(max(0.0, 1.0 - (k * 1.35) ** 2))
+        if half <= 0.5:
+            continue
+        sel = np.abs(xx - cx) <= half
+        v.occ[z, y0:y1, sel] = False
+        v.emi[z, y0:y1, sel] = False
+
+
+def finish_gate(v: VoxelVolume) -> VoxelVolume:
+    """Clears the opening and, on a gate with flames, pins every other glow (lanterns, runes, embers) at flicker weight 0
+    so the flicker motion licks only the flames."""
+    clear_opening(v)
+    flick = getattr(v, "flick", None)
+    if flick is not None:
+        flick[v.emi & (flick < 0)] = 0.0
+    return v
+
+
+def column_top(v: VoxelVolume, x: int, y: int) -> int:
+    """The highest filled voxel in column (x, y), or -1."""
+    zs = np.nonzero(v.occ[:, y, x])[0]
+    return int(zs.max()) if len(zs) else -1
+
+
+def small_flame(v: VoxelVolume, cx: float, cy: float, z0: int, height: int, radius: float, seed: int) -> None:
+    flame(v, cx, cy, z0, height, radius, seed, tongues=2)
+
+
+def gate_graveyard(seed: int) -> VoxelVolume:
+    """Graveyard Forest: the old cemetery gate. Mossy stone hung with ivy, spirit lanterns on the piers, iron railings
+    running off both sides, small headstones and glowing mushrooms at its feet."""
+    frame = gate_frame(seed, STONE, STONE_DARK)
+    speckle(frame, MOSS, 0.2, seed + 1)
+    v = gate_canvas(frame)
+    rng = np.random.default_rng(seed)
+    front = GATE_OY + GATE_L - 1
+    cx = GATE_OX + (GATE_W - 1) / 2
+    # Ivy: strands down the front of the arch and piers, only over stone.
+    for _ in range(22):
+        x = int(round(cx + rng.uniform(-21, 21)))
+        top = column_top(v, x, front)
+        if top < 20:
+            continue
+        for z in range(top, max(4, top - int(rng.integers(5, 17))), -1):
+            if not v.occ[z, front, x]:
+                break
+            v.set(x, front + 1, z, LEAF[int(rng.integers(0, 3))])
+            if rng.random() < 0.3:
+                v.set(x + rng.choice((-1, 1)), front + 1, z, LEAF[int(rng.integers(1, 4))])
+    # Spirit lanterns on iron brackets, hung off the piers' fronts.
+    for px in (GATE_OX + 5.5, GATE_OX + GATE_W - 6.5):
+        v.box(px, px, front + 1, front + 3, 31, 31, IRON[2])
+        v.box(px, px, front + 3, front + 3, 29, 30, IRON[2])
+        v.box(px - 1.5, px + 1.5, front + 2, front + 5, 28, 28, IRON[2])
+        v.box(px - 1, px + 1, front + 3, front + 4, 23, 27, SPIRIT_TEAL, emissive=True)
+        v.box(px - 1.5, px + 1.5, front + 2, front + 5, 22, 22, IRON[2])
+    # Iron railings off both sides: bars with spear tips between two rails.
+    for side in (-1, 1):
+        x_from = GATE_OX - 1 if side < 0 else GATE_OX + GATE_W
+        for i in range(0, 9):
+            x = x_from + side * (i + 1)
+            if i % 2 == 0:
+                v.box(x, x, GATE_OY + 4, GATE_OY + 5, 0, 15 - i // 2, IRON[2])
+                v.set(x, GATE_OY + 4, 16 - i // 2, IRON[1])
+            v.box(x, x, GATE_OY + 4, GATE_OY + 5, 4, 4, IRON[3])
+            v.box(x, x, GATE_OY + 4, GATE_OY + 5, 12 - i // 2, 12 - i // 2, IRON[3])
+    # Little headstones and spirit mushrooms in front of the railings.
+    for hx, hy, hh in ((GATE_OX - 6, front + 3, 7), (GATE_OX + GATE_W + 4, front + 2, 6), (GATE_OX - 9, front - 6, 6)):
+        v.box(hx - 2, hx + 2, hy, hy + 1, 0, hh - 2, STONE[1])
+        v.box(hx - 1, hx + 1, hy, hy + 1, hh - 1, hh - 1, STONE[1])
+        v.set(hx, hy + 2, hh - 3, STONE_DARK[1])
+    paint(v, v.occ & np.all(v.rgb == STONE[1], axis=-1), STONE, seed + 5)
+    for mx, my in ((GATE_OX - 3, front + 4), (GATE_OX + GATE_W + 2, front + 5), (GATE_OX + GATE_W + 7, front - 3)):
+        for k in range(3):
+            x, y = mx + rng.integers(-2, 3), my + rng.integers(-1, 2)
+            hgt = int(rng.integers(1, 4))
+            v.box(x, x, y, y, 0, hgt - 1, BONE[1])
+            v.box(x - 1, x + 1, y, y, hgt, hgt, SPORE[1], emissive=True)
+    return finish_gate(v)
+
+
+def gate_drowned(seed: int) -> VoxelVolume:
+    """Drowned Chapel: the flooded church door. Bog stone green with algae to the waterline, a bell-cote with a
+    verdigris bell on the arch, candles on the capitals, and still water with reeds round its feet."""
+    frame = gate_frame(seed, BOG_STONE, ALGAE)
+    low = frame.occ & (np.arange(frame.H)[:, None, None] < 8)
+    paint(frame, low, ALGAE[1:] + [BOG_STONE[3]], seed + 2, cell=2)
+    speckle(frame, ALGAE, 0.12, seed + 3)
+    v = gate_canvas(frame)
+    rng = np.random.default_rng(seed)
+    cx = GATE_OX + (GATE_W - 1) / 2
+    cy = GATE_OY + (GATE_L - 1) / 2
+    front = GATE_OY + GATE_L - 1
+    # The bell-cote: two posts on the apex, a pitched roof, the bell between them.
+    base = column_top(v, int(cx), int(cy)) + 1
+    for px in (cx - 5, cx + 5):
+        v.box(px - 0.5, px + 0.5, cy - 2, cy + 2, base, base + 9, BOG_STONE[1])
+    for k in range(5):
+        v.box(cx - 7 + k, cx + 7 - k, cy - 3, cy + 3, base + 10 + k, base + 10 + k, WOOD[2 if k % 2 else 1])
+    v.box(cx - 3, cx + 3, cy - 0.5, cy + 0.5, base + 9, base + 9, WOOD[2])               # the yoke
+    for z in range(base + 2, base + 9):                                                  # the bell, flaring down
+        r = 1.4 + (base + 9 - z) * 0.33
+        v.cyl_z(cx, cy, r, z, z, BRONZE[1])
+    paint(v, v.occ & np.all(v.rgb == BRONZE[1], axis=-1), BRONZE, seed + 4, cell=2)
+    speckle_box = v.occ & np.isin(v.rgb, np.array(BRONZE, np.uint8)).all(axis=-1)
+    pick = speckle_box & (noise(v.occ.shape, seed + 5, 2) < 0.35)
+    paint(v, pick, VERDIGRIS, seed + 6, cell=2)
+    v.box(cx, cx, cy, cy, base + 1, base + 1, BRONZE[3])                                  # the clapper
+    paint(v, v.occ & np.all(v.rgb == BOG_STONE[1], axis=-1), BOG_STONE, seed + 7)
+    # Candles on the capitals.
+    for px in (GATE_OX + 5.5, GATE_OX + GATE_W - 6.5):
+        top = column_top(v, int(px), int(cy)) + 1
+        v.box(px - 0.5, px + 0.5, cy - 0.5, cy + 0.5, top, top + 3, WAX[0])
+        small_flame(v, px, cy, top + 4, 5, 1.3, seed + int(px))
+    # Still water round the feet (one voxel deep), left clear in front of the opening for the doorstep ring.
+    yy, xx = np.mgrid[0:v.L, 0:v.W]
+    pool = (((xx - cx) / 30.5) ** 2 + ((yy - cy) / 12.5) ** 2 <= 1.0) & ~v.occ[0]
+    pool &= ~((np.abs(xx - cx) < 13) & (yy >= GATE_OY - 1))
+    pool &= noise((v.L, v.W), seed + 8, 3) < 0.85
+    v.occ[0][pool] = True
+    v.rgb[0][pool] = np.array(WATER, np.uint8)[(noise((v.L, v.W), seed + 9, 2) * 3).astype(int).clip(0, 2)][pool]
+    glint = pool & (noise((v.L, v.W), seed + 10, 1) < 0.06)
+    v.rgb[0][glint] = WATER_GLINT
+    # Reeds and cattails in the water.
+    for rx, ry in ((GATE_OX - 5, front + 2), (GATE_OX - 8, GATE_OY), (GATE_OX + GATE_W + 5, front + 3),
+                   (GATE_OX + GATE_W + 8, GATE_OY + 2)):
+        blades(v, rx, ry, 9, 6, 15, 2.2, REED, seed + rx * 7 + ry)
+        for _ in range(2):
+            x, y = rx + rng.integers(-2, 3), ry + rng.integers(-2, 3)
+            top = column_top(v, int(x), int(y))
+            if top > 6:
+                v.box(x, x, y, y, top + 1, top + 3, CATTAIL[1])
+    return finish_gate(v)
+
+
+def gate_skull(v: VoxelVolume, x: float, y: float, z: float, r: float = 2.4) -> None:
+    """A skull for the gates: skull()'s dome and jaw, but each eye socket one dark voxel on the front face (skull()'s
+    rounded boxes carve a dozen, which at this scale turns a wall of skulls black)."""
+    v.cyl_z(x, y, r, z, z + r * 1.6, BONE[0])
+    v.box(x - r * 0.6, x + r * 0.6, y, y + r, z, z + r * 0.4, BONE[1])
+    face = int(math.floor(y + r))
+    for ex in (x - r * 0.45, x + r * 0.45):
+        v.set(ex, face, z + r * 0.85, VOID)
+
+
+def gate_ossuary(seed: int) -> VoxelVolume:
+    """Ossuary Hills: a giant's ribs bent into an arch on piers of stacked skulls, a great skull for a keystone with
+    eyes burning amber, bone heaps and thorns at its feet."""
+    v = gate_canvas()
+    rng = np.random.default_rng(seed)
+    cx = GATE_OX + (GATE_W - 1) / 2
+    cy = GATE_OY + (GATE_L - 1) / 2
+    front = GATE_OY + GATE_L - 1
+    v.box(GATE_OX, GATE_OX + GATE_W - 1, GATE_OY, GATE_OY + GATE_L - 1, 0, 2, BONE_DARK[2])   # a slab of old bone
+    # Piers: a bone core walled with skulls, row on row.
+    for x0 in (GATE_OX + 2, GATE_OX + GATE_W - 10):
+        v.box(x0 + 1, x0 + 6, GATE_OY + 2, GATE_OY + GATE_L - 3, 3, 35, BONE_DARK[1])
+        for row, z in enumerate(range(3, 33, 3)):
+            shift = 1.0 if row % 2 else -0.6
+            for sx in (x0 + 1.8 + shift, x0 + 5.6 + shift):
+                gate_skull(v, sx, front - 2.4, z, 2.4)
+            gate_skull(v, x0 + 3.5 - shift, GATE_OY + 0.4, z + 1, 2.2)
+        v.box(x0 - 1, x0 + 8, GATE_OY, GATE_OY + GATE_L - 1, 33, 35, BONE[1])                  # a capital of long bones
+    # The arch: two curved ribs from each pier, meeting over the opening.
+    for depth in (GATE_OY + 2.5, GATE_OY + GATE_L - 3.5):
+        for side in (-1, 1):
+            pts = []
+            for k in range(13):
+                t = k / 12
+                x = cx + side * (16.5 - 15.5 * math.sin(t * math.pi / 2) ** 1.4)
+                z = 36 + 13 * math.sin(t * math.pi / 2)
+                pts.append((x, depth, z))
+            for a, b in zip(pts, pts[1:]):
+                v.tube(a, b, 2.2 - 0.6 * (a[2] - 36) / 13, BONE[1])
+    # The keystone skull, big, its eyes alight.
+    sx, sz, r = cx, 47, 4.2
+    v.cyl_z(sx, cy + 1, r, sz, sz + r * 1.5, BONE[0])
+    v.box(sx - r * 0.6, sx + r * 0.6, cy + 1, cy + 1 + r, sz - 1, sz + 0.6, BONE[1])
+    for ex in (sx - 1.8, sx + 1.8):
+        v.box(ex - 0.5, ex + 0.5, cy + r, cy + r + 1, sz + 2.6, sz + 3.6, EMBER[1], emissive=True)
+    v.box(sx, sx, cy + r, cy + r + 1, sz + 1, sz + 1.6, VOID)
+    paint(v, v.occ & ~v.emi & ~np.all(v.rgb == VOID, axis=-1) & (np.arange(v.H)[:, None, None] > 2), BONE_DARK, seed, cell=2)
+    speckle(v, DRY, 0.05, seed + 1)
+    # Bone heaps and thorns.
+    for hx, hy in ((GATE_OX - 6, front + 2), (GATE_OX + GATE_W + 5, front + 1), (GATE_OX - 7, GATE_OY - 2),
+                   (GATE_OX + GATE_W + 7, GATE_OY)):
+        for _ in range(6):
+            a = rng.uniform(0, math.tau)
+            half = rng.uniform(1.5, 3.5)
+            z = rng.uniform(0.5, 2.5)
+            v.tube((hx - math.cos(a) * half, hy - math.sin(a) * half, z), (hx + math.cos(a) * half, hy + math.sin(a) * half, z), 0.5, BONE[1])
+        gate_skull(v, hx + rng.uniform(-1, 1), hy, 2, 1.8)
+        blades(v, hx + 3, hy - 2, 5, 4, 9, 1.5, THORN, seed + hx)
+    # Two bone torches, burning amber.
+    for tx in (GATE_OX - 3, GATE_OX + GATE_W + 2):
+        v.box(tx, tx, front + 4, front + 4, 0, 15, BONE_DARK[1])
+        v.box(tx - 1, tx + 1, front + 3, front + 5, 14, 16, BONE[1])
+        small_flame(v, tx + 0.5, front + 4.5, 17, 7, 1.6, seed + tx)
+    return finish_gate(v)
+
+
+def gate_ashen(seed: int) -> VoxelVolume:
+    """Ashen Abbey: the burnt abbey door. Soot-black stone with glowing ember cracks, a brazier ablaze on each pier,
+    a charred beam fallen against it and drifts of ash round its feet."""
+    frame = gate_frame(seed, SOOT_STONE, CHAR)
+    speckle(frame, CHAR, 0.3, seed + 1)
+    v = gate_canvas(frame)
+    rng = np.random.default_rng(seed)
+    cx = GATE_OX + (GATE_W - 1) / 2
+    cy = GATE_OY + (GATE_L - 1) / 2
+    front = GATE_OY + GATE_L - 1
+    # Ember cracks: short jagged walks across the front face, glowing.
+    if not hasattr(v, "flick"):
+        v.flick = np.full(v.occ.shape, -1.0, np.float32)
+    for _ in range(9):
+        x, z = cx + rng.uniform(-19, 19), rng.uniform(6, 46)
+        for _ in range(int(rng.integers(5, 12))):
+            xi, zi = int(round(x)), int(round(z))
+            if 0 <= xi < v.W and 0 <= zi < v.H and v.occ[zi, front, xi]:
+                v.set(xi, front, zi, EMBER[int(rng.integers(0, 3))], emissive=True)
+                v.flick[zi, front, xi] = 0.0
+            x += rng.choice((-1, 0, 1))
+            z += rng.choice((-1, 1))
+    # Braziers on the capitals: an iron bowl, coals and a big flame.
+    for px in (GATE_OX + 5.5, GATE_OX + GATE_W - 6.5):
+        top = column_top(v, int(px), int(cy)) + 1
+        v.box(px - 0.5, px + 0.5, cy - 0.5, cy + 0.5, top, top + 1, IRON[2])
+        v.cyl_z(px, cy, 3.6, top + 2, top + 4, IRON[2])
+        v.cyl_z(px, cy, 2.6, top + 3, top + 4, (0, 0, 0), fill=False)
+        coals(v, px, cy, top + 3, 2.6, seed + int(px))
+        flame(v, px, cy, top + 4, 11, 2.6, seed + int(px) + 1, tongues=3)
+    # A charred beam fallen against the left pier.
+    v.tube((GATE_OX - 9, front + 3, 0.6), (GATE_OX + 1, front - 1, 24), 1.3, CHAR[1])
+    for z in range(2, 22, 5):
+        t = z / 24
+        bx, by = GATE_OX - 9 + 10 * t, front + 3 - 4 * t
+        v.set(bx, by + 1, z, EMBER[2], emissive=True)
+        v.flick[int(round(z)), int(round(by + 1)), int(round(bx))] = 0.0
+    # Ash drifts.
+    for ax, ay, ar in ((GATE_OX + GATE_W + 5, front + 2, 4.5), (GATE_OX - 4, GATE_OY - 1, 4.0), (GATE_OX + GATE_W + 3, GATE_OY - 2, 3.5)):
+        for z in range(3):
+            v.cyl_z(ax, ay, ar - z * 1.4, z, z, ASH[1])
+    paint(v, v.occ & np.all(v.rgb == ASH[1], axis=-1), ASH, seed + 9, cell=2)
+    return finish_gate(v)
+
+
+def gate_frost(seed: int) -> VoxelVolume:
+    """Frostfell Barrows: a dolmen of two standing stones under a lintel slab, deep in snow, icicles hanging from the
+    lintel and runes glowing ice-blue on the stones."""
+    v = gate_canvas()
+    rng = np.random.default_rng(seed)
+    cx = GATE_OX + (GATE_W - 1) / 2
+    front = GATE_OY + GATE_L - 1
+    v.box(GATE_OX, GATE_OX + GATE_W - 1, GATE_OY, GATE_OY + GATE_L - 1, 0, 2, STONE[2])           # the step
+    # The two stones: thick, a little rough and tapering, standing where the piers stand.
+    for x0, x1 in ((GATE_OX - 1, GATE_OX + 9), (GATE_OX + GATE_W - 10, GATE_OX + GATE_W)):
+        for z in range(3, 48):
+            k = z / 48
+            pad = 1.2 * k + (rng.uniform(-0.6, 0.6) if z % 3 == 0 else 0)
+            v.box(x0 + pad, x1 - pad, GATE_OY - 1 + pad * 0.5, GATE_OY + GATE_L - pad * 0.5, z, z, STONE[1])
+    # The lintel: one heavy slab across the top, its ends overhanging.
+    v.box(GATE_OX - 4, GATE_OX + GATE_W + 3, GATE_OY - 1, GATE_OY + GATE_L, 48, 54, STONE[1])
+    v.box(GATE_OX - 3, GATE_OX + GATE_W + 2, GATE_OY - 1, GATE_OY + GATE_L, 55, 55, STONE[1])
+    paint(v, v.occ, STONE, seed)
+    speckle(v, LICHEN, 0.18, seed + 1)
+    # Snow: thick on the lintel and the stones' shoulders, and drifts round the feet.
+    v.box(GATE_OX - 3, GATE_OX + GATE_W + 2, GATE_OY - 1, GATE_OY + GATE_L, 56, 57, SNOW[0])
+    for x in range(GATE_OX - 2, GATE_OX + GATE_W + 2):
+        if rng.random() < 0.5:
+            v.set(x, GATE_OY + rng.integers(0, GATE_L), 58, SNOW[1])
+    speckle(v, SNOW, 0.9, seed + 2, top_only=True)
+    for dx, dy, dr in ((GATE_OX - 4, front + 2, 5.5), (GATE_OX + GATE_W + 3, front + 1, 6.0), (GATE_OX - 5, GATE_OY - 3, 4.5),
+                       (GATE_OX + GATE_W + 5, GATE_OY - 2, 4.0)):
+        for z in range(4):
+            v.cyl_z(dx, dy, dr - z * 1.3, z, z, SNOW[1])
+    paint(v, v.occ & np.all(v.rgb == SNOW[1], axis=-1), SNOW, seed + 3, cell=2)
+    # Icicles under the lintel's front and back edges.
+    for y in (GATE_OY - 1, GATE_OY + GATE_L):
+        for x in range(GATE_OX - 3, GATE_OX + GATE_W + 3):
+            if rng.random() < 0.45:
+                n = int(rng.integers(2, 7))
+                v.box(x, x, y, y, 48 - n, 47, ICE[int(rng.integers(0, 2))])
+                v.set(x, y, 48 - n, ICE[2])
+    # Runes on the stones' fronts: a ring and two strokes on each, glowing.
+    for sx in (GATE_OX + 4, GATE_OX + GATE_W - 5):
+        for i in range(10):
+            a = i / 10 * math.tau
+            v.set(sx + math.cos(a) * 2.5, front + 1, 30 + math.sin(a) * 2.5, ICE[0], emissive=True)
+        v.box(sx, sx, front + 1, front + 1, 18, 25, ICE[0], emissive=True)
+        v.box(sx - 2, sx + 2, front + 1, front + 1, 21, 21, ICE[0], emissive=True)
+        v.box(sx - 1, sx + 1, front + 1, front + 1, 37, 38, ICE[0], emissive=True)
+    return finish_gate(v)
+
+
+GATE_MODELS = {
+    "Gate_GraveyardForest": (lambda: gate_graveyard(261), 2),
+    "Gate_DrownedChapel": (lambda: gate_drowned(262), 2),
+    "Gate_OssuaryHills": (lambda: gate_ossuary(263), 2),
+    "Gate_AshenAbbey": (lambda: gate_ashen(264), 2),
+    "Gate_FrostfellBarrows": (lambda: gate_frost(265), 2),
+}
+MODELS.update(GATE_MODELS)
+PINNED.update(GATE_MODELS)
+for _name in ("Gate_DrownedChapel", "Gate_OssuaryHills", "Gate_AshenAbbey"):   # the ones with flames
+    LOOKS[_name] = ("flicker", True)
 
 
 def export_rig(name: str, rig: dict) -> None:

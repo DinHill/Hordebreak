@@ -21,15 +21,33 @@ namespace Hordebreak.EditorTools
         private const string StageArtDir = Root + "/Art/Stages";
         private const string CatalogPath = "Stages/StageCatalog";
 
-        /// <summary>The lobby: a courtyard 32 units across, its gates on a ring round the campfire.</summary>
+        /// <summary>The lobby: a courtyard 32 units across, its gates on a ring round the hero's start.</summary>
         private const float LobbyHalfSize = 16f;
+        /// <summary>The ring's radius round the plaza's centre, in units (the plaza's edge).</summary>
         private const float GateRing = 10f;
+        /// <summary>0.1: the arc of the ring the gates stand on, in degrees, centred on the back of the screen.</summary>
+        private const float GateArc = 160f;
+        /// <summary>
+        /// 0.1: how far a gate turns from the centre towards the camera (0: faces the centre, 1: halfway). At 1 the back gate
+        /// faces the camera and the outer ones turn about 40 degrees from it, so none is seen edge on.
+        /// </summary>
+        private const float GateFaceCamera = 1f;
         /// <summary>World units from a gate's foot to the top of its threshold step, where the veil stands (3 voxels).</summary>
         private const float GateThreshold = 0.25f;
         /// <summary>The doorstep ring's height: just over the lobby plaza's flagstones (one voxel, 1/12 unit), not under them.</summary>
         private const float DoorstepHeight = 0.1f;
-        private static readonly float[] GateAngles = { 160f, 125f, 90f, 55f, 20f };
-        private static readonly Vector2 LobbyStart = new Vector2(0f, -4f);
+        /// <summary>0.1: the hero starts in the middle of the ring of gates (and the title screen centres there).</summary>
+        private static readonly Vector2 LobbyStart = Vector2.zero;
+        /// <summary>
+        /// 0.1: how far past the hero the lobby camera looks, in ground units up the screen (StageDefinition.CameraLead),
+        /// so the whole ring of gates is in view at the start and the empty courtyard in front of the hero is not.
+        /// </summary>
+        private const float LobbyCameraLead = 6f;
+        /// <summary>
+        /// 0.1: the benches and lamp posts on the open side of the ring (towards the camera), in degrees either side of
+        /// it and units from the centre.
+        /// </summary>
+        private const float BenchSpread = 55f, BenchRadius = 5.5f, LampSpread = 25f, LampRadius = 7.5f;
 
         /// <summary>The graveyard forest's night (0.0.3's moon and fog), the stage every other stage is measured against.</summary>
         private static StageMood GraveyardMood() =>
@@ -186,7 +204,7 @@ namespace Hordebreak.EditorTools
                 Set(a, ("displayName", "The Lantern Yard"), ("tagline", "A last lit courtyard before the night."), ("hazard", ""));
                 SetMood(a, new StageMood(BackgroundColor, Hex("#101418"), MoonColor, MoonAngles, MoonIntensity, Hex("#f0b424")));
             });
-            Set(lobby, ("sceneName", "Lobby"), ("run", lobbyRun));
+            Set(lobby, ("sceneName", "Lobby"), ("run", lobbyRun), ("cameraLead", LobbyCameraLead));
 
             StageCatalog catalog = Asset<StageCatalog>(CatalogPath, a => { });
             Set(catalog, ("lobby", lobby));
@@ -364,13 +382,10 @@ namespace Hordebreak.EditorTools
 
         // ---------------- The lobby's gates ----------------
 
-        /// <summary>The lobby's set pieces, placed once: the plaza, the campfire, benches and lamps.</summary>
+        /// <summary>The lobby's set pieces, placed once: the plaza, benches and lamps (placed again by WireLobbyCentre).</summary>
         private static void SeedLobby(Transform root)
         {
             PlaceModel(root, "Plaza", 0f, 0f);
-            PlaceModel(root, "FireRing", 0f, 1.5f);
-            PlaceSprite(root, "LightPool", 0f, 1.5f, PixelGrid.LightLayer);
-            PlaceModel(root, "Campfire", 0f, 1.5f);
             PlaceModel(root, "StoneBench", -3.2f, -0.6f);
             PlaceModel(root, "StoneBench", 3.2f, -0.6f);
             PlaceModel(root, "LampPost", -6f, -5f);
@@ -378,12 +393,20 @@ namespace Hordebreak.EditorTools
         }
 
         /// <summary>
-        /// One gate per stage on a ring round the campfire (added if missing, kept where they are if moved), each with
-        /// a portal in the stage's colour on its doorstep and one of the stage's props behind it. Returns the gates in
-        /// catalog order.
+        /// One gate per stage, each its stage's own model, with a portal in the stage's colour on its doorstep and one of
+        /// the stage's props behind it, on a ring round the hero's start. 0.1: the ring's arc is centred on the back of
+        /// the screen (the camera's yaw), stage 1 on the left, and each gate turns from the centre towards the camera
+        /// (<see cref="GateFaceCamera"/>): on the old ring, centred off the camera's axis and facing the campfire, the gates
+        /// on the left were seen edge on. Returns the gates in catalog order.
         /// </summary>
-        private static List<(StageDefinition stage, Transform anchor)> WireGates(Transform landmarks, StageCatalog catalog)
+        private static List<(StageDefinition stage, Transform anchor)> WireGates(Transform landmarks, StageCatalog catalog, float cameraYaw)
         {
+            // The camera looks along its yaw: "away" is into the screen along the ground, its angle the ring's middle.
+            float yawRad = cameraYaw * Mathf.Deg2Rad;
+            var away = new Vector3(Mathf.Sin(yawRad), 0f, Mathf.Cos(yawRad));
+            float back = Mathf.Atan2(away.z, away.x) * Mathf.Rad2Deg;
+            float step = catalog.Stages.Count > 1 ? GateArc / (catalog.Stages.Count - 1) : 0f;
+
             var gates = new List<(StageDefinition, Transform)>();
             Dictionary<string, string> emblems = new Dictionary<string, string> { { "GraveyardForest", "Headstone1" } };
             foreach (StageRecipe r in StageRecipes()) emblems[r.Id] = r.Emblem;
@@ -395,14 +418,21 @@ namespace Hordebreak.EditorTools
                 Transform gate = landmarks.Find(gateName);
                 if (gate == null)
                 {
-                    float angle = GateAngles[Mathf.Min(i, GateAngles.Length - 1)] * Mathf.Deg2Rad;
-                    gate = PlaceModel(landmarks, "StageGate", Mathf.Cos(angle) * GateRing, Mathf.Sin(angle) * GateRing).transform;
+                    gate = PlaceModel(landmarks, "StageGate", 0f, 0f).transform;
                     gate.name = gateName;
                 }
-                // Face the campfire: a voxel prop's front is -z at yaw 0, so yaw = atan2(x, z) turns it to the centre.
-                Vector3 at = gate.position;
-                float yaw = at.sqrMagnitude > 0.01f ? Mathf.Atan2(at.x, at.z) * Mathf.Rad2Deg : 0f;
-                gate.SetPositionAndRotation(new Vector3(at.x, 0f, at.z), Quaternion.Euler(0f, yaw, 0f));
+                // Stage 1 at the left end of the arc (the larger angle: the screen's left is the camera's yaw + 90).
+                float angle = (back + GateArc * 0.5f - i * step) * Mathf.Deg2Rad;
+                var at = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * GateRing;
+                // Turned between the centre and the camera; a voxel prop's front is -z at yaw 0.
+                Vector3 face = (-at.normalized - away * GateFaceCamera).normalized;
+                float yaw = Mathf.Atan2(-face.x, -face.z) * Mathf.Rad2Deg;
+                gate.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+
+                // 0.1: each stage's own gate, dressed as its map (tools/voxelart: Gate_<stage>, built round the plain
+                // gate's opening, so the veil and the doorstep below still fit); the plain StageGate if it has none.
+                VoxelModel look = models.TryGetValue(GateModelPrefix + stage.name, out VoxelModel themed) ? themed : Model("StageGate");
+                MeshVisual(gate.gameObject, look.Mesh, look.Material, receiveShadows: true, castShadows: look.CastsShadow);
 
                 // The doorstep: a rune ring in the stage's colour, lying where the hero stands to pick it (in front: -z).
                 GameObject portal = FindOrCreateChild(gate, Hordebreak.Gameplay.LobbyGate.DoorstepChild);
@@ -428,7 +458,49 @@ namespace Hordebreak.EditorTools
                 MeshVisual(sign, model.Mesh, model.Material, receiveShadows: true, castShadows: true);
                 gates.Add((stage, gate));
             }
+            WireLobbyCentre(landmarks, back);
             return gates;
+        }
+
+        /// <summary>The prefix of a stage's own gate model: Gate_ + the stage asset's name (tools/voxelart, GATE_MODELS).</summary>
+        private const string GateModelPrefix = "Gate_";
+
+        /// <summary>
+        /// The plaza's centre (0.1) is the hero's start, open: the campfire, its ring of stones and the flat glow under it
+        /// are removed (they read as an odd circle). The benches and lamp posts move to the ring's open side, towards the
+        /// camera, the benches facing the centre. Runs on every build, so lobbies seeded before it change too.
+        /// </summary>
+        private static void WireLobbyCentre(Transform landmarks, float back)
+        {
+            var old = new List<GameObject>();
+            var benches = new List<Transform>();
+            var lamps = new List<Transform>();
+            foreach (Transform child in landmarks)
+            {
+                string baseName = child.name.Split(' ')[0];
+                if (baseName == "Campfire" || baseName == "FireRing" || baseName == "LightPool" || baseName == "CentreRunes"
+                    || baseName == "Hearth")
+                    old.Add(child.gameObject);
+                else if (baseName == "StoneBench") benches.Add(child);
+                else if (baseName == "LampPost") lamps.Add(child);
+            }
+            foreach (GameObject o in old) Object.DestroyImmediate(o);
+
+            float front = back + 180f;
+            for (int i = 0; i < benches.Count && i < 2; i++)
+            {
+                Vector3 at = OnRing(front + (i == 0 ? BenchSpread : -BenchSpread), BenchRadius);
+                benches[i].SetPositionAndRotation(at, Quaternion.Euler(0f, Mathf.Atan2(at.x, at.z) * Mathf.Rad2Deg, 0f));
+            }
+            for (int i = 0; i < lamps.Count && i < 2; i++)
+                lamps[i].SetPositionAndRotation(OnRing(front + (i == 0 ? LampSpread : -LampSpread), LampRadius), Quaternion.identity);
+        }
+
+        /// <summary>A point on the ground at <paramref name="degrees"/> (from +x towards +z) and <paramref name="radius"/> from the centre.</summary>
+        private static Vector3 OnRing(float degrees, float radius)
+        {
+            float a = degrees * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
         }
 
         /// <summary>

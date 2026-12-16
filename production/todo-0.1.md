@@ -1,5 +1,8 @@
 # Hordebreak 0.1: Vertical slice
 
+**Closed 2026-12-16 (owner): the vertical slice is done.** The game ends here as a portfolio slice; items still
+marked [ ] or [~] below are left as they are and not carried to a later version.
+
 Status: [ ] to do, [~] in progress, [x] done. Starts after 0.0.8 (Graveyard keepers), 0.0.9 (the Acolyte and the
 Ashwitch) and 0.0.10 (endless mode, floor food, the Vacuum), so every system is in before balancing.
 
@@ -69,4 +72,4 @@ No outside playtest (owner, 2026-12-15): a portfolio demo doesn't need one; the 
       survives a second deploy (fix the save key if not)
 - [ ] The page: short description, controls, screenshots, a Break the horde clip, how the game was made
 - [ ] Publish the web build; link it from the portfolio
-- [ ] Close 0.1: GDD, README, CHANGELOG
+- [x] Close 0.1: GDD, README, CHANGELOG (2026-12-16)

@@ -177,9 +177,10 @@ and the git log.
 - Fixed: the cheat panel's kill-all overflowed the HUD's damage numbers (they are capped now).
 - Moved to 0.1 (Vertical slice): tuning the loops, the Sexton's time and the lantern drops in real runs.
 
-## 0.1: Vertical slice (in progress)
+## 0.1: Vertical slice (2026-12-16)
 
-Phases A (Tune) and B (Polish), built on `Version_0.1`; C (publish, on itch.io) comes next; the outside playtest is dropped.
+The vertical slice is done: phases A (Tune), B (Polish) and C (publish on itch.io, deployed by CI from `main`), built
+on `Version_0.1`. The outside playtest was dropped. The game ends here as a portfolio slice.
 
 - **Run log**: every run writes a JSON log (hero, stage, weather, result and cause of death, level-ups, Break
   ready times and bursts, damage by source and by minute, bosses, the crowd every 30 seconds, keepers, lanterns
@@ -208,7 +209,29 @@ Phases A (Tune) and B (Polish), built on `Version_0.1`; C (publish, on itch.io) 
   hero instead of a flat sprite; the lobby's stage gates get a swirling veil in the arch and a rune ring on the
   doorstep, tinted by the stage, grey when locked and brighter when selected.
 - **Cheat panel in every build**, the web build included, opened with F1 or the backquote key (`), since F1 opens
-  the browser's help.
+  the browser's help. In a run its Equipped section lists the build: evolve any equipped weapon now (whatever its
+  level and passives) or remove it, add any passive, set a passive's stacks with -, + and Max, or remove it; a removed
+  stack takes its effect back exactly. "The Sexton comes now" works from anywhere in a run: before dawn it starts the
+  night first (the clock moves to the run's length and the win is banked, as staying banks it).
 - **Phones and tablets**: the web page sees a device with no mouse or trackpad and, instead of loading the game,
   says it needs a keyboard or a gamepad (there are no touch controls), with a Load anyway button.
-- Version 0.1 in the player settings. 446 EditMode tests.
+- **UI readability and overlaps**: text gets a hard drop shadow in place of the dark outline that thinned the pixel
+  font's strokes; small text is larger (nothing under 15 px at 1280x720) and the dim greys lighter; the font atlas
+  padding is 9 (was 4), which removes the stray marks above A and S in big titles. An open overlay (level-up, chest,
+  deal, dawn, pause, end) hides the timer, weather, trial and boss bar behind it, and an open lobby menu (shop,
+  heroes, options, title) hides the lobby's logo, hint, buttons, gold and stage card. The options keep one height
+  across tabs with labels in one column; the boss name has a dark plate; the keeper's deal title is smaller; shop
+  cards, key buttons and the stage card's Enter button are wider or taller so their text no longer wraps or spills.
+- **Popups**: every window (level-up, chest, keeper's deal, dawn, pause, end, and the lobby's shop, heroes,
+  options and title) is one size, 840 by 640 at 1280x720, the size of the Options' Display tab. They fade in with a
+  small spring and fade out quickly (`PopupMotion`).
+- **The lobby rebuilt**: the five stage gates stand on a ring round the hero's start, each in its stage's own voxel
+  dress (the graveyard's ivy and spirit lanterns, the chapel's bell and pool, the ossuary's skulls and ribs, the
+  abbey's braziers and embers, the barrows' snow, icicles and runes), turned towards the camera. The campfire is
+  gone; the hero starts in the middle of the ring, and the camera looks past the hero (a stage's camera lead, 6
+  units in the lobby) so all five gates are in view. The hint sits under the ring.
+- **Heroes change on the spot**: picking a hero closes the window and the hero shrinks into a white flash and
+  springs back as the new one, where they stood (`HeroSwap`, 0.5 seconds), instead of reloading the lobby.
+- **Cheat badge**: a "Cheat panel (` or F1)" button in the bottom-left corner of every screen glows for the first
+  seconds of a session, so testers know the panel is there; it opens the panel too.
+- Version 0.1 in the player settings. 459 EditMode tests.

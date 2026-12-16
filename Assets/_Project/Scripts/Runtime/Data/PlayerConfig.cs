@@ -34,6 +34,8 @@ namespace Hordebreak.Data
         [SerializeField, Min(1f)] private float turnSpeed = 900f;
         [Tooltip("How fast the 3D hero blends between standing and running, per second.")]
         [SerializeField, Min(0.1f)] private float gaitBlendSpeed = 8f;
+        [Tooltip("0.1: seconds the hero takes to change on the spot when another is picked in the lobby (shrink, flash, spring back). 0 swaps at once.")]
+        [SerializeField, Min(0f)] private float heroSwapSeconds = 0.5f;
 
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
@@ -48,5 +50,6 @@ namespace Hordebreak.Data
         public VoxelRig Rig => rig;
         public float TurnSpeed => turnSpeed;
         public float GaitBlendSpeed => gaitBlendSpeed;
+        public float HeroSwapSeconds => heroSwapSeconds;
     }
 }
