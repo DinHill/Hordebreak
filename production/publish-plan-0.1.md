@@ -92,7 +92,7 @@ Do these in order. Steps 1-5 come before the first run. Steps 6-10 come after it
    - Choose "Embed in page" with a viewport of 960×600 or 1280×720.
    - Turn on the fullscreen button.
    - Keep "Click to play" on. Auto-start can mute audio.
-   - Tick "Mobile friendly" only if touch input works.
+   - Leave "Mobile friendly" unticked: there is no touch input. On a touch-only device the page shows a "needs a keyboard or a gamepad" notice with a Load anyway button instead of loading (owner decision 2026-12-16).
    - Never rename the `html5` channel. A new channel needs the checkbox again **[inferred]**.
 8. **Check the Draft page.**
    - Open the secret URL in a private window. Draft HTML5 games playing through the secret link rests on a 2024 forum post ([intfiction.org](https://intfiction.org/t/itch-io-can-be-used-to-host-games-privately-during-testing-draft-mode/72772), ~2024) **[documented, community]**.

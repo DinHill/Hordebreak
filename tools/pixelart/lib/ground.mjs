@@ -5,7 +5,7 @@
 // standing sheet's clock: the same effect seconds, the same speed, frame for frame, at the same pixel scale.
 // Each function returns { frames: [Img], pivot: [x, y] (y down), fps, loop }.
 
-import { Img, bayer, col, rng } from "./img.mjs";
+import { Img, bayer, col, rng, tileNoise } from "./img.mjs";
 
 const TAU = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -258,4 +258,135 @@ export function levelUpGround({ speed = 1, fps = 30 } = {}) {
     return img;
   });
   return { frames, pivot: [size / 2, size / 2], fps, loop: false };
+}
+
+/**
+ * The poison cloud's floor (0.1): the miasma lying on the ground, drawn top-down as a true circle under the standing
+ * cloud (pixelfx nature/poison-cloud, spread 0.5, its floor band cut off). A pool of gas lit yellow-green from within,
+ * thinning to violet at a ragged edge that breathes in and out; three arms of brighter gas turn a third of a circle each
+ * loop, waves of it roll outward, and bubbles dome and pop on it. Loops on the standing cloud's clock (4 s at 30 fps).
+ * The frame is wider than the standing sheet (140 px to its 113), so at one pixel scale the cloud stands inside the pool;
+ * the game sizes the frame to the zone's diameter, so the pool's edge (about 62 px) sits just inside the damage area.
+ */
+export function cloudGround({ fps = 30, duration = 4 } = {}) {
+  const C = ["#0e0816", "#24123a", "#3e2056", "#5a3a62", "#6a6a3a", "#96aa30", "#cce040", "#f4ffa0"];
+  const size = 140, c = (size - 1) / 2, R = 62, P = 64, r = rng(0xc10d);
+  // seamless in angle (x) and in time (y): the edge breathes and loops; a still, grainy texture for the gas
+  const edgeN = tileNoise(0xed9e, P, 8), grain = tileNoise(0x9a17, size, 14);
+  const bubbles = Array.from({ length: 9 }, () => {
+    const a = r.range(0, TAU), d = r.range(6, R * 0.72);
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d, born: r.range(0, duration), life: r.range(0.6, 1.1), big: r.range(1.6, 2.8) };
+  });
+  const frames = Array.from({ length: Math.round(duration * fps) }, (_, f) => {
+    const t = f / fps, ph = t / duration, img = new Img(size, size), pulse = 0.88 + 0.12 * Math.sin(TAU * ph * 2);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const dx = x - c, dy = y - c, d = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+      const u = ((th / TAU) % 1 + 1) % 1, rim = R * (0.84 + 0.16 * edgeN(u * P, ph * P));
+      if (d > rim + 1.5) continue;
+      const q = d / rim, body = 1 - smooth(0.45, 1, q), hub = smooth(4, 22, d);
+      const arms = 0.5 + 0.5 * Math.cos(3 * (th - TAU * ph / 3) + d * 0.11);           // three arms, a third of a turn a loop
+      const waves = 0.5 + 0.5 * Math.sin(d * 0.2 - TAU * ph * 2);                         // two waves rolling out a loop
+      const dens = body * (0.42 + hub * (0.3 * arms - 0.08) + 0.12 * waves + 0.22 * (grain(x, y) - 0.5));
+      if (dens < 0.06) continue;
+      const L = dens * (1.05 - 0.7 * q) * pulse;                                           // lit from within, low down
+      const colour = L > 0.72 ? C[7] : L > 0.56 ? C[6] : L > 0.4 ? C[5] : L > 0.28 ? C[4] : L > 0.17 ? C[3] : C[2];
+      const px = soft(colour, Math.min(0.72, 0.12 + dens * 0.85), x, y);
+      if (px) img.px(x, y, px);
+    }
+    for (const b of bubbles) {                                                             // bubbles dome, then pop
+      const age = ((t - b.born) % duration + duration) % duration;
+      if (age > b.life) continue;
+      const k = age / b.life, bx = c + b.x, by = c + b.y;
+      if (k < 0.82) {
+        const rr = 0.8 + b.big * (k / 0.82);
+        for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+          const e = Math.hypot(x, y);
+          if (e > rr + 0.3) continue;
+          img.px(bx + x, by + y, e > rr - 0.9 ? C[6] : x < 0 && y < 0 && e < rr * 0.6 ? C[7] : C[5]);
+        }
+      } else popRing(img, bx, by, b.big + 2 * (k - 0.82) / 0.18, C[7], 1 - (k - 0.82) / 0.18);
+    }
+    return img;
+  });
+  return { frames, pivot: [size / 2, size / 2], fps, loop: true };
+}
+
+/** A bubble's pop: a thin ring of specks round (x, y), thinning out. */
+function popRing(img, x, y, rr, colour, alpha) {
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU, px = soft(colour, alpha, x + Math.cos(a) * rr, y + Math.sin(a) * rr, 4);
+    if (px) img.px(x + Math.cos(a) * rr, y + Math.sin(a) * rr, px);
+  }
+}
+
+const outBack = (x, s) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+
+/**
+ * The boss portal's floor (0.1): pixelfx spawn/spawn-portal at speed 1.2 draws its rift side-on, an ellipse that read
+ * as a sliver once laid flat, so build.mjs cuts it off the standing sheet (the smoke, sparks and wisps that rise) and
+ * this draws the rift top-down, a true circle, on the same clock: it tears open past round (0.3 s of effect time),
+ * swirls with three arms of light spiralling into a void, swells at the burst (1.0 s) with a shock ring racing out
+ * along the floor, whips round as it shuts (1.9 s) and collapses with a pop (2.22 s), leaving a stain that fades.
+ */
+export function portalGround({ speed = 1.2, fps = 30 } = {}) {
+  const C = ["#12081f", "#2a0f4d", "#481b8c", "#7330d0", "#a35cff", "#cf9bff", "#f1dcff", "#ffffff"];
+  const OPEN = 0.3, BURST = 1.0, SHUT = 1.9, POP = 2.22, RX = 28, size = 2 * Math.ceil(RX * 2.6) + 4, c = (size - 1) / 2;
+  const radius = (t) => {
+    if (t < OPEN) return RX * outBack(clamp01(t / OPEN), 2.2);
+    if (t < SHUT) return RX * (1 + 0.035 * Math.sin(t * 9) + 0.1 * Math.exp(-((t - BURST - 0.05) ** 2) / 0.006));
+    const k = clamp01((t - SHUT) / (POP - SHUT));
+    return RX * (k < 0.35 ? 1 + 0.1 * Math.sin((k / 0.35) * Math.PI * 0.5) : 1.1 * (1 - Math.pow((k - 0.35) / 0.65, 1.6)));
+  };
+  const spinAt = (t) => t * 2.4 + 1.5 * smooth(BURST - 0.1, BURST + 0.3, t) + 10 * Math.pow(clamp01((t - SHUT) / (POP - SHUT)), 2.2);
+  const frames = clock(3.8, speed, fps).map((t) => {
+    const img = new Img(size, size), rx = radius(t), spin = spinAt(t), heat = 1 + 0.6 * Math.exp(-((t - BURST) ** 2) / 0.01);
+    // the stain it leaves, fading after the pop
+    if (t > 0.1) {
+      const sa = 0.55 * smooth(0.05, 0.4, t) * (1 - smooth(POP, 3.4, t)), sr = RX * 1.25;
+      for (let y = -sr; y <= sr; y++) for (let x = -sr; x <= sr; x++) {
+        const d = Math.hypot(x, y) / sr;
+        if (d > 1) continue;
+        const px = soft(d < 0.6 ? C[0] : C[1], sa * (1 - d * d), c + x, c + y, 5);
+        if (px) img.px(c + x, c + y, px);
+      }
+    }
+    portalDisc(img, c, c, rx, spin, heat, C, Math.sin(spin * 0.6));
+    // the shock ring at the burst, along the floor, and a quicker white one at the pop
+    const sk = (t - BURST) / 0.45;
+    if (sk >= 0 && sk < 1) ring(img, c, RX * (1.05 + 1.5 * outCubic(sk)), 2.4 * (1 - sk) + 0.6, sk < 0.2 ? C[7] : C[5], 1.1 - sk);
+    const pk = (t - POP) / 0.25;
+    if (pk >= 0 && pk < 1) ring(img, c, 4 + 22 * outCubic(pk), 1.6 * (1 - pk) + 0.5, C[7], 1 - pk);
+    return img;
+  });
+  return { frames, pivot: [size / 2, size / 2], fps, loop: false };
+}
+
+/**
+ * A portal seen from above at (cx, cy), radius `rx`: a ragged lip of light with a dark cut outside it, the inner wall
+ * lit and falling into a void, three arms of light spiralling down into it. `C` is an 8-step ramp, dark to white;
+ * `wobble` in -1..1 shifts the lip's raggedness (pass a loop-periodic value for a loop).
+ */
+export function portalDisc(img, cx, cy, rx, spin, heat, C, wobble = 0) {
+  if (rx < 1) return;
+  const lipAt = (th) => 1 + 0.05 * Math.sin(th * 3 + spin * 0.6 + wobble) + 0.035 * Math.sin(th * 8 - spin * 1.3);
+  const R = Math.ceil(rx * 1.2 + 3);
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+    const d = Math.hypot(x, y), th = Math.atan2(y, x), l = rx * lipAt(th), w = d / l;
+    if (w > 1.06) continue;
+    const colour = w > 1 ? C[1] : w > 0.9 ? C[2] : w > 0.74 ? C[1] : w > 0.5 ? C[0] : "#06030b";
+    img.px(cx + x, cy + y, colour);
+  }
+  const n = Math.max(40, Math.round(rx * 6));
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j <= n; j++) {
+      const q = 0.14 + 0.82 * (j / n), th = spin + (i * TAU) / 3 - 2.3 * Math.log(q), l = rx * lipAt(th) * q;
+      const colour = q > 0.8 ? (heat > 1.1 ? C[7] : C[6]) : q > 0.55 ? C[5] : q > 0.32 ? C[4] : C[3];
+      img.px(cx + Math.cos(th) * l, cy + Math.sin(th) * l, col(colour, Math.round(255 * Math.min(1, q / 0.3))));
+      if (q > 0.4 && j % 2 === 0) img.px(cx + Math.cos(th - 0.32) * l * 0.94, cy + Math.sin(th - 0.32) * l * 0.94, q > 0.7 ? C[4] : C[3]);
+    }
+  const m = Math.ceil(rx * 8);
+  for (let j = 0; j < m; j++) {                                  // the lip: a ragged ring of white-hot light
+    const th = (j / m) * TAU, l = rx * lipAt(th), f = Math.sin(th * 9 + spin * 3) * Math.cos(th * 5 - spin);
+    img.px(cx + Math.cos(th) * l, cy + Math.sin(th) * l, f > -0.3 || heat > 1.1 ? C[7] : C[6]);
+  }
 }

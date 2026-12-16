@@ -1,0 +1,15 @@
+{
+  "name": "CloudGround",
+  "source": "hordebreak:cues",
+  "frameWidth": 140,
+  "frameHeight": 140,
+  "columns": 11,
+  "rows": 11,
+  "frameCount": 120,
+  "fps": 30,
+  "loop": true,
+  "pivotX": 70,
+  "pivotY": 70,
+  "render": "blend",
+  "animate": false
+}

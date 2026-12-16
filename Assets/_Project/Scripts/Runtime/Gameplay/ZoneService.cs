@@ -26,7 +26,8 @@ namespace Hordebreak.Gameplay
     /// <summary>
     /// Every damaging area in one loop: auras that follow the player and clouds left on the ground. Each hurts every
     /// enemy inside it on its tick interval until it expires (an aura lives until the run ends). Pooled, and drawn sized
-    /// to the area as a looping pixel art sheet (a rune circle of light on the ground, a billowing cloud) and, if the
+    /// to the area as a looping pixel art sheet (a rune circle of light on the ground, a billowing cloud over its pool of
+    /// gas lying flat, the sheet's <see cref="SpriteSheet.GroundSheet"/>) and, if the
     /// weapon has one, a voxel model turning and swelling with it. Design: design/game-brief.md, "Weapons".
     /// <code>
     /// zones.Spawn(weapon, enemy.Position, false, damage, weapon.ZoneTickInterval, weapon.ZoneDuration);
@@ -48,6 +49,8 @@ namespace Hordebreak.Gameplay
         private readonly List<Zone> active = new List<Zone>(64);
         private readonly Dictionary<WeaponDefinition, InstancedBatch> batches = new Dictionary<WeaponDefinition, InstancedBatch>();
         private readonly Dictionary<WeaponDefinition, SpriteBatch> spriteBatches = new Dictionary<WeaponDefinition, SpriteBatch>();
+        /// <summary>The floors of standing zone sheets (the poison cloud's pool), lying flat under them.</summary>
+        private readonly Dictionary<WeaponDefinition, SpriteBatch> groundBatches = new Dictionary<WeaponDefinition, SpriteBatch>();
         private ObjectPool<Zone> pool;
 
         public int StartPriority => startPriority;
@@ -66,6 +69,7 @@ namespace Hordebreak.Gameplay
             active.Clear();
             batches.Clear();
             spriteBatches.Clear();
+            groundBatches.Clear();
             pool = new ObjectPool<Zone>(() => new Zone(), null, z => z.Weapon = null, null, false, capacity, capacity);
             PoolPrewarm.Fill(pool, capacity);
 
@@ -145,6 +149,13 @@ namespace Hordebreak.Gameplay
                 var sprites = new SpriteBatch(weapon.ZoneSprite, capacity);
                 sprites.MarkAsEffect();
                 spriteBatches.Add(weapon, sprites);
+                // A standing sheet's floor (drawn top-down) lies flat under it, as VfxService draws a cue's.
+                if (weapon.ZoneSprite.GroundSheet != null)
+                {
+                    var floor = new SpriteBatch(weapon.ZoneSprite.GroundSheet, capacity);
+                    floor.MarkAsEffect();
+                    groundBatches.Add(weapon, floor);
+                }
             }
         }
 
@@ -182,6 +193,7 @@ namespace Hordebreak.Gameplay
         {
             foreach (InstancedBatch batch in batches.Values) batch.Clear();
             foreach (SpriteBatch sprites in spriteBatches.Values) sprites.Clear();
+            foreach (SpriteBatch floor in groundBatches.Values) floor.Clear();
             // A flat sheet drawn in perspective (the holy rune circle) lies turned to the screen, stretched along the view.
             float yaw = 0f, stretch = 1f;
             if (view != null && view.View != null)
@@ -197,10 +209,18 @@ namespace Hordebreak.Gameplay
                 if (spriteBatches.TryGetValue(w, out SpriteBatch sprites))
                 {
                     // Ground light: under every body and shadow, over the decals; the sheet spans the zone's diameter.
+                    // With a floor, the floor spans it, and the standing sheet keeps the floor's pixel scale on top.
                     SpriteSheet sheet = sprites.Sheet;
+                    float scale = WeaponMath.ScaleToRadius(z.Radius, sheet.WorldWidth);
+                    if (groundBatches.TryGetValue(w, out SpriteBatch floor))
+                    {
+                        SpriteSheet ground = floor.Sheet;
+                        scale = WeaponMath.ScaleToRadius(z.Radius, ground.WorldWidth);
+                        floor.Add(z.Position, PixelGrid.LightLayer, ground.FrameAt(z.Age), false, false, 0f, scale, 1f);
+                    }
                     bool turned = !sprites.Upright && sheet.DrawnInPerspective;
                     sprites.Add(z.Position, PixelGrid.LightLayer, sheet.FrameAt(z.Age), false, false, turned ? yaw : 0f,
-                        WeaponMath.ScaleToRadius(z.Radius, sheet.WorldWidth), turned ? stretch : 1f);
+                        scale, turned ? stretch : 1f);
                 }
                 if (!batches.TryGetValue(w, out InstancedBatch batch)) continue;
                 // The model is one unit across its radius: scale it to the zone's, swelling a little.
@@ -209,6 +229,7 @@ namespace Hordebreak.Gameplay
                     new Vector3(size, size, size)));
             }
             foreach (InstancedBatch batch in batches.Values) batch.Draw();
+            foreach (SpriteBatch floor in groundBatches.Values) floor.Draw();   // the floors first, under the standing sheets
             foreach (SpriteBatch sprites in spriteBatches.Values) sprites.Draw();
         }
     }

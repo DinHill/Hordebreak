@@ -33,7 +33,7 @@ short version.
 | At dawn: leave, or stay the night | 1, 2 | West, North |
 | Restart after a run | Enter or Space | South |
 | Back to the lobby after a run | Esc, or the Lobby button | Start |
-| Cheat panel (Editor and debug builds) | F1 | |
+| Cheat panel (every build, the web build included) | F1 or ` (backquote; F1 opens the browser's help) | |
 
 Every key can be rebound in **Options > Keys**; gamepad buttons stay fixed.
 
@@ -42,7 +42,9 @@ Every key can be rebound in **Options > Keys**; gamepad buttons stay fixed.
 **Tools > Hordebreak > Build Web** (or `commands.build` in `project.yaml`) writes a WebGL build to `Builds/Web`
 with the Hordebreak page template. Serve the folder over HTTP to play it, for example
 `python -m http.server 8077 --directory Builds/Web`, then open `http://127.0.0.1:8077`. In the browser the save
-goes to the browser's storage (IndexedDB), so it stays on that browser and device.
+goes to the browser's storage (IndexedDB), so it stays on that browser and device. There are no touch controls:
+on a phone or tablet with no mouse or trackpad, the page says the game needs a keyboard or a gamepad and loads
+it only after **Load anyway**.
 
 ## What is in it (0.1, in progress)
 

@@ -2,14 +2,14 @@
   "name": "PoisonCloud",
   "source": "pixelfx:nature/poison-cloud",
   "frameWidth": 113,
-  "frameHeight": 52,
-  "columns": 8,
-  "rows": 15,
+  "frameHeight": 40,
+  "columns": 7,
+  "rows": 18,
   "frameCount": 120,
   "fps": 30,
   "loop": true,
   "pivotX": 56,
-  "pivotY": 10,
+  "pivotY": -2,
   "render": "blend",
   "animate": false
 }
