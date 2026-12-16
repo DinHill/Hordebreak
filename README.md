@@ -6,7 +6,7 @@ endless mode until the Sexton comes for you. When your kills fill the Break mete
 the horde. Each run rolls a weather that sweeps in three times as the night deepens: fog, rain, wind, an ash storm
 or a blizzard. Three times a run a graveyard keeper offers a deal: hold its ring under a curse for a reward.
 
-**Status:** v0.1, the vertical slice, done (2026-12-16) and published on itch.io: a title screen, a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, dawn and
+**Status:** v0.1, the vertical slice, done (2026-12-16) and deployed to its itch.io page: a title screen, a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, dawn and
 endless mode, breakable lanterns with food and the Vacuum, a meta shop, reroll, skip and banish, four heroes, layered music, full options with gamepad rebinding and readability settings, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
