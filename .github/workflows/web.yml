@@ -28,7 +28,7 @@ permissions:
 jobs:
   test:
     name: EditMode tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: on ubuntu-latest (26.04, kernel 7.0) Unity is killed at startup, exit 137
     timeout-minutes: 90
     permissions:
       contents: read
@@ -103,7 +103,7 @@ jobs:
   build:
     name: Web build
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: on ubuntu-latest (26.04, kernel 7.0) Unity is killed at startup, exit 137
     timeout-minutes: 150
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -181,7 +181,7 @@ jobs:
     name: Deploy to itch.io
     needs: build
     if: github.event_name == 'push' || inputs.deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: on ubuntu-latest (26.04, kernel 7.0) Unity is killed at startup, exit 137
     timeout-minutes: 15
     steps:
       - name: Check the itch settings
