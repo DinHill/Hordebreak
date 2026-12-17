@@ -78,7 +78,7 @@ namespace Hordebreak.EditorTools
         }
 
         /// <summary>The look the weather is built with; raise it when <see cref="Looks"/> changes, to move older assets on.</summary>
-        private const int LookVersion = 2;
+        private const int LookVersion = 3;
 
         /// <summary>
         /// Every weather's look (GDD: "Weather system", Visual effects), modelled on how other games show weather: the
@@ -101,8 +101,8 @@ namespace Hordebreak.EditorTools
             Set(a, ("rain.flashGapMin", 7f), ("rain.flashGapMax", 15f), ("rain.flashStrength", 0.6f));
 
             Look(a, "wind", sky: new Color(0.05f, 0.05f, 0.045f), fog: new Color(0.09f, 0.085f, 0.07f),
-                moonTint: new Color(1f, 0.95f, 0.85f), moonDim: 0.95f, overlay: new Color(0.78f, 0.72f, 0.58f, 0.27f),
-                accent: new Color(0.78f, 0.62f, 0.30f, 1f), grade: new Color(1f, 0.97f, 0.9f, 0.1f),
+                moonTint: new Color(1f, 0.95f, 0.85f), moonDim: 0.95f, overlay: new Color(0.84f, 0.88f, 0.92f, 0.32f),
+                accent: new Color(0.72f, 0.52f, 0.26f, 0.95f), grade: new Color(1f, 0.97f, 0.9f, 0.1f),
                 cover: Color.clear, wetness: 0f, loopVolume: 0.5f);
 
             Look(a, "ash", sky: new Color(0.12f, 0.05f, 0.03f), fog: new Color(0.18f, 0.08f, 0.05f),

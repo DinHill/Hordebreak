@@ -7,7 +7,8 @@ the horde. Each run rolls a weather that sweeps in three times as the night deep
 or a blizzard. Three times a run a graveyard keeper offers a deal: hold its ring under a curse for a reward.
 
 **Status:** v0.1, the vertical slice, done (2026-12-16) and deployed to its itch.io page: a title screen, a lobby and five stages with the full survivor build, Break the horde, the Weather system, Graveyard keepers, dawn and
-endless mode, breakable lanterns with food and the Vacuum, a meta shop, reroll, skip and banish, four heroes, layered music, full options with gamepad rebinding and readability settings, and a web build for desktop browsers. The full design is in the GDD (Google Doc)
+endless mode, breakable lanterns with food and the Vacuum, a meta shop, reroll, skip and banish, four heroes, layered music, full options with gamepad rebinding and readability settings, and a web build for desktop browsers. Polished on 2026-12-17: hazard ground that reads at a glance, and a 1:46 trailer cut
+from real runs. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
 
@@ -56,6 +57,11 @@ it only after **Load anyway**.
   size, high contrast, colour-blind safe marks, and keyboard and gamepad rebinding with button glyphs.
 - **Run log:** every run writes a short JSON log of its level-ups, damage by source and cause of death to the save
   folder's `runlogs`, the data the 0.1 tuning used.
+- **Map polish:** the Ashen Abbey's ash is a smouldering crust with glowing molten cracks, embers and smoke; the
+  Frostfell ice is glassy black ice that sprays chips when you slide; the Drowned Chapel's water is a teal that
+  reads at night, rippling when waded and ringed by raindrops; every water, ash and ice patch has a soft edge rim.
+  In the Ossuary Hills a cliff no longer hides the hero or a boss: a pale dithered silhouette shows through. Wind
+  blows thin gust lines, and the HUD sits on the centre line on dark plates.
 
 From 0.0.10:
 
@@ -193,6 +199,8 @@ In Unity: **Window > General > Test Runner > EditMode > Run All**. Headless, wit
 - Commit as DinHill with the noreply email; one short subject line per commit.
 - With Claude Code, open it in this folder and run `/start`, then `/help` or `/next-step` when unsure.
 - Changes per version: [CHANGELOG.md](CHANGELOG.md).
+- Trailer renders go to `production/media/`, which git ignores: the 1080p master is far over GitHub's 100 MB file
+  limit. The README's video is a small copy uploaded through GitHub's web editor.
 
 ## License
 

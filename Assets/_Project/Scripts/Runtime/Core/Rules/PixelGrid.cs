@@ -19,6 +19,9 @@ namespace Hordebreak.Core
 
         // Flat layers, lying on the ground, bottom to top: far enough apart not to z-fight at the camera's distance.
         public const float GroundLayer = 0f;
+        /// <summary>The top of the flat hazard tiles (water, ash, ice): squashed under the decals, so auras, shadows and
+        /// warning marks draw over a patch, not under it. Edge rims sit a hair above it.</summary>
+        public const float TerrainLayer = 0.01f;
         public const float DecalLayer = 0.02f;
         public const float LightLayer = 0.04f;
         public const float ShadowLayer = 0.06f;

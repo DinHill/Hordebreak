@@ -634,7 +634,7 @@ namespace Hordebreak.Gameplay
         private void EnsureBatch(EnemyDefinition definition)
         {
             if (definition == null || batches.ContainsKey(definition) || rigs.ContainsKey(definition)) return;
-            if (definition.Rig != null) rigs.Add(definition, new RigBatch(definition.Rig, waves.MaxAliveEnemies));
+            if (definition.Rig != null) rigs.Add(definition, new RigBatch(definition.Rig, waves.MaxAliveEnemies, silhouette: definition.IsBoss));
             else batches.Add(definition, new SpriteBatch(definition.Sprite, waves.MaxAliveEnemies));
             MaxRadius = Mathf.Max(MaxRadius, definition.Radius * (definition.IsBoss ? 1f : waves.EliteScale));
         }

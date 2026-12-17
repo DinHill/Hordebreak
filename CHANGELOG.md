@@ -235,3 +235,28 @@ on `Version_0.1`. The outside playtest was dropped. The game ends here as a port
 - **Cheat badge**: a "Cheat panel (` or F1)" button in the bottom-left corner of every screen glows for the first
   seconds of a session, so testers know the panel is there; it opens the panel too.
 - Version 0.1 in the player settings. 459 EditMode tests.
+
+## 0.1 polish: the maps and the trailer (2026-12-17)
+
+- **Floor effects over hazards**: the water, ash and ice tiles lie flat under the decals (`PixelGrid.TerrainLayer`),
+  so auras, clouds, shadows and warning marks draw over a patch instead of vanishing under it.
+- **Patch edges**: each side of a water, ash or ice patch that borders other ground gets an edge rim that spills a
+  little past the edge and softens the stair-step outline: pale foam on the water, white frost on the ice, a glowing
+  seam on the ash (`TerrainLook` rims, `TerrainMap.OpenSides`).
+- **Ashen Abbey**: the ash is a smouldering crust, black plates split by molten cracks that glow, bloom and breathe
+  in a slow wave (the voxel shader's glow pulse); embers and a breath of smoke rise off the fields round the hero,
+  and small flames lick at the feet of whoever stands in them.
+- **Frostfell Barrows**: the ice is glassy black ice, smooth blue tones with one sheen and a hairline crack per tile,
+  glints that twinkle and a frost rim; ice chips spray back from a slide.
+- **Drowned Chapel**: the water is a lighter teal that reads at night, with ripple arcs and twinkling glints; wading
+  leaves ripple rings, and drops ring the water while it rains.
+- **Ossuary Hills**: the hero and bosses show as a pale dithered silhouette where a cliff hides them
+  (`SH_Actor_Silhouette`; the character materials mark the stencil, so it never covers a character in front).
+- **Wind**: thin pale gust lines race over the ground instead of the brown dust bands.
+- **HUD**: the timer sits on the screen's centre line, and the level, timer, weather, keeper and counters sit on dark
+  plates so they stay readable over bright ground; the boss banner has a plate too.
+- `TerrainFxService` plays the ground's effects from the stage's `TerrainConfig`; Unity Recorder 5.1.8 added for
+  capturing footage. 461 EditMode tests.
+- **Trailer v2** (1:46, 1080p60): a logo intro, nine gameplay shots and an end card, each shot taken from a real run
+  at normal speed (the build and the horde that minute really has), recorded in ProRes and encoded once, over one
+  music track (the Graveyard Forest theme). The renders stay out of git (`production/media/*.mp4`).

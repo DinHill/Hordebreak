@@ -58,6 +58,8 @@ namespace Hordebreak.Data
         [SerializeField] private Material flashMaterial;
         [Tooltip("The voxel material flushed red: a monster still reacting to a hit, after the white flash.")]
         [SerializeField] private Material hurtMaterial;
+        [Tooltip("Drawn where something hides the character (the hero, a boss): SH_Actor_Silhouette. Empty: hidden is hidden.")]
+        [SerializeField] private Material silhouetteMaterial;
         [Tooltip("World units from the feet to the top of the head, at rest: for health bars and effects.")]
         [SerializeField, Min(0f)] private float height = 1.5f;
         [Tooltip("Where the art came from.")]
@@ -67,6 +69,7 @@ namespace Hordebreak.Data
         public Material Material => material;
         public Material FlashMaterial => flashMaterial;
         public Material HurtMaterial => hurtMaterial;
+        public Material SilhouetteMaterial => silhouetteMaterial;
         public float Height => height;
         public string Source => source;
 

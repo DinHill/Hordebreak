@@ -105,6 +105,14 @@ namespace Hordebreak.Gameplay
                 Register(run.Chests.EvolveVfx);
             }
             Register(run.Terrain != null ? run.Terrain.BoneFall?.LandVfx : null);
+            if (run.Terrain != null) // the ground's own life (TerrainFxService)
+            {
+                Register(run.Terrain.WadeVfx);
+                Register(run.Terrain.RainRingVfx);
+                Register(run.Terrain.IceSlideVfx);
+                Register(run.Terrain.AshBurnVfx);
+                Register(run.Terrain.AshEmberVfx);
+            }
             if (run.Break != null) Register(run.Break.BurstVfx);
             if (run.Weather != null) Register(run.Weather.EmberLandVfx); // the ash storm's ember landing
             if (run.Endless != null)

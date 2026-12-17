@@ -16,6 +16,11 @@
 // depth passes move the same way, so shadows follow.
 // Weather (Version_0.0.7): WeatherService sets globals for the hero-centred sight fog, a colour shift, and wet,
 // snow or ash on the tops of things (faces that look up, patches in object space so they hold still on a moving model).
+// Glow pulse (Version_0.1 map polish): glowing voxels can breathe or twinkle instead of shining steadily: the Ashen
+// Abbey's molten cracks swell and fade in a slow wave that travels over the crust, and the glints on water and ice
+// flash one art pixel at a time. Off (0) by default; the "pulse" and "twinkle" materials turn it on.
+// Characters (Version_0.1): the character materials write 1 to the stencil, so the silhouette drawn where the hero or a
+// boss is hidden (SH_Actor_Silhouette) never covers a character standing in front.
 // Keywords: URP's main-light shadow and fog variants, plus instancing. Motion adds none.
 Shader "Hordebreak/Voxel"
 {
@@ -44,6 +49,15 @@ Shader "Hordebreak/Voxel"
         _DriftRadius ("Drift radius (units)", Range(0, 2)) = 0
         _DriftBob ("Drift bob (units up and down)", Range(0, 1)) = 0
         _DriftSpeed ("Drift speed (radians per second)", Range(0, 5)) = 0
+        [Header(Glow pulse)]
+        _GlowPulse ("Glow pulse (share of the glow lost at the trough)", Range(0, 1)) = 0
+        _GlowPulseSpeed ("Glow pulse speed (radians per second)", Range(0, 10)) = 0
+        _GlowPulseScatter ("Glow pulse scatter (0 in step, 1 every art pixel on its own)", Range(0, 1)) = 0
+        _GlowPulseTravel ("Glow pulse travel (waves per world unit across the ground)", Range(0, 4)) = 0
+        _GlowPulseSharp ("Glow pulse sharpness (1 smooth, higher: brief flashes)", Range(1, 16)) = 1
+        [Header(Stencil)]
+        _StencilRef ("Stencil value written (1 on characters)", Range(0, 255)) = 0
+        [Enum(UnityEngine.Rendering.StencilOp)] _StencilPass ("Stencil write (Replace on characters, Keep elsewhere)", Float) = 0
     }
 
     SubShader
@@ -71,6 +85,11 @@ Shader "Hordebreak/Voxel"
             float _DriftRadius;
             float _DriftBob;
             float _DriftSpeed;
+            half _GlowPulse;
+            float _GlowPulseSpeed;
+            half _GlowPulseScatter;
+            float _GlowPulseTravel;
+            half _GlowPulseSharp;
             half _IsEffect;
             half _IsThreat;
         CBUFFER_END
@@ -236,6 +255,18 @@ Shader "Hordebreak/Voxel"
             return lerp(albedo, _HordebreakWeatherCover.rgb, covered);
         }
 
+        // How much of the glow a glowing voxel shows now, 0..1 (1 with no pulse): a wave in time, offset by where the voxel
+        // lies (travel) and by a hash of its art pixel on the ground (scatter); sharpened into brief flashes for glints.
+        half GlowPulse(float3 positionWS)
+        {
+            if (_GlowPulse <= 0.0h) return 1.0h; // uniform: the whole draw takes the same path
+            float pixelHash = WeatherHash(floor(positionWS.xz * WEATHER_ART_PPU) + 0.5);
+            float wave = _Time.y * _GlowPulseSpeed + pixelHash * TWO_PI * _GlowPulseScatter
+                + (positionWS.x + positionWS.z) * _GlowPulseTravel * TWO_PI;
+            half rise = (half)pow(0.5 + 0.5 * sin(wave), _GlowPulseSharp);
+            return 1.0h - _GlowPulse * (1.0h - rise);
+        }
+
         // The weather's colour shift on a lit colour: drains a share of its colour, then multiplies it.
         half3 WeatherGrade(half3 color)
         {
@@ -250,6 +281,12 @@ Shader "Hordebreak/Voxel"
             Tags { "LightMode" = "UniversalForward" }
             ZWrite On
             Cull Back
+            Stencil
+            {
+                Ref [_StencilRef]
+                Comp Always
+                Pass [_StencilPass]
+            }
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -316,7 +353,7 @@ Shader "Hordebreak/Voxel"
                 half up = saturate(n.y * 2.0h - 1.0h) * (1.0h - input.glow) * (1.0h - _IsEffect);
                 half3 albedo = WeatherSurface(input.color.rgb, input.patch, up);
                 half3 color = albedo * (ambient + direct) * occlusion;
-                color = lerp(color, input.color.rgb * _GlowIntensity, input.glow);
+                color = lerp(color, input.color.rgb * _GlowIntensity, input.glow * GlowPulse(input.positionWS));
                 color = lerp(color, _FlashColor.rgb, _Flash * (1.0h - _HordebreakFlashDim));
                 color = ThreatColor(color) * ThreatBoost();
                 color = MixFog(color, ComputeFogFactorZ0ToFar(input.fogDepth));

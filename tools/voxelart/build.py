@@ -1213,6 +1213,7 @@ for _sfx in MONSTER_PALETTES:
 # Ground cover, lights and ground pieces, 1 art px per voxel (the plaza 2). LOOKS says how each one moves in the game and
 # whether it casts a shadow (Unity: VoxelModelLibrary picks the material): "sway" bends a model by its height (grass,
 # flowers, reeds), "flicker" licks its glowing voxels by their weight (see flame()), "drift" floats it on a slow loop.
+# "pulse" makes its glowing voxels breathe in a slow travelling wave, "twinkle" flashes them one at a time (terrain).
 # Ground cover, ground pieces and lights cast no shadow: thousands of small pieces, or glowing ones.
 
 # Blades, dark root to light tip (tools/pixelart/lib/palette.mjs BLADE and STAGE_BLADES, plus a lit tip).
@@ -2328,62 +2329,195 @@ MODELS.update(weapon_models())
 #
 # One tile per terrain cell (one Unity unit across), which TerrainService lays out and MapDecorService draws, so what the
 # player sees is exactly what slows, burns, slides or stops them. Every tile fills its whole footprint so neighbours join
-# up; three variants each, turned a quarter at a time by the cell. Flat tiles are 1 art px per voxel, one or two voxels
-# thick; cliff columns 2 px per voxel, 1.5 to 2.2 units tall, ragged on top so a wall of them reads as rock.
+# up; three variants each, turned a quarter at a time by the cell. Cliff columns are 2 px per voxel, 1.5 to 2.2 units
+# tall, ragged on top so a wall of them reads as rock.
+# Flat tiles (Version_0.1 map polish) are one voxel thick, 1 art px per voxel; Unity squashes them flat under the decals
+# (PixelGrid.TerrainLayer), so auras, shadows and warning marks draw over them. Their glowing voxels breathe ("pulse":
+# the Abbey's molten cracks) or flash one at a time ("twinkle": glints on water and ice). Each kind also has edge rims:
+# a strip one cell long that Unity lays along every side of a patch that borders other ground (its front, canvas y = 2,
+# on the cell's edge; a little of it spills past the edge so a patch's stair-step outline softens).
 
 TILE = 24
+RIM_CANVAS = TILE + 4          # the cell is canvas 2..25; the rim strip spills two voxels past its front edge
+RIM_EDGE = 2                   # canvas row of the cell's front edge
+
+# Ashen Abbey, smouldering crust: black plates, molten cracks between them (hot core, orange, a deep red halo).
+CRUST = ramp("#3a2c30", "#2c2026", "#22181c", "#18111a")
+MOLTEN = ramp("#ffd070", "#ff8a30", "#e0501c", "#8a2614")
+# Frostfell Barrows, black ice: smooth glassy blues, one sheen and a hairline crack per tile, frost round the edge.
+GLASS = ramp("#6f9ec4", "#6290b8", "#5583ac", "#4a77a0")
+GLASS_SHEEN = hexc("#a8d2ee")
+GLASS_CRACK = hexc("#3a6088")
+FROST = ramp("#f4faff", "#dcefff", "#bcdcf4")
+GLINT = hexc("#f4fbff")
+# Drowned Chapel, shallow water: teal that reads at night, ripples a step lighter, pale glints, a foam shoreline.
+SHALLOW = ramp("#3f8f98", "#37828c", "#30747f", "#2a6773")
+RIPPLE = hexc("#5eaab0")
+FOAM = ramp("#e2f4f2", "#bfe0e0", "#94c6c8")
+WATER_SPARK = hexc("#c8f4f4")
+
+
+def soft_noise(seed: int, cell: int, passes: int = 3) -> np.ndarray:
+    """Smooth noise over one tile, 0..1: blocky noise blurred (wrapping), so tones flow instead of speckling."""
+    a = noise((TILE, TILE), seed, cell).astype(np.float32)
+    for _ in range(passes):
+        a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
+    return (a - a.min()) / max(1e-6, float(a.max() - a.min()))
+
+
+def shade(v: VoxelVolume, tone: np.ndarray, pal) -> None:
+    """Lays the tile's floor: each voxel the ramp step its tone picks (0 = the ramp's first colour)."""
+    for y in range(TILE):
+        for x in range(TILE):
+            v.set(x, y, 0, pal[min(len(pal) - 1, int(tone[y, x] * len(pal)))])
+
+
+def scatter_glints(v: VoxelVolume, rng, count: int, colour, x0: int = 1, x1: int = TILE - 1) -> None:
+    for _ in range(count):
+        x, y = rng.integers(x0, x1, 2)
+        v.set(x, y, 0, colour, emissive=True)
 
 
 def terrain_water(seed: int) -> VoxelVolume:
-    """Still, dark mire water with a few pale glints (Drowned Chapel: slows everyone)."""
+    """Shallow teal water: soft tones, two ripple arcs a step lighter, pale glints that twinkle (Drowned Chapel: slows)."""
     v = VoxelVolume(TILE, TILE, 1)
-    tone = noise((TILE, TILE), seed, 4)
-    pal = [MIRE[0], MIRE[1], WATER[0], MIRE[2]]
-    for y in range(TILE):
-        for x in range(TILE):
-            v.set(x, y, 0, pal[min(3, int(tone[y, x] * 4))])
-    for y, x in zip(*np.nonzero(noise((TILE, TILE), seed + 1) < 0.035)):
-        v.set(x, y, 0, WATER_GLINT)
+    shade(v, soft_noise(seed, 5), SHALLOW)
+    rng = np.random.default_rng(seed + 1)
+    for _ in range(2):
+        cx, cy, r = rng.uniform(5, 19), rng.uniform(5, 19), rng.uniform(3, 6)
+        a0 = rng.uniform(0, math.tau)
+        for i in range(int(r * 2.2)):
+            a = a0 + i / (r * 2.2) * 1.9
+            v.set(cx + math.cos(a) * r, cy + math.sin(a) * r * 0.8, 0, RIPPLE)
+    scatter_glints(v, rng, 5, WATER_SPARK)
     return v
 
 
 def terrain_ash(seed: int) -> VoxelVolume:
-    """Grey-black ash with soft drifts and embers glowing through it (Ashen Abbey: burns everyone)."""
-    v = VoxelVolume(TILE, TILE, 2)
-    tone = noise((TILE, TILE), seed, 3)
-    pal = [ASH[1], ASH[2], CHAR[0], CHAR[1], CHAR[2]]
+    """Smouldering crust: black plates split by molten cracks that breathe (Ashen Abbey: burns everyone)."""
+    v = VoxelVolume(TILE, TILE, 1)
+    rng = np.random.default_rng(seed)
+    seeds = rng.uniform(0, TILE, (4, 2))
+    yy, xx = np.mgrid[0:TILE, 0:TILE] + 0.5
+    d = []
+    for sx, sy in seeds:                                  # toroidal distance, so plates run on over the tile's edge
+        dx = np.abs(xx - sx); dx = np.minimum(dx, TILE - dx)
+        dy = np.abs(yy - sy); dy = np.minimum(dy, TILE - dy)
+        d.append(np.sqrt(dx * dx + dy * dy))
+    d = np.sort(np.stack(d), axis=0)
+    edge = d[1] - d[0] + (soft_noise(seed + 1, 3, 1) - 0.5) * 0.5     # 0 on a crack, a little ragged
+    plate = np.argmin(np.stack([np.hypot(np.minimum(np.abs(xx - sx), TILE - np.abs(xx - sx)),
+                                         np.minimum(np.abs(yy - sy), TILE - np.abs(yy - sy))) for sx, sy in seeds]), axis=0)
+    tone = soft_noise(seed + 2, 4, 2)
     for y in range(TILE):
         for x in range(TILE):
-            v.set(x, y, 0, pal[min(4, int(tone[y, x] * 5))])
-            if tone[y, x] < 0.22:
-                v.set(x, y, 1, ASH[0] if tone[y, x] < 0.1 else ASH[1])
-    rng = np.random.default_rng(seed + 2)
-    for _ in range(5):
-        x, y = rng.integers(1, TILE - 1, 2)
-        v.set(x, y, 0, EMBER[int(rng.integers(0, 3))], emissive=True)
-        if rng.random() < 0.5:
-            v.set(x + 1, y, 0, EMBER[2], emissive=True)
+            e = edge[y, x]
+            if e < 0.45:
+                v.set(x, y, 0, MOLTEN[1] if (x + y + plate[y, x]) % 5 else MOLTEN[0], emissive=True)
+            elif e < 0.95:
+                v.set(x, y, 0, MOLTEN[2], emissive=True)
+            elif e < 1.35:
+                v.set(x, y, 0, MOLTEN[3], emissive=True)
+            else:
+                step = min(3, int(tone[y, x] * 2.2 + (plate[y, x] % 3) * 0.6))
+                v.set(x, y, 0, CRUST[step])
+    for _ in range(int(rng.integers(0, 2))):              # now and then a molten pool welling up through a plate
+        px, py = rng.integers(4, TILE - 4, 2)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if abs(dx) + abs(dy) < 2:
+                    v.set(px + dx, py + dy, 0, MOLTEN[0] if dx == dy == 0 else MOLTEN[1], emissive=True)
     return v
 
 
 def terrain_ice(seed: int) -> VoxelVolume:
-    """Black ice: blue sheen, pale streaks raised on top, a dark crack (Frostfell Barrows: everyone slides)."""
-    v = VoxelVolume(TILE, TILE, 2)
-    tone = noise((TILE, TILE), seed, 4)
-    for y in range(TILE):
-        for x in range(TILE):
-            v.set(x, y, 0, ICE[2] if tone[y, x] < 0.6 else ICE[1])
-    streak = (np.add.outer(np.arange(TILE), np.arange(TILE)) + seed) % 11 == 0
-    for y, x in zip(*np.nonzero(streak & (noise((TILE, TILE), seed + 1, 2) < 0.6))):
-        v.set(x, y, 1, ICE[0])
+    """Black ice, glassy: smooth blue tones, one soft sheen, a hairline crack, glints that twinkle (Frostfell: slide)."""
+    v = VoxelVolume(TILE, TILE, 1)
+    shade(v, soft_noise(seed, 6, 4), GLASS)
     rng = np.random.default_rng(seed + 3)
-    x, y, a = rng.uniform(4, 20), rng.uniform(4, 20), rng.uniform(0, math.tau)
-    for _ in range(10):
-        a += rng.uniform(-0.6, 0.6)
+    x, y = rng.uniform(3, 9), rng.uniform(3, 9)            # the sheen: a short soft diagonal of light
+    for i in range(int(rng.integers(8, 13))):
+        v.set(x + i, y + i * 0.8, 0, GLASS_SHEEN)
+        if i % 3:
+            v.set(x + i + 1, y + i * 0.8, 0, GLASS[0])
+    x, y, a = rng.uniform(5, 19), rng.uniform(5, 19), rng.uniform(0, math.tau)
+    for _ in range(9):                                     # the crack
+        a += rng.uniform(-0.5, 0.5)
         x, y = x + math.cos(a), y + math.sin(a)
         if 0 <= x < TILE and 0 <= y < TILE:
-            v.set(x, y, 0, ICE[3])
-            v.clear(x, y, 1)
+            v.set(x, y, 0, GLASS_CRACK)
+    scatter_glints(v, rng, 4, GLINT)
+    return v
+
+
+def rim_strip(seed: int, inward: tuple[int, int], outward: tuple[int, int]):
+    """The voxels of one edge strip: (x, y, depth) for each, depth 0 on the cell's edge, + inward, - past it."""
+    rng = np.random.default_rng(seed)
+    depth_in = np.clip(np.round(inward[0] + soft_noise(seed, 3, 1)[0] * (inward[1] - inward[0])), inward[0], inward[1])
+    depth_out = np.clip(np.round(outward[0] + soft_noise(seed + 1, 3, 1)[0] * (outward[1] - outward[0])), outward[0], outward[1])
+    x0, x1 = RIM_EDGE - int(rng.integers(0, 2)), RIM_EDGE + TILE + int(rng.integers(0, 2))
+    cells = []
+    for x in range(x0, x1):
+        i = min(TILE - 1, max(0, x - RIM_EDGE))
+        for d in range(-int(depth_out[i]), int(depth_in[i])):
+            cells.append((x, RIM_EDGE + d, d))
+    return cells, rng
+
+
+def terrain_ash_rim(seed: int) -> VoxelVolume:
+    """The ash's edge: a glowing seam where the crust meets the ground, and black crumbs spilling past it."""
+    v = VoxelVolume(RIM_CANVAS, RIM_CANVAS, 1)
+    cells, rng = rim_strip(seed, (2, 4), (0, 2))
+    for x, y, d in cells:
+        if d < 0:
+            if rng.random() < 0.55:
+                v.set(x, y, 0, CRUST[int(rng.integers(1, 4))])
+        elif d == 0:
+            v.set(x, y, 0, MOLTEN[1] if rng.random() < 0.75 else MOLTEN[0], emissive=True)
+        elif d == 1:
+            v.set(x, y, 0, MOLTEN[2], emissive=True)
+        else:
+            v.set(x, y, 0, MOLTEN[3], emissive=True)
+    return v
+
+
+def terrain_ice_rim(seed: int) -> VoxelVolume:
+    """The ice's edge: white frost along it, thinning inward and dusting the ground past it, a glint or two."""
+    v = VoxelVolume(RIM_CANVAS, RIM_CANVAS, 1)
+    cells, rng = rim_strip(seed, (1, 4), (1, 2))
+    for x, y, d in cells:
+        keep = 0.6 if d < 0 else 1.0 if d < 2 else 0.45
+        if rng.random() < keep:
+            v.set(x, y, 0, FROST[0] if d <= 0 else FROST[min(2, d - 1)])
+    for _ in range(2):
+        x, y, _d = cells[int(rng.integers(0, len(cells)))]
+        v.set(x, y, 0, GLINT, emissive=True)
+    return v
+
+
+def terrain_water_rim(seed: int) -> VoxelVolume:
+    """The water's edge: a broken line of pale foam on the shore, a fringe inward, a glint."""
+    v = VoxelVolume(RIM_CANVAS, RIM_CANVAS, 1)
+    cells, rng = rim_strip(seed, (1, 3), (0, 2))
+    for x, y, d in cells:
+        keep = 0.5 if d < 0 else 0.85 if d == 0 else 0.4
+        if rng.random() < keep:
+            v.set(x, y, 0, FOAM[0] if d <= 0 else FOAM[min(2, d)])
+    x, y, _d = cells[int(rng.integers(0, len(cells)))]
+    v.set(x, y, 0, WATER_SPARK, emissive=True)
+    return v
+
+
+def fx_ring_foam() -> VoxelVolume:
+    """A ripple: a flat ring one unit across the radius like fx_ring, pale foam, faintly glowing so it reads at night."""
+    v = VoxelVolume(50, 50, 1)
+    yy, xx = np.mgrid[0:50, 0:50]
+    d = np.sqrt((xx + 0.5 - 25) ** 2 + (yy + 0.5 - 25) ** 2)
+    band = (d >= 22.5) & (d <= 24.5)
+    v.occ[0] |= band
+    v.rgb[0][band] = hexc("#7fb8c0")
+    v.rgb[0][band & (d >= 23.5)] = hexc("#e4f8f6")
+    v.emi |= v.occ
     return v
 
 
@@ -2411,11 +2545,22 @@ def terrain_models() -> dict:
         models[name] = (builder, ppv)
         LOOKS[name] = ("", shadow)
 
+    def look(name, builder, motion, pinned=False):
+        models[name] = (builder, 1)
+        LOOKS[name] = (motion, False)
+        if pinned:
+            PINNED.add(name)
+
     for i in range(3):
-        add(f"Terrain_Water{i + 1}", lambda s=401 + i: terrain_water(s))
-        add(f"Terrain_Ash{i + 1}", lambda s=411 + i: terrain_ash(s))
-        add(f"Terrain_Ice{i + 1}", lambda s=421 + i: terrain_ice(s))
+        look(f"Terrain_Water{i + 1}", lambda s=401 + i: terrain_water(s), "twinkle")
+        look(f"Terrain_Ash{i + 1}", lambda s=411 + i: terrain_ash(s), "pulse")
+        look(f"Terrain_Ice{i + 1}", lambda s=421 + i: terrain_ice(s), "twinkle")
         add(f"Terrain_Cliff{i + 1}", lambda s=431 + i, h=(18, 22, 26)[i]: terrain_cliff(h, s), ppv=2, shadow=True)
+    for i in range(2):                                     # edge rims, pinned: the canvas centre is the cell's centre
+        look(f"Terrain_WaterRim{i + 1}", lambda s=441 + i: terrain_water_rim(s), "twinkle", pinned=True)
+        look(f"Terrain_AshRim{i + 1}", lambda s=451 + i: terrain_ash_rim(s), "pulse", pinned=True)
+        look(f"Terrain_IceRim{i + 1}", lambda s=461 + i: terrain_ice_rim(s), "twinkle", pinned=True)
+    look("Fx_Ring_Foam", fx_ring_foam, "")
     return models
 
 

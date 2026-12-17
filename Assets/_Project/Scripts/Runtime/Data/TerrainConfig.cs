@@ -12,17 +12,22 @@ namespace Hordebreak.Data
         [SerializeField] private TerrainKind kind;
         [Tooltip("Tiles one cell across (tools/voxelart Terrain_*). Each cell picks one and turns it a quarter turn at a time.")]
         [SerializeField] private List<VoxelModel> tiles = new List<VoxelModel>();
+        [Tooltip("Edge strips (tools/voxelart Terrain_*Rim), laid along every side of a cell that borders other ground: the " +
+                 "ash's glowing rim, the ice's frost, the water's foam. Each strip lies along one edge of its canvas (tools/voxelart rim_strip). Empty: no rim.")]
+        [SerializeField] private List<VoxelModel> rims = new List<VoxelModel>();
 
         public TerrainLook() { }
 
-        public TerrainLook(TerrainKind kind, IEnumerable<VoxelModel> tiles)
+        public TerrainLook(TerrainKind kind, IEnumerable<VoxelModel> tiles, IEnumerable<VoxelModel> rims = null)
         {
             this.kind = kind;
             this.tiles = new List<VoxelModel>(tiles);
+            this.rims = rims != null ? new List<VoxelModel>(rims) : new List<VoxelModel>();
         }
 
         public TerrainKind Kind => kind;
         public IReadOnlyList<VoxelModel> Tiles => tiles;
+        public IReadOnlyList<VoxelModel> Rims => rims;
     }
 
     /// <summary>
@@ -66,6 +71,24 @@ namespace Hordebreak.Data
         [Header("Look")]
         [SerializeField] private List<TerrainLook> looks = new List<TerrainLook>();
 
+        [Header("Ground life (Version_0.1): effects TerrainFxService plays on the patches")]
+        [Tooltip("A ripple ring where a body wades through water.")]
+        [SerializeField] private VfxCue wadeVfx;
+        [Tooltip("Rain drops ringing on water round the hero while it rains.")]
+        [SerializeField] private VfxCue rainRingVfx;
+        [Tooltip("Ice chips spraying back from a body sliding on ice (aligned to its slide).")]
+        [SerializeField] private VfxCue iceSlideVfx;
+        [Tooltip("Flames licking at the feet of whoever stands in ash.")]
+        [SerializeField] private VfxCue ashBurnVfx;
+        [Tooltip("Embers rising off the ash fields round the hero.")]
+        [SerializeField] private VfxCue ashEmberVfx;
+        [Tooltip("Seconds between the hero's own wade, slide and burn effects.")]
+        [SerializeField, Min(0.05f)] private float stepInterval = 0.28f;
+        [Tooltip("Seconds between tries at an ember or a rain ring round the hero; a try lands only on the right ground.")]
+        [SerializeField, Min(0.02f)] private float ambientInterval = 0.06f;
+        [Tooltip("How far from the hero embers rise and rain rings land, in world units.")]
+        [SerializeField, Min(1f)] private float ambientRadius = 10f;
+
         public float CellSize => cellSize;
         public IReadOnlyList<TerrainRule> Rules => rules;
         public float WaterSpeedFactor => waterSpeedFactor;
@@ -77,5 +100,13 @@ namespace Hordebreak.Data
         public bool FallingHazard => fallingHazard && boneFall != null;
         public BossAttack BoneFall => boneFall;
         public float FallingHazardStart => fallingHazardStart;
+        public VfxCue WadeVfx => wadeVfx;
+        public VfxCue RainRingVfx => rainRingVfx;
+        public VfxCue IceSlideVfx => iceSlideVfx;
+        public VfxCue AshBurnVfx => ashBurnVfx;
+        public VfxCue AshEmberVfx => ashEmberVfx;
+        public float StepInterval => stepInterval;
+        public float AmbientInterval => ambientInterval;
+        public float AmbientRadius => ambientRadius;
     }
 }

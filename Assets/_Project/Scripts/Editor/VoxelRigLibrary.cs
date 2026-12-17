@@ -59,18 +59,20 @@ namespace Hordebreak.EditorTools
             Material flash = VoxelModelLibrary.FlashMaterial();
             Material hurt = VoxelModelLibrary.HurtMaterial();
             Material actor = VoxelModelLibrary.ActorMaterial();
+            Material silhouette = VoxelModelLibrary.SilhouetteMaterial();
             foreach (string file in Directory.GetFiles(VoxelModelLibrary.Folder, "*" + RigSuffix))
             {
                 var data = JsonUtility.FromJson<RigJson>(File.ReadAllText(file));
                 if (string.IsNullOrEmpty(data.name)) throw new InvalidOperationException("[Hordebreak] Rig file without a name: " + file);
                 if (result.ContainsKey(data.name)) throw new InvalidOperationException("[Hordebreak] Two voxel rigs are called " + data.name);
-                result.Add(data.name, Import(data, models, actor, flash, hurt));
+                result.Add(data.name, Import(data, models, actor, flash, hurt, silhouette));
             }
             AssetDatabase.SaveAssets();
             return result;
         }
 
-        private static VoxelRig Import(RigJson data, IReadOnlyDictionary<string, VoxelModel> models, Material actor, Material flash, Material hurt)
+        private static VoxelRig Import(RigJson data, IReadOnlyDictionary<string, VoxelModel> models, Material actor, Material flash, Material hurt,
+            Material silhouette)
         {
             float voxel = Mathf.Max(1, data.pixelsPerVoxel) / (float)PixelGrid.PixelsPerUnit;
             string path = RigFolder + "/" + data.name + ".asset";
@@ -115,6 +117,7 @@ namespace Hordebreak.EditorTools
             so.FindProperty("material").objectReferenceValue = actor;
             so.FindProperty("flashMaterial").objectReferenceValue = flash;
             so.FindProperty("hurtMaterial").objectReferenceValue = hurt;
+            so.FindProperty("silhouetteMaterial").objectReferenceValue = silhouette;
             so.FindProperty("height").floatValue = data.height * voxel;
             so.FindProperty("source").stringValue = data.source ?? "";
             so.ApplyModifiedPropertiesWithoutUndo();

@@ -71,6 +71,31 @@ namespace Hordebreak.Core
         public TerrainKind KindOf(int x, int y) =>
             x >= 0 && y >= 0 && x < Side && y < Side ? (TerrainKind)cells[y * Side + x] : TerrainKind.None;
 
+        /// <summary>
+        /// The sides of cell (<paramref name="x"/>, <paramref name="y"/>) that border another kind of ground, one bit each
+        /// (<see cref="SideSouth"/>, <see cref="SideWest"/>, <see cref="SideNorth"/>, <see cref="SideEast"/>): where a
+        /// patch's edge rim is laid. Going round the bits, each side is a quarter turn on from the one before.
+        /// </summary>
+        public int OpenSides(int x, int y)
+        {
+            TerrainKind kind = KindOf(x, y);
+            int sides = 0;
+            if (KindOf(x, y - 1) != kind) sides |= SideSouth;
+            if (KindOf(x - 1, y) != kind) sides |= SideWest;
+            if (KindOf(x, y + 1) != kind) sides |= SideNorth;
+            if (KindOf(x + 1, y) != kind) sides |= SideEast;
+            return sides;
+        }
+
+        /// <summary>The -y side (bit 0 of <see cref="OpenSides"/>).</summary>
+        public const int SideSouth = 1;
+        /// <summary>The -x side (bit 1).</summary>
+        public const int SideWest = 2;
+        /// <summary>The +y side (bit 2).</summary>
+        public const int SideNorth = 4;
+        /// <summary>The +x side (bit 3).</summary>
+        public const int SideEast = 8;
+
         /// <summary>What lies under <paramref name="point"/>.</summary>
         public TerrainKind KindAt(Vector2 point) => CellOf(point, out int x, out int y) ? (TerrainKind)cells[y * Side + x] : TerrainKind.None;
 

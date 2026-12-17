@@ -1,0 +1,11 @@
+{
+  "name": "Terrain_IceRim1",
+  "slices": 1,
+  "width": 28,
+  "depth": 28,
+  "pixelsPerVoxel": 1,
+  "voxels": 81,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "twinkle",
+  "shadow": false
+}

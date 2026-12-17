@@ -19,7 +19,8 @@ namespace Hordebreak.Tests
         [Test]
         public void FlatLayers_StackBottomToTop_AndUprightThingsStandOnTheGround()
         {
-            Assert.Less(PixelGrid.GroundLayer, PixelGrid.DecalLayer);
+            Assert.Less(PixelGrid.GroundLayer, PixelGrid.TerrainLayer);
+            Assert.Less(PixelGrid.TerrainLayer, PixelGrid.DecalLayer);
             Assert.Less(PixelGrid.DecalLayer, PixelGrid.LightLayer);
             Assert.Less(PixelGrid.LightLayer, PixelGrid.ShadowLayer);
             Assert.AreEqual(0f, PixelGrid.ActorLayer, "Bodies stand with their feet on the ground; the depth buffer sorts them.");

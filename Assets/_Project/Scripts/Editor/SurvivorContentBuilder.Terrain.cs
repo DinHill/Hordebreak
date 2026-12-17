@@ -57,6 +57,14 @@ namespace Hordebreak.EditorTools
 
         private const int TileVariants = 3;
 
+        /// <summary>The edge rims for each flat kind (tools/voxelart: Terrain_WaterRim1..2 and so on); cliffs have none.</summary>
+        private static readonly (TerrainKind kind, string rim)[] TerrainRims =
+        {
+            (TerrainKind.Water, "Terrain_WaterRim"), (TerrainKind.Ash, "Terrain_AshRim"), (TerrainKind.Ice, "Terrain_IceRim"),
+        };
+
+        private const int RimVariants = 2;
+
         /// <summary>The stage's TerrainConfig at Stages/&lt;id&gt;/TerrainConfig, or null for a stage of plain ground.</summary>
         private static TerrainConfig BuildTerrain(string dir, Func<TerrainRule[]> recipe)
         {
@@ -74,8 +82,22 @@ namespace Hordebreak.EditorTools
                 tiles.arraySize = TileVariants;
                 for (int v = 0; v < TileVariants; v++)
                     tiles.GetArrayElementAtIndex(v).objectReferenceValue = Model(TerrainTiles[i].tile + (v + 1));
+                string rimName = null;
+                foreach ((TerrainKind kind, string rim) r in TerrainRims)
+                    if (r.kind == TerrainTiles[i].kind) rimName = r.rim;
+                SerializedProperty rims = look.FindPropertyRelative("rims");
+                rims.arraySize = rimName != null ? RimVariants : 0;
+                for (int v = 0; rimName != null && v < RimVariants; v++)
+                    rims.GetArrayElementAtIndex(v).objectReferenceValue = Model(rimName + (v + 1));
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // The ground's life (TerrainFxService): wired every build, like the tiles.
+            SetCue(terrain, "wadeVfx", new VfxCue(Fx("WadeRipple"), 1f, minInterval: 0.05f));
+            SetCue(terrain, "rainRingVfx", new VfxCue(Fx("RainRing"), 1f, minInterval: 0.02f));
+            SetCue(terrain, "iceSlideVfx", new VfxCue(Fx("IceSlide"), 1f, alignToDirection: true, minInterval: 0.05f));
+            SetCue(terrain, "ashBurnVfx", new VfxCue(Fx("AshBurn"), 1f, minInterval: 0.07f));
+            SetCue(terrain, "ashEmberVfx", new VfxCue(Fx("AshEmber"), 1f));
             EditorUtility.SetDirty(terrain);
             return terrain;
         }

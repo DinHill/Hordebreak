@@ -151,33 +151,64 @@ namespace Hordebreak.Gameplay
         }
 
         // One tile per hazard cell, its variant and quarter turn picked by the cell so the same map always looks the same.
+        // Flat tiles (water, ash, ice) are squashed to PixelGrid.TerrainLayer, so everything laid on the ground (auras,
+        // shadows, warning marks) draws over a patch; each side that borders other ground gets an edge rim a hair above
+        // the tile, the rims along x and along y at two heights so where they cross at a corner they never z-fight.
         private void AddTerrainTiles()
         {
             TerrainMap ground = terrain != null ? terrain.Map : null;
             if (ground == null) return;
             var tileSets = new Dictionary<VoxelModel, ChunkedInstances>();
-            var scale = new Vector3(ground.CellSize, ground.CellSize, ground.CellSize);
+            float cell = ground.CellSize;
             foreach (TerrainLook look in terrain.Config.Looks)
             {
                 if (look == null || look.Tiles.Count == 0) continue;
+                bool flat = look.Kind != TerrainKind.Cliff;
                 for (int y = 0; y < ground.Side; y++)
                 for (int x = 0; x < ground.Side; x++)
                 {
                     if (ground.KindOf(x, y) != look.Kind) continue;
                     uint hash = CellHash(x, y);
-                    VoxelModel model = look.Tiles[(int)(hash % (uint)look.Tiles.Count)];
-                    if (model == null || model.Mesh == null || model.Material == null) continue;
-                    if (!tileSets.TryGetValue(model, out ChunkedInstances set))
-                    {
-                        set = new ChunkedInstances(model.Mesh, model.Material, chunks.Count, model.CastsShadow);
-                        tileSets.Add(model, set);
-                        sets.Add(set);
-                    }
                     Vector2 at = ground.CenterOf(x, y);
+                    VoxelModel model = look.Tiles[(int)(hash % (uint)look.Tiles.Count)];
                     float yaw = (hash >> 8 & 3u) * 90f;
-                    set.Add(chunks.IndexOf(at), Matrix4x4.TRS(GroundPlane.ToWorld(at, 0f), Quaternion.Euler(0f, yaw, 0f), scale));
+                    PlaceTile(tileSets, model, at, yaw, flat ? FlatScale(model, cell, PixelGrid.TerrainLayer) : Vector3.one * cell);
+                    if (!flat || look.Rims.Count == 0) continue;
+                    int sides = ground.OpenSides(x, y);
+                    for (int side = 0; side < 4; side++)
+                    {
+                        if ((sides & 1 << side) == 0) continue;
+                        VoxelModel rim = look.Rims[(int)((hash >> 12) + (uint)side) % look.Rims.Count];
+                        float top = PixelGrid.TerrainLayer + (side % 2 == 0 ? RimLift : RimLift * 2f);
+                        PlaceTile(tileSets, rim, at, side * 90f + RimFacing, FlatScale(rim, cell, top));
+                    }
                 }
             }
+        }
+
+        /// <summary>Height of an edge rim's top above the tile it lies on; the rims along y lie twice as high.</summary>
+        private const float RimLift = 0.003f;
+
+        /// <summary>The turn that puts a rim's strip (its model's front edge) on the south side: side i adds i quarter turns.</summary>
+        private const float RimFacing = 180f;
+
+        private void PlaceTile(Dictionary<VoxelModel, ChunkedInstances> tileSets, VoxelModel model, Vector2 at, float yaw, Vector3 scale)
+        {
+            if (model == null || model.Mesh == null || model.Material == null) return;
+            if (!tileSets.TryGetValue(model, out ChunkedInstances set))
+            {
+                set = new ChunkedInstances(model.Mesh, model.Material, chunks.Count, model.CastsShadow);
+                tileSets.Add(model, set);
+                sets.Add(set);
+            }
+            set.Add(chunks.IndexOf(at), Matrix4x4.TRS(GroundPlane.ToWorld(at, 0f), Quaternion.Euler(0f, yaw, 0f), scale));
+        }
+
+        /// <summary>A cell-wide scale that squashes <paramref name="model"/> to lie with its top at <paramref name="top"/>.</summary>
+        private static Vector3 FlatScale(VoxelModel model, float cell, float top)
+        {
+            float height = model != null && model.Height > 0f ? model.Height : 1f;
+            return new Vector3(cell, top / height, cell);
         }
 
         private static uint CellHash(int x, int y)
