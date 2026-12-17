@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/82d567bd-e182-4e34-8c1c-857930363974
-
 # Hordebreak
 
 A survivor-like roguelite made in Unity 6.6. You move; your weapons fire on their own. Kill the horde, collect XP
