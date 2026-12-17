@@ -12,14 +12,19 @@ from real runs. The full design is in the GDD (Google Doc)
 and every number in the balance sheet (Google Sheet); see [design/game-brief.md](design/game-brief.md) for the
 short version.
 
+## Trailer
+
+<!-- Put the trailer here: on GitHub, edit this file, delete the line below, and drag
+     production/media/Hordebreak_trailer_readme.mp4 into its place. -->
+TRAILER VIDEO GOES HERE
+
+1:46, recorded from real runs at normal speed: the five stages, their weather and hazards, Break the horde, a
+Graveyard keeper's deal, both bosses and dawn.
+
 ## Play it
 
-1. Install **Unity 6000.6.6f1** (Unity 6.6) with Unity Hub, with the **Web Build Support** module,
-   [Git for Windows](https://git-scm.com/downloads/win) (with Git LFS) and [Python 3](https://www.python.org/)
-   (the Claude Code studio tooling needs it).
-2. Clone the repo and run the one-time [Git setup](docs/unity-guide.md#git-setup).
-3. In Unity Hub, choose **Add > Add project from disk** and pick the folder. The first import takes a few minutes.
-4. Press **Play**. Play always starts in `Assets/_Project/Scenes/Lobby.unity`.
+**[Play Hordebreak in your browser on itch.io](https://dinhill.itch.io/hordebreak)**: free, nothing to install.
+It runs in desktop browsers with a keyboard and mouse or a gamepad, and the save stays in that browser.
 
 | Action | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -37,6 +42,15 @@ short version.
 | Cheat panel (every build, the web build included) | F1 or ` (backquote; F1 opens the browser's help) | |
 
 Every key can be rebound in **Options > Keys**; gamepad buttons stay fixed.
+
+## Run it from source
+
+1. Install **Unity 6000.6.6f1** (Unity 6.6) with Unity Hub, with the **Web Build Support** module,
+   [Git for Windows](https://git-scm.com/downloads/win) (with Git LFS) and [Python 3](https://www.python.org/)
+   (the Claude Code studio tooling needs it).
+2. Clone the repo and run the one-time [Git setup](docs/unity-guide.md#git-setup).
+3. In Unity Hub, choose **Add > Add project from disk** and pick the folder. The first import takes a few minutes.
+4. Press **Play**. Play always starts in `Assets/_Project/Scenes/Lobby.unity`.
 
 ### The web build
 
