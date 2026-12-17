@@ -1,0 +1,11 @@
+{
+  "name": "Terrain_AshRim2",
+  "slices": 1,
+  "width": 28,
+  "depth": 28,
+  "pixelsPerVoxel": 1,
+  "voxels": 90,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "pulse",
+  "shadow": false
+}

@@ -6,6 +6,6 @@
   "pixelsPerVoxel": 1,
   "voxels": 576,
   "source": "tools/voxelart/build.py (sprite-stacking skill)",
-  "motion": "",
+  "motion": "twinkle",
   "shadow": false
 }

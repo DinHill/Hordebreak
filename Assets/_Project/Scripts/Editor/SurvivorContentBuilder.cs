@@ -533,6 +533,7 @@ namespace Hordebreak.EditorTools
                 GetOrAdd<PickupService>(game);
                 GetOrAdd<ProgressionService>(game);
                 GetOrAdd<VfxService>(game);
+                GetOrAdd<TerrainFxService>(game);
                 GetOrAdd<HostileShotService>(game);
                 GetOrAdd<TelegraphService>(game);
                 GetOrAdd<BossService>(game);

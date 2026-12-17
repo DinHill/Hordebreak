@@ -14,22 +14,22 @@
         </ui:VisualElement>
         <ui:VisualElement class="top-row" picking-mode="Ignore">
             <ui:VisualElement class="top-left" picking-mode="Ignore">
-                <ui:Label name="level-label" text="LV 1" class="stat" picking-mode="Ignore" />
+                <ui:Label name="level-label" text="LV 1" class="stat plate" picking-mode="Ignore" />
                 <ui:VisualElement name="weapon-slots" class="slot-row" picking-mode="Ignore" />
                 <ui:VisualElement name="passive-slots" class="slot-row slot-row--small" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:VisualElement class="top-center" picking-mode="Ignore">
-                <ui:Label name="time-label" text="00:00" class="timer" picking-mode="Ignore" />
+                <ui:Label name="time-label" text="00:00" class="timer plate" picking-mode="Ignore" />
                 <!-- Dawn's harvest countdown, then the endless loop ("LOOP 2"); hidden before dawn. -->
-                <ui:Label name="loop-label" text="" class="loop-label hidden" picking-mode="Ignore" />
+                <ui:Label name="loop-label" text="" class="loop-label plate hidden" picking-mode="Ignore" />
                 <!-- The weather (WeatherService): icon and countdown while it warns, its name while it blows. -->
-                <ui:VisualElement name="weather-box" class="weather-box hidden" picking-mode="Ignore">
+                <ui:VisualElement name="weather-box" class="weather-box plate hidden" picking-mode="Ignore">
                     <ui:VisualElement name="weather-icon" class="weather-icon" picking-mode="Ignore" />
                     <ui:Label name="weather-label" text="" class="weather-label" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <!-- A keeper's trial (KeeperService): its curse, the seconds left and a bar that drains; red while outside the ring. -->
                 <ui:VisualElement name="keeper-box" class="keeper-box hidden" picking-mode="Ignore">
-                    <ui:Label name="keeper-label" text="" class="keeper-label" picking-mode="Ignore" />
+                    <ui:Label name="keeper-label" text="" class="keeper-label plate" picking-mode="Ignore" />
                     <ui:VisualElement class="keeper-bar" picking-mode="Ignore">
                         <ui:VisualElement name="keeper-fill" class="keeper-fill" picking-mode="Ignore" />
                     </ui:VisualElement>
@@ -42,11 +42,11 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="top-right" picking-mode="Ignore">
-                <ui:VisualElement class="counter" picking-mode="Ignore">
+                <ui:VisualElement class="counter plate" picking-mode="Ignore">
                     <ui:Label name="kills-label" text="0" class="stat stat--right" picking-mode="Ignore" />
                     <ui:VisualElement class="counter-icon counter-icon--skull" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:VisualElement class="counter" picking-mode="Ignore">
+                <ui:VisualElement class="counter plate" picking-mode="Ignore">
                     <ui:Label name="gold-label" text="0" class="stat stat--right stat--gold" picking-mode="Ignore" />
                     <ui:VisualElement class="counter-icon counter-icon--gold" picking-mode="Ignore" />
                 </ui:VisualElement>

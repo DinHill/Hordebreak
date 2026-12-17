@@ -70,6 +70,9 @@ namespace Hordebreak.Gameplay
         /// <summary>The last direction the player moved in (unit length).</summary>
         public Vector2 Facing { get; private set; } = Vector2.up;
 
+        /// <summary>How fast and which way the hero moves on the ground, units per second (the wind's drift not counted).</summary>
+        public Vector2 Velocity => velocity;
+
         public float Radius => config.Radius;
         public bool IsInvulnerable => invulnerableFor > 0f;
 
@@ -158,7 +161,7 @@ namespace Hordebreak.Gameplay
         private RigBatch NewRig()
         {
             VoxelRig rig = Hero != null && Hero.Rig != null ? Hero.Rig : config.Rig;
-            return rig != null ? new RigBatch(rig, 1) : null;
+            return rig != null ? new RigBatch(rig, 1, silhouette: true) : null;
         }
 
         // 0.1: another hero picked in the lobby changes on the spot (HeroSwap: shrink, flash, spring back) instead of

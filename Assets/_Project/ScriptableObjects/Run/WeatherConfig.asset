@@ -113,8 +113,8 @@ MonoBehaviour:
     fog: {r: 0.09, g: 0.085, b: 0.07, a: 1}
     moonTint: {r: 1, g: 0.95, b: 0.85, a: 1}
     moonDim: 0.95
-    overlay: {r: 0.78, g: 0.72, b: 0.58, a: 0.27}
-    overlayAccent: {r: 0.78, g: 0.62, b: 0.3, a: 1}
+    overlay: {r: 0.84, g: 0.88, b: 0.92, a: 0.32}
+    overlayAccent: {r: 0.72, g: 0.52, b: 0.26, a: 0.95}
     grade: {r: 1, g: 0.97, b: 0.9, a: 0.1}
     cover: {r: 0, g: 0, b: 0, a: 0}
     wetness: 0
@@ -227,4 +227,4 @@ MonoBehaviour:
   overlayClearFade: 7
   coverSettleTime: 25
   coverClearTime: 12
-  lookVersion: 2
+  lookVersion: 3

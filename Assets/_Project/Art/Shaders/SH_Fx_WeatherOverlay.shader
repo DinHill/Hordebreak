@@ -55,6 +55,12 @@ Shader "Hordebreak/WeatherOverlay"
             // Near layers scroll this much faster than the ground: they hang closer to the camera.
             #define NEAR_PARALLAX 1.3
             #define MID_PARALLAX 1.12
+            // Wind's ground lines: units per second along the wind, width across it (units), and length as a share of width.
+            #define WIND_LINE_SPEED 11.0
+            #define WIND_LINE_WIDTH 0.09
+            #define WIND_LINE_STRETCH 30.0
+            // Only the noise's highest peaks become lines: few and far between.
+            #define WIND_LINE_PEAK 0.92h
             // Flat levels a bank of fog, smoke or snow is drawn in.
             #define BANDS 5.0h
 
@@ -279,14 +285,15 @@ Shader "Hordebreak/WeatherOverlay"
                 }
                 else if (mode == 3)
                 {
-                    // Wind: dust streaming low over the ground, leaves tumbling past, and the odd gust line in the air.
-                    half dust = Streamers(ground, t, groundWind * 9.0, 0.45, 9.0, 1.0);
-                    Over(acc, main, Stepped(dust * (0.4h + 0.6h * open) * gust, a) * mainA * 0.7h);
+                    // Wind (Version_0.1 map polish): thin pale gust lines racing low over the ground (pixel-hard, no banded
+                    // smears: the old dust bands read as brown stains), leaves tumbling past, and gust lines in the air.
+                    half dust = Streamers(ground, t, groundWind * WIND_LINE_SPEED, WIND_LINE_WIDTH, WIND_LINE_STRETCH, 1.0);
+                    Over(acc, main, step(WIND_LINE_PEAK, dust) * (0.35h + 0.65h * open) * gust * mainA);
                     float2 blow = screenWind * 190.0;
                     half leaf = max(Leaves(mid, t, 34.0, blow, 6.0, 0.3, 4.0),
                                     Leaves(near, t, 46.0, blow * 1.3, 9.0, 0.22, 6.0));
                     Over(acc, accent, leaf * accentA * (0.5h + 0.5h * gust));
-                    half gustLine = Streaks(near, t, screenWind, 0.035, 24.0, 330.0, 3.0, 11.0);
+                    half gustLine = Streaks(near, t, screenWind, 0.04, 30.0, 330.0, 3.0, 11.0);
                     Over(acc, half3(1, 1, 1), gustLine * mainA * 0.8h * (gust - 0.4h) * 1.6h);
                 }
                 else if (mode == 4)

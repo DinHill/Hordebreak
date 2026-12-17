@@ -53,6 +53,30 @@ namespace Hordebreak.Tests
         }
 
         [Test]
+        public void OpenSides_PatchEdges_AreTheSidesThatBorderOtherGround()
+        {
+            var map = new TerrainMap(HalfSize, Cell);
+            map.Set(5, 5, TerrainKind.Ice);
+            map.Set(6, 5, TerrainKind.Ice);
+            map.Set(5, 6, TerrainKind.Water);
+
+            int left = map.OpenSides(5, 5);
+
+            Assert.AreEqual(TerrainMap.SideSouth | TerrainMap.SideWest | TerrainMap.SideNorth, left);
+            Assert.AreEqual(TerrainMap.SideSouth | TerrainMap.SideNorth | TerrainMap.SideEast, map.OpenSides(6, 5));
+        }
+
+        [Test]
+        public void OpenSides_AtTheMapEdge_CountsOutsideAsPlainGround()
+        {
+            var map = new TerrainMap(HalfSize, Cell);
+            map.Set(0, 0, TerrainKind.Ash);
+
+            Assert.AreEqual(TerrainMap.SideSouth | TerrainMap.SideWest | TerrainMap.SideNorth | TerrainMap.SideEast, map.OpenSides(0, 0));
+            Assert.AreEqual(TerrainMap.SideWest, map.OpenSides(1, 0), "plain ground next to the patch borders it on that side only");
+        }
+
+        [Test]
         public void Move_IntoAWall_StopsShortOfIt()
         {
             TerrainMap map = WallAtTwo();

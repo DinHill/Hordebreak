@@ -63,6 +63,8 @@ project.local.yaml
 # Session checkpoint and audit trail: never committed
 production/session-state/
 production/session-logs/
+# Trailer renders: far over GitHub's 100 MB file limit; the README video is a GitHub upload
+production/media/*.mp4
 # Created on first use by /consistency-check and /architecture-review
 docs/consistency-failures.md
 

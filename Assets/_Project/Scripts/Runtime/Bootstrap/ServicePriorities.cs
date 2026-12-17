@@ -69,6 +69,8 @@ namespace Hordebreak.Bootstrap
         public const int StartCamera = 200;
         /// <summary>After the camera: effects hook its shake.</summary>
         public const int StartVfx = 205;
+        /// <summary>The ground's effects (TerrainFxService): after the effects, which it plays through.</summary>
+        public const int StartTerrainFx = 206;
         public const int StartHud = 210;
         public const int StartLobbyView = 210;
 
@@ -124,6 +126,8 @@ namespace Hordebreak.Bootstrap
         public const int TickPresentation = 200;
 
         /// <summary>Effects age and draw after this frame's hits, kills and pickups have raised their events.</summary>
+        /// <summary>The ground's effects (TerrainFxService): queued before the effects tick draws them.</summary>
+        public const int TickTerrainFx = 188;
         public const int TickVfx = 190;
         public const int TickMap = 195;
         public const int TickHud = 200;

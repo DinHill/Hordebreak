@@ -92,18 +92,76 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c07569099cd817443990233b6a31cc50, type: 2}
     - {fileID: 11400000, guid: 8b6a9777ea0a4874a8d1223d0aaee0ca, type: 2}
     - {fileID: 11400000, guid: e95e2cbf296bca54a8db8d161916d06d, type: 2}
+    rims:
+    - {fileID: 11400000, guid: a6e02a3decbe3434b870e23682c22029, type: 2}
+    - {fileID: 11400000, guid: 1c337cdfd0830154eb5e446c04d85d40, type: 2}
   - kind: 2
     tiles:
     - {fileID: 11400000, guid: 7fe5937c515bd19419564847056c8f48, type: 2}
     - {fileID: 11400000, guid: 10f93627096f6c8418c53fa997f787e4, type: 2}
     - {fileID: 11400000, guid: a5c4f6e05f53c994fbb672d3219f0bae, type: 2}
+    rims: []
   - kind: 3
     tiles:
     - {fileID: 11400000, guid: ad112f9c0b0582346be65b36a37ae00f, type: 2}
     - {fileID: 11400000, guid: a5c838232205cc34f9f7af41a9c977da, type: 2}
     - {fileID: 11400000, guid: f5f26adb2b34c8b4cbd8b8700123678d, type: 2}
+    rims:
+    - {fileID: 11400000, guid: f857b0919ac328c46be77f5e79692d44, type: 2}
+    - {fileID: 11400000, guid: 51a8a086c56d3a34ca4842bbef1028a0, type: 2}
   - kind: 4
     tiles:
     - {fileID: 11400000, guid: 8e388467f1893894b8798891819ee4b6, type: 2}
     - {fileID: 11400000, guid: e825c180e1474a54fb33f687255d043d, type: 2}
     - {fileID: 11400000, guid: 3de557e32715b3e4ea605f354aaa5c55, type: 2}
+    rims:
+    - {fileID: 11400000, guid: 11fbf41076d99c445a9594df782118ea, type: 2}
+    - {fileID: 11400000, guid: 6b9073e52d5b91440b1911b600a3e8af, type: 2}
+  wadeVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: dc1465cd49428b843aa57246e5391d2a, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.05
+    unscaledTime: 0
+  rainRingVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 2f4f243a06245304289c815db379afb3, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.02
+    unscaledTime: 0
+  iceSlideVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 21c082f0959d89046bce7fb33847d0e5, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 1
+    minInterval: 0.05
+    unscaledTime: 0
+  ashBurnVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 589f81384e806ba418e4add07f116ab2, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0.07
+    unscaledTime: 0
+  ashEmberVfx:
+    sheet: {fileID: 0}
+    sheetScale: 1
+    effect: {fileID: 11400000, guid: 7d67e7b88a0ab6d4ea64cbd0b0877ef4, type: 2}
+    scale: 1
+    followPlayer: 0
+    alignToDirection: 0
+    minInterval: 0
+    unscaledTime: 0
+  stepInterval: 0.28
+  ambientInterval: 0.06
+  ambientRadius: 10

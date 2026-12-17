@@ -423,8 +423,26 @@
 }
 
 .top-right {
-    width: 200px;
+    /* 0.1: as wide as .top-left, so .top-center (timer, weather, trial, boss bar) sits on the screen's centre line. */
+    width: 360px;
     align-items: flex-end;
+}
+
+/* 0.1: a dark plate behind HUD text that sits over the world (the same plate as the boss name), so it reads on
+   snow, ash and grass alike. */
+.plate {
+    background-color: rgba(10, 6, 12, 0.58);
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.stat.plate {
+    width: auto;
+    align-self: flex-start;
+}
+
+.counter.plate {
+    margin-bottom: 2px;
 }
 
 .counter {
@@ -562,6 +580,9 @@
     color: rgb(255, 120, 96);
     -unity-text-align: middle-center;
     text-shadow: 2px 2px 0 rgb(30, 6, 10);
+    /* 0.1: a dark plate, since a red banner over the Ashen Abbey's red ground was lost in it. */
+    background-color: rgba(10, 6, 12, 0.62);
+    padding: 2px 18px;
 }
 
 /* Level-up cards: kind tag, icon, title, text and level pips. */

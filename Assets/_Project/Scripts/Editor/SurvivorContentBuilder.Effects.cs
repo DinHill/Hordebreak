@@ -144,6 +144,24 @@ namespace Hordebreak.EditorTools
             Effect("SextonArrive",
                 Layer("Fx_WispSmoke", Burst(8, 1.4f, 0.4f, 1.4f, lift: 1.6f, drag: 1.5f, spin: 40f, height: 0.3f, startSize: 1.6f, endSize: 0.2f)),
                 Layer("Fx_Ring_Violet", Ring(0.9f, 0.5f, 4f, startSize: 1.8f, endSize: 0.3f, height: 0.1f)));
+            // The ground's life (Version_0.1 map polish, TerrainFxService): a ripple opening round a wading foot, drops ringing
+            // on water in the rain, ice chips spraying back from a slide, flames licking the feet of whoever stands in ash,
+            // and embers with a breath of smoke rising off the ash fields.
+            Effect("WadeRipple",
+                Layer("Fx_Ring_Foam", Ring(0.85f, 0.12f, 0.85f, startSize: 1f, endSize: 0.2f, height: 0.03f)),
+                Layer("Fx_Ring_Foam", Ring(0.7f, 0.08f, 0.5f, startSize: 1f, endSize: 0.2f, height: 0.03f, delay: 0.18f)));
+            Effect("RainRing",
+                Layer("Fx_Ring_Foam", Ring(0.5f, 0.04f, 0.32f, startSize: 1f, endSize: 0.1f, height: 0.03f)));
+            Effect("IceSlide",
+                Layer("Fx_IceChunk", Burst(3, 0.45f, 1.2f, 2.6f, spread: 70f, lift: 2f, gravity: 12f, spin: 540f, height: 0.1f, startSize: 0.6f, endSize: 0.3f)),
+                Layer("Fx_Shard_Ice", Burst(3, 0.3f, 1.5f, 3f, spread: 80f, lift: 1.2f, gravity: 8f, spin: 720f, height: 0.1f, startSize: 0.5f)));
+            Effect("AshBurn",
+                Layer("Fx_Shard_Fire", Burst(4, 0.5f, 0.2f, 0.7f, lift: 2.2f, gravity: -1.5f, drag: 1.5f, spin: 360f, height: 0.1f, startSize: 0.8f)),
+                Layer("Fx_Cinder", Burst(2, 0.7f, 0.3f, 0.9f, lift: 2.5f, gravity: 1f, spin: 360f, height: 0.2f, startSize: 0.5f)));
+            Effect("AshEmber",
+                Layer("Fx_Cinder", Burst(2, 1.6f, 0.1f, 0.4f, lift: 1.2f, gravity: -0.5f, drag: 0.5f, spin: 180f, height: 0.05f, startSize: 0.5f)),
+                Layer("Fx_Shard_Fire", Burst(1, 1.2f, 0.05f, 0.2f, lift: 1.6f, gravity: -0.4f, spin: 240f, height: 0.05f, startSize: 0.35f)),
+                Layer("Fx_AshPuff", Burst(1, 1.5f, 0f, 0.15f, lift: 0.7f, gravity: -0.2f, drag: 1f, spin: 30f, height: 0.1f, startSize: 0.3f, endSize: 0.8f)));
             Effect("CollectBurst",
                 Layer("Fx_Shard_Teal", Burst(3, 0.3f, 1f, 2f, lift: 2f, gravity: -2f, startSize: 0.8f, height: 0.5f)));
         }

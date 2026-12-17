@@ -30,6 +30,13 @@ namespace Hordebreak.EditorTools
         private const string SwayMaterialPath = Folder + "/M_Env_Voxel_Sway.mat";
         private const string FlickerMaterialPath = Folder + "/M_Env_Voxel_Flicker.mat";
         private const string DriftMaterialPath = Folder + "/M_Env_Voxel_Drift.mat";
+        private const string PulseMaterialPath = Folder + "/M_Env_Voxel_Pulse.mat";
+        private const string TwinkleMaterialPath = Folder + "/M_Env_Voxel_Twinkle.mat";
+        private const string SilhouetteMaterialPath = Folder + "/M_Actor_Silhouette.mat";
+        public const string SilhouetteShaderName = "Hordebreak/ActorSilhouette";
+
+        /// <summary>The stencil value the character materials write: the silhouette is never drawn over it.</summary>
+        private const float CharacterStencil = 1f;
 
         /// <summary>How bright glowing voxels shine (the shader's _GlowIntensity): just past white, so they bloom but keep their colour.</summary>
         private const float GlowIntensity = 1.6f;
@@ -41,7 +48,7 @@ namespace Hordebreak.EditorTools
             public string name;
             public int slices, width, depth, pixelsPerVoxel;
             public string source;
-            public string motion = "";  // "", "sway", "flicker" or "drift": picks the material
+            public string motion = "";  // "", "sway", "flicker", "drift", "pulse" or "twinkle": picks the material
             public bool shadow = true;
         }
 
@@ -55,10 +62,17 @@ namespace Hordebreak.EditorTools
             ("flicker", FlickerMaterialPath, "M_Env_Voxel_Flicker",
                 new[] { ("_FlickerAmount", 0.035f), ("_FlickerStretch", 0.07f), ("_FlickerSpeed", 11f) }),
             ("drift", DriftMaterialPath, "M_Env_Voxel_Drift", new[] { ("_DriftRadius", 0.45f), ("_DriftBob", 0.18f), ("_DriftSpeed", 0.9f) }),
+            // Molten cracks (Ashen Abbey ash): a slow, deep swell travelling over the crust, a little out of step per pixel.
+            ("pulse", PulseMaterialPath, "M_Env_Voxel_Pulse",
+                new[] { ("_GlowPulse", 0.6f), ("_GlowPulseSpeed", 1.7f), ("_GlowPulseScatter", 0.2f), ("_GlowPulseTravel", 0.4f), ("_GlowPulseSharp", 1f) }),
+            // Glints on water and ice: each art pixel flashes on its own, briefly, and rests on its moonlit colour.
+            ("twinkle", TwinkleMaterialPath, "M_Env_Voxel_Twinkle",
+                new[] { ("_GlowPulse", 1f), ("_GlowPulseSpeed", 2.4f), ("_GlowPulseScatter", 1f), ("_GlowPulseTravel", 0f), ("_GlowPulseSharp", 6f) }),
         };
 
         private static readonly string[] MotionProperties =
-            { "_SwayAmount", "_SwaySpeed", "_FlickerAmount", "_FlickerStretch", "_FlickerSpeed", "_DriftRadius", "_DriftBob", "_DriftSpeed" };
+            { "_SwayAmount", "_SwaySpeed", "_FlickerAmount", "_FlickerStretch", "_FlickerSpeed", "_DriftRadius", "_DriftBob", "_DriftSpeed",
+              "_GlowPulse", "_GlowPulseSpeed", "_GlowPulseScatter", "_GlowPulseTravel", "_GlowPulseSharp" };
 
         /// <summary>Imports or updates every model under Art/Voxel. Returns them by name; empty if the folder is missing.</summary>
         public static Dictionary<string, VoxelModel> ImportAll()
@@ -166,8 +180,32 @@ namespace Hordebreak.EditorTools
             actor.SetFloat("_Wrap", 0.4f);
             actor.SetColor("_ShadowTint", new Color(0.7f, 0.72f, 0.9f, 1f));
             actor.SetFloat("_SeeThrough", 0f);
+            actor.SetFloat("_StencilRef", CharacterStencil); // marks the characters: their silhouettes never cover them
+            actor.SetFloat("_StencilPass", (float)StencilOp.Replace);
             EditorUtility.SetDirty(actor);
             return actor;
+        }
+
+        /// <summary>
+        /// The see-through shape of the hero and the bosses (SH_Actor_Silhouette): pale moonlight on a pixel dither, drawn
+        /// where a cliff or a tree hides them.
+        /// </summary>
+        public static Material SilhouetteMaterial()
+        {
+            Shader shader = Shader.Find(SilhouetteShaderName);
+            if (shader == null) throw new InvalidOperationException("[Hordebreak] Shader not found: " + SilhouetteShaderName);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(SilhouetteMaterialPath);
+            if (material == null)
+            {
+                material = new Material(shader) { name = "M_Actor_Silhouette" };
+                AssetDatabase.CreateAsset(material, SilhouetteMaterialPath);
+            }
+            material.shader = shader;
+            material.SetColor("_SilhouetteColor", new Color(0.78f, 0.88f, 1f, 0.6f));
+            material.SetFloat("_CheckerShare", 0.75f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         /// <summary>The hit-flash material: the characters' material drawn white (_Flash = 1). A monster just hit draws with it.</summary>
