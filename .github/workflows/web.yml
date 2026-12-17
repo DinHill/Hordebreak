@@ -28,7 +28,7 @@ permissions:
 jobs:
   test:
     name: EditMode tests
-    runs-on: ubuntu-24.04   # pinned: on ubuntu-latest (26.04, kernel 7.0) Unity is killed at startup, exit 137
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: read
@@ -77,12 +77,14 @@ jobs:
           git add .
           git reset --hard
 
+      # v2 (2026-12-17): starts a fresh Library. Re-importing 0.1's map polish into the 2026-12-16 Library
+      # got Unity killed (exit 137) every run; a clean import or an exact cache hit works.
       - name: Restore Library cache (EditMode)
         uses: actions/cache@v4
         with:
           path: Library
-          key: Library-EditMode-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-EditMode-
+          key: Library-EditMode-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-EditMode-v2-
 
       - name: Run EditMode tests
         id: tests
@@ -103,7 +105,7 @@ jobs:
   build:
     name: Web build
     needs: test
-    runs-on: ubuntu-24.04   # pinned: on ubuntu-latest (26.04, kernel 7.0) Unity is killed at startup, exit 137
+    runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -149,12 +151,14 @@ jobs:
           git add .
           git reset --hard
 
+      # v2 (2026-12-17): starts a fresh Library. Re-importing 0.1's map polish into the 2026-12-16 Library
+      # got Unity killed (exit 137) every run; a clean import or an exact cache hit works.
       - name: Restore Library cache (WebGL)
         uses: actions/cache@v4
         with:
           path: Library
-          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-WebGL-
+          key: Library-WebGL-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-WebGL-v2-
 
       - name: Build web player
         uses: game-ci/unity-builder@v4.8.2        # first v4 release with Unity 6.6's 1 GiB shared memory
@@ -181,7 +185,7 @@ jobs:
     name: Deploy to itch.io
     needs: build
     if: github.event_name == 'push' || inputs.deploy
-    runs-on: ubuntu-24.04   # pinned: on ubuntu-latest (26.04, kernel 7.0) Unity is killed at startup, exit 137
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check the itch settings
