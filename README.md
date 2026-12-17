@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/82d567bd-e182-4e34-8c1c-857930363974
+
 # Hordebreak
 
 A survivor-like roguelite made in Unity 6.6. You move; your weapons fire on their own. Kill the horde, collect XP
@@ -13,14 +17,7 @@ and every number in the balance sheet (Google Sheet); see [design/game-brief.md]
 short version.
 
 ## Trailer
-
-<!-- Put the trailer here: on GitHub, edit this file, delete the line below, and drag
-     production/media/Hordebreak_trailer_readme.mp4 into its place. -->
-TRAILER VIDEO GOES HERE
-
-1:46, recorded from real runs at normal speed: the five stages, their weather and hazards, Break the horde, a
-Graveyard keeper's deal, both bosses and dawn.
-
+https://github.com/user-attachments/assets/e8b2d97a-8435-4e41-b990-1421f6a7639c
 ## Play it
 
 **[Play Hordebreak in your browser on itch.io](https://dinhill.itch.io/hordebreak)**: free, nothing to install.
