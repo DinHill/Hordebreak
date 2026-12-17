@@ -43,6 +43,18 @@ jobs:
         with:
           large-packages: false
           tool-cache: false
+          swap-storage: false    # the next step owns the swap
+
+      - name: Add swap (Unity's peaks pass the runner's 16 GB RAM; without swap it is killed, exit 137)
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile
+          if mountpoint -q /mnt; then f=/mnt/swapfile; n=12G; else f=/swapfile; n=8G; fi
+          sudo fallocate -l "$n" "$f"
+          sudo chmod 600 "$f"
+          sudo mkswap "$f"
+          sudo swapon "$f"
+          free -h
 
       - name: Checkout (no LFS yet)
         uses: actions/checkout@v4
@@ -103,6 +115,18 @@ jobs:
         with:
           large-packages: false
           tool-cache: false
+          swap-storage: false    # the next step owns the swap
+
+      - name: Add swap (Unity's peaks pass the runner's 16 GB RAM; without swap it is killed, exit 137)
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile
+          if mountpoint -q /mnt; then f=/mnt/swapfile; n=12G; else f=/swapfile; n=8G; fi
+          sudo fallocate -l "$n" "$f"
+          sudo chmod 600 "$f"
+          sudo mkswap "$f"
+          sudo swapon "$f"
+          free -h
 
       - name: Checkout (no LFS yet)
         uses: actions/checkout@v4
