@@ -979,11 +979,12 @@
 /* Each popup (level-up, the keeper's deal, chest, dawn, end of run, shop, heroes) is as big as its content, never
    smaller than 560 wide, so a short one like the chest is not a small island in a big empty frame. Only the options
    (the lobby's and the pause screen's) keep one fixed window, 840 x 640 at the 1280 x 720 reference: their tabs sit
-   at the top and their buttons at the bottom, so switching tabs moves nothing. */
+   at the top and their buttons at the bottom, so switching tabs moves nothing. A popup never shrinks to the screen:
+   one that does not fit (an ultrawide, text and menus at 115%) is drawn smaller as a whole by PopupMotion (Core
+   PopupFit), so its text, cards and buttons keep their places instead of being squeezed into each other. */
 .popup {
     min-width: 560px;
-    max-width: 96%;
-    max-height: 96%;
+    flex-shrink: 0;
     justify-content: center;
     padding: 28px 36px 30px 36px;
 }
@@ -1010,7 +1011,8 @@
     margin: 0 6px;
 }
 
-/* Open and close (PopupMotion): the backdrop fades and the window grows into place; closing is a quicker fade. */
+/* Open and close (PopupMotion): the backdrop fades and the window grows into place; closing is a quicker fade. The
+   window's scale (0.9 opening, 0.95 closing, times its fit to the screen) is set by PopupMotion, not here. */
 .overlay {
     transition-property: opacity;
     transition-duration: 0.16s;
@@ -1028,7 +1030,6 @@
 }
 
 .popup--enter > .popup {
-    scale: 0.9 0.9;
     translate: 0 14px;
 }
 
@@ -1039,7 +1040,6 @@
 }
 
 .popup--leave > .popup {
-    scale: 0.95 0.95;
     transition-duration: 0.12s;
     transition-timing-function: ease-in-cubic;
 }
