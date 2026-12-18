@@ -26,6 +26,10 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float bobHeight = 0.08f;
         [Tooltip("Bobs per second.")]
         [SerializeField, Min(0f)] private float bobRate = 0.6f;
+        [Tooltip("The light pool under each gem (0.1 readability): one looping run (tools/pixelart, GemGlow).")]
+        [SerializeField] private SpriteSheet glow;
+        [Tooltip("Breaths a second of a gem's light pool.")]
+        [SerializeField, Min(0f)] private float glowRate = 0.7f;
 
         public int MaxGems => maxGems;
         public float MagnetSpeed => magnetSpeed;
@@ -37,5 +41,7 @@ namespace Hordebreak.Data
         public float HoverHeight => hoverHeight;
         public float BobHeight => bobHeight;
         public float BobRate => bobRate;
+        public SpriteSheet Glow => glow;
+        public float GlowRate => glowRate;
     }
 }

@@ -21,6 +21,9 @@
 // flash one art pixel at a time. Off (0) by default; the "pulse" and "twinkle" materials turn it on.
 // Characters (Version_0.1): the character materials write 1 to the stencil, so the silhouette drawn where the hero or a
 // boss is hidden (SH_Actor_Silhouette) never covers a character standing in front.
+// Under the HUD (Version_0.1 polish): a character material (_HudFade above 0) dithers away that share of its pixels
+// inside the HUD's top plates (screen rectangles set by Hordebreak.UI.HudView), so the timer, the boss bar and the
+// banners read over a passing monster. Uniform early-outs keep props and the lobby (no rectangles) on the plain path.
 // Keywords: URP's main-light shadow and fog variants, plus instancing. Motion adds none.
 Shader "Hordebreak/Voxel"
 {
@@ -58,6 +61,8 @@ Shader "Hordebreak/Voxel"
         [Header(Stencil)]
         _StencilRef ("Stencil value written (1 on characters)", Range(0, 255)) = 0
         [Enum(UnityEngine.Rendering.StencilOp)] _StencilPass ("Stencil write (Replace on characters, Keep elsewhere)", Float) = 0
+        [Header(HUD)]
+        _HudFade ("Share dithered away under the HUD plates (characters)", Range(0, 1)) = 0
     }
 
     SubShader
@@ -92,6 +97,7 @@ Shader "Hordebreak/Voxel"
             half _GlowPulseSharp;
             half _IsEffect;
             half _IsThreat;
+            half _HudFade;
         CBUFFER_END
 
         // Options (Hordebreak.Gameplay.DisplayOptions sets them; unset globals read 0, the full look):
@@ -207,6 +213,33 @@ Shader "Hordebreak/Voxel"
         {
             if (_IsEffect < 0.5h || _HordebreakEffectFade <= 0.0h) return; // uniform per draw
             clip(BayerDither(pixel) - _HordebreakEffectFade);
+        }
+
+        // The HUD's top plates, set every frame by Hordebreak.UI.HudView: up to HUD_PLATE_MAX screen rectangles in viewport
+        // units (xMin, yMin, xMax, yMax; 0,0 is the bottom left), the first _HordebreakHudPlateCount of them in use. Unset
+        // globals read 0: no plates (the lobby, the title).
+        #define HUD_PLATE_MAX 4
+        float4 _HordebreakHudPlates[HUD_PLATE_MAX];
+        float _HordebreakHudPlateCount;
+
+        // Dithers away _HudFade of a character's pixels inside the HUD plates: a screen door, so pixel art keeps hard edges.
+        void HudPlateClip(float3 positionWS, float2 pixel)
+        {
+            if (_HudFade <= 0.0h || _HordebreakHudPlateCount < 0.5) return; // uniform per draw
+            // The viewport point the camera puts this fragment at; _ProjectionParams.x undoes a flipped projection.
+            float4 clipPosition = TransformWorldToHClip(positionWS);
+            float2 ndc = clipPosition.xy / clipPosition.w;
+            float2 viewport = float2(ndc.x, ndc.y * _ProjectionParams.x) * 0.5 + 0.5;
+            half inside = 0.0h;
+            [unroll] for (int i = 0; i < HUD_PLATE_MAX; i++)
+            {
+                float4 plate = _HordebreakHudPlates[i];
+                float2 above = step(plate.xy, viewport);
+                float2 below = step(viewport, plate.zw);
+                half used = (half)step((float)i + 0.5, _HordebreakHudPlateCount);
+                inside = max(inside, (half)(above.x * above.y * below.x * below.y) * used);
+            }
+            clip(BayerDither(pixel) - inside * _HudFade);
         }
 
         // Share of the weather fog on a pixel at positionWS: 0 inside the sight radius round the hero, 1 past the fade, in
@@ -342,6 +375,7 @@ Shader "Hordebreak/Voxel"
             {
                 SeeThroughClip(input.positionWS, input.positionCS.xy);
                 EffectFadeClip(input.positionCS.xy);
+                HudPlateClip(input.positionWS, input.positionCS.xy);
                 Light moon = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 n = normalize(input.normalWS);
                 half wrapped = saturate((dot(n, moon.direction) + _Wrap) / (1.0h + _Wrap));
@@ -451,6 +485,7 @@ Shader "Hordebreak/Voxel"
             {
                 SeeThroughClip(input.positionWS, input.positionCS.xy);
                 EffectFadeClip(input.positionCS.xy);
+                HudPlateClip(input.positionWS, input.positionCS.xy);
                 return input.positionCS.z;
             }
             ENDHLSL

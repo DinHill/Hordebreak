@@ -754,6 +754,8 @@ MonoBehaviour:
   startPriority: 206
   tickPriority: 188
   monstersPerFrame: 6
+  hordeInterval: 0.3
+  hordeReach: 12
   movingSpeed: 0.6
   rainRingFloor: 0.2
 --- !u!1 &289996089

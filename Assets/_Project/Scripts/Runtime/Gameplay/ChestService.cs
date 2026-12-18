@@ -13,14 +13,15 @@ namespace Hordebreak.Gameplay
         public Vector2 Position;
         public ChestKind Kind;
         public bool Opened;
-        /// <summary>Seconds on the ground: drives the beam's animation.</summary>
+        /// <summary>Seconds on the ground: drives its light pool's glint.</summary>
         public float Age;
         /// <summary>Seconds since it was opened: it lingers open for <see cref="ChestConfig.OpenLinger"/>, then goes.</summary>
         public float OpenAge;
     }
 
     /// <summary>
-    /// Chests: an elite drops an elite chest and a boss a boss chest where it dies, marked by a beam of light. Walking onto
+    /// Chests: an elite drops an elite chest and a boss a boss chest where it dies, marked by a
+    /// gold light pool that glints (0.1 readability; it was a pillar of light). Walking onto
     /// one opens it: the world freezes (<see cref="RunPhase.Chest"/>) while its items show. The items are rolled by
     /// <see cref="ChestRoll"/> and applied to the build at once: a boss chest gives every ready evolution first; an item
     /// with nothing left to upgrade pays out gold and a heal. The reveal closes by <see cref="Collect"/> (the HUD's button
@@ -45,7 +46,7 @@ namespace Hordebreak.Gameplay
         private readonly List<UpgradeOffer> scratch = new List<UpgradeOffer>(32);
         private readonly List<UpgradeOffer> items = new List<UpgradeOffer>(8);
         private InstancedBatch eliteBatch, eliteOpenBatch, bossBatch, bossOpenBatch;
-        private SpriteBatch beams;
+        private SpriteBatch glows;
         private float revealTimer;
 
         public int StartPriority => startPriority;
@@ -106,7 +107,7 @@ namespace Hordebreak.Gameplay
             eliteOpenBatch = Batch(config.EliteOpenModel, capacity);
             bossBatch = Batch(config.BossModel, capacity);
             bossOpenBatch = Batch(config.BossOpenModel, capacity);
-            if (config.Beam != null) beams = new SpriteBatch(config.Beam, capacity);
+            if (config.Glow != null) glows = new SpriteBatch(config.Glow, capacity);
             enemies.OnEnemyKilled += OnEnemyKilled;
         }
 
@@ -252,7 +253,7 @@ namespace Hordebreak.Gameplay
             eliteOpenBatch?.Clear();
             bossBatch?.Clear();
             bossOpenBatch?.Clear();
-            beams?.Clear();
+            glows?.Clear();
             // Chests face the camera, so their lids and locks read. GroundYaw counts counter-clockwise seen from above,
             // Unity's yaw clockwise: -yaw lines a chest's width up with the screen, its lock toward the camera.
             float yaw = 0f;
@@ -264,14 +265,14 @@ namespace Hordebreak.Gameplay
                 bool boss = c.Kind == ChestKind.Boss;
                 InstancedBatch batch = c.Opened ? (boss ? bossOpenBatch : eliteOpenBatch) : (boss ? bossBatch : eliteBatch);
                 batch?.Add(Matrix4x4.TRS(GroundPlane.ToWorld(c.Position, 0f), facing, Vector3.one));
-                if (!c.Opened && beams != null)
-                    beams.Add(c.Position, 0f, beams.Sheet.FrameAt(c.Age), false, false, 0f, config.BeamScale);
+                // ChestGlow's runs: an elite chest's pool, then a boss chest's wider one; the glint starts as it lands.
+                if (!c.Opened) glows?.Add(c.Position, PixelGrid.DecalLayer, PickupGlow.Frame(boss ? 1 : 0, c.Age, config.GlowRate, 0f));
             }
+            glows?.Draw();
             eliteBatch?.Draw();
             eliteOpenBatch?.Draw();
             bossBatch?.Draw();
             bossOpenBatch?.Draw();
-            beams?.Draw();
         }
     }
 }

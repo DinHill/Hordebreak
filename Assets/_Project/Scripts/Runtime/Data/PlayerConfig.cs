@@ -36,6 +36,10 @@ namespace Hordebreak.Data
         [SerializeField, Min(0.1f)] private float gaitBlendSpeed = 8f;
         [Tooltip("0.1: seconds the hero takes to change on the spot when another is picked in the lobby (shrink, flash, spring back). 0 swaps at once.")]
         [SerializeField, Min(0f)] private float heroSwapSeconds = 0.5f;
+        [Tooltip("0.1 readability: a flat ring drawn on the ground under the hero, so they are found at a glance. Empty: none.")]
+        [SerializeField] private SpriteSheet heroRing;
+        [Tooltip("The ring's size against its art (40 px, about 1.7 units across at 1).")]
+        [SerializeField, Min(0.1f)] private float heroRingScale = 1f;
 
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
@@ -51,5 +55,9 @@ namespace Hordebreak.Data
         public float TurnSpeed => turnSpeed;
         public float GaitBlendSpeed => gaitBlendSpeed;
         public float HeroSwapSeconds => heroSwapSeconds;
+        /// <summary>The flat ring under the hero (0.1), or null for none.</summary>
+        public SpriteSheet HeroRing => heroRing;
+        /// <summary>The hero ring's size against its art.</summary>
+        public float HeroRingScale => heroRingScale;
     }
 }

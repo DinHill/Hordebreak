@@ -26,3 +26,5 @@ MonoBehaviour:
   turnSpeed: 900
   gaitBlendSpeed: 8
   heroSwapSeconds: 0.5
+  heroRing: {fileID: 11400000, guid: d060c06faa66eba41907e9fd6743db7d, type: 2}
+  heroRingScale: 1

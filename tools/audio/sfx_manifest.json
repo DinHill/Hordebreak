@@ -62,11 +62,11 @@
       "description": "Blade swish: resonant band-passed noise sweeping up then down."
     },
     {
-      "name": "Fire_Missiles",
-      "file": "Assets/_Project/Audio/Sfx/Fire_Missiles.wav",
-      "duration_s": 0.25,
+      "name": "Fire_Skulls",
+      "file": "Assets/_Project/Audio/Sfx/Fire_Skulls.wav",
+      "duration_s": 0.34,
       "peak_dbfs": -4.0,
-      "description": "Small rocket launch: a square pop dropping in pitch under a rising exhaust hiss."
+      "description": "Ghostly whoosh: breathy noise sweeping up under a hollow wail sliding down, in a crypt reverb."
     },
     {
       "name": "Fire_PoisonCloud",
@@ -111,11 +111,11 @@
       "description": "Spirit orb hit: a soft round sine drop with a faint puff."
     },
     {
-      "name": "Hit_Missile",
-      "file": "Assets/_Project/Audio/Sfx/Hit_Missile.wav",
-      "duration_s": 0.18,
+      "name": "Hit_Skull",
+      "file": "Assets/_Project/Audio/Sfx/Hit_Skull.wav",
+      "duration_s": 0.16,
       "peak_dbfs": -6.0,
-      "description": "Small explosion: a crushed noise burst closing down over a falling sub thump."
+      "description": "Ghostfire puff: a soft noise burst closing down over a hollow bone knock and a fading shimmer."
     },
     {
       "name": "Hit_Thunder",

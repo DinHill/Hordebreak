@@ -1,0 +1,15 @@
+{
+  "name": "SkullFire",
+  "source": "hordebreak:projectiles",
+  "frameWidth": 54,
+  "frameHeight": 23,
+  "columns": 3,
+  "rows": 4,
+  "frameCount": 12,
+  "fps": 20,
+  "loop": true,
+  "pivotX": 44,
+  "pivotY": 12,
+  "render": "blend",
+  "animate": false
+}

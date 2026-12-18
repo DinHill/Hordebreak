@@ -73,7 +73,7 @@ Enemies walk straight at the player, push apart from each other, and hurt on tou
 | Lightning Strike | 2 random enemies within 11 units | 18 | 2.2 s | everything within 1.2 units of each |
 | Holy Aura | a ring 2.4 units round the player | 4 | 0.6 s | always on; hurts every cooldown |
 | Scythe Reap | a 140-degree arc 2.6 units deep where you are moving | 16 | 1.4 s | extra projectiles add sweeps round you |
-| Homing Missiles | 2 missiles at the nearest enemy, fanned 70 degrees | 8 | 1.3 s | turn 260 degrees a second toward the nearest enemy |
+| Seeker Skulls (was Homing Missiles) | 2 burning skulls at the nearest enemy, fanned 70 degrees | 8 | 1.3 s | turn 260 degrees a second toward the nearest enemy |
 | Poison Cloud | a cloud on a random enemy within 9 units | 3 | 3 s | 1.8 units wide, lasts 4 s, hurts every 0.4 s |
 
 Every weapon after Arc Bolt is a level-up unlock. Multishot adds a projectile, orb, strike, sweep or cloud. The

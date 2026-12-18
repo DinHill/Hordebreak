@@ -44,6 +44,10 @@ namespace Hordebreak.EditorTools
         private static readonly Vector3 MoonAngles = new Vector3(55f, 35f, 0f);
         private static readonly Color MoonColor = new Color(0.72f, 0.82f, 1f);
         private const float MoonIntensity = 1.1f;
+        // The Seeker Skulls (0.1, were Homing Missiles): applied on every build, so existing assets take the new name.
+        private const string SeekerName = "Seeker Skulls";
+        private const string SeekerText = "Burning skulls that hunt down the nearest enemy.";
+        private const string SeekerUnlockText = "New weapon: burning skulls that hunt the nearest enemy.";
 
         private static bool overwriteTuning;
         private static Dictionary<string, SpriteSheet> sheets;
@@ -148,10 +152,12 @@ namespace Hordebreak.EditorTools
                 ("pattern", WeaponPattern.Sweep), ("damage", 16f), ("cooldown", 1.4f), ("projectiles", 1),
                 ("spreadDegrees", 140f), ("targetRange", 2.6f)));
             WeaponDefinition missiles = Asset<WeaponDefinition>("Weapons/HomingMissiles", a => Set(a,
-                ("displayName", "Homing Missiles"), ("description", "Missiles that hunt down the nearest enemy."),
+                ("displayName", SeekerName), ("description", SeekerText),
                 ("pattern", WeaponPattern.AimedAtNearest), ("damage", 8f), ("cooldown", 1.3f), ("projectiles", 2),
                 ("spreadDegrees", 70f), ("pierce", 0), ("targetRange", 14f), ("projectileSpeed", 9f),
                 ("projectileLifetime", 2.5f), ("projectileRadius", 0.3f), ("homingTurnDegrees", 260f)));
+            // 0.1: the missiles became burning skulls (the asset keeps its file name, which saves and the run log use).
+            Set(missiles, ("displayName", SeekerName), ("description", SeekerText));
             WeaponDefinition cloud = Asset<WeaponDefinition>("Weapons/PoisonCloud", a => Set(a,
                 ("displayName", "Poison Cloud"), ("description", "Leaves a choking cloud on the horde."),
                 ("pattern", WeaponPattern.Cloud), ("damage", 3f), ("cooldown", 3f), ("projectiles", 1),
@@ -192,11 +198,11 @@ namespace Hordebreak.EditorTools
             ZoneLook(aura, "HolyAura");
             ProjectileLook(scythe, null,
                 cast: new VfxCue(Fx("ScytheReap"), 1f, followPlayer: true, alignToDirection: true, sheet: Sheet("ScytheReap")));
-            ProjectileLook(missiles, null, sprite: "Missile", height: 0.55f,
-                cast: new VfxCue(Fx("CastMissile"), 1f, minInterval: 0.1f),
-                impact: new VfxCue(Fx("MissileHit"), 1f, alignToDirection: true, minInterval: 0.03f, sheet: Sheet("MissileHit")),
-                expire: new VfxCue(Fx("MissileHit"), 0.7f, minInterval: 0.03f, sheet: Sheet("MissileHit")),
-                trail: new[] { Trail("Fx_Shard_Fire", 0.05f, 0.14f, 0.5f, 0f, scatter: 0.12f, spin: 540f, height: 0.55f) });
+            ProjectileLook(missiles, "Proj_SeekerSkull", sprite: "SkullFire", height: 0.55f, // a voxel skull, its ghostfire a sprite
+                cast: new VfxCue(Fx("CastSkull"), 1f, minInterval: 0.1f),
+                impact: new VfxCue(Fx("SkullHit"), 1f, alignToDirection: true, minInterval: 0.03f, sheet: Sheet("SkullHit")),
+                expire: new VfxCue(Fx("FizzleViolet"), 1f, minInterval: 0.03f),
+                trail: new[] { Trail("Fx_Shard_Violet", 0.06f, 0.3f, 0.5f, 0f, scatter: 0.2f, rise: 0.8f, spin: 360f, height: 0.55f) });
             ZoneLook(cloud, "PoisonCloud");
 
             // ---- Upgrades ----
@@ -224,22 +230,24 @@ namespace Hordebreak.EditorTools
                 Upgrade("Unlock_LightningStrike", "Lightning Strike", "New weapon: bolts from the sky on nearby enemies.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, strike),
                 Upgrade("Unlock_HolyAura", "Holy Aura", "New weapon: a ring of light that sears what is near.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, aura),
                 Upgrade("Unlock_ScytheReap", "Scythe Reap", "New weapon: a wide reaping arc where you move.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, scythe),
-                Upgrade("Unlock_HomingMissiles", "Homing Missiles", "New weapon: missiles that hunt the nearest enemy.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, missiles),
+                Upgrade("Unlock_HomingMissiles", SeekerName, SeekerUnlockText, UpgradeKind.NewWeapon, 0f, 1, 1.2f, missiles),
                 Upgrade("Unlock_PoisonCloud", "Poison Cloud", "New weapon: choking clouds on the horde.", UpgradeKind.NewWeapon, 0f, 1, 1.2f, cloud),
             };
             upgrades.AddRange(newWeaponUnlocks);
+            foreach (Object o in newWeaponUnlocks) // 0.1: the missiles' card, on an asset made before the rename
+                if (o is UpgradeDefinition unlock && unlock.name == "Unlock_HomingMissiles") Set(unlock, ("title", SeekerName), ("description", SeekerUnlockText));
 
             // ---- Run tuning ----
             PlayerConfig player = Asset<PlayerConfig>("Run/PlayerConfig", a => Set(a,
                 ("maxHealth", 100f), ("moveSpeed", 5.5f), ("pickupRadius", 2.5f), ("regeneration", 0f),
                 ("invulnerabilitySeconds", 0.4f), ("radius", 0.5f)));
-            Set(player, ("idleSprite", Sheet("HeroIdle")), ("runSprite", Sheet("HeroRun")), ("rig", Rig("Hero")));
+            Set(player, ("idleSprite", Sheet("HeroIdle")), ("runSprite", Sheet("HeroRun")), ("rig", Rig("Hero")), ("heroRing", Sheet("HeroRing")));
 
             ProgressionConfig progression = Asset<ProgressionConfig>("Run/ProgressionConfig", a => Set(a,
                 ("baseXp", 5), ("linearGrowth", 6), ("exponentialGrowth", 1.03f), ("choicesPerLevel", 3)));
             PickupConfig pickups = Asset<PickupConfig>("Run/PickupConfig", a => Set(a,
                 ("maxGems", 400), ("magnetSpeed", 14f), ("collectRadius", 0.6f), ("bigGemValue", 5)));
-            Set(pickups, ("model", Model("XpGem")));
+            Set(pickups, ("model", Model("XpGem")), ("glow", Sheet("GemGlow")), ("glowRate", 0.7f)); // the light pool (0.1 readability)
 
             WaveConfig waves = Asset<WaveConfig>("Run/WaveConfig", a =>
             {

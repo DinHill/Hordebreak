@@ -124,7 +124,7 @@ MonoBehaviour:
     scale: 1
     followPlayer: 0
     alignToDirection: 0
-    minInterval: 0.05
+    minInterval: 0
     unscaledTime: 0
   rainRingVfx:
     sheet: {fileID: 0}
@@ -142,7 +142,7 @@ MonoBehaviour:
     scale: 1
     followPlayer: 0
     alignToDirection: 1
-    minInterval: 0.05
+    minInterval: 0
     unscaledTime: 0
   ashBurnVfx:
     sheet: {fileID: 0}
@@ -151,7 +151,7 @@ MonoBehaviour:
     scale: 1
     followPlayer: 0
     alignToDirection: 0
-    minInterval: 0.07
+    minInterval: 0
     unscaledTime: 0
   ashEmberVfx:
     sheet: {fileID: 0}

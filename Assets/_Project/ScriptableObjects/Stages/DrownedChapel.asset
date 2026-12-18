@@ -29,3 +29,4 @@ MonoBehaviour:
     drums: {fileID: 8300000, guid: 7ea52f71e96188f4a8896b0fd2f89192, type: 3}
     full: {fileID: 8300000, guid: 8944a3ae8b5bb4a458410361f3e43ed1, type: 3}
   cameraLead: 0
+  floorHeight: 0

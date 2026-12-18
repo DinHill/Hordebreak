@@ -151,7 +151,7 @@ namespace Hordebreak.UI
             PopupMotion.Set(optionsPanel, menu == Menu.Options);
             PopupMotion.Set(titlePanel, menu == Menu.Title);
             titlePanel?.parent?.EnableInClassList("title-open", menu == Menu.Title);
-            // Any open menu hides the lobby's own logo, hint, buttons, gold and stage card behind it (Lobby.uss .menu-open).
+            // Any open menu hides the lobby's own gate plates, hint, buttons, gold and stage card behind it (Lobby.uss .menu-open).
             lobbyRoot?.EnableInClassList("menu-open", menu != Menu.None);
             // The options use UI Toolkit's own focus (sliders and toggles take the arrow keys); the shop and heroes a cursor.
             nav = menu == Menu.Shop ? shopNav : menu == Menu.Heroes ? heroNav : menu == Menu.Title ? titleNav : null;

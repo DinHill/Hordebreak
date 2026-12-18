@@ -71,11 +71,11 @@ MonoBehaviour:
   slowSeconds: 0.6
   pickupRadiusBonus: 0
   chainShare: 0
-  projectileSprite: {fileID: 11400000, guid: 51e63788ac6610c46b2641b6939fb9b4, type: 2}
-  projectileSpriteScale: 1
+  projectileSprite: {fileID: 11400000, guid: 203e5e06efbe8b1499e64f253ac6ebf8, type: 2}
+  projectileSpriteScale: 1.15
   projectileModel: {fileID: 0}
   projectileScale: 1
-  projectileHeight: 0.55
+  projectileHeight: 0.6
   projectileSpin: 0
   projectileRoll: 0
   projectileFrames: []
@@ -83,16 +83,16 @@ MonoBehaviour:
   projectilePulse: 0
   projectilePulseRate: 6
   trail:
-  - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
+  - model: {fileID: 11400000, guid: 3640dce62250b3f41b3498062d58d600, type: 2}
     motion:
       Spacing: 0.05
-      Life: 0.14
+      Life: 0.35
       StartSize: 0.5
       EndSize: 0
-      Scatter: 0.12
-      Rise: 0
-      Spin: 540
-      Height: 0.55
+      Scatter: 0.25
+      Rise: 0.8
+      Spin: 360
+      Height: 0.6
   zoneSprite: {fileID: 0}
   zoneModel: {fileID: 0}
   zoneSpin: 30
@@ -101,7 +101,7 @@ MonoBehaviour:
   castVfx:
     sheet: {fileID: 0}
     sheetScale: 1
-    effect: {fileID: 11400000, guid: dd9ea7b6ac5b11548b6b7956eb089c47, type: 2}
+    effect: {fileID: 11400000, guid: 8200ac96bc02c7a49b7a3ab05a32a942, type: 2}
     scale: 1
     followPlayer: 0
     alignToDirection: 0
@@ -125,19 +125,19 @@ MonoBehaviour:
     minInterval: 0.05
     maxVoices: 3
   impactVfx:
-    sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
+    sheet: {fileID: 11400000, guid: e6ef1b08121224a4585ae69b407a71e2, type: 2}
     sheetScale: 1
-    effect: {fileID: 11400000, guid: 841bfbd6285f39844af84c86453c4723, type: 2}
-    scale: 1
+    effect: {fileID: 11400000, guid: 9e12410e02f3e954d94eff0ed76edaf3, type: 2}
+    scale: 1.2
     followPlayer: 0
     alignToDirection: 1
     minInterval: 0.03
     unscaledTime: 0
   expireVfx:
-    sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
+    sheet: {fileID: 0}
     sheetScale: 1
-    effect: {fileID: 11400000, guid: 841bfbd6285f39844af84c86453c4723, type: 2}
-    scale: 0.7
+    effect: {fileID: 11400000, guid: baa8cfaa2cb3a07419c9973e18e2708f, type: 2}
+    scale: 1
     followPlayer: 0
     alignToDirection: 0
     minInterval: 0.03

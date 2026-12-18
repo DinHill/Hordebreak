@@ -43,6 +43,8 @@ namespace Hordebreak.EditorTools
         /// so the whole ring of gates is in view at the start and the empty courtyard in front of the hero is not.
         /// </summary>
         private const float LobbyCameraLead = 6f;
+        /// <summary>0.1 polish: the lobby plaza's top (one voxel at 2 art px a voxel, 24 px a unit): the hero's ring and shadow lie on it.</summary>
+        private const float LobbyFloorHeight = 2f / 24f;
         /// <summary>
         /// 0.1: the benches and lamp posts on the open side of the ring (towards the camera), in degrees either side of
         /// it and units from the centre.
@@ -204,7 +206,7 @@ namespace Hordebreak.EditorTools
                 Set(a, ("displayName", "The Lantern Yard"), ("tagline", "A last lit courtyard before the night."), ("hazard", ""));
                 SetMood(a, new StageMood(BackgroundColor, Hex("#101418"), MoonColor, MoonAngles, MoonIntensity, Hex("#f0b424")));
             });
-            Set(lobby, ("sceneName", "Lobby"), ("run", lobbyRun), ("cameraLead", LobbyCameraLead));
+            Set(lobby, ("sceneName", "Lobby"), ("run", lobbyRun), ("cameraLead", LobbyCameraLead), ("floorHeight", LobbyFloorHeight));
 
             StageCatalog catalog = Asset<StageCatalog>(CatalogPath, a => { });
             Set(catalog, ("lobby", lobby));

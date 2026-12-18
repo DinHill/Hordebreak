@@ -204,20 +204,26 @@ function scytheReap() {
   return img;
 }
 
-function homingMissiles() {
+/** A skull in profile facing right, from a small pixel map (bone keys, k ink, p the eye's violet fire), top-left at x, y. */
+function skullAt(img, x0, y0, rows) {
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") img.px(x0 + x, y0 + y, K(ch)); }));
+}
+
+function seekerSkulls() {
   const img = new Img(S, S);
-  const puff = (x, y, r) => disc(img, x, y, r, (dx, dy) => (dx + dy < 0 ? "q" : "Q"));
-  const missile = (x0, y0, x1, y1, r) => {
-    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
-    seg(img, x0 + nx * (r + 1), y0 + ny * (r + 1), x0 - nx * (r + 1), y0 - ny * (r + 1), 0.55, "U"); // fins
-    seg(img, x0, y0, x1, y1, (u) => (u > 0.7 ? Math.max(0.3, r * (1 - (u - 0.7) * 3)) : r), (u, v) => (u > 0.68 ? (v < 0 ? "l" : "u") : v < -0.2 ? "A" : v < 0.5 ? "1" : "3"));
-    img.px(x0 - ux * (r + 0.8), y0 - uy * (r + 0.8), K("F"));
-  };
-  // Each trail swings round before the missile: they turned to find their mark.
-  for (const [x, y, r] of [[4.5, 14, 1], [2, 12.5, 1.1], [1.6, 9.8, 0.8]]) puff(x, y, r);
-  for (const [x, y, r] of [[10.5, 14, 0.8], [8.5, 13.6, 0.6]]) puff(x, y, r);
-  missile(4, 8, 8.5, 2.5, 1.4);
-  missile(10.5, 12, 13.8, 7.2, 1.2);
+  // Violet ghostfire streams down-left behind the skull: it hunts.
+  seg(img, 8, 7, 1.5, 14, (u) => 3.6 * (1 - u) + 0.4, (u, v) => (u < 0.35 && Math.abs(v) < 0.45 ? "P" : u < 0.7 ? "p" : "m"));
+  seg(img, 7, 4, 2.5, 6.5, (u) => 1.6 * (1 - u) + 0.3, (u) => (u < 0.5 ? "p" : "m"));
+  skullAt(img, 6, 2, [
+    "..WWwww..",
+    ".Wwwwwwww",
+    "Wwwwwwwww",
+    "wwwwkkwkw",
+    "wwwwkPwkw",
+    "qwwwwwwww",
+    ".qqwkwkwk",
+    "..qwkwkw.",
+  ]);
   return img;
 }
 
@@ -357,8 +363,8 @@ function reapersWaltz() {
 function willOWisps() {
   const img = new Img(S, S);
   const wisp = (x, y, r) => {
-    seg(img, x, y, x + r * 0.5, y - r * 2.3, (u) => r * (1 - u) + 0.2, (u) => (u > 0.6 ? "s" : "t"));
-    disc(img, x, y, r, (dx, dy) => (Math.hypot(dx + 0.3, dy + 0.3) < 0.5 ? "T" : dx + dy > 0.6 ? "z" : "t"));
+    seg(img, x, y, x + r * 0.5, y - r * 2.3, (u) => r * (1 - u) + 0.2, (u) => (u > 0.6 ? "j" : "i"));
+    disc(img, x, y, r, (dx, dy) => (Math.hypot(dx + 0.3, dy + 0.3) < 0.5 ? "W" : dx + dy > 0.6 ? "j" : "I"));
   };
   wisp(4.5, 11, 2);
   wisp(10.5, 9.5, 2.4);
@@ -846,7 +852,7 @@ export function icons() {
   const list = [
     ["Icon_ArcBolt", arcBolt()], ["Icon_NovaRing", novaRing()], ["Icon_ShardFan", shardFan()], ["Icon_Fireball", fireball()],
     ["Icon_SpiritOrbs", spiritOrbs()], ["Icon_LightningStrike", lightningStrike()], ["Icon_HolyAura", holyAura()],
-    ["Icon_ScytheReap", scytheReap()], ["Icon_HomingMissiles", homingMissiles()], ["Icon_PoisonCloud", poisonCloud()],
+    ["Icon_ScytheReap", scytheReap()], ["Icon_HomingMissiles", seekerSkulls()], ["Icon_PoisonCloud", poisonCloud()],
     ["Icon_StormLance", stormLance(), "gold"], ["Icon_GraveBloom", graveBloom(), "violet"], ["Icon_BoneGale", boneGale(), "violet"],
     ["Icon_MeteorFall", meteorFall(), "gold"], ["Icon_SoulLantern", soulLantern(), "violet"], ["Icon_Thunderhead", thunderhead(), "gold"],
     ["Icon_Sanctum", sanctum(), "violet"], ["Icon_ReapersWaltz", reapersWaltz(), "gold"], ["Icon_WillOWisps", willOWisps(), "violet"],

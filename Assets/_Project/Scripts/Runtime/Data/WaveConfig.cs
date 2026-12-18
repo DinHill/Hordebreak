@@ -38,6 +38,8 @@ namespace Hordebreak.Data
         [SerializeField] private SfxCue eliteDeathSfx = new SfxCue();
         [Tooltip("Seconds before a boss arrives that its warning shows.")]
         [SerializeField, Min(0f)] private float bossWarningSeconds = 3f;
+        [Tooltip("Degrees either side of straight up the screen that a boss never comes from: the HUD's timer, boss bar and banners sit there (0.1 polish). 0: any side.")]
+        [SerializeField, Range(0f, 179f)] private float bossTopGap = 60f;
 
         public IReadOnlyList<SpawnWave> Waves => waves;
         public int MaxAliveEnemies => maxAliveEnemies;
@@ -57,5 +59,7 @@ namespace Hordebreak.Data
         public SfxCue EliteSpawnSfx => eliteSpawnSfx;
         public SfxCue EliteDeathSfx => eliteDeathSfx;
         public float BossWarningSeconds => bossWarningSeconds;
+        /// <summary>Degrees either side of straight up the screen that a boss never comes from (<see cref="Core.BossEntry"/>).</summary>
+        public float BossTopGap => bossTopGap;
     }
 }

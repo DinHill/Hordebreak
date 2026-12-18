@@ -65,6 +65,8 @@ namespace Hordebreak.Data
         [SerializeField] private MusicTrack music = new MusicTrack();
         [Tooltip("0.1: how far past the hero the camera looks, in ground units up the screen. 0 centres the hero; the lobby looks towards its ring of gates.")]
         [SerializeField, Min(0f)] private float cameraLead;
+        [Tooltip("0.1 polish: how high the floor the hero walks on stands above the ground, in world units. 0 on the stages; the lobby's plaza is one voxel tall, so what lies flat under the hero (its ring, its shadow) is lifted onto it.")]
+        [SerializeField, Min(0f)] private float floorHeight;
 
         public string DisplayName => displayName;
         public string Tagline => tagline;
@@ -75,5 +77,7 @@ namespace Hordebreak.Data
         public MusicTrack Music => music;
         /// <summary>Ground units the camera looks past the hero, up the screen (0: the hero in the middle).</summary>
         public float CameraLead => cameraLead;
+        /// <summary>World units the walkable floor stands above the ground: flat things under the hero are drawn this much higher.</summary>
+        public float FloorHeight => floorHeight;
     }
 }

@@ -19,6 +19,7 @@ import { renderHero } from "./lib/hero.mjs";
 import * as G from "./lib/graveyard.mjs";
 import * as S from "./lib/stages.mjs";
 import * as C from "./lib/cues.mjs";
+import * as P from "./lib/projectiles.mjs";
 import * as GR from "./lib/ground.mjs";
 import * as GT from "./lib/gate.mjs";
 import * as I from "./lib/icons.mjs";
@@ -66,7 +67,7 @@ const EFFECTS = [
   { group: "Actors", name: "Eyeball", id: "critters/eyeball", fps: 15, pivot: [48, 88], outline: true, opts: { iris: M.IRIS } },
   { group: "Actors", name: "FlameSkull", id: "critters/flying-skull", fps: 15, pivot: [48, 104], outline: true, opts: { palette: M.SPIRIT_FLAME } },
 
-  // 0.0.4 hybrid look: solid things (bodies, props, the gem, the missile's body) are voxels (tools/voxelart/build.py);
+  // 0.0.4 hybrid look: solid things (bodies, props, the gem) are voxels (tools/voxelart/build.py);
   // energy (bolts, flame, light, smoke, hits) stays pixelfx art, drawn in the 3D world as camera-facing sprites that glow.
   // Projectiles: loops that fly with the bullet. They face right; the game rolls them to the flight direction on screen.
   { group: "Weapons", name: "ArcBolt", id: "projectiles/plasma-shot", render: "blend", opts: { palette: PAL.electric, size: 4 } },
@@ -74,7 +75,7 @@ const EFFECTS = [
   { group: "Weapons", name: "IceShard", id: "ice/ice-lance", render: "blend", opts: { length: 16 } },
   { group: "Weapons", name: "Fireball", id: "fire/fireball", render: "blend", opts: { radius: 4 } },
   { group: "Weapons", name: "SpiritOrb", id: "arcane/arcane-orb", render: "blend", opts: { palette: CYAN }, clip: [20, 16, 116, 86], pivot: [68, 51] },
-  { group: "Weapons", name: "Missile", id: "projectiles/rocket", render: "blend", opts: { speed: 60 }, clip: [170, 0, 288, 76], pivot: [252, 40] },
+  // The Seeker Skull's ghostfire and its evolution's wisp are drawn in code (lib/projectiles.mjs, 0.1), below.
 
   // One-shot effects.
   { group: "Vfx", name: "ZapHit", id: "lightning/zap-hit", render: "blend", speed: 1.6 },
@@ -91,7 +92,7 @@ const EFFECTS = [
   // skip: opens on the bolt touching down, so the sheet lands with the strike's damage (no fall, no charging sigil)
   { group: "Vfx", name: "LightningStrike", id: "lightning/lightning-strike", render: "blend", speed: 1.6, skip: STRIKE_LANDS, floorCut: 9 },
   { group: "Vfx", name: "ScytheReap", id: "melee/scythe-reap", render: "blend", speed: 1.5, turn: true, pivot: [91, 46] }, // pivot: inside the crescent, so the blade sweeps ahead
-  { group: "Vfx", name: "MissileHit", id: "impacts/hit-spark", render: "blend", opts: { palette: PAL.fire.slice(1, 8) } },
+  { group: "Vfx", name: "SkullHit", id: "impacts/hit-spark", render: "blend", opts: { palette: PAL.arcane.slice(1, 8) } },
   { group: "Vfx", name: "OrbHit", id: "impacts/hit-spark", render: "blend", opts: { palette: CYAN.slice(1, 8) } },
   { group: "Vfx", name: "CollectBurst", id: "pickups/collect-burst", render: "blend", speed: 1.6, opts: { palette: CYAN } },
 
@@ -174,6 +175,14 @@ for (const e of EFFECTS) {
   });
 }
 
+// ---- projectiles drawn in code (lib/projectiles.mjs): the Seeker Skull's ghostfire and the Will-o'-Wisp (0.1)
+if (wanted("Weapons")) {
+  const shot = (name, art) =>
+    emit("Weapons", name, art.frames, { fps: art.fps, loop: art.loop, pivot: art.pivot, source: "hordebreak:projectiles", render: "blend", straight: true });
+  shot("SkullFire", P.skullFire()); // the voxel skull (Proj_SeekerSkull) flies at its head
+  shot("Wisp", P.wisp());
+}
+
 // ---- the hero
 if (wanted("Hero")) {
   const hero = renderHero(rig);
@@ -201,10 +210,13 @@ if (wanted("Zones")) {
   cue("Zones", "TelegraphLine", C.telegraphLine());
   cue("Zones", "EmberMark", C.emberMark());
   cue("Zones", "KeeperRing", C.keeperRing());
+  cue("Zones", "HeroRing", C.heroRing()); // the ring under the hero (0.1 readability)
+  cue("Zones", "GemGlow", C.gemGlow()); // the light pools under collectibles (0.1 readability)
+  cue("Zones", "DropGlow", C.dropGlow());
+  cue("Zones", "ChestGlow", C.chestGlow());
   cue("Zones", "CloudGround", GR.cloudGround()); // the poison cloud's floor, flat under it (0.1)
 }
 if (wanted("Vfx")) {
-  cue("Vfx", "ChestBeam", C.chestBeam());
   cue("Vfx", "SlamImpact", C.slamImpact());
   cue("Vfx", "EmberImpact", C.emberImpact());
   cue("Vfx", "BreakWave", C.breakWave()); // Break the horde's shockwave front (0.1)

@@ -27,6 +27,7 @@ namespace Hordebreak.Gameplay
         private PlayerService player;
         private EnemyService enemies;
         private TerrainService terrain;
+        private CameraFollow view;
         private WaveConfig waves;
         private SpawnSchedule schedule;
         private int[] counts;
@@ -47,6 +48,7 @@ namespace Hordebreak.Gameplay
             player = services.Get<PlayerService>();
             enemies = services.Get<EnemyService>();
             services.TryGet(out terrain);
+            services.TryGet(out view);
             waves = session.Config.Waves;
             schedule = new SpawnSchedule(waves.Waves);
             counts = new int[schedule.WaveCount];
@@ -114,12 +116,12 @@ namespace Hordebreak.Gameplay
                 if (enemy == null || counts[i] <= 0) continue;
                 // A pack (a wave with elites) gathers round one point on the ring; everything else scatters.
                 bool pack = wave.Elites > 0;
-                Vector2 centre = pack ? SpawnPoint(enemy.Radius * waves.EliteScale) : Vector2.zero;
+                Vector2 centre = pack ? SpawnPoint(enemy.Radius * waves.EliteScale, enemy.IsBoss) : Vector2.zero;
                 for (int n = 0; n < counts[i]; n++)
                 {
                     bool elite = elitesLeft[i] > 0;
                     if (elite) elitesLeft[i]--;
-                    Vector2 at = pack ? PackPoint(centre, n, enemy.Radius) : SpawnPoint(enemy.Radius);
+                    Vector2 at = pack ? PackPoint(centre, n, enemy.Radius) : SpawnPoint(enemy.Radius, enemy.IsBoss);
                     // The horde is full: skip the rest of this wave, not the frame, so a boss burst later in the table
                     // still comes this frame (it makes room for itself).
                     if (!enemies.Spawn(enemy, at, elite, enemy.IsBoss || elite) && !enemy.IsBoss) break;
@@ -136,13 +138,17 @@ namespace Hordebreak.Gameplay
         }
 
         // A random point on the ring (pushed out past the camera's reach, EnemyService.Ring); on a stage with cliffs, a few more tries for open ground (the last try stands: the
-        // body may start in the rock, and TerrainMap.Move lets it walk out).
-        private Vector2 SpawnPoint(float radius)
+        // body may start in the rock, and TerrainMap.Move lets it walk out). A boss never comes from straight up the screen,
+        // where it would first be seen under the HUD's timer and boss bar (BossEntry, WaveConfig.BossTopGap).
+        private Vector2 SpawnPoint(float radius, bool boss = false)
         {
             Vector2 point = Vector2.zero;
             for (int attempt = 0; attempt < SpawnAttempts; attempt++)
             {
-                float angle = (float)(session.Random.NextDouble() * 360.0);
+                double draw = session.Random.NextDouble();
+                float angle = boss && view != null
+                    ? GroundPlane.Angle(view.ScreenToGround(GroundPlane.Direction(BossEntry.ScreenAngle(draw, waves.BossTopGap))))
+                    : (float)(draw * 360.0);
                 SpawnRing ring = enemies.Ring;
                 float distance = Mathf.Lerp(ring.Min, ring.Max, (float)session.Random.NextDouble());
                 point = player.Position + GroundPlane.Direction(angle) * distance;

@@ -1,0 +1,11 @@
+{
+  "name": "Proj_SeekerSkull",
+  "slices": 12,
+  "width": 13,
+  "depth": 14,
+  "pixelsPerVoxel": 1,
+  "voxels": 1062,
+  "source": "tools/voxelart/build.py (sprite-stacking skill)",
+  "motion": "",
+  "shadow": false
+}

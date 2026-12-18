@@ -307,7 +307,9 @@ namespace Hordebreak.Gameplay
             {
                 Quaternion turn = GroundPlane.Facing(p.Velocity) * Quaternion.Euler(0f, p.Age * w.ProjectileSpin, p.Age * w.ProjectileRoll);
                 float size = w.ProjectileScale * (1f + w.ProjectilePulse * Mathf.Sin((p.Age * w.ProjectilePulseRate + phase) * Mathf.PI * 2f));
-                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(p.Position, w.ProjectileHeight), turn, new Vector3(size, size, size)));
+                // a model stands on its base: lowered by half its height, its middle flies level with the sprite (0.1)
+                float lift = w.ProjectileHeight - model.Height * 0.5f * size;
+                batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(p.Position, lift), turn, new Vector3(size, size, size)));
             }
 
             IReadOnlyList<TrailLayer> trail = w.Trail;

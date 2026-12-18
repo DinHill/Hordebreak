@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7073e7e90aeb4bf48b39aa55ae9ba6f8, type: 3}
   m_Name: Unlock_HomingMissiles
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.UpgradeDefinition
-  title: Homing Missiles
-  description: 'New weapon: missiles that hunt the nearest enemy.'
+  title: Seeker Skulls
+  description: 'New weapon: burning skulls that hunt the nearest enemy.'
   kind: 11
   amount: 0
   maxStacks: 1

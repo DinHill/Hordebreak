@@ -1,10 +1,10 @@
-// Gameplay cues drawn in code: the elite's ground ring, the boss's attack warnings, the fog banks, the chest's beam of
-// light and the boss slam's shockwave. Flat ones are drawn top-down (true circles): the camera foreshortens them.
+// Gameplay cues drawn in code: the elite's ground ring, the boss's attack warnings, the fog banks, the boss slam's
+// shockwave and the light pools under collectibles. Flat ones are drawn top-down (true circles): the camera foreshortens them.
 // Soft shapes use stepped, dithered alpha (like graveyard.mjs lightPool) so they stay pixel art under blending.
 // Each function returns { frames: [Img], pivot: [x, y] (y down), fps, loop }.
 
 import { Img, bayer, col, rng } from "./img.mjs";
-import { CUE_ELITE, CUE_WARN, CUE_EMBER, CUE_KEEPER, GOLD, BEAM } from "./palette.mjs";
+import { CUE_ELITE, CUE_WARN, CUE_EMBER, CUE_KEEPER, GOLD } from "./palette.mjs";
 
 const TAU = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -140,39 +140,6 @@ export function telegraphLine(len = 64, wid = 16, frames = 12) {
     out.push(img);
   }
   return { frames: out, pivot: [0, wid / 2], fps: 12, loop: true };
-}
-
-/**
- * A pillar of soft golden light over a chest: a hot core, a gold sheath fading out sideways and toward the top, bright
- * bands and motes rising through it. Upright, blend, 16 x 64, a seamless 8-frame loop. Pivot: its foot.
- */
-export function chestBeam(w = 16, h = 64, frames = 8) {
-  const out = [], period = 16, r = rng(83), c = (w - 1) / 2;
-  const motes = Array.from({ length: 4 }, (_, i) => ({ x: r.int(5, 10), y0: i * (period / 1) + r.int(0, 6) }));
-  for (let f = 0; f < frames; f++) {
-    const ph = f / frames, img = new Img(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const dx = Math.abs(x - c), up = (h - 1 - y) / (h - 1); // up: 0 at the foot, 1 at the top
-      const fade = smooth(1, 0.45, up) * (0.8 + 0.2 * smooth(0, 0.1, up));
-      const band = 0.5 + 0.5 * Math.sin(((y + ph * period) / period) * TAU); // rising bands
-      const core = dx < 1 ? 1 : dx < 2.5 ? 0.75 : dx < 4.5 ? 0.42 : dx < 6.5 ? 0.18 : 0;
-      const a = core * fade * (0.75 + 0.25 * band);
-      if (a <= 0.02) continue;
-      const tone = dx < 1 ? BEAM[0] : dx < 2.5 ? BEAM[1] : dx < 4.5 ? BEAM[2] : BEAM[3];
-      const px = soft(tone, a, x, y, 6);
-      if (px) img.px(x, y, px);
-    }
-    // Motes rise one period per loop and wrap round the pillar's height.
-    for (const m of motes) for (let k = 0; k < h; k += 32) {
-      const y = h - 1 - ((m.y0 + k + ph * period * 2) % h);
-      if (y < 6) continue;
-      img.px(m.x, y, col(GOLD[0], 230));
-    }
-    // A small flare where it meets the ground.
-    for (let x = 2; x < w - 2; x++) { const a = 1 - Math.abs(x - c) / (c - 1); const px = soft(BEAM[1], a * 0.8, x, h - 1, 4); if (px) img.px(x, h - 1, px); }
-    out.push(img);
-  }
-  return { frames: out, pivot: [w / 2, h - 1], fps: 10, loop: true };
 }
 
 /**
@@ -361,4 +328,80 @@ export function impactLines(w = 320, h = 180, lines = 72) {
     }
   }
   return img;
+}
+
+/**
+ * The ring under the hero (0.1 readability): a thin moonlit band with a soft inner edge and a faint warm wash, so the
+ * hero is found at a glance on every ground, dark or snow. Warm white on purpose: not the XP gem's teal, the elite's
+ * gold and crimson or a warning's red. 40 px, flat, blend, one still frame.
+ */
+export function heroRing(size = 40) {
+  const img = new Img(size, size), c = (size - 1) / 2, R = size / 2 - 1.5;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const r = Math.hypot(x - c, y - c), e = R - r;
+    if (e < -0.5) continue;
+    let px = null;
+    if (e < 1) px = col("#fff4dc", 200);                                   // the band
+    else if (e < 2) px = col("#e8d8b4", 110);                              // its soft inner edge
+    else px = soft("#fff0d0", 0.1 * smooth(R * 0.35, R - 2, r), x, y, 8);  // a faint wash, clear at the heart
+    if (px) img.px(x, y, px);
+  }
+  return { frames: [img], pivot: [size / 2, size / 2], fps: 1, loop: false };
+}
+
+/**
+ * One looping frame set of a collectible's light pool (0.1 readability): a soft disc of its colour, lighter at the heart,
+ * edged by a thin bright rim, breathing gently; with `ping`, a thin ring swells out from the rim and fades once a loop,
+ * a glint that draws the eye. Nothing else on the maps glows like this, so the eye learns to scan for it.
+ */
+function lightPool(img, { size, pool, color, core, ph, ping }) {
+  const c = (size - 1) / 2, R = size / 2 - 1, pulse = 0.5 + 0.5 * Math.cos(ph * TAU);
+  const ringR = pool + (R - pool) * ph, ringA = ping ? (1 - ph) * (1 - ph) * 0.85 : 0;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const r = Math.hypot(x - c, y - c);
+    let px = null;
+    if (ringA > 0.05 && Math.abs(r - ringR) < 0.8 && r > pool + 1) px = col(core, Math.round(255 * ringA));
+    else if (Math.abs(r - pool) < 0.75) px = col(core, Math.round(255 * (0.5 + 0.25 * pulse)));          // the rim
+    else if (r < pool) {
+      const a = (0.34 + 0.12 * pulse) * (1 - smooth(pool * 0.15, pool, r)) + 0.1;
+      px = soft(r < pool * 0.4 ? core : color, a, x, y, 8);                                              // the pool
+    }
+    if (px) img.px(x, y, px);
+  }
+}
+
+const POOL_FRAMES = 8;
+const poolFrames = (size, kinds, ping) => {
+  const out = [];
+  for (const k of kinds) for (let f = 0; f < POOL_FRAMES; f++) {
+    const img = new Img(size, size);
+    lightPool(img, { size, pool: k.pool, color: k.color, core: k.core, ph: f / POOL_FRAMES, ping });
+    out.push(img);
+  }
+  return { frames: out, pivot: [size / 2, size / 2], fps: 8, loop: true };
+};
+
+/** The light pool under an XP gem: small, teal-white, breathing, no glint (there are hundreds). 20 px, flat, 8 frames. */
+export function gemGlow() {
+  return poolFrames(20, [{ pool: 7, color: "#6ae8d4", core: "#e4fff8" }], false);
+}
+
+/**
+ * The light pools under a lantern's drops, with a glint: frames 0-7 food (red), 8-15 gold (yellow), 16-23 the Vacuum
+ * (violet). 56 px, flat, 8 frames each.
+ */
+export function dropGlow() {
+  return poolFrames(56, [
+    { pool: 15, color: "#ff5040", core: "#ffd4c0" },
+    { pool: 15, color: "#ffc030", core: "#fff4c0" },
+    { pool: 15, color: "#a870ff", core: "#f0e0ff" },
+  ], true);
+}
+
+/** The gold light pool under a chest, with a glint: frames 0-7 an elite chest's, 8-15 a boss chest's (wider). 88 px, flat. */
+export function chestGlow() {
+  return poolFrames(88, [
+    { pool: 20, color: "#ffb428", core: "#fff0b0" },
+    { pool: 27, color: "#ffb428", core: "#fff0b0" },
+  ], true);
 }

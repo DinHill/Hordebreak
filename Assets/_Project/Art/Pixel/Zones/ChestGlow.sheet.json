@@ -1,0 +1,15 @@
+{
+  "name": "ChestGlow",
+  "source": "hordebreak:cues",
+  "frameWidth": 88,
+  "frameHeight": 88,
+  "columns": 4,
+  "rows": 4,
+  "frameCount": 16,
+  "fps": 8,
+  "loop": true,
+  "pivotX": 44,
+  "pivotY": 44,
+  "render": "blend",
+  "animate": false
+}

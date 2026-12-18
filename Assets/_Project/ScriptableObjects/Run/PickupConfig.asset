@@ -22,3 +22,5 @@ MonoBehaviour:
   hoverHeight: 0.2
   bobHeight: 0.08
   bobRate: 0.6
+  glow: {fileID: 11400000, guid: 5e0f0282cfa7bad46a86da65fbd99a93, type: 2}
+  glowRate: 0.7

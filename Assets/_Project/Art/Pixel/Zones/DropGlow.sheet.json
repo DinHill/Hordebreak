@@ -1,0 +1,15 @@
+{
+  "name": "DropGlow",
+  "source": "hordebreak:cues",
+  "frameWidth": 56,
+  "frameHeight": 56,
+  "columns": 5,
+  "rows": 5,
+  "frameCount": 24,
+  "fps": 8,
+  "loop": true,
+  "pivotX": 28,
+  "pivotY": 28,
+  "render": "blend",
+  "animate": false
+}

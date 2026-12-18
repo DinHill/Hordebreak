@@ -3,7 +3,9 @@
     <Style src="Hud.uss" />
     <Style src="Lobby.uss" />
     <ui:VisualElement name="lobby-root" class="hud-root" picking-mode="Ignore">
-        <ui:VisualElement name="lobby-logo" class="lobby-logo" picking-mode="Ignore" />
+        <!-- 0.1 polish: each gate's name over its arch, placed by LobbyView every frame. The logo is the title screen's
+             only: in the lobby it covered the middle gate. -->
+        <ui:VisualElement name="gate-plates" class="layer" picking-mode="Ignore" />
         <ui:VisualElement class="spacer" picking-mode="Ignore" />
         <ui:VisualElement name="stage-card" class="stage-card hidden" picking-mode="Ignore">
             <ui:VisualElement name="stage-accent" class="stage-accent" picking-mode="Ignore" />
@@ -18,7 +20,8 @@
             </ui:VisualElement>
             <ui:Button name="enter-button" text="Enter (Enter / Space / A)" class="choice choice--restart stage-enter" />
         </ui:VisualElement>
-        <!-- 0.1: the hint sits under the ring of gates, where the stage card takes its place at a gate. -->
+        <!-- 0.1: the hint sits at the foot of the screen, under the ring of gates and clear of the lamp posts; the stage
+             card takes its place at a gate. -->
         <ui:Label name="lobby-hint" text="Walk up to a gate to choose where to fight. Or press 1 to 5." class="lobby-hint" picking-mode="Ignore" />
 
         <!-- Top corners: the menu buttons and the chosen hero on the left, banked gold on the right. -->

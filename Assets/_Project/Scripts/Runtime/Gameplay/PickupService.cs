@@ -10,7 +10,8 @@ namespace Hordebreak.Gameplay
     /// XP gems: dropped by dying enemies, pulled to the player once inside the pickup radius, and
     /// turned into XP on contact. Past the gem cap, new XP merges into an existing gem, so a huge
     /// horde never runs out of room. Each gem is a glowing voxel crystal that turns and bobs, all of
-    /// them drawn instanced. Design: design/game-brief.md, "XP and level-ups".
+    /// them drawn instanced over a breathing teal-white light pool (0.1 readability: the pool, not the crystal, is what
+    /// the eye finds on a busy ground). Design: design/game-brief.md, "XP and level-ups".
     /// </summary>
     public sealed class PickupService : MonoBehaviour, IGameService, ITickService
     {
@@ -38,6 +39,7 @@ namespace Hordebreak.Gameplay
         private int count;
         private int mergeCursor;
         private InstancedBatch batch;
+        private SpriteBatch glowBatch;
         private float animClock;
         private float nextPhase;
 
@@ -64,6 +66,7 @@ namespace Hordebreak.Gameplay
             if (model == null) Debug.LogWarning("[Hordebreak] The PickupConfig has no gem model. Run Tools > Hordebreak > Build Survivor Content.");
             batch = new InstancedBatch(model != null ? model.Mesh : null, model != null ? model.Material : null, config.MaxGems,
                 model != null && model.CastsShadow);
+            glowBatch = config.Glow != null ? new SpriteBatch(config.Glow, config.MaxGems) : null;
             animClock = 0f;
         }
 
@@ -132,11 +135,14 @@ namespace Hordebreak.Gameplay
         private void Render()
         {
             batch.Clear();
+            glowBatch?.Clear();
             for (int i = 0; i < count; i++)
             {
                 ref Gem gem = ref gems[i];
                 batch.Add(GemMatrix(gem.Position, gem.Value, gem.Phase, animClock));
+                glowBatch?.Add(gem.Position, PixelGrid.DecalLayer, PickupGlow.Frame(0, animClock, config.GlowRate, gem.Phase));
             }
+            glowBatch?.Draw();
             batch.Draw();
         }
 

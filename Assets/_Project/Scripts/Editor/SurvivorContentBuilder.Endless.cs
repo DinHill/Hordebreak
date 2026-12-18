@@ -45,10 +45,11 @@ namespace Hordebreak.EditorTools
                 ("maxLanterns", 6), ("interval", 20f), ("lightMinDistance", 16f), ("lightMaxDistance", 22f), ("removeDistance", 45f),
                 ("spotTries", 6), ("foodWeight", 0.6f), ("goldWeight", 0.3f), ("vacuumWeight", 0.1f), ("vacuumEarliest", 180f),
                 ("vacuumCooldown", 180f), ("foodHeal", 30f), ("gold", 5), ("maxDrops", 12), ("touchRadius", 0.5f),
-                ("hoverHeight", 0.15f), ("bobHeight", 0.08f), ("spinSpeed", 90f), ("dropScale", 1.6f)));
+                ("hoverHeight", 0.15f), ("bobHeight", 0.08f), ("spinSpeed", 90f), ("glowRate", 0.8f)));
 
             Set(config, ("foodModel", TryModel("Pickup_Roast")), ("goldModel", TryModel("Pickup_Coins")),
-                ("vacuumModel", TryModel("Pickup_Vacuum")));
+                ("vacuumModel", TryModel("Pickup_Vacuum")), ("dropGlow", Sheet("DropGlow")), // the light pools (0.1 readability)
+                ("dropScale", 2.4f)); // a look, not tuning: 1.5x the 0.0.9 size, so drops read on every ground (0.1)
             SetCue(config, "vacuumVfx", new VfxCue(Fx("VacuumPull"), 1f, followPlayer: true));
             Put(config, "eatSfx", Sfx(0.8f, 0.1f, 2, "Pickup_Eat"));
             Put(config, "goldSfx", Sfx(0.7f, 0.05f, 2, "Gold_Pickup"));

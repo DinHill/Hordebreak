@@ -92,11 +92,13 @@ namespace Hordebreak.EditorTools
             }
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // The ground's life (TerrainFxService): wired every build, like the tiles.
-            SetCue(terrain, "wadeVfx", new VfxCue(Fx("WadeRipple"), 1f, minInterval: 0.05f));
+            // The ground's life (TerrainFxService): wired every build, like the tiles. The wade, slide and burn have no
+            // throttle of their own (0.1 fix): one shared throttle let the horde crowd out the hero's ripples. The hero
+            // keeps its step, the horde its HordeFxGate.
+            SetCue(terrain, "wadeVfx", new VfxCue(Fx("WadeRipple"), 1f));
             SetCue(terrain, "rainRingVfx", new VfxCue(Fx("RainRing"), 1f, minInterval: 0.02f));
-            SetCue(terrain, "iceSlideVfx", new VfxCue(Fx("IceSlide"), 1f, alignToDirection: true, minInterval: 0.05f));
-            SetCue(terrain, "ashBurnVfx", new VfxCue(Fx("AshBurn"), 1f, minInterval: 0.07f));
+            SetCue(terrain, "iceSlideVfx", new VfxCue(Fx("IceSlide"), 1f, alignToDirection: true));
+            SetCue(terrain, "ashBurnVfx", new VfxCue(Fx("AshBurn"), 1f));
             SetCue(terrain, "ashEmberVfx", new VfxCue(Fx("AshEmber"), 1f));
             EditorUtility.SetDirty(terrain);
             return terrain;

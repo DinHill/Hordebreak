@@ -54,6 +54,7 @@ namespace Hordebreak.Gameplay
         private int dropCount;
         private float sinceLast, lastVacuumAt, clock, nextPhase;
         private InstancedBatch foodBatch, goldBatch, vacuumBatch;
+        private SpriteBatch glowBatch;
 
         public int StartPriority => startPriority;
         public int TickPriority => tickPriority;
@@ -99,6 +100,7 @@ namespace Hordebreak.Gameplay
             sinceLast = clock = nextPhase = 0f;
             lastVacuumAt = LanternRules.NeverDropped;
             foodBatch = Batch(config.FoodModel);
+            glowBatch = config.DropGlow != null ? new SpriteBatch(config.DropGlow, config.MaxDrops) : null;
             goldBatch = Batch(config.GoldModel);
             vacuumBatch = Batch(config.VacuumModel);
             enemies.OnEnemyKilled += OnKilled;
@@ -217,15 +219,19 @@ namespace Hordebreak.Gameplay
             foodBatch?.Clear();
             goldBatch?.Clear();
             vacuumBatch?.Clear();
+            glowBatch?.Clear();
             for (int i = 0; i < dropCount; i++)
             {
                 ref Drop d = ref drops[i];
+                // The light pool and glint under it (0.1 readability): DropGlow's runs follow LanternDrop's order.
+                glowBatch?.Add(d.Position, PixelGrid.DecalLayer, PickupGlow.Frame((int)d.Kind, clock, config.GlowRate, d.Phase));
                 InstancedBatch batch = d.Kind == LanternDrop.Food ? foodBatch : d.Kind == LanternDrop.Gold ? goldBatch : vacuumBatch;
                 if (batch == null) continue;
                 float bob = Mathf.Sin((clock * BobRate + d.Phase) * Mathf.PI * 2f) * config.BobHeight;
                 float yaw = clock * config.SpinSpeed + d.Phase * FullTurn;
                 batch.Add(Matrix4x4.TRS(GroundPlane.ToWorld(d.Position, config.HoverHeight + bob), Quaternion.Euler(0f, yaw, 0f), Vector3.one * config.DropScale));
             }
+            glowBatch?.Draw();
             foodBatch?.Draw();
             goldBatch?.Draw();
             vacuumBatch?.Draw();

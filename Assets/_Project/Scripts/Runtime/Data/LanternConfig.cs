@@ -55,7 +55,11 @@ namespace Hordebreak.Data
         [SerializeField, Min(0f)] private float bobHeight = 0.08f;
         [SerializeField] private float spinSpeed = 90f;
         [Tooltip("How much bigger a drop is drawn than its model, so it reads among gems on the ground.")]
-        [SerializeField, Min(0.1f)] private float dropScale = 1.6f;
+        [SerializeField, Min(0.1f)] private float dropScale = 2.4f;
+        [Tooltip("The light pool and glint under each drop (0.1 readability): runs for food, gold and the Vacuum (DropGlow).")]
+        [SerializeField] private SpriteSheet dropGlow;
+        [Tooltip("Glints a second of a drop's light pool.")]
+        [SerializeField, Min(0f)] private float glowRate = 0.8f;
         [SerializeField] private SfxCue eatSfx = new SfxCue();
         [SerializeField] private SfxCue goldSfx = new SfxCue();
         [Tooltip("The Vacuum's pull: every gem on the map flies to the hero.")]
@@ -78,6 +82,8 @@ namespace Hordebreak.Data
         public float BobHeight => bobHeight;
         public float SpinSpeed => spinSpeed;
         public float DropScale => dropScale;
+        public SpriteSheet DropGlow => dropGlow;
+        public float GlowRate => glowRate;
         public SfxCue EatSfx => eatSfx;
         public SfxCue GoldSfx => goldSfx;
         public SfxCue VacuumSfx => vacuumSfx;

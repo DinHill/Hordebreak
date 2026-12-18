@@ -101,13 +101,26 @@ namespace Hordebreak.EditorTools
             Effect("ScytheReap",
                 Layer("Fx_Shard_Violet", Burst(6, 0.35f, 3f, 5f, spread: 140f, lift: 1f, drag: 3f, startSize: 0.8f, delay: 0.05f)));
 
-            Effect("CastMissile",
-                Layer("Fx_Flash_Fire", Flash(0.85f, 0.08f)),
-                Layer("Fx_Puff", Burst(5, 0.6f, 0.8f, 1.8f, lift: 0.6f, drag: 2.5f, spin: 60f, height: 0.25f, startSize: 0.8f)));
-            Effect("MissileHit",
-                Layer("Fx_Shard_Fire", Burst(6, 0.4f, 2.5f, 5.5f, spread: 200f, lift: 2.5f, gravity: 9f, spin: 540f, startSize: 1f)),
-                Layer("Fx_Puff", Burst(3, 0.6f, 0.5f, 1.2f, lift: 1.2f, drag: 2f, spin: 60f, startSize: 0.9f, delay: 0.05f)),
-                Layer("Fx_Shard_Fire", Burst(3, 0.8f, 0.3f, 1f, lift: 1.4f, gravity: -0.6f, drag: 1.5f, startSize: 0.6f, delay: 0.08f)));
+            // Seeker Skulls (0.1): violet ghostfire. Its evolution, Will-o'-Wisps: pale blue-white spirit fire.
+            Effect("CastSkull",
+                Layer("Fx_Flash_Violet", Flash(0.85f, 0.08f)),
+                Layer("Fx_Shard_Violet", Burst(6, 0.55f, 0.6f, 1.6f, lift: 1.4f, gravity: -1.5f, drag: 2f, spin: 360f, height: 0.4f, startSize: 0.7f)));
+            Effect("SkullHit",
+                Layer("Fx_Shard_Violet", Burst(6, 0.4f, 2.5f, 5f, spread: 200f, lift: 2f, gravity: 4f, spin: 540f, startSize: 0.9f)),
+                Layer("Fx_Shard_White", Burst(3, 0.35f, 1f, 2.5f, lift: 1.5f, gravity: -1f, drag: 2f, startSize: 0.6f, delay: 0.04f)));
+            Effect("FizzleViolet",
+                Layer("Fx_Flash_Violet", Flash(0.65f, 0.08f)),
+                Layer("Fx_Shard_Violet", Burst(7, 0.6f, 0.5f, 1.4f, lift: 1.6f, gravity: -2f, spin: 360f, height: 0.5f, startSize: 0.8f)));
+            Effect("CastWisp",
+                Layer("Fx_Flash_White", Flash(1.1f, 0.1f)),
+                Layer("Fx_Ring_Ice", Ring(0.4f, 0.4f, 2.2f, startSize: 1.1f, height: 0.15f)),
+                Layer("Fx_Shard_Ice", Burst(8, 0.6f, 0.8f, 1.8f, lift: 2f, gravity: -1.5f, spin: 360f, height: 0.3f, startSize: 0.8f)));
+            Effect("WispHit",
+                Layer("Fx_Shard_Ice", Burst(6, 0.4f, 2.5f, 5.5f, spread: 200f, lift: 2.5f, gravity: 4f, spin: 540f, startSize: 1f)),
+                Layer("Fx_Shard_White", Burst(4, 0.45f, 1f, 2.5f, lift: 1.8f, gravity: -1.2f, drag: 2f, startSize: 0.7f, delay: 0.04f)));
+            Effect("FizzleWisp",
+                Layer("Fx_Flash_White", Flash(0.75f, 0.08f)),
+                Layer("Fx_Shard_Ice", Burst(8, 0.65f, 0.5f, 1.5f, lift: 1.8f, gravity: -2f, spin: 360f, height: 0.5f, startSize: 0.8f)));
 
             // The player's own moments.
             Effect("LevelUp",

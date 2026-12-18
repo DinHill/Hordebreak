@@ -35,9 +35,10 @@ namespace Hordebreak.Data
         [SerializeField] private VoxelModel eliteOpenModel;
         [SerializeField] private VoxelModel bossModel;
         [SerializeField] private VoxelModel bossOpenModel;
-        [Tooltip("A pillar of light over each chest, so it is seen across the field.")]
-        [SerializeField] private SpriteSheet beam;
-        [SerializeField, Min(0.25f)] private float beamScale = 1f;
+        [Tooltip("The gold light pool and glint under each shut chest (0.1 readability): runs for an elite and a boss chest (ChestGlow).")]
+        [SerializeField] private SpriteSheet glow;
+        [Tooltip("Glints a second of a chest's light pool.")]
+        [SerializeField, Min(0f)] private float glowRate = 0.7f;
         [Tooltip("Seconds an opened chest stays on the ground before it goes.")]
         [SerializeField, Min(0f)] private float openLinger = 2f;
         [SerializeField] private VfxCue openVfx = new VfxCue();
@@ -64,8 +65,8 @@ namespace Hordebreak.Data
         public VoxelModel EliteOpenModel => eliteOpenModel;
         public VoxelModel BossModel => bossModel;
         public VoxelModel BossOpenModel => bossOpenModel;
-        public SpriteSheet Beam => beam;
-        public float BeamScale => beamScale;
+        public SpriteSheet Glow => glow;
+        public float GlowRate => glowRate;
         public float OpenLinger => openLinger;
         public VfxCue OpenVfx => openVfx;
         public VfxCue EvolveVfx => evolveVfx;

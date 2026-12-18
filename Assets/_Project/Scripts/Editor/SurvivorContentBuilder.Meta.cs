@@ -83,6 +83,8 @@ namespace Hordebreak.EditorTools
             EnsureFolder(PortraitDir);
             float view = 0f;
             foreach (HeroDefinition hero in heroes) view = Mathf.Max(view, AssetPreviews.ViewHeight(hero.Rig));
+            // The preview renderer's first picture can come out empty (seen 0.1: a blank Hunter), so one is drawn and thrown away.
+            if (heroes.Length > 0) Object.DestroyImmediate(AssetPreviews.Portrait(heroes[0].Rig, PortraitWidth, PortraitHeight, view));
             foreach (HeroDefinition hero in heroes)
             {
                 Texture2D picture = AssetPreviews.Portrait(hero.Rig, PortraitWidth, PortraitHeight, view);

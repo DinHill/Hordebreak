@@ -39,6 +39,7 @@ Material:
     - _GlowPulseSharp: 1
     - _GlowPulseSpeed: 0
     - _GlowPulseTravel: 0
+    - _HudFade: 0.65
     - _IsEffect: 0
     - _IsThreat: 0
     - _OcclusionStrength: 1

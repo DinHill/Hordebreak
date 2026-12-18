@@ -151,11 +151,25 @@
     text-shadow: 1px 1px 0 rgb(8, 20, 40);
 }
 
-/* Dark text on the light gold fill: the call to press is the one line that must read at a glance. */
+/* 0.1 polish: the call to press is the one line that must read at a glance, so when the meter is full the bar grows
+   and the label becomes a dark plate in its middle, light gold text on it, whichever of its two fills the glow shows.
+   (Dark text straight on the fill was lost on the pulse's blue frame.) */
+.break-bar--ready {
+    height: 36px;
+}
+
 .break-bar--ready .break-label {
-    font-size: 16px;
-    color: rgb(48, 24, 6);
-    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    left: 50%;
+    right: auto;
+    top: 2px;
+    bottom: 2px;
+    translate: -50% 0;
+    padding: 0 14px;
+    font-size: 18px;
+    white-space: nowrap;
+    color: rgb(255, 236, 160);
+    background-color: rgba(26, 12, 4, 0.86);
+    text-shadow: 2px 2px 0 rgb(8, 4, 2);
 }
 
 .break-bar--ready .break-fill {
@@ -652,12 +666,17 @@
 }
 
 .chest-item {
-    width: 140px;
+    width: 150px;
     align-items: center;
     margin: 4px 6px;
 }
 
+/* 0.1 polish: the chest's items are its reward, so their icons are half again the HUD slot's size. */
 .chest-item .slot {
+    width: 84px;
+    height: 84px;
+    padding: 14px;
+    -unity-slice-scale: 4px;
     margin: 0 0 8px 0;
 }
 
@@ -691,16 +710,19 @@
 }
 
 /* Floating damage numbers and chest arrows, placed by HudView each frame. */
+/* 0.1 polish: larger, with a dark outline and a hard shadow, so a number reads on snow, ash and a flashing monster. */
 .damage-number {
     position: absolute;
-    font-size: 20px;
+    font-size: 28px;
     color: rgb(255, 244, 230);
     translate: -50% -100%;
-    text-shadow: 1px 1px 0 rgb(20, 8, 10);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(20, 8, 10);
+    text-shadow: 2px 2px 0 rgb(20, 8, 10);
 }
 
 .damage-number--big {
-    font-size: 26px;
+    font-size: 36px;
     color: rgb(255, 216, 74);
 }
 
@@ -953,21 +975,24 @@
     visibility: hidden;
 }
 
-/* ---- Popups (0.1): one window for every popup ---- */
-/* Pause, options, shop, heroes, level-up, the keeper's deal, chest, dawn and end of run all open in one window, the
-   size of the pause screen on its Display tab (840 x 640 at the 1280 x 720 reference). The content sits in the middle;
-   the options keep their tabs at the top and their buttons at the bottom, so switching tabs moves nothing. */
+/* ---- Popups (0.1) ---- */
+/* Each popup (level-up, the keeper's deal, chest, dawn, end of run, shop, heroes) is as big as its content, never
+   smaller than 560 wide, so a short one like the chest is not a small island in a big empty frame. Only the options
+   (the lobby's and the pause screen's) keep one fixed window, 840 x 640 at the 1280 x 720 reference: their tabs sit
+   at the top and their buttons at the bottom, so switching tabs moves nothing. */
 .popup {
-    width: 840px;
-    height: 640px;
+    min-width: 560px;
     max-width: 96%;
     max-height: 96%;
     justify-content: center;
-    padding: 20px 28px 24px 28px;
+    padding: 28px 36px 30px 36px;
 }
 
 .popup--options {
+    width: 840px;
+    height: 640px;
     justify-content: flex-start;
+    padding: 20px 28px 24px 28px;
 }
 
 .popup--options .options {

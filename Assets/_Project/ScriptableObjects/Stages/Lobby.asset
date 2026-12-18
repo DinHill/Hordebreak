@@ -29,3 +29,4 @@ MonoBehaviour:
     drums: {fileID: 0}
     full: {fileID: 0}
   cameraLead: 6
+  floorHeight: 0.083333336

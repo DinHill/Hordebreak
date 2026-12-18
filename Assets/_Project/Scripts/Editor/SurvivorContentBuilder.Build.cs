@@ -89,7 +89,7 @@ namespace Hordebreak.EditorTools
             ("ShardFan", "Fire_ShardFan", "Hit_Ice"), ("Fireball", "Fire_Fireball", "Hit_Fire"),
             ("SpiritOrbs", "Fire_SpiritOrbs", "Hit_Orb"), ("LightningStrike", "Fire_Lightning", "Hit_Thunder"),
             ("HolyAura", "Fire_HolyAura", null), ("ScytheReap", "Fire_Scythe", "Hit_Slash"),
-            ("HomingMissiles", "Fire_Missiles", "Hit_Missile"), ("PoisonCloud", "Fire_PoisonCloud", "Hit_Poison"),
+            ("HomingMissiles", "Fire_Skulls", "Hit_Skull"), ("PoisonCloud", "Fire_PoisonCloud", "Hit_Poison"),
         };
 
         /// <summary>The ten evolutions (GDD, adapted to the weapon patterns): each base weapon at its top level, plus its partner passive.</summary>
@@ -184,6 +184,14 @@ namespace Hordebreak.EditorTools
                 if (from.Evolution == null) Set(from, ("evolution", evo));
                 if (from.Partner == null && passives.TryGetValue(e.Partner, out UpgradeDefinition partner)) Set(from, ("partner", partner));
             }
+            // The Will-o'-Wisps are not the Seeker Skulls' skulls: pale blue-white spirit fire, bigger and brighter (0.1).
+            var wisps = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(DataDir + "/Weapons/Evolved/WillOWisps.asset");
+            if (wisps != null)
+                ProjectileLook(wisps, null, sprite: "Wisp", spriteScale: 1.15f, height: 0.6f,
+                    cast: new VfxCue(Fx("CastWisp"), 1f, minInterval: 0.1f),
+                    impact: new VfxCue(Fx("WispHit"), 1.2f, alignToDirection: true, minInterval: 0.03f, sheet: Sheet("SparkIce")),
+                    expire: new VfxCue(Fx("FizzleWisp"), 1f, minInterval: 0.03f),
+                    trail: new[] { Trail("Fx_Shard_Ice", 0.05f, 0.35f, 0.5f, 0f, scatter: 0.25f, rise: 0.8f, spin: 360f, height: 0.6f) });
             // Meteors fall as the fireball's burst, bigger.
             var meteor = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(DataDir + "/Weapons/Evolved/MeteorFall.asset");
             if (meteor != null) SetCue(meteor, "impactVfx", new VfxCue(Fx("FireBlast"), 2f, minInterval: 0.05f, sheet: Sheet("FireBlast"), sheetScale: 2f));
@@ -245,9 +253,9 @@ namespace Hordebreak.EditorTools
             ChestConfig chests = Asset<ChestConfig>("Run/ChestConfig", a => Set(a,
                 ("maxChests", 16), ("openRadius", 1.1f), ("revealSeconds", 1.2f), ("eliteThreeChance", 0.2f), ("bossFiveChance", 0.3f),
                 ("eliteGoldMin", 10), ("eliteGoldMax", 25), ("bossGold", 50), ("emptyItemGold", 25), ("emptyItemHeal", 20f),
-                ("beamScale", 1f), ("openLinger", 2f)));
+                ("glowRate", 0.7f), ("openLinger", 2f)));
             Set(chests, ("eliteModel", TryModel("Chest_Elite")), ("eliteOpenModel", TryModel("Chest_Elite_Open")),
-                ("bossModel", TryModel("Chest_Boss")), ("bossOpenModel", TryModel("Chest_Boss_Open")), ("beam", Sheet("ChestBeam")));
+                ("bossModel", TryModel("Chest_Boss")), ("bossOpenModel", TryModel("Chest_Boss_Open")), ("glow", Sheet("ChestGlow")));
             // The world is frozen while a chest shows: its bursts play in unscaled time.
             SetCue(chests, "openVfx", new VfxCue(null, 1f, unscaledTime: true, sheet: Sheet("ChestOpen")));
             SetCue(chests, "evolveVfx", new VfxCue(null, 1f, followPlayer: true, unscaledTime: true, sheet: Sheet("EvolutionBurst")));

@@ -255,6 +255,56 @@ on `Version_0.1`. The outside playtest was dropped. The game ends here as a port
 - **Wind**: thin pale gust lines race over the ground instead of the brown dust bands.
 - **HUD**: the timer sits on the screen's centre line, and the level, timer, weather, keeper and counters sit on dark
   plates so they stay readable over bright ground; the boss banner has a plate too.
+- **Popups fit their content**: only the options (lobby and pause) keep the fixed 840 x 640 window, so their tabs
+  never move; the level-up, chest, keeper's deal, dawn, end of run, shop and heroes are as big as what they hold
+  (at least 560 wide) instead of a small island in a big frame.
+- **Readability (maps)**: teal belongs to the XP gem alone, and no monster wears its stage's ground colours. Slimes
+  are rose in the graveyard (was teal), ochre in the Drowned Chapel (was the bushes' green), green ichor in the
+  Ossuary Hills (was the bone walls' tan); bats are lighter in the graveyard and the Drowned Chapel and ember-lit in
+  the Ashen Abbey (were soot on soot). The ground gives way: Frostfell's grass is frosted straw and its ice patches
+  dark (pale blue read as gems), ice rocks are dark stone under snow, the graveyard's mushrooms glow amber (were the
+  gem's teal), bushes are darker with dark berries, and the litter's bones are weathered dull (`tools/voxelart/build.py`).
+- **Heroes stand out**: a soft warm ring on the ground under the hero (`HeroRing`, `PlayerConfig.heroRing`); the
+  Gravedigger wears a weathered taupe coat and a brown felt hat (moss grey and black vanished at night); the
+  Ashwitch's robe is plum soot and her singes are clean bands, not speckle. Hero portraits: the first one baked could
+  come out blank, so one picture is drawn and thrown away first.
+- **Heroes**: four wider cards; every portrait is the art at exactly 3x and never shrinks, and names stay on one
+  line, so all four heroes stand at one size and height (the Gravedigger and the Acolyte used to be squeezed).
+- **Bosses clear of the HUD**: a boss never comes from straight up the screen, where it was first seen under the
+  timer and its own name plate: it enters from the sides or the bottom (`BossEntry`, `WaveConfig.bossTopGap`, 60
+  degrees either side of up). Characters that pass under the HUD's top plates (level and slots, timer and boss bar,
+  counters, banner) dither away 65% of their pixels there, so the text reads over them (`HudView` hands the plates'
+  screen rectangles to the voxel shader; `_HudFade` on the character materials).
+- **HUD**: when Break the horde is ready, its bar grows and "SPACE BREAK THE HORDE" sits on a dark plate in light
+  gold (dark text on the fill was lost on the glow's blue frame); damage numbers are larger (28 px, 36 px for big
+  hits) with a dark outline; the chest's item icons are half again as big (84 px); the cheat badge is quiet at rest
+  (dim, see-through, "Cheats (` / F1)") and shows in full while it glows (now 6 s), under the pointer or while open.
+- **Lobby**: each gate carries a name plate over its arch, with its number key ("3 Ossuary Hills"), lit gold at the
+  gate the hero stands at and dim while locked; the logo is the title screen's only (it covered the middle gate);
+  the plaza's flagstones are three close mid greys with a little moss (was a loud light-and-dark checkerboard); the
+  hero's ring and shadow lie on the raised plaza (`StageDefinition.floorHeight`); the hint sits at the foot of the
+  screen, clear of the lamp posts. 465 EditMode tests.
+- **Collectibles stand out**: every XP gem, lantern drop and shut chest lies on a light pool of its own colour
+  that breathes (`GemGlow`, `DropGlow`, `ChestGlow`, frames picked by `Core/Rules/PickupGlow`); drops and chests also
+  send out a glint ring each loop. Gems are a lighter, near-white teal (they read as the maps' teal water, ice and
+  pines). Lantern drops are 1.5x bigger (`dropScale` 2.4) and glow: a red-glazed roast, gold coins with lit tops, a
+  violet Vacuum (was brown, dull gold and iron grey, which read as dirt, slimes and stone). Chests lose the pillar of
+  light and are lacquered, an elite's crimson and a boss's royal violet, bound in gold with a glowing lock (was oak and
+  iron, which read as the ground); the `ChestBeam` sheet is gone. 470 EditMode tests.
+- **Fix: the hero's water rings**: on the Drowned Chapel the hero's ripples showed only sometimes and wading slimes
+  flooded the pools with rings. The hero and the horde shared one throttle on the ripple, and the horde used it up
+  (measured: the hero got 0 of 15 ripples with slimes in the water, the slimes 19 a second). Now the hero ripples at
+  once on stepping in and every step after, whatever the horde does (15 of 15), and the whole horde shares one effect
+  per ground kind every 0.3 s (`Core/Rules/HordeFxGate`), only monsters near the hero (about 3 a second). The same
+  fix covers sliding on ice and burning in ash. 475 EditMode tests.
+- **Seeker Skulls (were Homing Missiles)**: the steel rocket did not belong in a graveyard. The weapon now fires
+  burning skulls: a voxel skull (`Proj_SeekerSkull`, sockets lit violet) that faces where it flies, trailing violet
+  ghostfire (`SkullFire`, drawn in `tools/pixelart/lib/projectiles.mjs`), bursting in violet sparks (`SkullHit`,
+  `CastSkull`, `FizzleViolet`), with a ghostly whoosh and a ghostfire puff for sounds (`Fire_Skulls`, `Hit_Skull`) and
+  a new icon. Its evolution, Will-o'-Wisps, gets its own look: pale blue-white spirit fire, bigger and brighter
+  (`Wisp`, `CastWisp`, `WispHit`, `FizzleWisp`) and an ice-blue icon. Same stats and homing. The asset files keep
+  the `HomingMissiles` name, which saves and run logs use. A projectile's voxel model now flies with its middle on the
+  path, level with its sprite. The rocket's art, effects, sounds and `Proj_Missile` model are gone.
 - `TerrainFxService` plays the ground's effects from the stage's `TerrainConfig`; Unity Recorder 5.1.8 added for
   capturing footage. 461 EditMode tests.
 - **Trailer v2** (1:46, 1080p60): a logo intro, nine gameplay shots and an end card, each shot taken from a real run

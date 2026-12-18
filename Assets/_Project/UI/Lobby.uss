@@ -14,7 +14,8 @@
     font-size: 20px;
     color: rgb(214, 220, 200);
     text-shadow: 1px 1px 0 rgb(10, 10, 18);
-    margin-bottom: 40px;
+    /* 0.1 polish: at the foot, below the lamp posts that stand at the plaza's front edge. */
+    margin-bottom: 12px;
     padding: 2px 12px;
     background-color: rgba(10, 6, 12, 0.55);
 }
@@ -116,13 +117,29 @@
 }
 
 /* The title logo (164 x 32 art pixels) drawn at 3x. */
-.lobby-logo {
-    align-self: center;
-    width: 492px;
-    height: 96px;
-    margin-top: 18px;
-    background-image: url("../Art/Pixel/Ui/Title_Logo.png");
-    -unity-background-scale-mode: scale-to-fit;
+/* 0.1 polish: a name plate over each gate (LobbyView.TickGatePlates): its number key and its stage. Locked: dim. At
+   the gate the hero stands at: lit in the gold of the menu frames. */
+.gate-plate {
+    position: absolute;
+    translate: -50% -100%;
+    padding: 1px 10px;
+    font-size: 17px;
+    white-space: nowrap;
+    color: rgb(236, 232, 214);
+    background-color: rgba(10, 6, 12, 0.72);
+    border-width: 0 0 2px 0;
+    border-color: rgb(120, 110, 90);
+    text-shadow: 1px 1px 0 rgb(10, 10, 18);
+}
+
+.gate-plate--locked {
+    color: rgb(150, 150, 150);
+    border-color: rgb(70, 70, 70);
+}
+
+.gate-plate--selected {
+    color: rgb(255, 216, 74);
+    border-color: rgb(255, 216, 74);
 }
 
 /* ---- Lobby menus (0.0.5): menu buttons, banked gold, the shop and the hero list ---- */
@@ -326,7 +343,7 @@
 
 /* ---- The title screen (0.1): the logo at 4x over the dimmed lobby, Start / Options / Quit ---- */
 /* Under the title, the lobby's own logo, hint, menu buttons and gold step aside. */
-.title-open > .lobby-logo,
+.title-open > #gate-plates,
 .title-open > .lobby-hint,
 .title-open > .lobby-menu,
 .title-open > .lobby-gold-box {
@@ -364,7 +381,7 @@
 /* ---- A lobby menu is open (LobbyView puts the class on lobby-root) ---- */
 /* The shop, heroes and options panels cover the middle of the screen: the lobby's logo, hint, buttons, gold and stage
    card behind them step aside instead of showing through the dim backdrop. */
-.menu-open > .lobby-logo,
+.menu-open > #gate-plates,
 .menu-open > .lobby-hint,
 .menu-open > .lobby-menu,
 .menu-open > .lobby-gold-box,
@@ -372,7 +389,7 @@
     visibility: hidden;
 }
 
-/* ---- The shop and heroes inside the popup window (Hud.uss .popup, 840 x 640) ---- */
+/* ---- The shop and heroes inside a popup (Hud.uss .popup, as big as its content) ---- */
 /* Shop: four narrow cards a row; the icon sits beside the title and the effect takes the card's full width. */
 .popup .shop-grid {
     width: 784px;
@@ -400,17 +417,26 @@
     -unity-text-align: middle-left;
 }
 
-/* Heroes: four narrower cards with a smaller portrait. */
+/* Heroes: four cards in a row, the window as wide as they need. Each portrait is the 56 x 64 art at exactly 3x and
+   never shrinks, and each name stays on one line, so the four figures stand at one size and one height whatever
+   the length of the text under them (a long name or description used to squeeze the portrait). */
 .popup .hero-card {
-    width: 182px;
+    width: 248px;
     min-height: 0;
-    margin: 0 4px;
-    padding: 16px 12px 14px 12px;
+    margin: 0 6px;
+    padding: 8px 14px 16px 14px;
 }
 
 .popup .hero-portrait {
-    width: 104px;
-    height: 120px;
+    width: 168px;
+    height: 192px;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.popup .hero-card .card-title {
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .popup .hero-card .card-text {

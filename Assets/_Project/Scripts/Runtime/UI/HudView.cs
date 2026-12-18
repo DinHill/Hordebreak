@@ -25,6 +25,12 @@ namespace Hordebreak.UI
         private const int MaxChestItems = 6;
         private const int MaxArrows = 4;
         private const int CachedNumbers = 1000;
+        // The HUD's top plates handed to the voxel shader (SH_Env_Voxel HUD_PLATE_MAX): the three top columns and the banner.
+        private const int MaxHudPlates = 4;
+        // Panel pixels added round each plate, so a monster's edge does not peek out solid beside the text.
+        private const float HudPlatePadding = 6f;
+        private static readonly int HudPlatesId = Shader.PropertyToID("_HordebreakHudPlates");
+        private static readonly int HudPlateCountId = Shader.PropertyToID("_HordebreakHudPlateCount");
 
         private sealed class Slot
         {
@@ -119,6 +125,8 @@ namespace Hordebreak.UI
         private VisualElement root, hudRoot, xpFill, healthFill, levelUpPanel, pausePanel, endPanel, chestPanel, choicesRoot;
         private VisualElement bossBox, bossFill, chestItemsRoot, damageLayer, arrowLayer, impactFlash, impactLines;
         private float impactLeft;
+        private VisualElement topLeft, topCenter, topRight;
+        private readonly Vector4[] hudPlates = new Vector4[MaxHudPlates];
         private Label levelLabel, timeLabel, killsLabel, goldLabel, healthLabel, endTitle, endStats, endRecord;
         private Label bossName, bossBanner, chestTitle, chestReward, levelUpHint, endGold;
         private Button collectButton, rerollButton, skipButton, banishButton;
@@ -228,6 +236,7 @@ namespace Hordebreak.UI
             TickBoss();
             TickFloaters(deltaTime);
             TickArrows();
+            TickHudPlates();
         }
 
         // ---- Binding ----
@@ -247,6 +256,9 @@ namespace Hordebreak.UI
             chestPanel = r.Q("chest-panel");
             choicesRoot = r.Q("choices");
             bossBox = r.Q("boss-box");
+            topLeft = r.Q(className: "top-left");
+            topCenter = r.Q(className: "top-center");
+            topRight = r.Q(className: "top-right");
             bossFill = r.Q("boss-fill");
             chestItemsRoot = r.Q("chest-items");
             damageLayer = r.Q("damage-layer");
@@ -1079,6 +1091,56 @@ namespace Hordebreak.UI
             arrow.style.rotate = new Rotate(Angle.Degrees(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg));
         }
 
+        // ---- Under the HUD ----
+
+        // Characters fade where they pass under the HUD's top plates (0.1 polish): the screen rectangles of what each top
+        // column and the banner show go to the voxel shader, which dithers away part of a character inside them.
+        private void TickHudPlates()
+        {
+            Rect screen = root.worldBound;
+            int count = 0;
+            if (screen.width > 0f && screen.height > 0f)
+            {
+                AddPlate(topLeft, screen, true, ref count);
+                AddPlate(topCenter, screen, true, ref count);
+                AddPlate(topRight, screen, true, ref count);
+                AddPlate(bossBanner, screen, false, ref count);
+            }
+            Shader.SetGlobalVectorArray(HudPlatesId, hudPlates);
+            Shader.SetGlobalFloat(HudPlateCountId, count);
+        }
+
+        // The bounds of what an element shows (its shown children's, for a column), in viewport units, y up.
+        private void AddPlate(VisualElement element, Rect screen, bool column, ref int count)
+        {
+            if (count >= MaxHudPlates || !IsShown(element)) return;
+            Rect bounds = element.worldBound;
+            if (column)
+            {
+                bool any = false;
+                for (int i = 0; i < element.childCount; i++)
+                {
+                    VisualElement child = element[i];
+                    if (!IsShown(child)) continue;
+                    Rect b = child.worldBound;
+                    bounds = any ? Rect.MinMaxRect(Mathf.Min(bounds.xMin, b.xMin), Mathf.Min(bounds.yMin, b.yMin),
+                        Mathf.Max(bounds.xMax, b.xMax), Mathf.Max(bounds.yMax, b.yMax)) : b;
+                    any = true;
+                }
+                if (!any) return;
+            }
+            if (bounds.width <= 0f || bounds.height <= 0f) return;
+            float xMin = (bounds.xMin - HudPlatePadding - screen.xMin) / screen.width;
+            float xMax = (bounds.xMax + HudPlatePadding - screen.xMin) / screen.width;
+            float yTop = (bounds.yMin - HudPlatePadding - screen.yMin) / screen.height;
+            float yBottom = (bounds.yMax + HudPlatePadding - screen.yMin) / screen.height;
+            hudPlates[count++] = new Vector4(xMin, 1f - yBottom, xMax, 1f - yTop);
+        }
+
+        private static bool IsShown(VisualElement element) =>
+            element != null && element.resolvedStyle.display != DisplayStyle.None
+            && element.resolvedStyle.visibility == Visibility.Visible && element.resolvedStyle.opacity > 0.01f;
+
         // ---- Pause options ----
 
         // Pause screen: Resume, Lobby (only where there is one), and the options, bound to the save file's settings.
@@ -1121,6 +1183,8 @@ namespace Hordebreak.UI
 
         private void OnDestroy()
         {
+            // Shader globals outlive the scene: the lobby has no HUD plates to fade under.
+            Shader.SetGlobalFloat(HudPlateCountId, 0f);
             if (bosses != null) bosses.OnBossWarning -= OnBossWarning;
             if (enemies != null) enemies.OnEnemyDamaged -= OnEnemyDamaged;
             if (progression != null) progression.OnChoicesChanged -= MarkChoicesDirty;

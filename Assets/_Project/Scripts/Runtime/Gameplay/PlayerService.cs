@@ -44,9 +44,11 @@ namespace Hordebreak.Gameplay
         private CameraFollow view;
         private PlayerConfig config;
         private float arenaHalfSize;
+        // How high the stage's floor stands (StageDefinition.FloorHeight): the ring and the shadow lie on it, not under it.
+        private float floorHeight;
         private float invulnerableFor;
         private float hurtFor;
-        private SpriteBatch idleBatch, runBatch, shadowBatch;
+        private SpriteBatch idleBatch, runBatch, shadowBatch, ringBatch;
         private bool moving, faceLeft;
         private Vector2 velocity;
         private float animClock;
@@ -124,6 +126,7 @@ namespace Hordebreak.Gameplay
             services.TryGet(out terrain);
             services.TryGet(out weather);
             services.TryGet(out view);
+            floorHeight = services.TryGet(out StageService stages) && stages.Stage != null ? stages.Stage.FloorHeight : 0f;
             RunConfig run = session.Config;
             if (run == null || run.Player == null)
                 throw new InvalidOperationException("[Hordebreak] GameSession needs a RunConfig with a PlayerConfig. Run Tools > Hordebreak > Build Survivor Content.");
@@ -137,6 +140,7 @@ namespace Hordebreak.Gameplay
             invulnerableFor = 0f;
             velocity = Vector2.zero;
             idleBatch = new SpriteBatch(config.IdleSprite, 1);
+            ringBatch = config.HeroRing != null ? new SpriteBatch(config.HeroRing, 1) : null;
             runBatch = new SpriteBatch(config.RunSprite, 1);
             shadowBatch = new SpriteBatch(run.Shadow, 1);
             animClock = 0f;
@@ -286,6 +290,14 @@ namespace Hordebreak.Gameplay
 
         private void Render()
         {
+            // 0.1 readability: a ring on the ground under the hero, under the hero's own shadow and every body.
+            if (ringBatch != null)
+            {
+                float swap = swapLeft > 0f ? HeroSwap.ScaleAt(swapLeft, config.HeroSwapSeconds) : 1f;
+                ringBatch.Clear();
+                ringBatch.Add(Position, floorHeight + PixelGrid.DecalLayer, 0, false, false, 0f, config.HeroRingScale * swap);
+                ringBatch.Draw();
+            }
             bool blink = invulnerableFor > 0f && Mathf.FloorToInt(invulnerableFor / BlinkSeconds) % 2 == 0;
             if (rigBatch != null)
             {
@@ -305,7 +317,7 @@ namespace Hordebreak.Gameplay
             shadowBatch.Clear();
             if (batch.Sheet == null) return;
             batch.Add(Position, PixelGrid.ActorLayer, batch.Sheet.FrameAt(animClock), faceLeft, blink);
-            shadowBatch.Add(Position, PixelGrid.ShadowLayer, 0);
+            shadowBatch.Add(Position, floorHeight + PixelGrid.ShadowLayer, 0);
             shadowBatch.Draw();
             batch.Draw();
         }

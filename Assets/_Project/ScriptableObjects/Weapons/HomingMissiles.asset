@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de770e858d9c8594991cd8d8fa706813, type: 3}
   m_Name: HomingMissiles
   m_EditorClassIdentifier: Hordebreak.Runtime::Hordebreak.Data.WeaponDefinition
-  displayName: Homing Missiles
-  description: Missiles that hunt down the nearest enemy.
+  displayName: Seeker Skulls
+  description: Burning skulls that hunt down the nearest enemy.
   pattern: 0
   element: 0
   damage: 8
@@ -71,9 +71,9 @@ MonoBehaviour:
   slowSeconds: 0.6
   pickupRadiusBonus: 0
   chainShare: 0
-  projectileSprite: {fileID: 11400000, guid: 51e63788ac6610c46b2641b6939fb9b4, type: 2}
+  projectileSprite: {fileID: 11400000, guid: 028e5b351e2e49149917ae1cea23f7cf, type: 2}
   projectileSpriteScale: 1
-  projectileModel: {fileID: 0}
+  projectileModel: {fileID: 11400000, guid: eaee9ca4e96b75343b601c9c1c67afa7, type: 2}
   projectileScale: 1
   projectileHeight: 0.55
   projectileSpin: 0
@@ -83,15 +83,15 @@ MonoBehaviour:
   projectilePulse: 0
   projectilePulseRate: 6
   trail:
-  - model: {fileID: 11400000, guid: 660cbc6ca95f84f408ddf96327733e2c, type: 2}
+  - model: {fileID: 11400000, guid: c74e99c7a1906e4489106d79bb957969, type: 2}
     motion:
-      Spacing: 0.05
-      Life: 0.14
+      Spacing: 0.06
+      Life: 0.3
       StartSize: 0.5
       EndSize: 0
-      Scatter: 0.12
-      Rise: 0
-      Spin: 540
+      Scatter: 0.2
+      Rise: 0.8
+      Spin: 360
       Height: 0.55
   zoneSprite: {fileID: 0}
   zoneModel: {fileID: 0}
@@ -101,7 +101,7 @@ MonoBehaviour:
   castVfx:
     sheet: {fileID: 0}
     sheetScale: 1
-    effect: {fileID: 11400000, guid: dd9ea7b6ac5b11548b6b7956eb089c47, type: 2}
+    effect: {fileID: 11400000, guid: 7077cbeb623dbbc479afebff2d1b9c24, type: 2}
     scale: 1
     followPlayer: 0
     alignToDirection: 0
@@ -125,19 +125,19 @@ MonoBehaviour:
     minInterval: 0.05
     maxVoices: 3
   impactVfx:
-    sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
+    sheet: {fileID: 11400000, guid: 5f5a859a077dea24c98610d1c62bf8c7, type: 2}
     sheetScale: 1
-    effect: {fileID: 11400000, guid: 841bfbd6285f39844af84c86453c4723, type: 2}
+    effect: {fileID: 11400000, guid: 13a92c3c6fb627441823fa6826929112, type: 2}
     scale: 1
     followPlayer: 0
     alignToDirection: 1
     minInterval: 0.03
     unscaledTime: 0
   expireVfx:
-    sheet: {fileID: 11400000, guid: 261f44a7e284e4f40909d357b5716175, type: 2}
+    sheet: {fileID: 0}
     sheetScale: 1
-    effect: {fileID: 11400000, guid: 841bfbd6285f39844af84c86453c4723, type: 2}
-    scale: 0.7
+    effect: {fileID: 11400000, guid: 7543b8a1b2f2eb241a0b7abc788d74f0, type: 2}
+    scale: 1
     followPlayer: 0
     alignToDirection: 0
     minInterval: 0.03

@@ -48,10 +48,13 @@ def ramp(*hexes: str) -> list[tuple[int, int, int]]:
 STONE = ramp("#b6bccb", "#8b92a7", "#676e84", "#4b5166")
 STONE_DARK = ramp("#676e84", "#4b5166", "#33374b")
 MOSS = ramp("#78a862", "#4d7e4a", "#325939")
+PLAZA_MID = ramp("#5a6176")[0]                                       # 0.1 polish: between STONE[2] and STONE[3]
 BARK = ramp("#7a686a", "#6b5a5c", "#4d3f43", "#372c32")
 PINE = ramp("#4f8f7a", "#3c7866", "#2a5b4f", "#1c423b")
 LEAF = ramp("#5a9461", "#477e50", "#325e3f", "#214430")
+BUSH_LEAF = ramp("#3e6650", "#2e5040", "#203a30", "#162a22")        # 0.1: the bushes, darker than the slimes ever are
 BONE = ramp("#f2ead8", "#c9bfa6", "#958a74")
+OLD_BONE = ramp("#a89f8a", "#857c68", "#645c4c")                    # 0.1: the ground litter's weathered bones
 DIRT = ramp("#4a4049", "#3a3239", "#2f292f")
 VOID = hexc("#08060c")
 SPIRIT_TEAL = hexc("#56c9c0")   # the props' spirit light (SPIRIT, further down, is the orb's ramp)
@@ -384,10 +387,10 @@ def bush(seed: int) -> VoxelVolume:
     for i in range(7):
         cx, cy = rng.uniform(7, 19), rng.uniform(6, 16)
         v.foliage_tuft(cx, cy, rng.uniform(5, 9), rng.uniform(5, 8), rng.uniform(5, 7), rng.uniform(4, 7),
-                       LEAF[1], LEAF[0], LEAF[2], seed=seed + i)
-    if seed % 2:                                           # a few pale berries
+                       BUSH_LEAF[1], BUSH_LEAF[0], BUSH_LEAF[2], seed=seed + i)
+    if seed % 2:                                           # a few dark berries (0.1: pale ones read as pickups)
         pick = v.occ & (noise(v.occ.shape, seed) < 0.02)
-        v.rgb[pick] = BONE[0]
+        v.rgb[pick] = hexc("#5a2a44")
     return v
 
 
@@ -474,6 +477,8 @@ SOOT_STONE = ramp("#8e8a92", "#6c6874", "#4f4b57", "#37343e")
 ASH = ramp("#a29ca0", "#7e787e", "#5e585e")
 SNOW = ramp("#f4f8ff", "#d8e2f4", "#b6c4de")
 ICE = ramp("#d4ecff", "#a2cdee", "#70a4ce", "#4c7aa6")
+BLACK_ICE = ramp("#4a6a8c", "#36506e", "#22344a")                   # 0.1: the ice patches, dark under the moon
+FROST_STONE = ramp("#8a94a6", "#677184", "#4b5466", "#353c4c")       # 0.1: the ice rocks' cold stone
 FROST_PINE = ramp("#4e7f86", "#3d6a74", "#2c525e", "#1e3c48")
 LICHEN = ramp("#b4c49c", "#8aa07a", "#647a5c")
 IRON = ramp("#727684", "#545866", "#3a3e4a", "#262934")
@@ -844,7 +849,7 @@ STAGE_MODELS = {
     "StandingStone1": (lambda: standing_stone(38, 243), 1),
     "StandingStone2": (lambda: standing_stone(28, 244), 1),
     "BarrowMound": (lambda: barrow_mound(245), 2),
-    "IceRock": (lambda: rock(22, 18, 12, 246, ICE[1:], SNOW, 0.7), 1),
+    "IceRock": (lambda: rock(22, 18, 12, 246, FROST_STONE[1:], SNOW, 0.55), 1),   # 0.1: dark stone, snow on top
 }
 MODELS.update(STAGE_MODELS)
 
@@ -869,7 +874,8 @@ INK = hexc("#120c16")
 
 
 # The Gravedigger's colours (the heroes themselves are drawn with the monsters, below: "heroes (0.0.9)").
-COAT = ramp("#8a9a86", "#5c6b5e", "#3e4a42", "#28302c")
+COAT = ramp("#b0a690", "#88806a", "#625c4c", "#403c32")             # 0.1: a weathered taupe (moss grey vanished at night)
+GD_HAT = ramp("#7a6650", "#584838", "#3e3228", "#261e18")           # 0.1: brown felt (black vanished at night)
 HAT = ramp("#4a4048", "#2e2830", "#1e1a20", "#141016")
 BEARD = ramp("#e6e2d6", "#b8b2a2", "#8a8474", "#5c5850")
 GD_SKIN = ramp("#f0c8a4", "#d0987a", "#a06a54", "#6a4438")
@@ -905,26 +911,29 @@ RIGS = {}   # every rig, by name: the heroes and monsters below add theirs
 
 MONSTER_PALETTES = {
     "": {   # the graveyard forest
-        "slime": ["#06141a", "#0b2f33", "#125a55", "#1f8f7a", "#3cc79a", "#9cf0c4", "#eafff4"],
-        "bat": ["#0c0912", "#1d1530", "#33244d", "#4f3a6e", "#735a94", "#a088bc", "#d8c8ec"],
+        # 0.1 readability: rose, not teal (teal is the XP gem's, and the moss bushes read as teal under the moon).
+        "slime": ["#16060e", "#340c20", "#5a1636", "#8a2450", "#c03c6c", "#f07ca0", "#ffe0ea"],
+        "bat": ["#140c20", "#2a1c46", "#443068", "#664a90", "#8c6cb8", "#b89cdc", "#ece0fc"],
         "iris": ["#120a1e", "#3b1f5a", "#7c48a6", "#b98ae0", "#f0dcff"],
         "flame": ["#061418", "#0b2a33", "#114a55", "#1a6f78", "#2a9a9c", "#56c9c0", "#a6f2e2", "#e8fffa", "#ffffff"],
     },
     "_Drowned": {
-        "slime": ["#060e0c", "#0c1f1a", "#14362b", "#22543c", "#3a7a4e", "#7ab874", "#d8f0b0"],
-        "bat": ["#070c10", "#10202a", "#1a3440", "#28505c", "#3c707a", "#6c9ea4", "#c0dcdc"],
+        # 0.1 readability: a bloated ochre, not the green of the mire's bushes and lily pads.
+        "slime": ["#141006", "#2e260c", "#54461a", "#7e6a2a", "#a89040", "#d8c070", "#fff4c0"],
+        "bat": ["#0e0c14", "#1e1a2c", "#322c48", "#4a4266", "#6a6088", "#9a90b4", "#dcd6ec"],
         "iris": ["#0a1a14", "#1a4a38", "#2e8a64", "#7ad0a0", "#d8fff0"],
         "flame": ["#0c1406", "#1c2a0a", "#34440e", "#566618", "#7c8a26", "#a8b23a", "#d2d868", "#f0f4b0", "#ffffff"],
     },
     "_Ossuary": {
-        "slime": ["#140e06", "#2a1e0c", "#4a3414", "#6e4e20", "#9a7234", "#c8a464", "#f0e0b0"],
+        # 0.1 readability: green ichor, not the tan of the bone walls and the dirt.
+        "slime": ["#06140a", "#0c2a12", "#16481e", "#24702c", "#3ca040", "#80d060", "#e0ffc0"],
         "bat": ["#0e0a08", "#201812", "#38291e", "#54402e", "#735a42", "#9c8466", "#d4c2a4"],
         "iris": ["#1a0e04", "#4a2a0a", "#8a5a14", "#d4a040", "#fff0c0"],
         "flame": ["#100c14", "#241c2c", "#3c3048", "#5a4c66", "#7e7088", "#a89cae", "#d4cac8", "#f2eada", "#ffffff"],
     },
     "_Ashen": {
         "slime": ["#140404", "#300a06", "#561608", "#86280c", "#c04a14", "#f08a30", "#ffd890"],
-        "bat": ["#08070a", "#16131a", "#262028", "#3a2e34", "#5a3a34", "#8a4a32", "#e08048"],
+        "bat": ["#120806", "#2a120c", "#4a2014", "#6e3020", "#9a4628", "#d06a38", "#ffb070"],  # 0.1: ember-lit, not soot on soot
         "iris": ["#1a0604", "#5a1608", "#b0401a", "#ff9a40", "#fff0c0"],
         "flame": ["#140404", "#360a04", "#601404", "#902404", "#c03c0c", "#e8641c", "#ffa040", "#ffe090", "#ffffff"],
     },
@@ -1222,17 +1231,18 @@ BLADES = {
     "_Drowned": ["#2a4a36", "#355a42", "#44704e", "#5a8a60"],
     "_Ossuary": ["#4a462e", "#6a6440", "#8a8456", "#a8a070"],
     "_Ashen": ["#332e31", "#463f42", "#5a5256", "#706668"],
-    "_Frost": ["#7a8aa2", "#a6b6cc", "#d8e2f4", "#f4f8ff"],
+    "_Frost": ["#4e4840", "#665e52", "#827a6a", "#a49c8a"],   # 0.1: frosted straw (pale blue blades read as XP gems)
 }
 STEM = ramp("#2a4f40", "#36634c", "#4a7a58")
 REED = ramp("#4a6a3e", "#5a7a4a", "#6f9a5a", "#86b06a")
 CATTAIL = ramp("#7a5636", "#5e4028", "#45301e")
-SPORE = ramp("#bafff0", "#4fe0c8", "#1fa8a8", "#14707e")       # the glowing mushrooms and the wisps (palette.mjs)
+SPORE = ramp("#bafff0", "#4fe0c8", "#1fa8a8", "#14707e")       # the wisps (palette.mjs)
+FOXFIRE = ramp("#fff0b0", "#f0c860", "#c89030", "#8a5a1c")     # the mushrooms' glow (0.1: was the wisps' teal, the gem's colour)
 FIREFLY = hexc("#b8e050")
 FIRE = ramp("#ffd27a", "#ffb050", "#ff8a30", "#e0602a", "#b83a1c")  # flame core to tip; deep, the glow brightens them
 COALS = ramp("#ff7a30", "#d8501e", "#982a16")
 WAX = ramp("#f2ead8", "#ddd2b8", "#b8ab90")
-GEM = {"upper": ["#9af4e4", "#5ae4cc", "#74ecd8", "#46d0bc"], "lower": ["#2ab8b0", "#1fa0a4", "#26acac", "#168890"]}
+GEM = {"upper": ["#c4fcf0", "#8af0dc", "#a6f6e6", "#74e6d2"], "lower": ["#4ad4c4", "#36bcb4", "#40c8bc", "#2aa8a4"]}  # 0.1: lighter, it read as the maps' teal
 LEAVES = ramp("#7a6040", "#6e5238", "#5e5a3a", "#5a4430", "#4a3a2c")
 WATER = ramp("#2a3c58", "#22324a", "#1a2638")
 WATER_GLINT = hexc("#5a7aa0")
@@ -1303,18 +1313,18 @@ def reeds(seed: int) -> VoxelVolume:
 
 
 def mushrooms(seed: int) -> VoxelVolume:
-    """A ring of pale-stemmed mushrooms with glowing spirit-teal caps (the graveyard)."""
+    """A ring of pale-stemmed mushrooms with glowing amber caps (the graveyard; teal is kept for the XP gem, 0.1)."""
     rng = np.random.default_rng(seed)
     v = VoxelVolume(18, 18, 9)
     for _ in range(4):
         x, y = 9 + rng.uniform(-5, 5), 9 + rng.uniform(-5, 5)
         h, r = int(rng.integers(2, 5)), rng.uniform(1.6, 3.2)
         v.box(x, x, y, y, 0, h, hexc("#cfd8c8"))
-        cap = ellipsoid(v, x + 0.5, y + 0.5, h + 1.2, r, r, 1.6, SPORE[2])
+        cap = ellipsoid(v, x + 0.5, y + 0.5, h + 1.2, r, r, 1.6, FOXFIRE[2])
         zz = np.arange(v.H)[:, None, None]
-        v.rgb[cap & (zz >= h + 2)] = SPORE[1]
+        v.rgb[cap & (zz >= h + 2)] = FOXFIRE[1]
         v.emi |= cap
-        v.set(x + 1, y, h + 2, SPORE[0], emissive=True)               # a spot of light on top
+        v.set(x + 1, y, h + 2, FOXFIRE[0], emissive=True)             # a spot of light on top
     return v
 
 
@@ -1508,15 +1518,16 @@ def leaf_litter(seed: int) -> VoxelVolume:
 
 
 def bones(seed: int) -> VoxelVolume:
-    """An old thigh bone, two ribs and a small skull, half sunk in the grass."""
+    """An old thigh bone, two ribs and a small skull, half sunk in the grass. Weathered dull (0.1): bright white bits on
+    the ground read as pickups."""
     v = VoxelVolume(18, 12, 5)
-    v.box(2, 12, 3, 3, 0, 0, BONE[1])                                   # the thigh bone and its knobs
+    v.box(2, 12, 3, 3, 0, 0, OLD_BONE[1])                               # the thigh bone and its knobs
     for x in (1, 13):
-        v.box(x, x + 1, 2, 4, 0, 1, BONE[0])
+        v.box(x, x + 1, 2, 4, 0, 1, OLD_BONE[0])
     for i, x in enumerate((5, 8)):                                      # ribs
         for k in range(6):
-            v.set(x + k * 0.4, 6 + k, 0, BONE[1 + i % 2])
-    ellipsoid(v, 14.5, 8.5, 1.5, 2.6, 2.4, 2.1, BONE[0])                # the skull
+            v.set(x + k * 0.4, 6 + k, 0, OLD_BONE[1 + i % 2])
+    ellipsoid(v, 14.5, 8.5, 1.5, 2.6, 2.4, 2.1, OLD_BONE[0])            # the skull
     v.set(13.5, 10.5, 2, INK); v.set(15.5, 10.5, 2, INK)
     return v
 
@@ -1582,10 +1593,10 @@ def ice_patch(seed: int) -> VoxelVolume:
     v = VoxelVolume(44, 26, 2)
     m = blob_mask(44, 26, seed, 0.18)
     tone = noise(m.shape, seed + 1, 4)
-    for y, x in zip(*np.nonzero(m)):
-        v.set(x, y, 0, ICE[2] if tone[y, x] < 0.55 else ICE[1])
+    for y, x in zip(*np.nonzero(m)):                                    # 0.1: dark ice, pale streaks only on top
+        v.set(x, y, 0, BLACK_ICE[1] if tone[y, x] < 0.55 else BLACK_ICE[0])   # (pale blue slabs read as XP gems)
         if tone[y, x] > 0.8:
-            v.set(x, y, 1, ICE[0])
+            v.set(x, y, 1, ICE[2])
     rng = np.random.default_rng(seed + 2)
     for _ in range(3):                                                  # cracks
         x, y, a = rng.uniform(10, 34), rng.uniform(6, 20), rng.uniform(0, math.tau)
@@ -1593,7 +1604,7 @@ def ice_patch(seed: int) -> VoxelVolume:
             a += rng.uniform(-0.5, 0.5)
             x, y = x + math.cos(a), y + math.sin(a)
             if 0 <= int(x) < 44 and 0 <= int(y) < 26 and m[int(y), int(x)]:
-                v.set(x, y, 0, ICE[3])
+                v.set(x, y, 0, BLACK_ICE[2])
                 v.clear(x, y, 1)
     return v
 
@@ -1649,11 +1660,12 @@ def plaza(seed: int) -> VoxelVolume:
     lost = rng.random(64 * 64) < 0.3                                      # stones gone at the ragged edge
     edge_gone = (d > 0.9) & lost[(col % 64) * 64 + row % 64]
     keep = (d <= 1) & ~joint & ~edge_gone
-    # Mostly mid and dark stone: lit by the moon, the light greys glared against the dark grass.
-    pal = np.array([STONE[1], STONE[2], STONE[2], STONE[3], STONE[3], STONE_DARK[1], STONE_DARK[2]], np.uint8)
+    # 0.1 polish: calm mid stone only, three close shades, so the floor reads as one surface under the gates and the hero
+    # (the light and the darkest stones made a loud checkerboard); a little moss.
+    pal = np.array([STONE[2], STONE[2], PLAZA_MID, STONE[3], PLAZA_MID], np.uint8)
     v.occ[0] = keep
     v.rgb[0] = pal[stone_id % len(pal)]
-    moss = keep & (noise((size, size), seed + 1, 3) < 0.12)
+    moss = keep & (noise((size, size), seed + 1, 3) < 0.05)
     v.rgb[0][moss] = np.array(MOSS, np.uint8)[stone_id[moss] % 3]
     return v
 
@@ -1802,8 +1814,6 @@ ICE_GLOW = "#b8e8ff"
 ICE_HOT = ["#a8dcfa", "#78bce8", "#5a9ed8", "#3f7cc0", "#24406a"]       # glowing facets (deep: the glow lifts them), dark rim
 FIRE_RAMP = ["#fff4c8", "#ffd27a", "#ffa040", "#f06a28", "#c03a1c", "#7a2414"]
 SPIRIT = ["#e8fff8", "#9af4e0", "#3ed0c0", "#1a9aa0", "#0e6470"]
-STEEL = ["#9a9eac", "#727684", "#545866", "#3a3e4a", "#262934"]
-ROCKET_RED = ["#ff8a7a", "#e04a3a", "#a02a24"]
 
 PINNED: set[str] = set()   # exported uncropped (see pinned()): projectiles, whose head is the canvas centre
 
@@ -2048,40 +2058,31 @@ def proj_spirit_orb() -> VoxelVolume:
     return head_centred(v, hy)
 
 
-def proj_missile() -> VoxelVolume:
-    """A banded rocket lit from the top-left: a red nose with a pale tip, a cream band, four swept fins with red tips, a
-    dark nozzle and a long jet from white-hot to red (the shader flickers it)."""
-    W, L, H = 13, 32, 13
+# The Seeker Skull's bone (0.1): lighter than the boss's, so a small skull reads against the dark ground.
+SEEKER_BONE = ramp("#fff6e0", "#eadfc0", "#cbbd96", "#9a8e70")
+SEEKER_EYE = "#a46cf0"   # violet ghostfire in the sockets (glowing: deep, the glow lifts it)
+
+
+def proj_seeker_skull() -> VoxelVolume:
+    """The Seeker Skull: a bone skull flying face first (its face at the front, low y), two sockets burning violet, a
+    nose hole and a row of teeth. Its ghostfire trail is a sprite (tools/pixelart/lib/projectiles.mjs)."""
+    W, L, H = 13, 14, 12
     v = VoxelVolume(W, L, H)
-    v.flick = np.full(v.occ.shape, -1.0, np.float32)
-    px, py, pz = centres(v)
-    c = W / 2
-    rr = np.sqrt((px - c) ** 2 + (pz - c) ** 2)
-    shade = np.clip(((pz - c) - (px - c)) / 5.0, -1, 1)
-    body = (py >= 4) & (py <= 15) & (rr <= 2.6)
-    nose = (py < 4) & (rr <= 2.6 * (py / 4) ** 0.6 + 0.3)
-    v.occ |= body
-    v.rgb[body] = np.array([hexc(h) for h in STEEL], np.uint8)[np.clip((1.5 - shade * 1.5).astype(int), 0, 3)[body]]
-    v.rgb[body & (py >= 6) & (py <= 7)] = hexc("#e8dcc0")
-    v.occ |= nose
-    v.rgb[nose] = np.array([hexc(h) for h in ROCKET_RED], np.uint8)[np.clip((1 - shade).astype(int), 0, 2)[nose]]
-    v.set(c, 0, c, hexc("#ffd8c8"))
-    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        for y in range(11, 17):
-            out = 2 + (y - 11) * 0.55
-            for k in range(int(out) + 1):
-                if 2 + k <= out + 0.4:
-                    v.set(c - 0.5 + dx * (2 + k), y, c - 0.5 + dz * (2 + k), hexc(STEEL[3] if dz < 0 or dx > 0 else STEEL[1]))
-        v.set(c - 0.5 + dx * 5.5, 16, c - 0.5 + dz * 5.5, hexc(ROCKET_RED[1]))
-    mask_set(v, (py >= 15) & (py <= 16) & (rr <= 2.0) & (rr >= 1.0), hexc(STEEL[4]), False)
-    t = np.clip((py - 16) / 15, 0, 1)
-    jet = (py >= 16) & (rr + (noise(v.occ.shape, 77, 1) - 0.5) * 0.8 <= 1.9 * (1 - t) ** 0.7 + 0.2)
-    mask_set(v, jet, (0, 0, 0), True, flick=np.round(t * 8) / 8)
-    v.rgb[jet] = np.array([hexc(h) for h in FIRE_RAMP], np.uint8)[np.clip((t * 1.15 * 5.99).astype(int), 0, 5)[jet]]
-    return head_centred(v, 9)
+    c = (W - 1) / 2
+    cranium = ellipsoid(v, W / 2, 8.2, 7.0, 5.9, 6.0, 5.0, SEEKER_BONE[1])
+    v.box(2, W - 3, 1, 6, 1, 5, SEEKER_BONE[1])                  # cheekbones and the upper jaw
+    v.box(3, W - 4, 3, 7, 0, 0, SEEKER_BONE[2])                  # the lower jaw, tucked under
+    paint(v, v.occ.copy(), SEEKER_BONE[:3], 431, bias=-0.35, cell=3)
+    v.box(1, W - 2, 1, 2, 9, 9, SEEKER_BONE[0])                  # the brow, lit from above
+    for (x0, x1) in ((2, 4), (W - 5, W - 3)):                          # the sockets: dark, a violet fire deep in each
+        v.box(x0, x1, 0, 3, 6, 8, VOID)
+        v.box(x0 + 1, x1 - 1, 0, 0, 7, 7, hexc(SEEKER_EYE), emissive=True)
+    v.box(c, c, 0, 2, 4, 5, VOID)                                      # the nose
+    for x in range(2, W - 2):                                          # the teeth
+        v.set(x, 0, 2, SEEKER_BONE[0] if x % 2 else VOID)
+        v.set(x, 0, 3, SEEKER_BONE[0] if x % 2 else SEEKER_BONE[2])
+    return v
 
-
-# ---- small effect pieces for the projectiles' casts, hits and fizzles
 
 def fx_flash(colour: str) -> VoxelVolume:
     """A star of light, eleven voxels across: a white heart, six spikes along the axes and four on the diagonals in the
@@ -2308,7 +2309,7 @@ def weapon_models() -> dict:
             ("Proj_NovaDisc", proj_nova_disc, ""), ("Proj_IceShard", proj_ice_shard, ""),
             ("Proj_Fireball", lambda: proj_fireball(5), "flicker"), ("Proj_Fireball_2", lambda: proj_fireball(6), "flicker"),
             ("Proj_Fireball_3", lambda: proj_fireball(7), "flicker"),
-            ("Proj_SpiritOrb", proj_spirit_orb, ""), ("Proj_Missile", proj_missile, "flicker")):
+            ("Proj_SpiritOrb", proj_spirit_orb, ""), ("Proj_SeekerSkull", proj_seeker_skull, "")):
         add(name, builder, motion=motion)
         PINNED.add(name)
     add("Zone_HolyAura", zone_holy_aura)
@@ -4329,17 +4330,20 @@ RIGS.update(stage_monster_rigs())
 
 # ---- chests, the enemy arrow, falling bones
 
-BOSS_WOOD = ramp("#5a3a2c", "#45291f", "#2e1c16", "#1c110c")
+# 0.1 readability: oak and dark wood read as the ground, so the chests are lacquered: an elite's crimson, a boss's royal violet.
+ELITE_LACQUER = ramp("#c84a3a", "#a0322a", "#742222", "#4a1616")
+BOSS_LACQUER = ramp("#8058c0", "#62409c", "#472c76", "#2c1a4c")
 
 
 def chest(seed: int, boss: bool, opened: bool) -> VoxelVolume:
-    """A treasure chest, its lock facing -z. Elite: oak with iron bands and gold corners, 0.9 units wide. Boss: dark
-    wood bound in gold on gold feet, a ruby on the lid, 1.3 units wide. Opened: the lid swung back past upright and a
+    """A treasure chest, its lock facing -z. Elite: crimson lacquer bound in gold, 0.9 units wide. Boss: royal violet
+    lacquer bound in gold on gold feet, a ruby on the lid, 1.3 units wide. Both locks glow gold (0.1 readability: oak
+    and iron read as the ground). Opened: the lid swung back past upright and a
     heap of glowing gold inside, motes of light over it. Open and shut share one canvas (pinned), so swapping one for
     the other does not shift the chest."""
     hw, hd, hb, lh = (15.0, 10.0, 12.0, 8.0) if boss else (10.5, 7.0, 9.0, 5.4)
-    wood = BOSS_WOOD if boss else WOOD
-    trim = GILT if boss else IRON[:3]
+    wood = BOSS_LACQUER if boss else ELITE_LACQUER
+    trim = GILT
     p = Part(-int(hw) - 2, int(hw) + 2, 0, int(hb + 2 * hd + 4), -int(hd) - 12, int(hd) + 12)
     X, Y, Z = p.x, p.y, p.z
     if opened:
@@ -4372,10 +4376,10 @@ def chest(seed: int, boss: bool, opened: bool) -> VoxelVolume:
     p.put(lid & (np.abs(LY - hb) <= 0.8), trim[2])
     p.put(body & (np.abs(Y - hb) <= 0.8), trim[2])
     plate = p.blk(-2.2, 2.2, hb - 4.0, hb - 0.2, -hd - 0.9, -hd)
-    p.put(plate, GILT[0])
+    p.put(plate, GLOW_GOLD, True)
     p.put(plate & (np.abs(X) <= 0.5) & (Y > hb - 3.0) & (Y < hb - 1.2), DARK)
     hasp = (np.abs(X) <= 1.2) & (LY >= hb) & (LY <= hb + 2.4) & (LZ >= -hd - 0.9) & (LZ <= -hd + 0.4)
-    p.put(hasp, GILT[1])
+    p.put(hasp, GLOW_GOLD, True)
     if boss:
         for sx in (-1, 1):
             for sz in (-1, 1):
@@ -4584,7 +4588,7 @@ LEG = 12                                                             # hip to so
 ACOLYTE_ROBE = ramp("#f4eedc", "#d8ceb2", "#aca084", "#766c58")      # undyed wool, sun-pale
 ACOLYTE_STOLE = ramp("#d0545a", "#a43444", "#74222e")
 HOLY = hexc("#e8b440")                                               # the censer's light; deep, the glow lifts it
-SOOT = ramp("#948c92", "#706870", "#504850", "#342e34")             # the Ashwitch's burnt cloth
+SOOT = ramp("#a8889a", "#866074", "#624256", "#402a38")             # the Ashwitch's burnt cloth (0.1: plum, grey vanished on grey ground)
 ASH_HAIR = ramp("#ece6e2", "#c8c0bc", "#9a9290")
 PALE = ramp("#f4dccc", "#dcb4a0", "#a8806e", "#6e5048")
 
@@ -4768,8 +4772,8 @@ def ashwitch_body(seed: int) -> VoxelVolume:
     kit_torso(p, SOOT, seed + 1)
     rng = noise(p.v.occ.shape, seed + 2, 1)
     hem = sk & p.surface() & (p.y < -LEG + 3.6)
-    p.put(hem & (rng < 0.55), EMBER[2], True)                          # the singed hem still smoulders
-    p.put(hem & (rng >= 0.55), CHAR[2])
+    p.put(hem, CHAR[2])
+    p.put(hem & (p.y < -LEG + 2.6) & (rng < 0.8), EMBER[2], True)      # the singed hem still smoulders: one clean band
     kit_belt(p, BOOTS[2], 1.0, EMBER[1])
     lace = p.blk(-0.6, 0.6, 2.5, 11.0, -10, 0) & p.surface()
     p.put(lace, CHAR[2])                                                # the bodice's lacing
@@ -4790,8 +4794,8 @@ def ashwitch_head(seed: int) -> VoxelVolume:
     p.put(brim, SOOT[2])
     p.tone(brim, SOOT, seed + 2, bias=0.1)
     singe = brim & (r > edge - 1.3)
-    p.put(singe & (noise(brim.shape, seed + 3, 1) < 0.45), EMBER[2], True)
-    p.put(singe & (noise(brim.shape, seed + 3, 1) >= 0.45), CHAR[3])
+    p.put(singe, CHAR[3])
+    p.put(singe & (r > edge - 0.6) & (noise(brim.shape, seed + 3, 1) < 0.75), EMBER[2], True)   # 0.1: a clean edge, not speckle
     tip = [(0, 9.5, 0.6), (0, 15, 1.4), (0.4, 20, 2.8), (1.6, 24, 5.4), (3.0, 25.4, 8.0)]
     cone = p.chain(tip, 5.2, 0.7)
     p.put(cone, SOOT[1])
@@ -4887,12 +4891,12 @@ def gd_head(seed: int) -> VoxelVolume:
     p.put(p.chain([(-2.8, 2.6, -4.6), (0, 3.4, -5.2), (2.8, 2.6, -4.6)], 0.8), BEARD[0])   # the moustache
     y, r = p.y, np.hypot(p.x, p.z + 0.2)
     brim = (r <= 8.6) & (y >= 8.4 + 0.12 * np.clip(r - 5, 0, None)) & (y <= 9.4 + 0.12 * np.clip(r - 5, 0, None))
-    p.put(brim, HAT[1])
-    p.tone(brim, HAT, seed + 2)
-    p.put(brim & (r > 7.6), HAT[3])                                     # the brim's dark rim
+    p.put(brim, GD_HAT[1])
+    p.tone(brim, GD_HAT, seed + 2)
+    p.put(brim & (r > 7.6), GD_HAT[3])                                  # the brim's dark rim
     crown = p.boulder((0, 12.0, -0.2), (5.0, 3.8, 4.8), 3.0) & (y > 8.4)
-    p.put(crown, HAT[1])
-    p.tone(crown, HAT, seed + 3)
+    p.put(crown, GD_HAT[1])
+    p.tone(crown, GD_HAT, seed + 3)
     p.put(crown & (y < 10.2), GLOVE[2])                                 # the hat band
     p.cut(p.ball((0, 16.2, -0.2), (2.4, 1.0, 3.6)))                     # the crown's dent
     for ex in (-2.5, -1.5, -0.5, 0.5, 1.5, 2.5):                        # the brim's shadow on the brow
@@ -5134,12 +5138,13 @@ RIGS.update(lantern_rigs())
 
 
 def roast(seed: int) -> VoxelVolume:
-    """Floor food: a roast haunch, crackled brown, a bone handle sticking out."""
+    """Floor food: a roast haunch, red-glazed and glowing on top (0.1 readability: brown read as the dirt), a bone
+    handle sticking out."""
     p = Part(-7, 7, 0, 9, -5, 5)
     meat = p.boulder((-1.0, 3.6, 0), (4.6, 3.4, 3.8), 2.4)
     p.put(meat, ROAST[1])
     p.tone(meat, ROAST, seed)
-    p.put(meat & (p.y > 5.4), ROAST[0])                                 # the glazed top
+    p.put(meat & (p.y > 5.4), ROAST_GLAZE, True)                        # the glazed top, glowing
     p.put(meat & p.surface() & (noise(meat.shape, seed + 1, 1) < 0.12), ROAST[3])   # char flecks
     bone = p.rod((3.0, 3.6, 0), (6.4, 4.6, 0), 0.9) | p.ball((6.4, 4.8, 0.7), 1.1) | p.ball((6.4, 4.8, -0.7), 1.1)
     p.put(bone, BONE[0])
@@ -5147,31 +5152,41 @@ def roast(seed: int) -> VoxelVolume:
 
 
 def coins(seed: int) -> VoxelVolume:
-    """Gold from a lantern: a little stack of coins and one leaning on it."""
+    """Gold from a lantern: a little stack of coins and one leaning on it, their tops glowing (0.1 readability)."""
     v = VoxelVolume(10, 10, 6)
     for i, (cx, cy) in enumerate(((4.5, 4.5), (4.8, 4.4), (4.4, 4.7))):
         v.cyl_z(cx, cy, 3.2, i, i, GILT[0] if i % 2 else GILT[1])
     v.cyl_z(4.6, 4.6, 2.2, 3, 3, GILT[0])
     v.box(7, 8, 2, 7, 1, 4, GILT[1])                                    # one on edge against the stack
     paint(v, v.occ.copy(), GILT, seed)
+    top = v.occ & ~np.concatenate([v.occ[1:], np.zeros_like(v.occ[:1])], axis=0)
+    v.rgb[top] = np.array(GLOW_GOLD, dtype=np.uint8)
+    v.emi |= top
     return v
 
 
 def vacuum(seed: int) -> VoxelVolume:
-    """The Vacuum: an iron lodestone horseshoe, its tips glowing spirit-teal, that pulls every gem on the map in."""
+    """The Vacuum: a violet lodestone horseshoe (0.1 readability: iron read as stone), its crown and tips glowing, that
+    pulls every gem on the map in."""
     p = Part(-7, 7, 0, 13, -3, 3)
     ang = np.arctan2(p.y - 7.0, p.x)
     rr = np.hypot(p.x, p.y - 7.0)
     arc = (rr >= 3.2) & (rr <= 5.6) & (p.y >= 7.0) & (np.abs(p.z) <= 1.6)
     legs = (np.abs(np.abs(p.x) - 4.4) <= 1.2) & (p.y >= 1.0) & (p.y < 7.0) & (np.abs(p.z) <= 1.6)
     body = arc | legs
-    p.put(body, IRON[2])
-    p.tone(body, IRON, seed)
+    p.put(body, VACUUM_VIOLET[1])
+    p.tone(body, VACUUM_VIOLET, seed)
+    p.put(arc & (p.y >= 11.6), VACUUM_GLOW, True)                       # the glowing crown
     p.put(body & (p.y < 3.0), SPIRIT_TEAL, True)                        # the glowing poles
     return p.v
 
 
-ROAST = ramp("#e0985a", "#b8683a", "#86442a", "#542a1c")
+ROAST = ramp("#f08a5a", "#d0583a", "#9a3a26", "#5e2218")   # 0.1: redder and brighter
+ROAST_GLAZE = hexc("#c84a2a")                                # glows: deeper, the glow lifts it
+
+
+VACUUM_VIOLET = ramp("#b48cf0", "#8c62d4", "#6642aa", "#44287a")
+VACUUM_GLOW = hexc("#8a52d8")
 
 
 def drop_models() -> dict:

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hordebreak.Bootstrap;
 using Hordebreak.Core;
 using Hordebreak.Data;
@@ -34,6 +35,11 @@ namespace Hordebreak.UI
         private VisualElement card, accent, lockRow;
         private Label hint, number, stageName, tagline, hazard, record, lockedLine;
         private Button enter;
+        private CameraFollow view;
+        // 0.1 polish: one name plate per gate, over its arch (Lobby.uss .gate-plate), and the world point each sits on.
+        private readonly List<Label> gatePlates = new List<Label>(8);
+        private readonly List<Vector3> gateTops = new List<Vector3>(8);
+        private int platesSelected = -2;
         private bool bound;
         private int shown = -2;
         private float flashTimer;
@@ -47,6 +53,7 @@ namespace Hordebreak.UI
             lobby = services.Get<LobbyService>();
             services.TryGet(out save);
             services.TryGet(out audioService);
+            services.TryGet(out view);
             menu = Menu.None;
             unpauseNext = false;
             if (document == null) document = GetComponent<UIDocument>();
@@ -60,6 +67,7 @@ namespace Hordebreak.UI
             if (!bound && !TryBind()) return;
             TickMenus();
             if (lobby.Selected != shown) ShowCard(lobby.Selected);
+            TickGatePlates();
 
             if (flashTimer > 0f)
             {
@@ -91,8 +99,67 @@ namespace Hordebreak.UI
                 ? $"Walk up to a gate to choose where to fight, or press 1 to {Mathf.Min(gates, 9)}."
                 : "Walk up to the gate to begin.";
             BindMenus(root);
+            BuildGatePlates(root.Q("gate-plates"));
             bound = true;
             return true;
+        }
+
+        // ---- Gate name plates (0.1 polish) ----
+
+        // A plate per gate: its number key and its stage's name, over the top of the gate's model.
+        private void BuildGatePlates(VisualElement layer)
+        {
+            gatePlates.Clear();
+            gateTops.Clear();
+            platesSelected = -2;
+            if (layer == null) return;
+            layer.Clear();
+            for (int i = 0; i < lobby.Gates.Count; i++)
+            {
+                LobbyGate gate = lobby.Gates[i];
+                if (gate.Stage == null || gate.Anchor == null) continue;
+                var plate = new Label($"{i + 1}  {gate.Stage.DisplayName}") { pickingMode = PickingMode.Ignore };
+                plate.AddToClassList("gate-plate");
+                plate.EnableInClassList("gate-plate--locked", !lobby.IsOpen(i));
+                layer.Add(plate);
+                gatePlates.Add(plate);
+                gateTops.Add(TopOf(gate.Anchor));
+            }
+        }
+
+        // Over the gate's middle, as high as the tallest thing drawn under its anchor (the arch, its torches, its emblem).
+        private static Vector3 TopOf(Transform anchor)
+        {
+            bool any = false;
+            Bounds bounds = default;
+            foreach (Renderer r in anchor.GetComponentsInChildren<Renderer>())
+            {
+                if (!any) bounds = r.bounds;
+                else bounds.Encapsulate(r.bounds);
+                any = true;
+            }
+            Vector3 at = anchor.position;
+            return any ? new Vector3(at.x, bounds.max.y, at.z) : at;
+        }
+
+        // Each plate follows its gate on screen; the one the hero stands at is lit.
+        private void TickGatePlates()
+        {
+            Camera cam = view != null ? view.View : null;
+            IPanel panel = card.panel;
+            if (cam == null || panel == null) return;
+            bool reselect = lobby.Selected != platesSelected;
+            platesSelected = lobby.Selected;
+            for (int i = 0, plate = 0; i < lobby.Gates.Count && plate < gatePlates.Count; i++)
+            {
+                if (lobby.Gates[i].Stage == null || lobby.Gates[i].Anchor == null) continue;
+                Label label = gatePlates[plate];
+                Vector2 at = RuntimePanelUtils.CameraTransformWorldToPanel(panel, gateTops[plate], cam);
+                label.style.left = at.x;
+                label.style.top = at.y;
+                if (reselect) label.EnableInClassList("gate-plate--selected", i == lobby.Selected);
+                plate++;
+            }
         }
 
         private void ShowCard(int gate)

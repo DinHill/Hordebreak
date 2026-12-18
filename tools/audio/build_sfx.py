@@ -543,16 +543,14 @@ def fire_scythe(rng):
     return x * env_points(n, [(0.0, 0.0), (0.06, 1.0), (0.22, 0.0)], 1.5)
 
 
-@sfx("Fire_Missiles", -4.0, "Small rocket launch: a square pop dropping in pitch under a rising exhaust hiss.")
-def fire_missiles(rng):
-    buf = track(0.25)
-    n = len(buf)
-    m = ns(0.05)
-    pop = lowpass(edge(square(sweep_exp(220, 70, m), m) * env_exp(m, 0.015, 0.001)), 3000)
-    hiss = norm(svf(noise(n, rng), sweep_exp(1800, 6000, n), 1.2))
-    hiss *= env_points(n, [(0.0, 0.0), (0.01, 1.0), (0.25, 0.0)], 2.0)
-    add(buf, pop, 0.0, 0.9)
-    return crush(buf + 0.6 * hiss, 7)
+@sfx("Fire_Skulls", -4.0, "Ghostly whoosh: breathy noise sweeping up under a hollow wail sliding down, in a crypt reverb.")
+def fire_skulls(rng):
+    n = ns(0.24)
+    whoosh = norm(svf(noise(n, rng), sweep_exp(450, 2600, n, 0.8), 2.5))
+    whoosh *= env_points(n, [(0.0, 0.0), (0.05, 1.0), (0.24, 0.0)], 1.5)
+    f = vibrato(sweep_exp(hz("E5"), hz("A4"), n), n, 0.5, 11.0)
+    wail = (sine(f, n) + 0.35 * sine(f * 1.5, n)) * env_points(n, [(0.0, 0.0), (0.03, 1.0), (0.24, 0.0)], 1.3)
+    return edge(reverb(0.8 * whoosh + 0.45 * wail, 0.1, rt60=0.6, mix=0.3))
 
 
 @sfx("Fire_PoisonCloud", -4.0, "Wet bubbling hiss: a band-passed hiss with a cluster of popping bubbles.")
@@ -613,13 +611,14 @@ def hit_orb(rng):
     return body + 0.3 * puff
 
 
-@sfx("Hit_Missile", -6.0, "Small explosion: a crushed noise burst closing down over a falling sub thump.")
-def hit_missile(rng):
-    n = ns(0.18)
-    blast = norm(svf(noise(n, rng), sweep_exp(3500, 250, n, 0.6), 0.8, "lp")) * env_exp(n, 0.05, 0.001)
-    sub = thump(140, 60, 0.18, 0.05)
-    x = decimate(crush(blast + 0.4 * sub, 6), 2)
-    return lowpass(x, 6000)
+@sfx("Hit_Skull", -6.0, "Ghostfire puff: a soft noise burst closing down over a hollow bone knock and a fading shimmer.")
+def hit_skull(rng):
+    n = ns(0.16)
+    puff = norm(svf(noise(n, rng), sweep_exp(2400, 400, n, 0.7), 1.2, "lp")) * env_exp(n, 0.04, 0.001)
+    shimmer = sine(sweep_exp(1500, 950, n), n) * env_exp(n, 0.05, 0.002)
+    x = puff + 0.25 * shimmer
+    add(x, tone("triangle", 520.0, 0.06, 0.015, 0.001), 0.0, 0.5)
+    return lowpass(x, 7000)
 
 
 @sfx("Hit_Thunder", -6.0, "Thunder hit: a white crack with crackle over a short low thump.")

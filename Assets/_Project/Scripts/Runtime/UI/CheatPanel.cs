@@ -28,8 +28,14 @@ namespace Hordebreak.UI
         private const int ChargeBatch = 3;
         private static readonly int[] GoldSteps = { 100, 1000, 10000 };
         // How long the badge glows after a scene loads, and how fast (real seconds: it glows through pauses too).
-        private const float BadgeGlowSeconds = 12f;
+        private const float BadgeGlowSeconds = 6f;
         private const float BadgeGlowSpeed = 4f;
+        // 0.1 polish: at rest the badge is quiet (the owner keeps it always on screen): see-through, dim and thin-edged; under
+        // the pointer, while it glows and while the panel is open it shows in full.
+        private const float BadgeRestOpacity = 0.45f;
+        private const string BadgeRestText = "Cheats  (` / F1)";
+        private const string BadgeOpenText = "Cheat panel open  (` or F1 to close)";
+        private static readonly Color BadgeRestColor = new Color(0.62f, 0.72f, 0.72f);
         private static readonly Color Teal = new Color(0.34f, 0.79f, 0.75f);
         private static readonly Color TealDark = new Color(0.07f, 0.29f, 0.33f);
         private static readonly Color Gold = new Color(1f, 0.85f, 0.29f);
@@ -54,6 +60,7 @@ namespace Hordebreak.UI
         private VisualElement panel;
         private Button badge;
         private float badgeAge;
+        private bool badgeHovered;
         private Button godButton;
         private Button resetButton;
         private Label note;
@@ -101,37 +108,53 @@ namespace Hordebreak.UI
         {
             bool open = panel.style.display == DisplayStyle.None;
             panel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
-            badge.text = open ? "Cheat panel open  (` or F1 to close)" : "Cheat panel  (` or F1)";
+            badge.text = open ? BadgeOpenText : BadgeRestText;
+            badgeAge = Mathf.Max(badgeAge, BadgeGlowSeconds); // closing it never restarts the glow
+            RestyleBadge();
         }
 
-        // The badge's border pulses gold for the first seconds of a scene, then rests teal; gold while the panel is open.
+        // The badge's border pulses gold for the first seconds of a scene, then rests quiet; gold while the panel is open.
         private void TickBadge()
         {
             if (badge == null) return;
             bool open = panel.style.display != DisplayStyle.None;
             if (badgeAge > BadgeGlowSeconds && !open) return;
+            bool wasGlowing = badgeAge <= BadgeGlowSeconds;
             badgeAge += Time.unscaledDeltaTime;
-            float glow = open ? 1f : badgeAge > BadgeGlowSeconds ? 0f : 0.5f + 0.5f * Mathf.Sin(badgeAge * BadgeGlowSpeed);
-            Color border = Color.Lerp(Teal, Gold, glow);
+            if (open || badgeAge <= BadgeGlowSeconds || wasGlowing) RestyleBadge();
+        }
+
+        // Full while it glows, while the panel is open or under the pointer; quiet (dim, see-through, thin) otherwise.
+        private void RestyleBadge()
+        {
+            bool open = panel.style.display != DisplayStyle.None;
+            bool glowing = badgeAge <= BadgeGlowSeconds;
+            float glow = open ? 1f : glowing ? 0.5f + 0.5f * Mathf.Sin(badgeAge * BadgeGlowSpeed) : 0f;
+            bool full = open || glowing || badgeHovered;
+            Color border = full ? Color.Lerp(Teal, Gold, glow) : TealDark;
             badge.style.borderTopColor = badge.style.borderBottomColor = badge.style.borderLeftColor = badge.style.borderRightColor = border;
-            badge.style.color = Color.Lerp(new Color(0.85f, 0.97f, 0.95f), Gold, glow);
+            badge.style.color = full ? Color.Lerp(new Color(0.85f, 0.97f, 0.95f), Gold, glow) : BadgeRestColor;
+            badge.style.opacity = full ? 1f : BadgeRestOpacity;
         }
 
         // Always on screen, bottom left: says the panel exists and which keys open it; a click opens it too.
         private void BuildBadge(VisualElement root)
         {
-            badge = new Button(TogglePanel) { name = "cheat-badge", text = "Cheat panel  (` or F1)", focusable = false };
+            badge = new Button(TogglePanel) { name = "cheat-badge", text = BadgeRestText, focusable = false };
             badge.style.position = Position.Absolute;
-            badge.style.left = 10;
-            badge.style.bottom = 10;
-            badge.style.fontSize = 15;
-            badge.style.paddingLeft = badge.style.paddingRight = 10;
-            badge.style.paddingTop = badge.style.paddingBottom = 4;
-            badge.style.backgroundColor = new Color(0.04f, 0.07f, 0.1f, 0.85f);
-            badge.style.borderTopWidth = badge.style.borderBottomWidth = badge.style.borderLeftWidth = badge.style.borderRightWidth = 2;
+            badge.style.left = 8;
+            badge.style.bottom = 8;
+            badge.style.fontSize = 15; // the HUD's smallest text size
+            badge.style.paddingLeft = badge.style.paddingRight = 8;
+            badge.style.paddingTop = badge.style.paddingBottom = 3;
+            badge.style.backgroundColor = new Color(0.04f, 0.07f, 0.1f, 0.7f);
+            badge.style.borderTopWidth = badge.style.borderBottomWidth = badge.style.borderLeftWidth = badge.style.borderRightWidth = 1;
             badge.style.borderTopLeftRadius = badge.style.borderTopRightRadius = 0;
             badge.style.borderBottomLeftRadius = badge.style.borderBottomRightRadius = 0;
+            badge.RegisterCallback<PointerEnterEvent>(_ => { badgeHovered = true; RestyleBadge(); });
+            badge.RegisterCallback<PointerLeaveEvent>(_ => { badgeHovered = false; RestyleBadge(); });
             root.Add(badge);
+            RestyleBadge();
         }
 
         private bool Build()

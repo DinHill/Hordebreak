@@ -35,6 +35,8 @@ namespace Hordebreak.EditorTools
             "EmberMark", "EmberImpact", // the ash storm's ember: its mark on the ground and its splash of fire
             "BreakWave", // Break the horde's shockwave ring (0.1)
             "KeeperRing", // a keeper's trial ring (0.0.8)
+            "HeroRing", // the ring under the hero (0.1 readability)
+            "GemGlow", "DropGlow", "ChestGlow", // the light pools under collectibles (0.1 readability)
             "GateSwirl", "GateVeil", // the lobby gates (0.1): the doorstep's ring, and the veil turned upright in its arch
             "StrikeGround", "BlastGround", "VoidGround", "LevelUpGround", "CloudGround", "PortalGround", // the floors of standing effects (GroundSheets)
             "ScytheReap" // the scythe's sweep is level with the ground, turned to the swing

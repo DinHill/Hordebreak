@@ -129,3 +129,4 @@ MonoBehaviour:
     minInterval: 0.1
     maxVoices: 2
   bossWarningSeconds: 3
+  bossTopGap: 60

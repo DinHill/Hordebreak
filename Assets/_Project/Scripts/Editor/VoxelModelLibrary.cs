@@ -37,6 +37,9 @@ namespace Hordebreak.EditorTools
 
         /// <summary>The stencil value the character materials write: the silhouette is never drawn over it.</summary>
         private const float CharacterStencil = 1f;
+        // Share of a character's pixels dithered away under the HUD's top plates (0.1 polish): enough that the timer and
+        // the boss bar read over a monster, not so much that a monster vanishes there.
+        private const float CharacterHudFade = 0.65f;
 
         /// <summary>How bright glowing voxels shine (the shader's _GlowIntensity): just past white, so they bloom but keep their colour.</summary>
         private const float GlowIntensity = 1.6f;
@@ -182,6 +185,7 @@ namespace Hordebreak.EditorTools
             actor.SetFloat("_SeeThrough", 0f);
             actor.SetFloat("_StencilRef", CharacterStencil); // marks the characters: their silhouettes never cover them
             actor.SetFloat("_StencilPass", (float)StencilOp.Replace);
+            actor.SetFloat("_HudFade", CharacterHudFade); // fades where it passes under the HUD's top plates
             EditorUtility.SetDirty(actor);
             return actor;
         }
