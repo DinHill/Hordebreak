@@ -77,15 +77,9 @@ jobs:
           git add .
           git reset --hard
 
-      # v2 (2026-12-17): starts a fresh Library. Re-importing 0.1's map polish into the 2026-12-16 Library
-      # got Unity killed (exit 137) every run; a clean import or an exact cache hit works.
-      - name: Restore Library cache (EditMode)
-        uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-EditMode-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-EditMode-v2-
-
+      # No Library cache, in either job: Unity was killed (exit 137) in 7 of 8 runs that restored one, even an
+      # exact hit and on ubuntu-24.04, and passed in every run that imported clean (2026-12-17/18). A clean
+      # import costs about 1 min here and about 15 min in the web build.
       - name: Run EditMode tests
         id: tests
         uses: game-ci/unity-test-runner@v4.3.2   # first release with Unity 6.6's 1 GiB shared memory
@@ -151,15 +145,7 @@ jobs:
           git add .
           git reset --hard
 
-      # Exact hits only, no restore-keys: re-importing changed assets into an older Library gets the WebGL
-      # build killed (exit 137): on 2026-12-17 into the 2026-12-16 Library, and again on 2026-12-18 into the
-      # 2026-12-17 one. A clean import (about 17 min) or an exact cache hit works.
-      - name: Restore Library cache (WebGL)
-        uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-WebGL-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-
+      # No Library cache: see the note above the EditMode tests.
       - name: Build web player
         uses: game-ci/unity-builder@v4.8.2        # first v4 release with Unity 6.6's 1 GiB shared memory
         with:
