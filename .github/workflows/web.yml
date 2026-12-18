@@ -151,14 +151,14 @@ jobs:
           git add .
           git reset --hard
 
-      # v2 (2026-12-17): starts a fresh Library. Re-importing 0.1's map polish into the 2026-12-16 Library
-      # got Unity killed (exit 137) every run; a clean import or an exact cache hit works.
+      # Exact hits only, no restore-keys: re-importing changed assets into an older Library gets the WebGL
+      # build killed (exit 137): on 2026-12-17 into the 2026-12-16 Library, and again on 2026-12-18 into the
+      # 2026-12-17 one. A clean import (about 17 min) or an exact cache hit works.
       - name: Restore Library cache (WebGL)
         uses: actions/cache@v4
         with:
           path: Library
           key: Library-WebGL-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-WebGL-v2-
 
       - name: Build web player
         uses: game-ci/unity-builder@v4.8.2        # first v4 release with Unity 6.6's 1 GiB shared memory
